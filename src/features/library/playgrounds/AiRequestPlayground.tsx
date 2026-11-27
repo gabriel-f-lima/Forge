@@ -70,7 +70,7 @@ export default function AiRequestPlayground() {
           <textarea id="pg-message" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} className={cn(fieldClass, "resize-y leading-relaxed")} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="max_tokens" hint="teto da resposta" htmlFor="pg-max">
+          <Field label="max_tokens" hint="teto" htmlFor="pg-max">
             <input
               id="pg-max"
               type="number"
@@ -83,7 +83,7 @@ export default function AiRequestPlayground() {
           </Field>
           <Field label="Effort" hint="output_config" htmlFor="pg-effort">
             <select id="pg-effort" value={effort} onChange={(e) => setEffort(e.target.value as Effort)} className={fieldClass}>
-              <option value="padrao">Padrão do modelo</option>
+              <option value="padrao">Padrão</option>
               <option value="low">low — respostas rápidas</option>
               <option value="medium">medium</option>
               <option value="high">high — mais aprofundado</option>
