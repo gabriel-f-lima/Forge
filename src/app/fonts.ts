@@ -1,5 +1,4 @@
 import { GeistMono } from "geist/font/mono";
-import { GeistPixelSquare } from "geist/font/pixel/square";
 import { GeistSans } from "geist/font/sans";
 import localFont from "next/font/local";
 
@@ -12,4 +11,4 @@ export const archivo = localFont({
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
-export const fontVariables = [archivo.variable, GeistSans.variable, GeistMono.variable, GeistPixelSquare.variable].join(" ");
+export const fontVariables = [archivo.variable, GeistSans.variable, GeistMono.variable].join(" ");

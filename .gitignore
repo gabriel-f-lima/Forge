@@ -26,3 +26,8 @@ next-env.d.ts
 # local tooling
 /.playwright
 /screenshots
+
+# cloudflare
+.dev.vars*
+/.open-next
+/.wrangler

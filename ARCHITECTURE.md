@@ -20,13 +20,17 @@ src/
 ├── data/                   Conteúdo editorial (módulos, caminhos, pipeline, projetos, planos)
 ├── domain/                 Lógica de negócio pura (sem React): caminhos, acesso, planos, áreas, busca da Biblioteca
 ├── services/               Acesso a dados — hoje lê `data/`, amanhã uma API/CMS
-├── auth/                   Contrato de autenticação + provedor visitante + regra de acesso
-├── integrations/           Analytics (`track`) e contrato de provedores de IA
+├── auth/                   Sessão (`getSession`), regra de acesso, Server Actions de login, destinos seguros
+├── integrations/           Analytics (`track`)
 ├── lib/
+│   ├── supabase/           Cliente Supabase de servidor + configuração de cookies
 │   ├── matrix/             Motor da malha (canvas), formas, glifos, fonte bitmap
 │   ├── hooks/              useInView, useScrollProgress, useMediaQuery
 │   └── utils/
-└── types/                  Tipos de domínio compartilhados
+├── types/                  Tipos de domínio compartilhados
+└── proxy.ts                Renova a sessão do Supabase a cada navegação
+
+supabase/migrations/        SQL do banco (tabelas + RLS)
 ```
 
 **Fluxo de dados:** `data/` → `services/` (async) → página (Server Component) → componentes de `features/`.
@@ -45,9 +49,37 @@ Componentes nunca importam `data/` diretamente para conteúdo de página — ass
 
 ## Autenticação
 
-`src/auth/index.ts` expõe `getSession()` e `checkAreaAccess()`. O provedor ativo é `guestProvider` (ninguém logado).
-Para ativar login real, implemente `AuthProvider` em `auth/providers/` e troque o provedor em `auth/index.ts`.
-`authConfig.enforce` está `false`: as telas mostram o requisito de acesso, mas não bloqueiam.
+Supabase Auth com **Google** e **código por e-mail** — sem senha. Todo acesso ao Supabase acontece no
+servidor; o navegador não recebe chave nem cliente do Supabase.
+
+| Peça | Arquivo | Papel |
+| --- | --- | --- |
+| Login | `app/(site)/entrar` + `features/auth/EmailSignIn.tsx` | Botão Google e formulário e-mail → código |
+| Código por e-mail | `auth/actions.ts` (`emailSignIn`) | Server Action: `signInWithOtp` / `verifyOtp` |
+| Google | `app/auth/google` → `app/auth/callback` | Fluxo OAuth com PKCE; troca o código pela sessão |
+| Sessão | `auth/index.ts` (`getSession`) | `getClaims()` valida o token; o plano vem de `subscriptions` |
+| Renovação | `proxy.ts` | Renova o token e regrava o cookie (Server Components não gravam cookies) |
+| Acesso | `checkAreaAccess` + `AreaScreen` | Visitante vai para o login; plano insuficiente não recebe o conteúdo da área |
+| Conta | `app/(platform)/conta` | Dados da sessão e "Sair" (Server Action) |
+
+**Decisões de segurança**
+
+- Cookies de sessão `httpOnly`, `Secure` (produção) e `SameSite=Lax`: JavaScript da página não lê o token.
+- Variáveis sem `NEXT_PUBLIC_` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`): nada do Supabase vai para o bundle.
+  A chave secreta (service_role) **nunca** entra no app.
+- `getClaims()` no servidor, nunca `getSession()`, para decidir acesso. Sessões anônimas são recusadas.
+- Destino pós-login passa por `safeNext()`: só caminhos internos (bloqueia `//site`, `/\site`, `https://…`).
+- Mensagens de erro genéricas: o login não revela se um e-mail tem conta.
+- Sem configuração, o app falha fechado: telas protegidas levam ao login, que avisa que está indisponível.
+- Telas que leem a sessão são sempre dinâmicas (`cookies()` antes de tudo); Biblioteca, Guias e site seguem
+  estáticos, porque o shell da plataforma não lê a sessão.
+- Banco: `subscriptions` com RLS — o usuário só **lê** a própria linha; escrita apenas pelo servidor de
+  pagamentos com a chave secreta (webhook do Asaas, ainda não implementado).
+- Cabeçalhos em `next.config.ts`: CSP sem origens externas, HSTS, `frame-ancestors 'none'`, `nosniff`,
+  `Referrer-Policy`, `Permissions-Policy`. A CSP usa `'unsafe-inline'` em scripts porque nonces
+  obrigariam todas as páginas a serem dinâmicas.
+
+Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do nível `member` no registro de áreas.
 
 ## Malha de quadrados
 
@@ -164,8 +196,8 @@ que só pontuam resultados declarados e sequências que só citam participantes 
 
 Novo playground: componente em `playgrounds/`, uma linha no registro de `PlaygroundBlock.tsx` e o id
 em `PLAYGROUND_IDS` (`types/library.ts`). Para executar o `ai-request` de verdade no futuro, crie uma
-rota de servidor que use `integrations/ai` e troque a função `simulate` por uma chamada a ela — a chave
-nunca vai ao navegador.
+rota de servidor que chame a API do modelo e troque a função `simulate` por uma chamada a ela — a
+chave nunca vai ao navegador.
 
 ### Fontes e verificação
 
@@ -191,8 +223,9 @@ várias ferramentas para os usuários):
 | Camada | Escolha | Situação |
 | --- | --- | --- |
 | Hospedagem | Cloudflare Workers, via adaptador OpenNext (`@opennextjs/cloudflare`) | A definir — o Next.js 16.4.6 do projeto é compatível com o adaptador (exige 16.4.5+). Configurar com `npx @opennextjs/cloudflare migrate` quando for publicar |
-| Pagamentos | Asaas | A definir — entra quando os planos forem especificados (`src/data/plans.ts`) |
+| Autenticação e banco | Supabase (Auth + Postgres com RLS) | Implementado — falta configurar o projeto (ver README) |
+| Pagamentos | Asaas | A definir — entra quando os planos forem especificados (`src/data/plans.ts`); o webhook grava em `subscriptions` |
 
 Pontos de atenção para a hospedagem na Cloudflare: não usar `export const runtime = "edge"`
-(não suportado pelo adaptador), segredos via `wrangler secret put` e variáveis `NEXT_PUBLIC_`
-disponíveis no ambiente de build.
+(não suportado pelo adaptador), segredos via `wrangler secret put`, variáveis `NEXT_PUBLIC_`
+disponíveis no ambiente de build e `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` como variáveis do Worker.

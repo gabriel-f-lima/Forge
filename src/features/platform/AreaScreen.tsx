@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { checkAreaAccess, getSession } from "@/auth";
+import { signInPath } from "@/auth/paths";
 import { Corners } from "@/components/matrix/Corners";
 import { MatrixMeter } from "@/components/matrix/MatrixMeter";
 import { PixelArrow } from "@/components/ui/PixelArrow";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { getArea } from "@/config/areas";
+import { routes } from "@/config/site";
 import { modules } from "@/data/modules";
 import { accessLabels } from "@/domain/access";
 import { areasByModule, statusLabels } from "@/domain/areas";
@@ -22,11 +26,14 @@ interface AreaScreenProps {
  * Tela padrão de uma área da plataforma enquanto ela é construída.
  * Mostra identidade, status, requisito de acesso e o que está planejado.
  * Quando a feature existir, a página da rota passa a renderizar a feature.
+ * Autorização no servidor: visitante vai para o login; plano insuficiente
+ * nunca recebe o conteúdo da área (`children`).
  */
 export async function AreaScreen({ areaId, children }: AreaScreenProps) {
   const area = getArea(areaId);
   const session = await getSession();
   const access = checkAreaAccess(area, session);
+  if (!access.allowed && access.reason === "unauthenticated") redirect(signInPath(area.href));
   const mod = modules.find((m) => m.id === area.module);
   const siblings = mod ? areasByModule(mod.id).filter((a) => a.id !== area.id) : [];
   const related = mod ? mod.connects.map((id) => modules.find((m) => m.id === id)).filter(Boolean) : [];
@@ -52,7 +59,7 @@ export async function AreaScreen({ areaId, children }: AreaScreenProps) {
                 <dt className="label-sys text-[0.625rem] text-ink-500">Acesso</dt>
                 <dd className="mt-2 text-sm text-ink-100">
                   {accessLabels[area.access]}
-                  {!access.allowed && <span className="ml-2 text-ink-500">· requer login</span>}
+                  {!access.allowed && <span className="ml-2 text-ink-500">· requer plano</span>}
                 </dd>
               </div>
               <div className="col-span-2 border-r border-b border-ink-700 p-4 sm:col-span-1">
@@ -71,7 +78,18 @@ export async function AreaScreen({ areaId, children }: AreaScreenProps) {
           </div>
         </div>
 
-        {children}
+        {access.allowed ? (
+          children
+        ) : (
+          <div className="mt-14 flex flex-col items-start gap-5 border border-ink-700 bg-ink-950 p-6 md:mt-20 md:flex-row md:items-center md:justify-between md:p-8">
+            <p className="max-w-md text-[0.9375rem] leading-relaxed text-ink-300">
+              Esta área faz parte do plano <span className="text-ink-50">{accessLabels[area.access]}</span>.
+            </p>
+            <Button href={routes.plans} arrow>
+              Ver planos
+            </Button>
+          </div>
+        )}
 
         {area.planned.length > 0 && (
           <section aria-labelledby="planejado" className="mt-14 md:mt-20">

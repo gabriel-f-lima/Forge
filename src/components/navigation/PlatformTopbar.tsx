@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { LogoMark } from "@/components/ui/Logo";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { modules } from "@/data/modules";
+import { routes } from "@/config/site";
 import { areaFromPath } from "@/domain/areas";
 
 export function PlatformTopbar() {
@@ -29,14 +30,19 @@ export function PlatformTopbar() {
               <span aria-hidden="true">/</span>
             </>
           )}
-          <span className="truncate text-ink-50">{area?.title ?? "Plataforma"}</span>
+          <span className="truncate text-ink-50">{area?.title ?? (pathname === routes.account ? "Conta" : "Plataforma")}</span>
         </nav>
       </div>
-      <p className="label-sys flex shrink-0 items-center gap-2 text-ink-500">
-        <StatusDot status="building" />
-        <span className="hidden sm:inline">Plataforma em construção</span>
-        <span className="sm:hidden">Beta</span>
-      </p>
+      <div className="flex shrink-0 items-center gap-4">
+        <p className="label-sys flex items-center gap-2 text-ink-500">
+          <StatusDot status="building" />
+          <span className="hidden sm:inline">Plataforma em construção</span>
+          <span className="sm:hidden">Beta</span>
+        </p>
+        <Link href={routes.account} className="label-sys border border-ink-600 px-2.5 py-1.5 text-ink-200 hover:text-ink-50 lg:hidden">
+          Conta
+        </Link>
+      </div>
     </div>
   );
 }

@@ -4,18 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MatrixGlyph } from "@/components/matrix/MatrixGlyph";
 import { Logo } from "@/components/ui/Logo";
-import { StatusDot } from "@/components/ui/StatusDot";
 import { getArea } from "@/config/areas";
 import { platformNav } from "@/config/navigation";
 import { routes } from "@/config/site";
 import { modules } from "@/data/modules";
 import { cn } from "@/lib/utils/cn";
 
-interface PlatformSidebarProps {
-  userName: string | null;
-}
-
-export function PlatformSidebar({ userName }: PlatformSidebarProps) {
+export function PlatformSidebar() {
   const pathname = usePathname();
 
   return (
@@ -75,21 +70,22 @@ export function PlatformSidebar({ userName }: PlatformSidebarProps) {
             Site
           </Link>
         </div>
-        <div className="flex items-center gap-3 border border-ink-700 bg-ink-900 p-3">
+        <Link
+          href={routes.account}
+          aria-current={pathname === routes.account ? "page" : undefined}
+          className="group flex items-center gap-3 border border-ink-700 bg-ink-900 p-3 transition-colors hover:border-ink-500"
+        >
           <span aria-hidden="true" className="grid size-8 shrink-0 grid-cols-2 gap-0.5 p-1.5 ring-1 ring-ink-600">
             <i className="bg-ink-400" />
             <i className="bg-ink-600" />
             <i className="bg-ink-600" />
-            <i className={userName ? "bg-signal" : "bg-ink-500"} />
+            <i className="bg-ink-500 transition-colors group-hover:bg-signal" />
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-[0.8125rem] text-ink-100">{userName ?? "Modo visitante"}</p>
-            <p className="label-sys flex items-center gap-1.5 text-[0.5625rem] text-ink-500">
-              <StatusDot status={userName ? "online" : "idle"} />
-              {userName ? "Conectado" : "Login em breve"}
-            </p>
-          </div>
-        </div>
+          <span className="min-w-0">
+            <span className="block text-[0.8125rem] text-ink-100">Sua conta</span>
+            <span className="label-sys block text-[0.5625rem] text-ink-500">Entrar · plano · sair</span>
+          </span>
+        </Link>
       </div>
     </aside>
   );

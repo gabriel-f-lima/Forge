@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getSession } from "@/auth";
+import { signOut } from "@/auth/actions";
+import { signInPath } from "@/auth/paths";
+import { Corners } from "@/components/matrix/Corners";
+import { Button } from "@/components/ui/Button";
+import { SectionLabel } from "@/components/ui/SectionLabel";
+import { routes } from "@/config/site";
+import { plans } from "@/data/plans";
+import { accessLabels } from "@/domain/access";
+
+export const metadata: Metadata = {
+  title: "Sua conta",
+  robots: { index: false, follow: false },
+};
+
+export default async function AccountPage() {
+  const session = await getSession();
+  if (!session) redirect(signInPath(routes.account));
+  const plan = plans.find((p) => p.id === session.plan);
+
+  const rows = [
+    ["Nome", session.user.name],
+    ["E-mail", session.user.email],
+    ["Plano", plan?.name ?? "Sem assinatura"],
+    ["Acesso", accessLabels[session.access]],
+  ];
+
+  return (
+    <div className="px-(--gutter) py-8 md:py-12 lg:py-14">
+      <div className="mx-auto max-w-2xl">
+        <SectionLabel>Conta</SectionLabel>
+        <h1 className="font-display mt-6 text-display-lg text-ink-50">Sua conta</h1>
+
+        <dl className="relative mt-10 border border-ink-700 bg-ink-950">
+          <Corners size={5} />
+          {rows.map(([label, value]) => (
+            <div key={label} className="grid grid-cols-1 gap-1 border-b border-ink-700 p-4 last:border-b-0 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+              <dt className="label-sys text-[0.625rem] text-ink-500 sm:pt-0.5">{label}</dt>
+              <dd className="truncate text-[0.9375rem] text-ink-100">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <Button href={routes.plans} variant="secondary">
+            Ver planos
+          </Button>
+          <form action={signOut}>
+            <Button type="submit" variant="ghost">
+              Sair da conta
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

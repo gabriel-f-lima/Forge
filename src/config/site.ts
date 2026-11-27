@@ -12,6 +12,8 @@ export const siteConfig = {
 export const routes = {
   home: "/",
   start: "/painel",
+  signIn: "/entrar",
+  account: "/conta",
   explore: "/explorar",
   plans: "/planos",
   system: "/sistema",

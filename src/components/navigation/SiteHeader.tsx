@@ -77,7 +77,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-4">
-            <Link href={routes.start} className="hidden text-[0.8125rem] text-ink-300 transition-colors hover:text-ink-50 md:inline">
+            <Link href={routes.signIn} className="hidden text-[0.8125rem] text-ink-300 transition-colors hover:text-ink-50 md:inline">
               Entrar
             </Link>
             <span className="hidden sm:block">

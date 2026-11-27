@@ -38,7 +38,6 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
   --font-display: var(--font-archivo), var(--font-geist-sans), ui-sans-serif, sans-serif;
-  --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), monospace;
 
   --text-micro: 0.6875rem;
   --text-micro--line-height: 1rem;
@@ -227,41 +226,44 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   Revelação por scroll (ativada apenas quando há JS)
+   Revelação por scroll (só quando o navegador executa JS)
    ══════════════════════════════════════════════════════════════════ */
 
-.js [data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 1.5rem, 0);
-  transition:
-    opacity 0.9s var(--ease-forge),
-    transform 1.1s var(--ease-forge);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-.js [data-reveal="fade"] {
-  transform: none;
-}
-.js [data-reveal][data-inview="true"] {
-  opacity: 1;
-  transform: none;
+@media (scripting: enabled) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+    transition:
+      opacity 0.9s var(--ease-forge),
+      transform 1.1s var(--ease-forge);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal="fade"] {
+    transform: none;
+  }
+  [data-reveal][data-inview="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Palavras que sobem de uma máscara */
+  [data-words] .word-inner {
+    display: inline-block;
+    transform: translate3d(0, 105%, 0);
+    transition: transform 1.05s var(--ease-forge);
+    transition-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 55ms);
+  }
+  [data-words][data-inview="true"] .word-inner {
+    transform: none;
+  }
+  /* Variante imediata (hero): anima por CSS no primeiro paint, sem esperar hidratação */
+  [data-words="auto"] .word-inner {
+    transition: none;
+    animation: word-up 1.05s var(--ease-forge) forwards;
+    animation-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 70ms);
+  }
 }
 
-/* Palavras que sobem de uma máscara */
-.js [data-words] .word-inner {
-  display: inline-block;
-  transform: translate3d(0, 105%, 0);
-  transition: transform 1.05s var(--ease-forge);
-  transition-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 55ms);
-}
-.js [data-words][data-inview="true"] .word-inner {
-  transform: none;
-}
-/* Variante imediata (hero): anima por CSS no primeiro paint, sem esperar hidratação */
-.js [data-words="auto"] .word-inner {
-  transition: none;
-  animation: word-up 1.05s var(--ease-forge) forwards;
-  animation-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 70ms);
-}
 @keyframes word-up {
   to {
     transform: none;
@@ -269,8 +271,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js [data-reveal],
-  .js [data-words] .word-inner {
+  [data-reveal],
+  [data-words] .word-inner {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

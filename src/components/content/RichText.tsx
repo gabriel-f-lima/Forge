@@ -30,6 +30,8 @@ export function RichText({ text, className }: { text: Rich; className?: string }
     if (link) {
       const [, label, href] = link;
       const cls = "text-signal underline decoration-signal/40 underline-offset-4 transition-colors hover:decoration-signal";
+      // só caminhos internos e https: bloqueia javascript:, data: e afins
+      if (!/^(\/(?![\/\\])|#|https:\/\/)/.test(href)) return <Fragment key={i}>{label}</Fragment>;
       return href.startsWith("/") || href.startsWith("#") ? (
         <Link key={i} href={href} className={cls}>
           {label}

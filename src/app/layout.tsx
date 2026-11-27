@@ -28,15 +28,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** Marca `.js` antes da pintura: animações de entrada só se aplicam com JS ativo. */
-const jsFlag = "document.documentElement.classList.add('js')";
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={fontVariables} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: jsFlag }} />
-      </head>
+    <html lang="pt-BR" className={fontVariables}>
       <body>{children}</body>
     </html>
   );
