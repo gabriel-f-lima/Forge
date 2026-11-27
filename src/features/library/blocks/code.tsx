@@ -15,6 +15,7 @@ const languageLabel: Record<CodeLanguage, string> = {
   javascript: "javascript",
   python: "python",
   env: ".env",
+  sql: "sql",
   text: "texto",
 };
 

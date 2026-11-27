@@ -20,11 +20,22 @@ import type {
  */
 export type Rich = string;
 
-export type CodeLanguage = "bash" | "powershell" | "json" | "typescript" | "javascript" | "python" | "env" | "text";
+export type CodeLanguage = "bash" | "powershell" | "json" | "typescript" | "javascript" | "python" | "env" | "sql" | "text";
 
 export type DocStatus = "publicado" | "em-producao";
 
-export type PlaygroundId = "ai-request" | "prompt-template" | "json-extract";
+export const PLAYGROUND_IDS = [
+  "ai-request",
+  "prompt-template",
+  "json-extract",
+  "agent-loop",
+  "rag-chunks",
+  "rls-policy",
+  "ai-cost",
+  "webhook-signature",
+] as const;
+
+export type PlaygroundId = (typeof PLAYGROUND_IDS)[number];
 
 // ───────────────────────────────────────────── blocos
 
@@ -89,8 +100,62 @@ export type Block =
     }
   | { type: "image"; src: string; alt: string; width: number; height: number; caption?: Rich }
   | { type: "video"; video: VideoRef }
-  | { type: "playground"; playground: PlaygroundId; title: string; intro?: Rich }
-  | { type: "definitions"; items: { term: string; text: Rich }[] };
+  | {
+      type: "playground";
+      playground: PlaygroundId;
+      title: string;
+      intro?: Rich;
+      /** Ponto de partida específico do guia (hoje usado pelo editor de prompts). */
+      preset?: PlaygroundPreset;
+    }
+  | { type: "definitions"; items: { term: string; text: Rich }[] }
+  | {
+      /** Verificação de entendimento: múltipla escolha com explicação por alternativa. */
+      type: "quiz";
+      title?: string;
+      questions: { prompt: Rich; options: { text: Rich; correct?: boolean; explain: Rich }[] }[];
+    }
+  | {
+      /** Assistente de decisão: perguntas que somam pontos para cada resultado. */
+      type: "decision";
+      title: string;
+      questions: { prompt: string; options: { label: string; scores: Record<string, number> }[] }[];
+      outcomes: { id: string; label: string; text: Rich; href?: string }[];
+    }
+  | {
+      /** Estrutura de arquivos do projeto, com o que é novo ou alterado. */
+      type: "fileTree";
+      title?: string;
+      entries: { path: string; note?: Rich; status?: "new" | "edit" }[];
+    }
+  | {
+      /** Sessão de terminal: comando + saída esperada. */
+      type: "terminal";
+      title?: string;
+      steps: { command: string; output?: string; note?: Rich }[];
+    }
+  | {
+      /** Alteração em um arquivo, em formato de diff (linhas com +, - ou espaço). */
+      type: "diff";
+      filename: string;
+      language: CodeLanguage;
+      diff: string;
+      caption?: Rich;
+    }
+  | {
+      /** Diagrama de sequência navegável, passo a passo. */
+      type: "sequence";
+      title?: string;
+      participants: { id: string; label: string; sublabel?: string }[];
+      messages: { from: string; to: string; label: string; detail: Rich; kind?: "request" | "response" | "event" }[];
+      caption?: Rich;
+    };
+
+export interface PlaygroundPreset {
+  label: string;
+  template: string;
+  values: Record<string, string>;
+}
 
 export interface VideoRef {
   title: string;

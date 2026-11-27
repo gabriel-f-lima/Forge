@@ -45,7 +45,7 @@ export const anatomiaDeUmSaas: LibraryDoc = {
   objectives: ["saas", "app", "tool", "business"],
   popularity: 84,
   publishedAt: "2026-11-23",
-  updatedAt: "2026-11-26",
+  updatedAt: "2026-11-27",
   keywords: ["arquitetura", "frontend", "backend", "banco de dados", "deploy", "stack", "camadas", "mvp"],
   learn: [
     "As seis camadas de um produto digital e a responsabilidade de cada uma",
@@ -200,6 +200,24 @@ export const anatomiaDeUmSaas: LibraryDoc = {
           tone: "tip",
           title: "Regra prática",
           text: "Comece integrado e separe uma peça só quando ela virar um problema real e mensurável — não um problema imaginado.",
+        },
+      ],
+    },
+    {
+      id: "custo-da-ia",
+      title: "Quanto custa a camada de IA",
+      phase: "experimentar",
+      kind: "pratica",
+      blocks: [
+        {
+          type: "paragraph",
+          text: "Diferente da hospedagem, o custo da IA cresce com o uso: cada chamada é cobrada pelos tokens de entrada e de saída. Estime antes de definir o preço dos planos — e registre o consumo real por usuário desde o primeiro dia.",
+        },
+        {
+          type: "playground",
+          playground: "ai-cost",
+          title: "Estime o custo mensal da IA no seu produto",
+          intro: "Ajuste o tamanho médio das chamadas e o uso esperado. Compare com quanto cada usuário paga por mês.",
         },
       ],
     },

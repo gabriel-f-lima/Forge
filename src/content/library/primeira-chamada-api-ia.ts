@@ -127,7 +127,7 @@ export const primeiraChamadaApiIa: LibraryDoc = {
   objectives: ["saas", "agent", "automation", "tool"],
   popularity: 96,
   publishedAt: "2026-11-20",
-  updatedAt: "2026-11-26",
+  updatedAt: "2026-11-27",
   keywords: ["api key", "chave", "anthropic", "messages", "curl", "sdk", "tokens", "requisição"],
   hasPlayground: true,
   hasVideo: true,
@@ -211,6 +211,27 @@ export const primeiraChamadaApiIa: LibraryDoc = {
           tone: "info",
           title: "A API não tem memória",
           text: "Cada requisição é independente. Se o seu app parece \"lembrar\" de algo, é porque o seu código reenviou o histórico. Isso explica por que conversas longas ficam mais caras: a entrada cresce a cada turno.",
+        },
+        {
+          type: "quiz",
+          questions: [
+            {
+              prompt: "Seu app de chat parece \"lembrar\" da conversa anterior. Por quê?",
+              options: [
+                { text: "A API guarda o histórico de cada chave", explain: "A Messages API não guarda conversas entre requisições." },
+                { text: "O seu código reenvia as mensagens anteriores a cada chamada", correct: true, explain: "É por isso que conversas longas ficam mais caras: a entrada cresce a cada turno." },
+                { text: "O modelo aprende com cada conversa", explain: "O modelo não é atualizado pelas suas requisições." },
+              ],
+            },
+            {
+              prompt: "A resposta veio cortada no meio e `stop_reason` é `max_tokens`. O que fazer?",
+              options: [
+                { text: "Aumentar `max_tokens`", correct: true, explain: "O teto foi atingido — e lembre que o raciocínio do modelo também consome esse limite." },
+                { text: "Trocar a chave de API", explain: "A chave não tem relação com o tamanho da resposta." },
+                { text: "Adicionar `temperature`", explain: "Além de não resolver, `temperature` não é aceito na versão 2026-10-21 da API." },
+              ],
+            },
+          ],
         },
       ],
     },

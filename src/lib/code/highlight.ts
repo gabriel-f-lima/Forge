@@ -62,6 +62,13 @@ const rules: Record<CodeLanguage, Rule[]> = {
     ["fn", /\b[A-Za-z_][\w]*(?=\s*\()/y],
     ["key", /\b[A-Za-z_][\w]*(?==[^=])/y],
   ],
+  sql: [
+    ["comment", /--[^\n]*/y],
+    ["string", /'(?:[^']|'')*'/y],
+    ["keyword", /\b(?:select|from|where|create|table|policy|on|for|to|using|with|check|alter|enable|row|level|security|insert|update|delete|into|values|references|primary|key|default|not|null|and|or|as|uuid|text|timestamptz|now|returns|function|grant|authenticated|anon|public|all|drop|if|exists|bigint|generated|always|identity|cascade|true|false)\b/iy],
+    ["fn", /\b[a-z_][\w.]*(?=\s*\()/iy],
+    ["number", /\b\d+\b/y],
+  ],
   env: [
     ["comment", /#[^\n]*/y],
     ["key", /^[A-Za-z_][A-Za-z0-9_]*(?==)/my],

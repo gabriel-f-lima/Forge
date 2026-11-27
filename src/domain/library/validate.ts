@@ -1,6 +1,6 @@
-import type { Block, LibraryDoc } from "@/types/library";
+import { PLAYGROUND_IDS, type Block, type LibraryDoc } from "@/types/library";
 
-const PLAYGROUNDS = new Set(["ai-request", "prompt-template", "json-extract"]);
+const PLAYGROUNDS = new Set<string>(PLAYGROUND_IDS);
 
 function walk(blocks: Block[], visit: (b: Block) => void) {
   for (const b of blocks) {
@@ -40,6 +40,19 @@ export function validateLibrary(docs: LibraryDoc[]): string[] {
         if (b.type === "code" && b.annotations) {
           const lines = b.code.split("\n").length;
           for (const a of b.annotations) if (a.lines[1] > lines) errors.push(`${at} anotação "${a.label}" fora do código`);
+        }
+        if (b.type === "quiz") {
+          b.questions.forEach((q, qi) => {
+            if (q.options.filter((o) => o.correct).length !== 1) errors.push(`${at} quiz: pergunta ${qi + 1} precisa de exatamente uma alternativa correta`);
+          });
+        }
+        if (b.type === "decision") {
+          const ids = new Set(b.outcomes.map((o) => o.id));
+          for (const q of b.questions) for (const o of q.options) for (const k of Object.keys(o.scores)) if (!ids.has(k)) errors.push(`${at} decisão "${b.title}": resultado desconhecido ${k}`);
+        }
+        if (b.type === "sequence") {
+          const ids = new Set(b.participants.map((p) => p.id));
+          for (const m of b.messages) if (!ids.has(m.from) || !ids.has(m.to)) errors.push(`${at} sequência: participante desconhecido em "${m.label}"`);
         }
         if (b.type === "interface") {
           const declared = new Set(b.markers.map((m) => m.n));

@@ -47,7 +47,7 @@ export const webhooksExtrairDados: LibraryDoc = {
   objectives: ["automation", "business", "saas"],
   popularity: 81,
   publishedAt: "2026-11-22",
-  updatedAt: "2026-11-24",
+  updatedAt: "2026-11-27",
   keywords: ["n8n", "payload", "evento", "integração", "json path", "expressão", "hmac", "assinatura"],
   hasPlayground: true,
   learn: [
@@ -265,6 +265,12 @@ export const webhooksExtrairDados: LibraryDoc = {
           text: "Sua URL é pública: qualquer pessoa pode enviar um POST para ela. Serviços sérios assinam cada evento com um segredo compartilhado. A verificação mais comum é um HMAC-SHA256 do corpo bruto — mas o nome do cabeçalho e o formato mudam de serviço para serviço, então siga a documentação da origem.",
         },
         { type: "code", language: "javascript", filename: "assinatura.mjs", code: hmac },
+        {
+          type: "playground",
+          playground: "webhook-signature",
+          title: "Veja a verificação acontecer",
+          intro: "Gere uma assinatura e verifique-a como o seu servidor faria. Altere o payload, o segredo ou o horário e observe qual verificação falha. O cálculo é real, no seu navegador.",
+        },
         { type: "heading", text: "Processe cada evento uma vez" },
         {
           type: "paragraph",

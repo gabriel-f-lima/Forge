@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { RichText } from "@/components/content/RichText";
-import type { PlaygroundId, Rich } from "@/types/library";
+import type { PlaygroundId, PlaygroundPreset, Rich } from "@/types/library";
 import { playgroundAnchor } from "./anchor";
 import { Working } from "./ui";
 
@@ -17,13 +17,18 @@ const loading = () => (
   </div>
 );
 
-const registry: Record<PlaygroundId, React.ComponentType> = {
+const registry: Record<PlaygroundId, React.ComponentType<{ preset?: PlaygroundPreset }>> = {
   "ai-request": dynamic(() => import("./AiRequestPlayground"), { ssr: false, loading }),
   "prompt-template": dynamic(() => import("./PromptTemplatePlayground"), { ssr: false, loading }),
   "json-extract": dynamic(() => import("./JsonExtractPlayground"), { ssr: false, loading }),
+  "agent-loop": dynamic(() => import("./AgentLoopPlayground"), { ssr: false, loading }),
+  "rag-chunks": dynamic(() => import("./RagChunksPlayground"), { ssr: false, loading }),
+  "rls-policy": dynamic(() => import("./RlsPolicyPlayground"), { ssr: false, loading }),
+  "ai-cost": dynamic(() => import("./AiCostPlayground"), { ssr: false, loading }),
+  "webhook-signature": dynamic(() => import("./WebhookSignaturePlayground"), { ssr: false, loading }),
 };
 
-export function PlaygroundBlock({ playground, title, intro }: { playground: PlaygroundId; title: string; intro?: Rich }) {
+export function PlaygroundBlock({ playground, title, intro, preset }: { playground: PlaygroundId; title: string; intro?: Rich; preset?: PlaygroundPreset }) {
   const Component = registry[playground];
   return (
     <div id={playgroundAnchor(playground)} className="my-8 scroll-mt-28">
@@ -45,7 +50,7 @@ export function PlaygroundBlock({ playground, title, intro }: { playground: Play
           <RichText text={intro} />
         </p>
       )}
-      <Component />
+      <Component preset={preset} />
     </div>
   );
 }

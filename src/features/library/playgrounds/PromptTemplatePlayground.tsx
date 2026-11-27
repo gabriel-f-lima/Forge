@@ -2,16 +2,21 @@
 
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils/cn";
+import type { PlaygroundPreset } from "@/types/library";
 import { CopyButton } from "../blocks/code";
 import { estimateTokens } from "./lib/ai-request";
 import { extractVariables, renderParts, renderText, templatePresets, undelimited } from "./lib/template";
 import { Field, fieldClass, Panel } from "./ui";
 
 /** Playground: editor de templates com variáveis detectadas e prévia renderizada ao vivo. */
-export default function PromptTemplatePlayground() {
-  const [presetId, setPresetId] = useState<string>(templatePresets[0].id);
-  const [template, setTemplate] = useState<string>(templatePresets[0].template);
-  const [values, setValues] = useState<Record<string, string>>({ ...templatePresets[0].values });
+export default function PromptTemplatePlayground({ preset }: { preset?: PlaygroundPreset }) {
+  const presets = useMemo(
+    () => (preset ? [{ id: "guia", label: preset.label, template: preset.template, values: preset.values }, ...templatePresets] : [...templatePresets]),
+    [preset],
+  );
+  const [presetId, setPresetId] = useState<string>(presets[0].id);
+  const [template, setTemplate] = useState<string>(presets[0].template);
+  const [values, setValues] = useState<Record<string, string>>({ ...presets[0].values });
 
   const variables = useMemo(() => extractVariables(template), [template]);
   const parts = useMemo(() => renderParts(template, values), [template, values]);
@@ -20,7 +25,7 @@ export default function PromptTemplatePlayground() {
   const loose = useMemo(() => undelimited(template), [template]);
 
   const loadPreset = (id: string) => {
-    const p = templatePresets.find((x) => x.id === id);
+    const p = presets.find((x) => x.id === id);
     if (!p) return;
     setPresetId(id);
     setTemplate(p.template);
@@ -32,7 +37,7 @@ export default function PromptTemplatePlayground() {
       <div className="space-y-4 bg-ink-950 p-4 md:p-5">
         <Field label="Começar de um exemplo" htmlFor="tp-preset">
           <select id="tp-preset" value={presetId} onChange={(e) => loadPreset(e.target.value)} className={fieldClass}>
-            {templatePresets.map((p) => (
+            {presets.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
               </option>

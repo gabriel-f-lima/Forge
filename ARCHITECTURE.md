@@ -130,27 +130,50 @@ documentação oficial. Vídeo é opcional (`video`), sempre apresentado como co
 | `callout` | Nota, dica, atenção ou cuidado |
 | `code` | Código com botão de copiar e **anotações** que destacam linhas |
 | `codeTabs` | Mesma tarefa em várias linguagens/sistemas |
+| `diff` | Alteração em um arquivo (linhas `+`/`-`), copiando o resultado final |
+| `fileTree` | Estrutura do projeto, marcando arquivos novos e alterados |
+| `terminal` | Comandos copiáveis com a **saída esperada** de cada um |
 | `config` | Variáveis de ambiente/configuração com descrição e marcação de segredo |
-| `steps` | Passo a passo numerado (aceita blocos dentro de cada passo) |
+| `steps` | Passo a passo numerado; cada passo pode ser **marcado como concluído** (salvo no navegador) |
 | `table` | Tabelas e comparativos, com coluna destacada |
 | `flow` | Diagrama de fluxo interativo: o que acontece e **por quê** em cada etapa |
+| `sequence` | Diagrama de sequência navegável (quem chama quem), lista vertical no celular |
 | `interface` | Representação de uma interface externa com marcadores de "onde clicar" |
+| `quiz` | Verificação de entendimento: cada alternativa explica por que está certa ou errada |
+| `decision` | Assistente de decisão: perguntas que pontuam opções e recomendam um caminho |
 | `image` | Capturas de tela reais (via `next/image`) |
 | `video` | Vídeo complementar ("Resumo visual — 2 min") |
-| `playground` | "Experimente agora" — embute um playground pelo id |
+| `playground` | "Experimente agora" — embute um playground pelo id, com `preset` opcional |
 | `definitions` | Glossário de termos |
+
+A validação do build também confere: quizzes com exatamente uma alternativa correta, decisões
+que só pontuam resultados declarados e sequências que só citam participantes existentes.
 
 ### Playgrounds
 
 | Id | O que faz | Execução |
 | --- | --- | --- |
-| `ai-request` | Monta uma requisição à Messages API, gera curl/Node/Python e mostra a resposta no formato real, incluindo erros 400/401/429 | Simulada no navegador (sem chave, sem custo) |
-| `prompt-template` | Editor de templates com variáveis detectadas, prévia e avisos | Real |
+| `ai-request` | Monta uma requisição à Messages API, gera curl/Node/Python e mostra a resposta no formato real, incluindo erros 400/401/429 | Simulada (sem chave, sem custo) |
+| `agent-loop` | Percorre o ciclo de um agente com ferramentas (`tool_use` → `tool_result` → `end_turn`), inclusive com falha | Roteiro simulado, formatos reais |
+| `prompt-template` | Editor de templates com variáveis detectadas, prévia e avisos; aceita `preset` do guia | Real |
 | `json-extract` | Extrai campos de um payload por caminho e gera a expressão em n8n/JS/Python | Real |
+| `rag-chunks` | Divide um documento em trechos, busca por relevância (BM25) e monta o prompt | Real |
+| `rls-policy` | Simula políticas de RLS do Postgres por usuário: leitura e escrita | Simulação da regra |
+| `webhook-signature` | Gera e verifica assinaturas HMAC-SHA256 no esquema `t=…,v1=…` | Real (Web Crypto) |
+| `ai-cost` | Estima o custo mensal de um recurso com IA por modelo | Real, com preços de referência |
 
 Novo playground: componente em `playgrounds/`, uma linha no registro de `PlaygroundBlock.tsx` e o id
-em `PlaygroundId`. Para executar o `ai-request` de verdade no futuro, crie uma rota de servidor que use
-`integrations/ai` e troque a função `simulate` por uma chamada a ela — a chave nunca vai ao navegador.
+em `PLAYGROUND_IDS` (`types/library.ts`). Para executar o `ai-request` de verdade no futuro, crie uma
+rota de servidor que use `integrations/ai` e troque a função `simulate` por uma chamada a ela — a chave
+nunca vai ao navegador.
+
+### Fontes e verificação
+
+Comandos, formatos de API e nomes de configuração dos guias foram conferidos nas fontes oficiais
+disponíveis no ambiente de desenvolvimento: a referência da API do Claude, a documentação embutida no
+pacote do Next.js 16 e os próprios pacotes oficiais (`stripe`, `@supabase/ssr`, `@supabase/auth-js`,
+`eas-cli`). Interfaces de terceiros aparecem como representações simplificadas, com aviso. Ao atualizar
+um guia, revise contra a documentação oficial linkada em `resources`.
 
 ### Escala
 

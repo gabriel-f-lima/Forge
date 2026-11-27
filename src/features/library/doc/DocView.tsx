@@ -197,7 +197,7 @@ export function DocView({ doc, linked, related }: DocViewProps) {
                 {doc.sections.map((s) => (
                   <section key={s.id} id={s.id} aria-labelledby={`${s.id}-titulo`} className="mt-16 scroll-mt-28 md:mt-20">
                     <SectionHeading id={s.id} index={++n} title={s.title} phase={s.phase} />
-                    <BlockRenderer blocks={s.blocks} />
+                    <BlockRenderer blocks={s.blocks} scope={`${doc.slug}:${s.id}`} />
                   </section>
                 ))}
 
