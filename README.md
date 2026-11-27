@@ -44,14 +44,19 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys). Use só a chave publishable/anon;
    **nunca** a secret/service_role. Na Cloudflare, cadastre as duas como variáveis do Worker.
 2. **Banco** — rode `supabase/migrations/20261127000000_subscriptions.sql` no SQL Editor.
-3. **URLs** — Authentication → URL Configuration: *Site URL* = seu domínio; *Redirect URLs* =
-   `https://SEU-DOMINIO/auth/callback` e `http://localhost:3000/auth/callback`.
+3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
+   (libera qualquer retorno nesse domínio); em *Redirect URLs*, adicione `http://localhost:3000/**`
+   para testar localmente. O `/**` é necessário porque o retorno leva `?next=…` no endereço.
+   Use um único endereço: redirecione `www.forgebuild.com.br` para `forgebuild.com.br` na Cloudflare.
 4. **Código por e-mail** — Authentication → Emails → Templates: nos modelos *Magic Link* e
    *Confirm signup*, troque o link por `{{ .Token }}` (ex.: "Seu código da FORGE: {{ .Token }}").
    Em produção, configure um SMTP próprio (o envio padrão do Supabase é limitado e só serve para testes).
-5. **Google** — no Google Cloud, crie um *OAuth client ID* do tipo Web application com o redirect
-   `https://SEU-PROJETO.supabase.co/auth/v1/callback`; depois ative o provedor Google em
-   Authentication → Sign In / Providers com o Client ID e o Client Secret.
+5. **Google** — no Google Cloud (Google Auth Platform):
+   - *Branding*: domínio da página inicial `https://forgebuild.com.br`; em domínios autorizados,
+     `forgebuild.com.br` e `nqpzgskbriklwvbfvyoi.supabase.co`.
+   - *Clients* → criar cliente do tipo Web application: origem JavaScript `https://forgebuild.com.br`
+     e URI de redirecionamento `https://nqpzgskbriklwvbfvyoi.supabase.co/auth/v1/callback`.
+   - No Supabase, ative o Google em Authentication → Sign In / Providers com o Client ID e o Client Secret.
 6. **Conferir** — mantenha *Confirm email* ligado e o login anônimo desligado.
 
 O desenho de segurança está em [ARCHITECTURE.md](./ARCHITECTURE.md#autenticação).

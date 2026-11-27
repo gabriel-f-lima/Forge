@@ -222,6 +222,7 @@ várias ferramentas para os usuários):
 
 | Camada | Escolha | Situação |
 | --- | --- | --- |
+| Domínio | `forgebuild.com.br` (padrão de `siteConfig.url`; `www` deve redirecionar para o domínio raiz) | Definido |
 | Hospedagem | Cloudflare Workers, via adaptador OpenNext (`@opennextjs/cloudflare`) | A definir — o Next.js 16.4.6 do projeto é compatível com o adaptador (exige 16.4.5+). Configurar com `npx @opennextjs/cloudflare migrate` quando for publicar |
 | Autenticação e banco | Supabase (Auth + Postgres com RLS) | Implementado — falta configurar o projeto (ver README) |
 | Pagamentos | Asaas | A definir — entra quando os planos forem especificados (`src/data/plans.ts`); o webhook grava em `subscriptions` |

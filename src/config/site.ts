@@ -4,7 +4,7 @@ export const siteConfig = {
   description:
     "A FORGE reúne conhecimento, ferramentas, agentes e recursos práticos para transformar ideias em produtos, serviços e projetos reais com inteligência artificial.",
   locale: "pt-BR",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://forgebuild.com.br",
   version: "0.1",
 } as const;
 
