@@ -50,7 +50,13 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    Use um único endereço: redirecione `www.forgebuild.com.br` para `forgebuild.com.br` na Cloudflare.
 4. **Código por e-mail** — Authentication → Emails → Templates: nos modelos *Magic Link* e
    *Confirm signup*, troque o link por `{{ .Token }}` (ex.: "Seu código da FORGE: {{ .Token }}").
-   Em produção, configure um SMTP próprio (o envio padrão do Supabase é limitado e só serve para testes).
+   O envio sai pela **Resend** via SMTP — o Supabase continua gerando e conferindo o código, e o app
+   não guarda nenhuma chave de e-mail:
+   - Na Resend, verifique o domínio (registros DNS na Cloudflare) e crie uma API key com permissão
+     só de envio, restrita a esse domínio.
+   - Em Authentication → Emails → SMTP Settings: host `smtp.resend.com`, porta `465`, usuário
+     `resend`, senha = a API key, remetente `acesso@forgebuild.com.br`, nome `FORGE`.
+   - Ajuste o limite de envios em Authentication → Rate Limits.
 5. **Google** — no Google Cloud (Google Auth Platform):
    - *Branding*: domínio da página inicial `https://forgebuild.com.br`; em domínios autorizados,
      `forgebuild.com.br` e `nqpzgskbriklwvbfvyoi.supabase.co`.
