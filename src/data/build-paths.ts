@@ -11,7 +11,7 @@ export const buildPaths: BuildPathDefinition[] = [
     glyph: "saas",
     headline: "Um software por assinatura, do problema validado ao primeiro usuário.",
     complexity: 4,
-    stack: ["Next.js", "Supabase", "Stripe", "Vercel", "API de LLM"],
+    stack: ["Next.js", "Supabase", "Asaas ou Stripe", "Cloudflare ou Vercel", "API de LLM"],
     steps: [
       { module: "learn", title: "Validar o problema", detail: "Entrevistas, concorrentes e sinais de demanda antes da primeira linha de código." },
       { module: "stack", title: "Definir a arquitetura", detail: "Front-end, banco, autenticação e pagamentos escolhidos para o tamanho do MVP." },
@@ -43,7 +43,7 @@ export const buildPaths: BuildPathDefinition[] = [
     glyph: "site",
     headline: "Um site rápido, claro e pensado para uma ação específica.",
     complexity: 2,
-    stack: ["Next.js ou Astro", "CMS headless", "Vercel", "Analytics"],
+    stack: ["Next.js ou Astro", "CMS headless", "Cloudflare ou Vercel", "Analytics"],
     steps: [
       { module: "learn", title: "Definir objetivo e mensagem", detail: "Para quem é, o que comunica e qual ação o visitante deve tomar." },
       { module: "stack", title: "Escolher a plataforma", detail: "Framework, CMS ou construtor visual: velocidade versus controle." },
@@ -104,7 +104,7 @@ export const buildPaths: BuildPathDefinition[] = [
     glyph: "business",
     headline: "Uma operação digital enxuta, apoiada por automação e IA.",
     complexity: 3,
-    stack: ["Site", "Pagamentos", "CRM", "Automações"],
+    stack: ["Site", "Asaas (Pix, boleto, cartão)", "CRM", "Automações"],
     steps: [
       { module: "learn", title: "Escolher o modelo", detail: "Serviço, produto, assinatura ou marketplace: cada um pede uma construção." },
       { module: "prospect", title: "Validar a demanda", detail: "Conversas, pré-vendas e sinais reais de interesse antes de investir." },

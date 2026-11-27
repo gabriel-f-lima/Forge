@@ -409,6 +409,8 @@ export const assinaturasComStripe: LibraryDoc = {
     "O endpoint de produção tem o seu próprio segredo configurado",
   ],
   next: [
+    { slug: "stripe-ou-asaas", text: "Vende no Brasil? Compare com o Asaas, que tem Pix e boleto no mesmo fluxo." },
+    { slug: "cobrancas-com-asaas", text: "Veja o mesmo fluxo de assinatura implementado com o Asaas." },
     { slug: "deploy-nextjs-vercel", text: "Publique o app e cadastre o webhook com a URL de produção." },
     { slug: "webhooks-extrair-dados", text: "Revise os fundamentos de webhooks e payloads." },
   ],

@@ -172,7 +172,8 @@ nunca vai ao navegador.
 Comandos, formatos de API e nomes de configuração dos guias foram conferidos nas fontes oficiais
 disponíveis no ambiente de desenvolvimento: a referência da API do Claude, a documentação embutida no
 pacote do Next.js 16 e os próprios pacotes oficiais (`stripe`, `@supabase/ssr`, `@supabase/auth-js`,
-`eas-cli`). Interfaces de terceiros aparecem como representações simplificadas, com aviso. Ao atualizar
+`eas-cli`, `@opennextjs/cloudflare`, `wrangler` e o nó oficial do Asaas para n8n, `@asaasbr/n8n-nodes-asaas`,
+publicado pelo próprio Asaas). Interfaces de terceiros aparecem como representações simplificadas, com aviso. Ao atualizar
 um guia, revise contra a documentação oficial linkada em `resources`.
 
 ### Escala
@@ -181,3 +182,17 @@ O catálogo recebe só o índice leve (metadados) e filtra no cliente — confor
 conteúdos. Para milhares, mova `runQuery`/`facetCounts` (funções puras) para um endpoint de busca.
 A fonte do acervo fica isolada em `library.service.ts`: migrar para um CMS ou banco não altera páginas
 nem componentes. `popularity` é um sinal editorial até existir telemetria de uso.
+
+## Infraestrutura da plataforma
+
+Decisões para a própria FORGE (não confundir com os temas dos guias da Biblioteca, que cobrem
+várias ferramentas para os usuários):
+
+| Camada | Escolha | Situação |
+| --- | --- | --- |
+| Hospedagem | Cloudflare Workers, via adaptador OpenNext (`@opennextjs/cloudflare`) | A definir — o Next.js 16.4.6 do projeto é compatível com o adaptador (exige 16.4.5+). Configurar com `npx @opennextjs/cloudflare migrate` quando for publicar |
+| Pagamentos | Asaas | A definir — entra quando os planos forem especificados (`src/data/plans.ts`) |
+
+Pontos de atenção para a hospedagem na Cloudflare: não usar `export const runtime = "edge"`
+(não suportado pelo adaptador), segredos via `wrangler secret put` e variáveis `NEXT_PUBLIC_`
+disponíveis no ambiente de build.

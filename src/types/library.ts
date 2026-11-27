@@ -105,7 +105,7 @@ export type Block =
       playground: PlaygroundId;
       title: string;
       intro?: Rich;
-      /** Ponto de partida específico do guia (hoje usado pelo editor de prompts). */
+      /** Ponto de partida específico do guia (editor de prompts e extrator de JSON). */
       preset?: PlaygroundPreset;
     }
   | { type: "definitions"; items: { term: string; text: Rich }[] }
@@ -151,6 +151,11 @@ export type Block =
       caption?: Rich;
     };
 
+/**
+ * Ponto de partida de um playground definido pelo guia.
+ * prompt-template: `template` = template, `values` = valores das variáveis.
+ * json-extract: `template` = payload de exemplo, `values` = nome do campo → caminho.
+ */
 export interface PlaygroundPreset {
   label: string;
   template: string;

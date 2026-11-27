@@ -30,6 +30,7 @@ export const technologies = {
   sql: { label: "SQL e bancos de dados" },
   "react-native": { label: "React Native" },
   rag: { label: "RAG" },
+  pagamentos: { label: "Pagamentos" },
 } as const satisfies Record<string, { label: string }>;
 
 /** Ferramentas: produtos que o usuário abre e usa. `docs` alimenta o botão "Abrir documentação". */
@@ -41,6 +42,8 @@ export const tools = {
   vercel: { label: "Vercel", docs: "https://vercel.com/docs" },
   supabase: { label: "Supabase", docs: "https://supabase.com/docs" },
   stripe: { label: "Stripe", docs: "https://docs.stripe.com" },
+  asaas: { label: "Asaas", docs: "https://docs.asaas.com" },
+  cloudflare: { label: "Cloudflare", docs: "https://developers.cloudflare.com/workers/" },
   expo: { label: "Expo", docs: "https://docs.expo.dev" },
   github: { label: "GitHub", docs: "https://docs.github.com" },
 } as const satisfies Record<string, { label: string; docs?: string }>;

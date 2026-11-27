@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { samplePayload } from "@/content/samples";
 import { tokenizeLines } from "@/lib/code/highlight";
 import { cn } from "@/lib/utils/cn";
+import type { PlaygroundPreset } from "@/types/library";
 import { CodeSurface, CopyButton } from "../blocks/code";
 import { describeJsonError, resolvePath, toJsAccess, toN8nExpression, toPythonAccess, type Resolution } from "./lib/json-path";
 import { fieldClass, Panel, Segmented } from "./ui";
@@ -29,10 +30,13 @@ function explain(r: Resolution): string {
 }
 
 /** Playground: extrai campos de um payload JSON por caminho — execução real, no navegador. */
-export default function JsonExtractPlayground() {
-  const [source, setSource] = useState(samplePayload);
-  const [maps, setMaps] = useState<Mapping[]>(initial);
-  const [nextId, setNextId] = useState(5);
+export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundPreset }) {
+  // Com preset: `template` é o payload de exemplo e `values` mapeia nome do campo → caminho.
+  const startSource = preset?.template ?? samplePayload;
+  const startMaps = preset ? Object.entries(preset.values).map(([name, path], i) => ({ id: i + 1, name, path })) : initial;
+  const [source, setSource] = useState(startSource);
+  const [maps, setMaps] = useState<Mapping[]>(startMaps);
+  const [nextId, setNextId] = useState(startMaps.length + 1);
   const [syntax, setSyntax] = useState<"n8n" | "js" | "python">("n8n");
 
   const parsed = useMemo(() => {
@@ -56,7 +60,7 @@ export default function JsonExtractPlayground() {
       <Panel
         title="Payload recebido"
         aside={
-          <button type="button" onClick={() => setSource(samplePayload)} className="label-sys text-[0.5625rem] text-ink-500 hover:text-ink-50">
+          <button type="button" onClick={() => setSource(startSource)} className="label-sys text-[0.5625rem] text-ink-500 hover:text-ink-50">
             Restaurar exemplo
           </button>
         }

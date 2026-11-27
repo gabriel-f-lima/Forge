@@ -300,6 +300,7 @@ export const deployNextjsVercel: LibraryDoc = {
     "O domínio próprio está válido e com HTTPS",
   ],
   next: [
+    { slug: "deploy-nextjs-cloudflare", text: "Prefere a Cloudflare? Veja como publicar o mesmo app nos Workers." },
     { slug: "login-com-supabase", text: "Adicione autenticação ao app publicado." },
     { slug: "assinaturas-com-stripe", text: "Cobre assinaturas — e configure o webhook com a URL de produção." },
   ],
