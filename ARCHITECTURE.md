@@ -16,8 +16,9 @@ src/
 │   └── ui/                 Button, Tag, SectionLabel, StatusDot, Logo, Reveal
 ├── features/               UI específica de cada área (home, explore, plans, platform, system)
 ├── config/                 site, registro de áreas, navegação, metadados
+├── content/                Acervo da Biblioteca (documentos tipados) + taxonomia
 ├── data/                   Conteúdo editorial (módulos, caminhos, pipeline, projetos, planos)
-├── domain/                 Lógica de negócio pura (sem React): caminhos, acesso, planos, áreas
+├── domain/                 Lógica de negócio pura (sem React): caminhos, acesso, planos, áreas, busca da Biblioteca
 ├── services/               Acesso a dados — hoje lê `data/`, amanhã uma API/CMS
 ├── auth/                   Contrato de autenticação + provedor visitante + regra de acesso
 ├── integrations/           Analytics (`track`) e contrato de provedores de IA
@@ -77,3 +78,83 @@ Não é o desktop encolhido:
 - Pipeline: lista lateral de etapas no desktop, stepper horizontal no mobile.
 - Ecossistema: hover no desktop, acordeão por toque no mobile.
 - Plataforma: sidebar no desktop, tab bar inferior + folha "Mais" no mobile.
+
+## Biblioteca
+
+Documentação prática, não um curso em vídeo. Filosofia: **Ler → Entender → Experimentar → Aplicar**.
+
+```
+src/content/
+├── taxonomy.ts              Vocabulário controlado: categorias, tecnologias, ferramentas,
+│                            objetivos, níveis, formatos, faixas de tempo, fases
+├── samples.ts               Amostras compartilhadas entre conteúdos e playgrounds
+└── library/
+    ├── index.ts             Lista do acervo (uma linha por documento)
+    ├── <slug>.ts            Um documento por arquivo
+    └── em-producao.ts       Conteúdos catalogados, ainda sem corpo
+src/types/library.ts         Esquema: LibraryDoc, DocSection, Block (união tipada)
+src/domain/library/
+├── query.ts                 Busca, filtros por faceta, contagens, ordenação, URL ↔ consulta
+└── validate.ts              Validação do acervo (roda no build)
+src/services/library.service.ts   Índice leve, documento, relacionados, estatísticas
+src/features/library/
+├── catalog/                 Catálogo com busca, facetas, favoritos e estado na URL
+├── doc/                     Página do documento, sumário com progresso, checklist
+├── blocks/                  Um componente por tipo de bloco + BlockRenderer
+├── playgrounds/             Playgrounds carregados sob demanda + lógica pura em lib/
+└── state/local-store.ts     Favoritos e checklists (por visitante, no navegador)
+```
+
+**Rotas:** `/biblioteca` (catálogo), `/biblioteca/[slug]` (gerado estaticamente para cada documento),
+`/guias` (o mesmo catálogo com o formato "guia" fixo).
+
+### Escrevendo um conteúdo
+
+1. Crie `src/content/library/<slug>.ts` exportando um `LibraryDoc` (use um dos existentes como modelo).
+2. Adicione-o a `src/content/library/index.ts`.
+3. `npm run build` — a validação aponta slugs duplicados, links para documentos inexistentes,
+   anotações fora do código, marcadores sem legenda e documentos publicados sem checklist.
+
+Nada mais muda: catálogo, filtros, contagens, sumário, metadados de SEO e páginas estáticas se ajustam.
+
+Estrutura de um documento: metadados (nível, tempo, complexidade, categoria, tecnologias, ferramentas,
+objetivos, popularidade) → "o que você vai aprender", pré-requisitos, ferramentas → seções (cada uma
+com uma fase) → erros comuns com solução → boas práticas → checklist final → próximos passos →
+documentação oficial. Vídeo é opcional (`video`), sempre apresentado como complemento.
+
+### Blocos disponíveis
+
+| Tipo | Uso |
+| --- | --- |
+| `paragraph`, `heading`, `list` | Texto. Aceita `**negrito**`, `` `código` `` e `[link](url)` |
+| `callout` | Nota, dica, atenção ou cuidado |
+| `code` | Código com botão de copiar e **anotações** que destacam linhas |
+| `codeTabs` | Mesma tarefa em várias linguagens/sistemas |
+| `config` | Variáveis de ambiente/configuração com descrição e marcação de segredo |
+| `steps` | Passo a passo numerado (aceita blocos dentro de cada passo) |
+| `table` | Tabelas e comparativos, com coluna destacada |
+| `flow` | Diagrama de fluxo interativo: o que acontece e **por quê** em cada etapa |
+| `interface` | Representação de uma interface externa com marcadores de "onde clicar" |
+| `image` | Capturas de tela reais (via `next/image`) |
+| `video` | Vídeo complementar ("Resumo visual — 2 min") |
+| `playground` | "Experimente agora" — embute um playground pelo id |
+| `definitions` | Glossário de termos |
+
+### Playgrounds
+
+| Id | O que faz | Execução |
+| --- | --- | --- |
+| `ai-request` | Monta uma requisição à Messages API, gera curl/Node/Python e mostra a resposta no formato real, incluindo erros 400/401/429 | Simulada no navegador (sem chave, sem custo) |
+| `prompt-template` | Editor de templates com variáveis detectadas, prévia e avisos | Real |
+| `json-extract` | Extrai campos de um payload por caminho e gera a expressão em n8n/JS/Python | Real |
+
+Novo playground: componente em `playgrounds/`, uma linha no registro de `PlaygroundBlock.tsx` e o id
+em `PlaygroundId`. Para executar o `ai-request` de verdade no futuro, crie uma rota de servidor que use
+`integrations/ai` e troque a função `simulate` por uma chamada a ela — a chave nunca vai ao navegador.
+
+### Escala
+
+O catálogo recebe só o índice leve (metadados) e filtra no cliente — confortável para centenas de
+conteúdos. Para milhares, mova `runQuery`/`facetCounts` (funções puras) para um endpoint de busca.
+A fonte do acervo fica isolada em `library.service.ts`: migrar para um CMS ou banco não altera páginas
+nem componentes. `popularity` é um sinal editorial até existir telemetria de uso.

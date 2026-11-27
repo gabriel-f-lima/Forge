@@ -26,7 +26,10 @@ animação — o motor de quadrados é próprio.
 | `/` | Home completa: hero com inicialização, seletor "O que você quer construir?", pipeline guiado por scroll, ecossistema, projetos reais e CTA final |
 | `/explorar` | Diretório de todas as áreas, filtrável por módulo |
 | `/planos` | Estrutura preliminar de planos com matriz de acesso (preços em `null` → "Em breve") |
-| `/guias`, `/ferramentas`, `/laboratorios`, `/stack-builder`, `/prospeccao`, `/agente`, `/projetos`, `/biblioteca` | Shell da plataforma + tela da área (status, acesso, o que está planejado) |
+| `/biblioteca` | Biblioteca: catálogo com busca, filtros facetados, ordenação e favoritos |
+| `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
+| `/guias` | O catálogo da Biblioteca filtrado por guias |
+| `/ferramentas`, `/laboratorios`, `/stack-builder`, `/prospeccao`, `/agente`, `/projetos` | Shell da plataforma + tela da área (status, acesso, o que está planejado) |
 | `/painel` | Perfil/dashboard: estado vazio + atalhos |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
 

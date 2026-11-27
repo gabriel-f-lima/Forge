@@ -480,3 +480,21 @@
     animation-delay: 0s !important;
   }
 }
+
+/* Pacote de dados percorrendo os conectores dos diagramas */
+@keyframes flow-x {
+  from {
+    transform: translate(-3px, -1px);
+  }
+  to {
+    transform: translate(20px, -1px);
+  }
+}
+@keyframes flow-y {
+  from {
+    transform: translate(-1px, -3px);
+  }
+  to {
+    transform: translate(-1px, 20px);
+  }
+}

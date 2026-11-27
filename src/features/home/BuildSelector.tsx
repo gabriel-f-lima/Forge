@@ -202,13 +202,22 @@ export function BuildSelector({ paths }: { paths: ComposedBuildPath[] }) {
                     <p className="label-sys mb-3 text-[0.625rem] text-ink-500">Complexidade</p>
                     <MatrixMeter total={5} value={path.complexity} label={`Complexidade ${path.complexity} de 5`} />
                   </div>
-                  <Link
-                    href={getArea("stack-builder").href}
-                    className="group label-sys flex items-center gap-2 text-[0.625rem] text-ink-200 transition-colors hover:text-signal"
-                  >
-                    Abrir no Stack Builder
-                    <PixelArrow className="size-2.5 transition-transform group-hover:translate-x-1" />
-                  </Link>
+                  <div className="flex flex-col items-end gap-2.5">
+                    <Link
+                      href={path.id === "other" ? getArea("biblioteca").href : `${getArea("biblioteca").href}?objetivo=${path.id}`}
+                      className="group label-sys flex items-center gap-2 text-[0.625rem] text-ink-200 transition-colors hover:text-signal"
+                    >
+                      Guias para este caminho
+                      <PixelArrow className="size-2.5 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                    <Link
+                      href={getArea("stack-builder").href}
+                      className="group label-sys flex items-center gap-2 text-[0.625rem] text-ink-200 transition-colors hover:text-signal"
+                    >
+                      Abrir no Stack Builder
+                      <PixelArrow className="size-2.5 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
