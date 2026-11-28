@@ -1,0 +1,65 @@
+"use client";
+
+import { useActionState } from "react";
+import { deleteAccount } from "@/auth/actions";
+
+const field =
+  "h-11 w-full border border-ink-600 bg-void px-4 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-danger";
+const danger =
+  "inline-flex h-11 items-center justify-center border border-danger/60 px-5 text-sm text-danger transition-colors hover:bg-danger/10 disabled:opacity-50";
+
+/** Exclusão definitiva da conta, confirmada por código enviado ao e-mail. */
+export function DeleteAccount({ email }: { email: string }) {
+  const [state, action, pending] = useActionState(deleteAccount, {});
+
+  return (
+    <form action={action} className="grid gap-3">
+      {state.sent ? (
+        <>
+          <p className="text-sm leading-relaxed text-ink-300">
+            Enviamos um código para <strong className="font-medium text-ink-50">{email}</strong>. A exclusão é definitiva: seus
+            dados e seu acesso serão apagados.
+          </p>
+          <label htmlFor="codigo-exclusao" className="label-sys mt-2 text-[0.625rem] text-ink-400">
+            Código
+          </label>
+          <input
+            id="codigo-exclusao"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9 ]*"
+            maxLength={12}
+            required
+            autoFocus
+            className={`${field} font-mono tracking-[0.3em]`}
+          />
+          <label htmlFor="confirmacao" className="label-sys mt-2 text-[0.625rem] text-ink-400">
+            Digite EXCLUIR para confirmar
+          </label>
+          <input id="confirmacao" name="confirmation" required autoComplete="off" className={field} />
+          <div className="mt-1 flex flex-wrap items-center gap-4">
+            <button type="submit" name="intent" value="confirm" disabled={pending} className={danger}>
+              {pending ? "Excluindo…" : "Excluir minha conta"}
+            </button>
+            <button type="submit" name="intent" value="send" formNoValidate disabled={pending} className="text-[0.8125rem] text-ink-300 hover:text-ink-50">
+              Reenviar código
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-sm leading-relaxed text-ink-400">
+            Apaga sua conta e todos os seus dados de forma definitiva. Para confirmar, enviaremos um código ao seu e-mail.
+          </p>
+          <button type="submit" name="intent" value="send" disabled={pending} className={`${danger} justify-self-start`}>
+            {pending ? "Enviando…" : "Excluir conta"}
+          </button>
+        </>
+      )}
+      <p role="alert" className="min-h-5 text-[0.8125rem] text-danger">
+        {state.error}
+      </p>
+    </form>
+  );
+}

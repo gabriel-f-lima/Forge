@@ -61,6 +61,7 @@ servidor; o navegador não recebe chave nem cliente do Supabase.
 | Renovação | `proxy.ts` | Renova o token e regrava o cookie (Server Components não gravam cookies) |
 | Acesso | `checkAreaAccess` + `AreaScreen` | Visitante vai para o login; plano insuficiente não recebe o conteúdo da área |
 | Conta | `app/(platform)/conta` | Dados da sessão e "Sair" (Server Action) |
+| Exclusão | `auth/actions.ts` (`deleteAccount`) + função `delete_own_account` | Código no e-mail + "EXCLUIR"; o banco exige código conferido há até 10 min e recusa se houver assinatura ativa |
 
 **Decisões de segurança**
 

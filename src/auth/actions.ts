@@ -47,6 +47,49 @@ export async function emailSignIn(_: EmailSignInState, form: FormData): Promise<
   redirect(safeNext(form.get("next")));
 }
 
+export interface DeleteAccountState {
+  sent?: boolean;
+  error?: string;
+}
+
+/**
+ * Exclusão da conta em duas etapas: envia um código ao e-mail da sessão
+ * ("send") e, com o código e a palavra EXCLUIR, apaga a conta ("confirm").
+ * O banco recusa se o código não tiver sido conferido há pouco.
+ */
+export async function deleteAccount(_: DeleteAccountState, form: FormData): Promise<DeleteAccountState> {
+  const supabase = await createClient();
+  const { data } = (await supabase?.auth.getClaims()) ?? {};
+  const email = typeof data?.claims.email === "string" ? data.claims.email : null;
+  if (!supabase || !email) redirect("/entrar?next=/conta");
+
+  if (form.get("intent") !== "confirm") {
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    if (error) return { error: error.status === 429 ? TOO_MANY : "Não foi possível enviar o código. Tente novamente." };
+    return { sent: true };
+  }
+
+  if (form.get("confirmation") !== "EXCLUIR") return { sent: true, error: "Digite EXCLUIR para confirmar." };
+  const token = String(form.get("code") ?? "").replace(/\s/g, "");
+  if (!CODE.test(token)) return { sent: true, error: "Digite apenas os números do código." };
+
+  const verified = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  if (verified.error) return { sent: true, error: verified.error.status === 429 ? TOO_MANY : "Código inválido ou expirado." };
+
+  const { error } = await supabase.rpc("delete_own_account");
+  if (error) {
+    return {
+      sent: true,
+      error: error.message.includes("active_subscription")
+        ? "Cancele sua assinatura antes de excluir a conta."
+        : "Não foi possível excluir a conta. Tente novamente.",
+    };
+  }
+
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/");
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase?.auth.signOut();

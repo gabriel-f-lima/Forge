@@ -9,6 +9,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { routes } from "@/config/site";
 import { plans } from "@/data/plans";
 import { accessLabels } from "@/domain/access";
+import { DeleteAccount } from "@/features/auth/DeleteAccount";
 
 export const metadata: Metadata = {
   title: "Sua conta",
@@ -53,6 +54,13 @@ export default async function AccountPage() {
             </Button>
           </form>
         </div>
+
+        <section aria-labelledby="excluir" className="mt-16 border-t border-ink-700 pt-8">
+          <h2 id="excluir" className="label-sys mb-4 text-danger">
+            Zona de perigo
+          </h2>
+          <DeleteAccount email={session.user.email} />
+        </section>
       </div>
     </div>
   );
