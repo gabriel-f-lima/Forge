@@ -14,7 +14,7 @@ export const legal: {
 } = {
   company: "Núcleo",
   document: null,
-  address: null,
+  address: "Piracicaba, SP",
   dpo: null,
   contactEmail: "contato@forgebuild.com.br",
   privacyEmail: "privacidade@forgebuild.com.br",

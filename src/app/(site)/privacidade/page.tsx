@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <p>
         A FORGE (forgebuild.com.br) é operada por <strong>{legal.company}</strong>
         {legal.document && `, inscrita no CNPJ sob o nº ${legal.document}`}
-        {legal.address && `, com endereço em ${legal.address}`}. Para os fins da Lei Geral de Proteção de Dados (Lei nº 13.709/2018, &ldquo;LGPD&rdquo;),
+        {legal.address && `, com sede em ${legal.address}`}. Para os fins da Lei Geral de Proteção de Dados (Lei nº 13.709/2018, &ldquo;LGPD&rdquo;),
         somos a controladora dos dados pessoais tratados na plataforma.
       </p>
       <p>
