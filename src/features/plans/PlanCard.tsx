@@ -1,14 +1,14 @@
 import { Corners } from "@/components/matrix/Corners";
-import { MatrixField } from "@/components/matrix/MatrixField";
 import { Button } from "@/components/ui/Button";
 import { routes } from "@/config/site";
 import { formatPlanPrice } from "@/domain/plans";
 import { cn } from "@/lib/utils/cn";
+import { ForgePlanField } from "./ForgePlanField";
 import type { PlanDefinition } from "@/types/forge";
 
 /**
- * Cartão de plano. O plano em destaque ganha a malha viva ao fundo, borda e
- * brilho de sinal, selo cheio e o botão principal.
+ * Cartão de plano. O plano em destaque ganha uma faixa de blocos sempre
+ * animada, borda e brilho de sinal, selo cheio e o botão principal.
  */
 export function PlanCard({ plan }: { plan: PlanDefinition }) {
   const top = !!plan.highlight;
@@ -23,17 +23,18 @@ export function PlanCard({ plan }: { plan: PlanDefinition }) {
           : "border-ink-700",
       )}
     >
-      {top && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-72 opacity-70 [mask-image:linear-gradient(to_bottom,black,transparent)]">
-          <MatrixField preset="field" />
-        </div>
-      )}
       <Corners size={top ? 8 : 6} active={top} />
 
       <div className={cn("relative flex items-center justify-between border-b px-5 py-3", top ? "border-signal/30" : "border-ink-700")}>
         <span className="label-sys text-[0.625rem] text-ink-400">{top ? "Plano completo" : "Plano essencial"}</span>
         {top && <span className="label-sys bg-signal px-2.5 py-1 text-[0.625rem] font-semibold text-void">O mais completo</span>}
       </div>
+
+      {top && (
+        <div aria-hidden="true" className="relative h-48 border-b border-signal/30 bg-void md:h-56">
+          <ForgePlanField />
+        </div>
+      )}
 
       <div className={cn("relative flex flex-1 flex-col p-5", top ? "md:p-9" : "md:p-7")}>
         <h2 id={`plan-${plan.id}`} className={cn("font-display-wide leading-none", top ? "text-[3.25rem] text-signal md:text-[4rem]" : "text-[2.5rem] text-ink-50")}>
