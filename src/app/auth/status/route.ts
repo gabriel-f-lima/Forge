@@ -2,24 +2,41 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 /**
  * TEMPORÁRIO — diagnóstico do login: diz se as variáveis do Supabase chegam
- * ao Worker. Mostra só nomes e presença, nunca valores. Remover depois.
+ * ao Worker e se ele consegue falar com o Supabase. Mostra só nomes,
+ * tamanhos e presença de caracteres invisíveis, nunca valores. Remover depois.
  */
-export function GET() {
+const inspect = (value: string | undefined) => ({
+  presente: Boolean(value),
+  tamanho: value?.length ?? 0,
+  temEspacoOuQuebra: value ? /[\s\u0000-\u001f\u007f﻿]/.test(value) : false,
+});
+
+export async function GET() {
   let bindings: string[] = [];
   try {
     bindings = Object.keys(getCloudflareContext().env as Record<string, unknown>);
   } catch {
     bindings = ["(fora da Cloudflare)"];
   }
-  const names = (keys: string[]) => keys.filter((k) => /supa/i.test(k)).map((k) => JSON.stringify(k));
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+
+  let teste: Record<string, unknown> = { executado: false };
+  if (url && key) {
+    try {
+      const res = await fetch(new URL("/auth/v1/settings", url.trim()), { headers: { apikey: key } });
+      teste = { executado: true, status: res.status };
+    } catch (e) {
+      teste = { executado: true, erro: e instanceof Error ? `${e.name}: ${e.message}` : String(e) };
+    }
+  }
+
   return Response.json(
     {
-      processEnv: {
-        SUPABASE_URL: Boolean(process.env.SUPABASE_URL),
-        SUPABASE_PUBLISHABLE_KEY: Boolean(process.env.SUPABASE_PUBLISHABLE_KEY),
-      },
-      nomesNoProcessEnv: names(Object.keys(process.env)),
-      nomesNosBindings: names(bindings),
+      SUPABASE_URL: { ...inspect(url), comecaComHttps: url?.startsWith("https://") ?? false },
+      SUPABASE_PUBLISHABLE_KEY: { ...inspect(key), comecaComSbPublishable: key?.startsWith("sb_publishable_") ?? false },
+      nomesNosBindings: bindings.filter((k) => /supa/i.test(k)).map((k) => JSON.stringify(k)),
+      chamadaAoSupabase: teste,
     },
     { headers: { "cache-control": "no-store" } },
   );

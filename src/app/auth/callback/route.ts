@@ -19,7 +19,9 @@ export async function GET(request: NextRequest) {
       const destination = await destinationAfterSignIn(supabase, safeNext(searchParams.get("next")));
       return NextResponse.redirect(new URL(destination, origin));
     }
-    failure = error.code ?? "troca_falhou";
+    // sem código do Supabase: usa o tipo do erro (ex.: AuthRetryableFetchError → auth_retryable_fetch_error)
+    failure = error.code ?? error.name.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
+    console.error("[auth] troca do código falhou:", error.name, error.status, error.message);
   }
 
   console.error("[auth] login com Google falhou:", failure, searchParams.get("error_description") ?? "");
