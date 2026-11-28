@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "forge",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // páginas estáticas e arquivos do build servidos direto pela Cloudflare
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // o deploy cria os registros DNS dos dois endereços; o proxy redireciona www → raiz
+  "routes": [
+    { "pattern": "forgebuild.com.br", "custom_domain": true },
+    { "pattern": "www.forgebuild.com.br", "custom_domain": true }
+  ],
+  // sem endereço extra *.workers.dev: o site só responde no domínio próprio
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+  // SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY: cadastre como secrets no painel
+  // (Settings → Variables and Secrets) ou com `npx wrangler secret put`.
+}

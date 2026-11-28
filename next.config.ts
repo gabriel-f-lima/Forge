@@ -35,6 +35,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // sem otimizador de imagens (dispensa o binding pago de Images na Cloudflare)
+  images: { unoptimized: true },
   // as Server Actions só recebem e-mail e código
   experimental: { serverActions: { bodySizeLimit: "16kb" } },
   async headers() {

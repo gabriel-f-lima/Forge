@@ -70,6 +70,23 @@ protegidas levam ao login, que avisa que ainda está indisponível.
 
 O desenho de segurança está em [ARCHITECTURE.md](./ARCHITECTURE.md#autenticação).
 
+## Publicação (Cloudflare Workers)
+
+O projeto já está configurado (`wrangler.jsonc`, `open-next.config.ts`). Pelo painel, sem terminal:
+
+1. **Workers & Pages → Create → Import a repository**, conecte o GitHub e escolha este repositório.
+2. Nome do projeto: `forge` (igual ao `name` do `wrangler.jsonc`).
+   - Build command: `npx opennextjs-cloudflare build`
+   - Deploy command: `npx opennextjs-cloudflare deploy`
+3. Depois do primeiro deploy, em **Settings → Variables and Secrets**, adicione como **Secret**
+   `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`.
+4. O deploy liga `forgebuild.com.br` e `www.forgebuild.com.br` ao Worker; o `www` redireciona
+   para o domínio raiz. Não há endereço `*.workers.dev`.
+
+Pelo terminal: `npx wrangler login`, `npx wrangler secret put SUPABASE_URL`,
+`npx wrangler secret put SUPABASE_PUBLISHABLE_KEY` e `npm run deploy`. `npm run preview` roda o
+Worker localmente.
+
 ## Identidade visual
 
 - **Cores** em `src/app/globals.css` (`@theme`). O verde de destaque é `--color-signal: #2dff85` — troque pelo hex exato
