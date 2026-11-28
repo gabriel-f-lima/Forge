@@ -14,7 +14,9 @@
   // sem endereço extra *.workers.dev: o site só responde no domínio próprio
   "workers_dev": false,
   "preview_urls": false,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // não apaga as variáveis cadastradas no painel a cada deploy
+  "keep_vars": true
   // SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY: cadastre como secrets no painel
   // (Settings → Variables and Secrets) ou com `npx wrangler secret put`.
 }
