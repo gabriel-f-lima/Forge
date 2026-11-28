@@ -26,6 +26,8 @@ export default async function SignInPage({ searchParams }: Props) {
       : params.erro === "indisponivel"
         ? "O login ainda não está disponível. Tente novamente mais tarde."
         : null;
+  // código técnico já filtrado no retorno do Google (só [a-z_])
+  const reason = typeof params.motivo === "string" && /^[a-z_]{1,40}$/.test(params.motivo) ? params.motivo : null;
   const notice =
     params.aviso === "exclusao"
       ? "Sua conta foi desativada e será excluída em 15 dias. Para cancelar a exclusão, basta entrar novamente."
@@ -50,6 +52,7 @@ export default async function SignInPage({ searchParams }: Props) {
         {error && (
           <p role="alert" className="mt-6 border border-danger/40 bg-danger/5 px-4 py-3 text-[0.8125rem] text-danger">
             {error}
+            {reason && <span className="mt-1 block font-mono text-[0.6875rem] text-danger/80">Código: {reason}</span>}
           </p>
         )}
 
