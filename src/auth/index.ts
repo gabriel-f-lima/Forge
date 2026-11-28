@@ -12,8 +12,9 @@ const text = (value: unknown) => (typeof value === "string" && value.trim() ? va
 /**
  * Sessão da requisição atual, validada no servidor: `getClaims()` verifica a
  * assinatura do token (nunca confie em `getSession()` no servidor).
- * O plano vem da tabela `subscriptions`, que o usuário só pode ler.
+ * Plano, exclusão pendente e admin vêm de `account_context()` (uma consulta).
  * Conta com exclusão agendada fica desativada: tratada como sem sessão.
+ * Admin tem acesso total, acima de qualquer plano.
  */
 export const getSession = cache(async (): Promise<Session | null> => {
   const supabase = await createClient();
@@ -23,19 +24,18 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const claims = data?.claims;
   if (!claims || claims.is_anonymous) return null;
 
-  const [{ data: subscription }, { data: deletion }] = await Promise.all([
-    supabase.from("subscriptions").select("plan").eq("user_id", claims.sub).eq("status", "active").maybeSingle(),
-    supabase.from("account_deletions").select("user_id").eq("user_id", claims.sub).maybeSingle(),
-  ]);
-  if (deletion) return null;
-  const plan = plans.find((p) => p.id === subscription?.plan);
+  const { data: context } = await supabase.rpc("account_context");
+  if (context?.deletion_pending === true) return null;
+  const isAdmin = context?.is_admin === true;
+  const plan = plans.find((p) => p.id === context?.plan);
 
   const email = text(claims.email) ?? "";
   const meta = claims.user_metadata ?? {};
   return {
     user: { id: claims.sub, email, name: text(meta.full_name) ?? text(meta.name) ?? email.split("@")[0] },
     plan: plan?.id ?? null,
-    access: plan?.access ?? "member",
+    access: isAdmin ? "pro" : (plan?.access ?? "member"),
+    isAdmin,
   };
 });
 

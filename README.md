@@ -33,6 +33,7 @@ animação — o motor de quadrados é próprio.
 | `/painel` | Perfil/dashboard: estado vazio + atalhos. Exige login |
 | `/entrar` | Login sem senha: Google ou código por e-mail |
 | `/termos`, `/privacidade`, `/compras` | Termos de uso, política de privacidade (LGPD) e termos de compra e reembolso. Dados do responsável em `src/config/legal.ts` |
+| `/admin` | Panorama para administradores: usuários, cadastros por dia, formas de entrada, assinaturas, exclusões pendentes, últimos cadastros e conteúdo. Para quem não é admin, responde 404 |
 | `/conta` | Nome, e-mail, plano, "Sair" e exclusão da conta (código no e-mail; desativada por 15 dias, cancelada se a pessoa entrar de novo) |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
 
@@ -45,7 +46,9 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys). Use só a chave publishable/anon;
    **nunca** a secret/service_role. Na Cloudflare, cadastre as duas como variáveis do Worker.
 2. **Banco** — rode no SQL Editor, nesta ordem, os arquivos de `supabase/migrations/`:
-   `20261127000000_subscriptions.sql` e `20261128000000_account_deletion.sql`. O segundo usa o
+   `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
+   `20261128010000_admin.sql`. Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
    (libera qualquer retorno nesse domínio); em *Redirect URLs*, adicione `http://localhost:3000/**`

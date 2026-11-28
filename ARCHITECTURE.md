@@ -62,6 +62,7 @@ servidor; o navegador não recebe chave nem cliente do Supabase.
 | Acesso | `checkAreaAccess` + `AreaScreen` | Visitante vai para o login; plano insuficiente não recebe o conteúdo da área |
 | Conta | `app/(platform)/conta` | Dados da sessão e "Sair" (Server Action) |
 | Exclusão | `auth/actions.ts` (`deleteAccount`) + `request_account_deletion` | Código no e-mail + "EXCLUIR" agenda a exclusão para 15 dias e encerra todas as sessões; o banco exige código conferido há até 10 min e recusa se houver assinatura ativa |
+| Admin | tabela `admins` + `account_context()` + `admin_overview()` | Admin definido no banco por id (sem e-mail no código); acesso total às áreas; `/admin` responde 404 para os demais e a função recusa quem não é admin |
 | Carência | `account_deletions` + `getSession` + `auth/reactivate.ts` | Conta pendente é tratada como deslogada; qualquer login chama `cancel_account_deletion`; um job diário do pg_cron apaga as vencidas |
 
 **Decisões de segurança**

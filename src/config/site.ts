@@ -14,6 +14,7 @@ export const routes = {
   start: "/painel",
   signIn: "/entrar",
   account: "/conta",
+  admin: "/admin",
   explore: "/explorar",
   plans: "/planos",
   system: "/sistema",

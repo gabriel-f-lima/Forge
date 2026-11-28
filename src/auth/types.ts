@@ -10,4 +10,6 @@ export interface Session {
   user: ForgeUser;
   plan: PlanDefinition["id"] | null;
   access: AccessLevel;
+  /** Administrador: acesso total e painel em /admin. */
+  isAdmin: boolean;
 }

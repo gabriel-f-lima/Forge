@@ -28,7 +28,7 @@ export default async function AccountPage({ searchParams }: Props) {
     ["Nome", session.user.name],
     ["E-mail", session.user.email],
     ["Plano", plan?.name ?? "Sem assinatura"],
-    ["Acesso", accessLabels[session.access]],
+    ["Acesso", session.isAdmin ? "Administrador · acesso total" : accessLabels[session.access]],
   ];
 
   return (
@@ -54,6 +54,11 @@ export default async function AccountPage({ searchParams }: Props) {
         </dl>
 
         <div className="mt-8 flex flex-wrap items-center gap-4">
+          {session.isAdmin && (
+            <Button href={routes.admin} arrow>
+              Painel administrativo
+            </Button>
+          )}
           <Button href={routes.plans} variant="secondary">
             Ver planos
           </Button>

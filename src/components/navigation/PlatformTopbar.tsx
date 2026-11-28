@@ -30,7 +30,7 @@ export function PlatformTopbar() {
               <span aria-hidden="true">/</span>
             </>
           )}
-          <span className="truncate text-ink-50">{area?.title ?? (pathname === routes.account ? "Conta" : "Plataforma")}</span>
+          <span className="truncate text-ink-50">{area?.title ?? (pathname === routes.account ? "Conta" : pathname === routes.admin ? "Administração" : "Plataforma")}</span>
         </nav>
       </div>
       <div className="flex shrink-0 items-center gap-4">
