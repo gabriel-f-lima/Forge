@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Corners } from "@/components/matrix/Corners";
+import { LinkPending } from "./LinkPending";
 import { cn } from "@/lib/utils/cn";
 import { PixelArrow } from "./PixelArrow";
 
@@ -70,6 +71,7 @@ export function Button(props: ButtonAsLink | ButtonAsButton) {
         <Inner variant={variant} arrow={arrow}>
           {children}
         </Inner>
+        <LinkPending />
       </Link>
     );
   }

@@ -105,13 +105,16 @@ export interface ShowcaseProject {
 }
 
 export interface PlanDefinition {
-  id: "explorer" | "builder" | "forge";
+  id: "builder" | "forge";
   name: string;
   tagline: string;
   /** null = preço ainda não definido. */
   price: { monthly: number; currency: "BRL" } | null;
   access: AccessLevel;
-  modules: ModuleId[];
+  /** Nome da IA que move as ferramentas do plano. */
+  ai: string;
+  /** As ferramentas do plano e o que muda em cada uma. */
+  tools: { name: string; detail: string }[];
   features: string[];
   highlight?: boolean;
 }

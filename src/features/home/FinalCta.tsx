@@ -74,7 +74,7 @@ export function FinalCta() {
             className="font-display mt-6 text-display-xl text-ink-50"
           />
           <Reveal delay={200} className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center md:mt-12">
-            <Button href={routes.start} size="lg" arrow>
+            <Button href={routes.getStarted} size="lg" arrow>
               Começar com a FORGE
             </Button>
             <Button href={routes.plans} size="lg" variant="secondary">

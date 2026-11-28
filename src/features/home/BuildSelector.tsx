@@ -179,9 +179,9 @@ export function BuildSelector({ paths }: { paths: ComposedBuildPath[] }) {
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-ink-400">{s.detail}</p>
                     </div>
-                    <Tag tone={i === 0 ? "signal" : "neutral"} className="hidden md:inline-flex">
-                      {s.module.name}
-                    </Tag>
+                    <span className="hidden md:block">
+                      <Tag tone={i === 0 ? "signal" : "neutral"}>{s.module.name}</Tag>
+                    </span>
                   </li>
                 ))}
               </ol>

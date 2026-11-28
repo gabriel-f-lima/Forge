@@ -12,6 +12,8 @@ export const siteConfig = {
 export const routes = {
   home: "/",
   start: "/painel",
+  /** CTA de entrada: vai direto ao login, que segue para o painel (quem já entrou cai no painel). */
+  getStarted: "/entrar?next=%2Fpainel",
   signIn: "/entrar",
   account: "/conta",
   admin: "/admin",

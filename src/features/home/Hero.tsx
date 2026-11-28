@@ -186,7 +186,7 @@ export function Hero({ bootLines, modules }: HeroProps) {
             className="step-in mt-8 flex flex-col gap-3 sm:flex-row sm:items-center md:mt-10"
             style={{ "--delay": "1.05s" } as CSSProperties}
           >
-            <Button href={routes.start} size="lg" arrow>
+            <Button href={routes.getStarted} size="lg" arrow>
               Começar a construir
             </Button>
             <Button href={routes.explore} size="lg" variant="secondary">

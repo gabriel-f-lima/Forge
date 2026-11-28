@@ -177,8 +177,13 @@ export const formDeploy: Form = (p, r) => {
   const top = r.y + 1;
   const head = Math.max(4, Math.floor(r.h * 0.32));
   const shaft = r.w >= 30 ? 3 : 2;
-  for (let k = 0; k < head; k++) p.hline(cx - k, top + k, k * 2 + (shaft > 2 ? 1 : 0) + 1, 0.95, S);
-  const sx = cx - Math.floor(shaft / 2) + (shaft > 2 ? 0 : 0);
+  const sx = cx - Math.floor(shaft / 2);
+  // ponta e haste com a mesma paridade de largura: o eixo fica no centro exato
+  const tip = shaft % 2 === 1 ? 1 : 2;
+  for (let k = 0; k < head; k++) {
+    const w = tip + k * 2;
+    p.hline(sx + (shaft - w) / 2, top + k, w, 0.95, S);
+  }
   p.rect(sx, top + head, shaft, base - 3 - (top + head), 0.85, S);
   p.hline(r.x + 2, base, r.w - 4, 0.6, N);
   p.hline(r.x + 4, base + 1, r.w - 8, 0.25, N, 2);

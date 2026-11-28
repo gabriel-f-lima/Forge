@@ -264,6 +264,28 @@
   }
 }
 
+/* Navegação pendente num botão-link: faixa de quadrados correndo no rodapé */
+.link-pending {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  opacity: 0;
+  background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+  background-size: 14px 100%;
+  pointer-events: none;
+}
+.link-pending.is-pending {
+  opacity: 1;
+  transition: opacity 0.15s 0.1s; /* atraso curto: navegações rápidas não piscam */
+  animation: link-pending 0.5s linear infinite;
+}
+@keyframes link-pending {
+  to {
+    background-position: 14px 0;
+  }
+}
+
 @keyframes word-up {
   to {
     transform: none;

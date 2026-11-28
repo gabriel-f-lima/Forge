@@ -115,7 +115,7 @@ export const areas: AreaDefinition[] = [
     scope: "platform",
     module: "prospect",
     status: "building",
-    access: "pro",
+    access: "builder",
     glyph: "prospect",
     summary: "Métodos e ferramentas para encontrar, abordar e acompanhar clientes.",
     planned: [
@@ -189,7 +189,7 @@ export const areas: AreaDefinition[] = [
     status: "available",
     access: "public",
     glyph: "plans",
-    summary: "Níveis de acesso aos módulos da FORGE.",
+    summary: "Dois planos com IA de prompt, IA construtora de sites e prospecção — muda a potência.",
     planned: [],
   },
   {

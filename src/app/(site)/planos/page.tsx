@@ -1,16 +1,22 @@
+import Link from "next/link";
 import { MatrixDivider } from "@/components/matrix/MatrixDivider";
+import { PixelArrow } from "@/components/ui/PixelArrow";
 import { Reveal, RevealWords } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { areaMetadata } from "@/config/metadata";
-import { planModuleMatrix } from "@/domain/plans";
+import { recommendedKnowledge } from "@/features/plans/knowledge";
 import { PlanCard } from "@/features/plans/PlanCard";
-import { getModules } from "@/services/content.service";
+import { getLibraryEntries } from "@/services/library.service";
 import { getPlans } from "@/services/plans.service";
 
 export const metadata = areaMetadata("planos");
 
 export default async function PlansPage() {
-  const [plans, modules] = await Promise.all([getPlans(), getModules()]);
+  const [plans, guides] = await Promise.all([
+    getPlans(),
+    getLibraryEntries(recommendedKnowledge.flatMap((k) => [...k.guides])),
+  ]);
+  const guideTitle = new Map(guides.map((g) => [g.slug, g.title]));
 
   return (
     <>
@@ -21,14 +27,15 @@ export default async function PlansPage() {
             <RevealWords
               as="h1"
               immediate
-              lines={["Escolha quanto", "do sistema acender."]}
+              lines={["Mesmas ferramentas.", "Outra potência."]}
               lineClassNames={["", "text-ink-400"]}
               className="font-display mt-6 text-display-xl text-ink-50"
             />
           </div>
           <Reveal className="lg:col-span-4" delay={200}>
             <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 md:text-lg">
-              Cada plano libera um conjunto de módulos. Os valores serão anunciados junto com a abertura da plataforma.
+              Os dois planos trazem a IA de prompt, a IA construtora de sites e a prospecção. O Forge roda tudo na IA mais
+              avançada da FORGE, com mais alcance e limites maiores.
             </p>
           </Reveal>
         </div>
@@ -36,17 +43,68 @@ export default async function PlansPage() {
 
       <MatrixDivider seed={21} />
 
-      <section className="container-forge py-12 md:py-16" aria-label="Planos disponíveis">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <section className="container-forge py-12 md:py-20" aria-label="Planos disponíveis">
+        <div className="mx-auto grid max-w-5xl grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8">
           {plans.map((plan, i) => (
-            <Reveal key={plan.id} delay={i * 120} className="h-full">
-              <PlanCard plan={plan} index={i + 1} matrix={planModuleMatrix(plan, modules)} />
+            <Reveal key={plan.id} delay={i * 120} className={plan.highlight ? "order-first h-full lg:order-none" : "h-full lg:py-8"}>
+              <PlanCard plan={plan} />
             </Reveal>
           ))}
         </div>
-        <p className="label-sys mt-10 text-ink-500">
-          Estrutura preliminar · módulos e recursos podem mudar até o lançamento
+        <p className="label-sys mt-12 text-center text-ink-500">
+          Valores anunciados na abertura da plataforma · recursos podem mudar até o lançamento
         </p>
+      </section>
+
+      <section aria-labelledby="ferramentas" className="border-t border-ink-700">
+        <div className="container-forge py-16 md:py-24">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <SectionLabel>Como funciona</SectionLabel>
+              <h2 id="ferramentas" className="font-display mt-6 text-display-lg">
+                <span className="block text-ink-400">Não vendemos curso.</span>
+                <span className="block text-ink-50">Vendemos ferramentas.</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 lg:col-span-5">
+              Você assina para usar, não para assistir aula. Cada ferramenta já chega pronta para trabalhar, e o conhecimento
+              vem como manual: o mínimo que vale saber para tirar o máximo dela, em guias curtos e abertos na Biblioteca.
+            </p>
+          </div>
+
+          <p className="label-sys mt-14 mb-4 text-ink-400">Conhecimento recomendado</p>
+          <ol className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
+            {recommendedKnowledge.map((k, i) => (
+              <li key={k.tool} className="flex flex-col bg-void p-5 md:p-6">
+                <span className="font-mono text-[0.6875rem] text-ink-500">0{i + 1}</span>
+                <h3 className="mt-3 text-lg font-medium text-ink-50">{k.tool}</h3>
+                <ul className="mt-4 flex-1 space-y-2.5">
+                  {k.know.map((item) => (
+                    <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-ink-300">
+                      <i aria-hidden="true" className="mt-[0.5rem] block size-1.5 shrink-0 bg-signal" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 border-t border-ink-700 pt-4">
+                  <p className="label-sys mb-2 text-[0.5625rem] text-ink-500">Onde aprender</p>
+                  <ul className="space-y-1">
+                    {k.guides.map((slug) =>
+                      guideTitle.has(slug) ? (
+                        <li key={slug}>
+                          <Link href={`/biblioteca/${slug}`} className="group flex items-baseline justify-between gap-3 py-1 text-sm text-ink-200 hover:text-signal">
+                            {guideTitle.get(slug)}
+                            <PixelArrow className="size-2.5 shrink-0 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-signal" />
+                          </Link>
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
     </>
   );

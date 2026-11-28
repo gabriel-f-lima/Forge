@@ -81,7 +81,7 @@ export function SiteHeader() {
               Entrar
             </Link>
             <span className="hidden sm:block">
-              <Button href={routes.start} size="sm" arrow>
+              <Button href={routes.getStarted} size="sm" arrow>
                 Começar
               </Button>
             </span>

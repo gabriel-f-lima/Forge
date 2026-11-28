@@ -789,6 +789,8 @@ export class MatrixEngine {
   };
 
   private onPointerDown = (e: PointerEvent) => {
+    // tocar num botão ou link navega: a onda só reage a toques na superfície
+    if (e.target instanceof Element && e.target.closest("a, button, input, select, textarea, label, [role='button']")) return;
     const rect = this.canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;

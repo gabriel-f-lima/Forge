@@ -1,46 +1,37 @@
 import type { PlanDefinition } from "@/types/forge";
 
 /**
- * Estrutura preliminar de planos. Preços ainda não definidos (`price: null`
- * exibe "Em breve"). Os módulos listados determinam a matriz de acesso.
+ * Dois planos, as mesmas três ferramentas: muda a IA por trás delas, o alcance
+ * da prospecção e os limites. Preço `null` exibe "Em breve".
  */
 export const plans: PlanDefinition[] = [
   {
-    id: "explorer",
-    name: "Explorer",
-    tagline: "Para conhecer o sistema e dar os primeiros passos.",
-    price: null,
-    access: "member",
-    modules: ["learn", "projects"],
-    features: ["Guias introdutórios", "Biblioteca essencial", "Acesso aos cases publicados", "Painel pessoal"],
-  },
-  {
     id: "builder",
     name: "Builder",
-    tagline: "Para quem está construindo um projeto agora.",
+    tagline: "Para colocar o primeiro projeto de pé com as ferramentas certas.",
     price: null,
     access: "builder",
-    modules: ["learn", "build", "lab", "stack", "agent", "projects"],
-    features: [
-      "Todos os guias e trilhas",
-      "Stack Builder e catálogo de ferramentas",
-      "Laboratórios de APIs e modelos",
-      "Agente FORGE com contexto do projeto",
+    ai: "Forge 4.5 High",
+    tools: [
+      { name: "IA de prompt", detail: "Forge 4.5 High" },
+      { name: "IA construtora de sites", detail: "Forge 4.5 High" },
+      { name: "Prospecção", detail: "Alcance padrão" },
     ],
-    highlight: true,
+    features: ["Biblioteca completa: guias, conceitos e playgrounds", "Stack Builder e catálogo de ferramentas", "Limites mensais de uso"],
   },
   {
     id: "forge",
     name: "Forge",
-    tagline: "Para transformar o que foi construído em operação.",
+    tagline: "A IA mais avançada da FORGE e o maior alcance, para construir e vender em escala.",
     price: null,
     access: "pro",
-    modules: ["learn", "build", "lab", "agent", "prospect", "stack", "projects"],
-    features: [
-      "Tudo do Builder",
-      "Módulo de prospecção comercial",
-      "Projetos ilimitados",
-      "Acesso antecipado a novos módulos",
+    ai: "Forge 5.0 Ultra",
+    tools: [
+      { name: "IA de prompt", detail: "Forge 5.0 Ultra" },
+      { name: "IA construtora de sites", detail: "Forge 5.0 Ultra" },
+      { name: "Prospecção", detail: "Alcance ampliado" },
     ],
+    features: ["Tudo do Builder", "Limites de uso maiores", "Acesso antecipado a novos recursos"],
+    highlight: true,
   },
 ];

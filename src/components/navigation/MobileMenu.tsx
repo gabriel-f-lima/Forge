@@ -107,7 +107,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
           </ul>
         </nav>
         <div className="container-forge sticky bottom-0 border-t border-ink-700 bg-ink-950 py-4">
-          <Button href={routes.start} size="lg" arrow className="w-full" onClick={onClose}>
+          <Button href={routes.getStarted} size="lg" arrow className="w-full" onClick={onClose}>
             Começar a construir
           </Button>
         </div>
