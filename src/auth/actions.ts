@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "./paths";
+import { destinationAfterSignIn } from "./reactivate";
 
 export interface EmailSignInState {
   email?: string;
@@ -44,7 +45,7 @@ export async function emailSignIn(_: EmailSignInState, form: FormData): Promise<
   const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
   if (error) return { email, sent: true, error: error.status === 429 ? TOO_MANY : "Código inválido ou expirado." };
 
-  redirect(safeNext(form.get("next")));
+  redirect(await destinationAfterSignIn(supabase, safeNext(form.get("next"))));
 }
 
 export interface DeleteAccountState {
@@ -54,8 +55,9 @@ export interface DeleteAccountState {
 
 /**
  * Exclusão da conta em duas etapas: envia um código ao e-mail da sessão
- * ("send") e, com o código e a palavra EXCLUIR, apaga a conta ("confirm").
- * O banco recusa se o código não tiver sido conferido há pouco.
+ * ("send") e, com o código e a palavra EXCLUIR, agenda a exclusão para 15
+ * dias ("confirm"). A conta fica desativada e todas as sessões são
+ * encerradas; entrar de novo nesse período cancela a exclusão.
  */
 export async function deleteAccount(_: DeleteAccountState, form: FormData): Promise<DeleteAccountState> {
   const supabase = await createClient();
@@ -76,7 +78,7 @@ export async function deleteAccount(_: DeleteAccountState, form: FormData): Prom
   const verified = await supabase.auth.verifyOtp({ email, token, type: "email" });
   if (verified.error) return { sent: true, error: verified.error.status === 429 ? TOO_MANY : "Código inválido ou expirado." };
 
-  const { error } = await supabase.rpc("delete_own_account");
+  const { error } = await supabase.rpc("request_account_deletion");
   if (error) {
     return {
       sent: true,
@@ -86,8 +88,8 @@ export async function deleteAccount(_: DeleteAccountState, form: FormData): Prom
     };
   }
 
-  await supabase.auth.signOut({ scope: "local" });
-  redirect("/");
+  await supabase.auth.signOut(); // encerra as sessões em todos os aparelhos
+  redirect("/entrar?aviso=exclusao");
 }
 
 export async function signOut() {

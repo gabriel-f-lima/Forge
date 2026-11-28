@@ -8,7 +8,7 @@ const field =
 const danger =
   "inline-flex h-11 items-center justify-center border border-danger/60 px-5 text-sm text-danger transition-colors hover:bg-danger/10 disabled:opacity-50";
 
-/** Exclusão definitiva da conta, confirmada por código enviado ao e-mail. */
+/** Exclusão da conta (com 15 dias de carência), confirmada por código enviado ao e-mail. */
 export function DeleteAccount({ email }: { email: string }) {
   const [state, action, pending] = useActionState(deleteAccount, {});
 
@@ -17,8 +17,8 @@ export function DeleteAccount({ email }: { email: string }) {
       {state.sent ? (
         <>
           <p className="text-sm leading-relaxed text-ink-300">
-            Enviamos um código para <strong className="font-medium text-ink-50">{email}</strong>. A exclusão é definitiva: seus
-            dados e seu acesso serão apagados.
+            Enviamos um código para <strong className="font-medium text-ink-50">{email}</strong>. Ao confirmar, sua conta é
+            desativada agora e excluída de forma definitiva em 15 dias.
           </p>
           <label htmlFor="codigo-exclusao" className="label-sys mt-2 text-[0.625rem] text-ink-400">
             Código
@@ -50,7 +50,8 @@ export function DeleteAccount({ email }: { email: string }) {
       ) : (
         <>
           <p className="text-sm leading-relaxed text-ink-400">
-            Apaga sua conta e todos os seus dados de forma definitiva. Para confirmar, enviaremos um código ao seu e-mail.
+            Sua conta fica desativada por 15 dias e depois é excluída com todos os seus dados. Se você entrar de novo nesse
+            período, a exclusão é cancelada. Para confirmar, enviaremos um código ao seu e-mail.
           </p>
           <button type="submit" name="intent" value="send" disabled={pending} className={`${danger} justify-self-start`}>
             {pending ? "Enviando…" : "Excluir conta"}

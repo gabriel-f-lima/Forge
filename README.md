@@ -32,7 +32,7 @@ animação — o motor de quadrados é próprio.
 | `/ferramentas`, `/laboratorios`, `/stack-builder`, `/prospeccao`, `/agente`, `/projetos` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
 | `/painel` | Perfil/dashboard: estado vazio + atalhos. Exige login |
 | `/entrar` | Login sem senha: Google ou código por e-mail |
-| `/conta` | Nome, e-mail, plano, "Sair" e exclusão da conta (confirmada por código no e-mail) |
+| `/conta` | Nome, e-mail, plano, "Sair" e exclusão da conta (código no e-mail; desativada por 15 dias, cancelada se a pessoa entrar de novo) |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
 
 ## Login e banco (Supabase)
@@ -44,7 +44,8 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys). Use só a chave publishable/anon;
    **nunca** a secret/service_role. Na Cloudflare, cadastre as duas como variáveis do Worker.
 2. **Banco** — rode no SQL Editor, nesta ordem, os arquivos de `supabase/migrations/`:
-   `20261127000000_subscriptions.sql` e `20261128000000_delete_own_account.sql`.
+   `20261127000000_subscriptions.sql` e `20261128000000_account_deletion.sql`. O segundo usa o
+   pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
    (libera qualquer retorno nesse domínio); em *Redirect URLs*, adicione `http://localhost:3000/**`
    para testar localmente. O `/**` é necessário porque o retorno leva `?next=…` no endereço.

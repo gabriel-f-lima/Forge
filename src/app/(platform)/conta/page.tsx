@@ -16,10 +16,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AccountPage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function AccountPage({ searchParams }: Props) {
   const session = await getSession();
   if (!session) redirect(signInPath(routes.account));
   const plan = plans.find((p) => p.id === session.plan);
+  const reactivated = (await searchParams).reativada === "1";
 
   const rows = [
     ["Nome", session.user.name],
@@ -33,6 +36,12 @@ export default async function AccountPage() {
       <div className="mx-auto max-w-2xl">
         <SectionLabel>Conta</SectionLabel>
         <h1 className="font-display mt-6 text-display-lg text-ink-50">Sua conta</h1>
+
+        {reactivated && (
+          <p role="status" className="mt-8 border border-signal/40 bg-signal-ghost px-4 py-3 text-[0.875rem] text-signal">
+            Que bom ter você de volta: a exclusão da sua conta foi cancelada.
+          </p>
+        )}
 
         <dl className="relative mt-10 border border-ink-700 bg-ink-950">
           <Corners size={5} />
