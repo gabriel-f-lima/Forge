@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { legalRoutes } from "@/config/legal";
 import { Logo } from "@/components/ui/Logo";
 import { StatusDot } from "@/components/ui/StatusDot";
 import { areas } from "@/config/areas";
@@ -71,7 +72,11 @@ export function SiteFooter() {
       <div className="border-t border-ink-700">
         <div className="container-forge label-sys flex flex-col gap-2 py-5 text-ink-500 sm:flex-row sm:items-center sm:justify-between">
           <span>© 2026 FORGE · Construído para construir.</span>
-          <span className="hidden sm:inline">pt-BR · {areas.length} áreas · {modules.length} módulos</span>
+          <span className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href={legalRoutes.terms} className="hover:text-ink-50">Termos</Link>
+            <Link href={legalRoutes.privacy} className="hover:text-ink-50">Privacidade</Link>
+            <Link href={legalRoutes.purchases} className="hover:text-ink-50">Compras e reembolso</Link>
+          </span>
         </div>
       </div>
     </footer>

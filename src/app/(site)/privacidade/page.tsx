@@ -1,0 +1,153 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage } from "@/components/content/LegalPage";
+import { legal, legalRoutes } from "@/config/legal";
+
+export const metadata: Metadata = {
+  title: "Política de privacidade",
+  description: "Como a FORGE coleta, usa, protege e exclui seus dados pessoais, conforme a LGPD.",
+  alternates: { canonical: legalRoutes.privacy },
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Política de privacidade" current={legalRoutes.privacy}>
+      <h2>1. Quem somos</h2>
+      <p>
+        A FORGE (forgebuild.com.br) é operada por <strong>{legal.company}</strong>, inscrita sob o nº {legal.document}, com
+        endereço em {legal.address}. Para os fins da Lei Geral de Proteção de Dados (Lei nº 13.709/2018, &ldquo;LGPD&rdquo;),
+        somos a controladora dos dados pessoais tratados na plataforma.
+      </p>
+      <p>
+        Encarregado pelo tratamento de dados: {legal.dpo} — <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>.
+      </p>
+
+      <h2>2. Quais dados coletamos</h2>
+      <p>Coletamos apenas o necessário para a plataforma funcionar:</p>
+      <ul>
+        <li>
+          <strong>Conta:</strong> seu e-mail. Se você entrar com o Google, também recebemos o nome e o identificador da sua
+          conta Google. Não usamos senhas.
+        </li>
+        <li>
+          <strong>Assinatura:</strong> plano, situação do pagamento, data de renovação e os identificadores do cliente e da
+          assinatura no nosso processador de pagamentos.
+        </li>
+        <li>
+          <strong>Dados de pagamento:</strong> os dados do cartão são informados diretamente ao processador de pagamentos
+          (Asaas). A FORGE não recebe nem armazena o número do cartão.
+        </li>
+        <li>
+          <strong>Dados técnicos:</strong> endereço IP, data e hora de acesso, navegador e registros de segurança, gerados
+          pelos provedores de hospedagem e autenticação.
+        </li>
+        <li>
+          <strong>No seu aparelho:</strong> favoritos, checklists e progresso nos guias ficam salvos apenas no armazenamento
+          local do seu navegador e não são enviados para nós.
+        </li>
+      </ul>
+
+      <h2>3. Para que usamos e com qual base legal</h2>
+      <ul>
+        <li>
+          <strong>Criar e manter sua conta, autenticar seu acesso e prestar o serviço contratado</strong> — execução de
+          contrato (art. 7º, V, da LGPD).
+        </li>
+        <li>
+          <strong>Processar pagamentos e manter registros fiscais e contábeis</strong> — execução de contrato e cumprimento de
+          obrigação legal (art. 7º, II e V).
+        </li>
+        <li>
+          <strong>Enviar códigos de acesso e mensagens sobre sua conta e assinatura</strong> — execução de contrato.
+        </li>
+        <li>
+          <strong>Prevenir fraudes, abusos e ataques e proteger a plataforma</strong> — legítimo interesse (art. 7º, IX) e
+          garantia da prevenção à fraude e da segurança do titular (art. 11, II, g, quando aplicável).
+        </li>
+      </ul>
+      <p>
+        Não vendemos seus dados, não os usamos para publicidade e não usamos ferramentas de rastreamento de terceiros.
+      </p>
+
+      <h2>4. Com quem compartilhamos</h2>
+      <p>Seus dados são tratados por fornecedores que atuam em nosso nome (operadores), apenas para as finalidades acima:</p>
+      <ul>
+        <li><strong>Supabase</strong> — autenticação e banco de dados.</li>
+        <li><strong>Cloudflare</strong> — hospedagem, entrega do site e proteção contra ataques.</li>
+        <li><strong>Resend</strong> — envio dos e-mails com códigos de acesso.</li>
+        <li><strong>Asaas</strong> — processamento de pagamentos e assinaturas.</li>
+        <li><strong>Google</strong> — somente se você escolher entrar com sua conta Google.</li>
+      </ul>
+      <p>
+        Também podemos compartilhar dados quando exigido por lei, por ordem judicial ou para defender nossos direitos em
+        processo judicial, administrativo ou arbitral.
+      </p>
+
+      <h2>5. Transferência internacional</h2>
+      <p>
+        Alguns desses fornecedores podem armazenar ou processar dados fora do Brasil. Nesses casos, a transferência ocorre
+        para a execução do contrato com você e com fornecedores que adotam garantias de proteção compatíveis com a LGPD
+        (art. 33).
+      </p>
+
+      <h2>6. Por quanto tempo guardamos</h2>
+      <ul>
+        <li><strong>Dados da conta:</strong> enquanto a conta existir.</li>
+        <li>
+          <strong>Exclusão da conta:</strong> ao pedir a exclusão, a conta é desativada imediatamente e apagada de forma
+          definitiva após 15 dias. Se você entrar novamente nesse período, a exclusão é cancelada.
+        </li>
+        <li>
+          <strong>Registros de pagamento:</strong> pelo prazo exigido pela legislação fiscal e contábil, mesmo após a
+          exclusão da conta.
+        </li>
+        <li>
+          <strong>Registros de acesso:</strong> pelo prazo de 6 meses previsto no Marco Civil da Internet (Lei nº
+          12.965/2014, art. 15) ou pelo período de retenção dos provedores, o que for maior quando exigido.
+        </li>
+      </ul>
+
+      <h2>7. Cookies e armazenamento local</h2>
+      <p>
+        Usamos apenas cookies essenciais: os que mantêm você conectado e os que protegem o login. Eles são inacessíveis a
+        scripts da página e não servem para rastreamento ou publicidade. O armazenamento local do navegador guarda
+        favoritos, checklists e progresso; você pode apagá-lo a qualquer momento nas configurações do navegador.
+      </p>
+
+      <h2>8. Como protegemos</h2>
+      <p>
+        O acesso é feito sem senha (código de uso único ou conta Google), a comunicação é sempre criptografada (HTTPS), os
+        tokens de sessão não ficam acessíveis ao JavaScript da página e o banco de dados aplica regras de acesso por usuário:
+        cada pessoa só consegue ler os próprios dados. Nenhum sistema é totalmente imune a incidentes; se algum ocorrer e
+        puder causar risco relevante, comunicaremos você e a Autoridade Nacional de Proteção de Dados (ANPD).
+      </p>
+
+      <h2>9. Seus direitos</h2>
+      <p>Pela LGPD (art. 18), você pode, a qualquer momento:</p>
+      <ul>
+        <li>confirmar se tratamos seus dados e acessá-los;</li>
+        <li>corrigir dados incompletos, inexatos ou desatualizados;</li>
+        <li>pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários ou tratados em desconformidade;</li>
+        <li>pedir a portabilidade dos seus dados;</li>
+        <li>saber com quem compartilhamos seus dados;</li>
+        <li>excluir sua conta, diretamente na página <Link href="/conta">Sua conta</Link>.</li>
+      </ul>
+      <p>
+        Para os demais pedidos, escreva para <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. Respondemos em
+        até 15 dias. Você também pode apresentar reclamação à ANPD.
+      </p>
+
+      <h2>10. Menores de idade</h2>
+      <p>
+        A FORGE é destinada a maiores de 18 anos. Menores só podem usar a plataforma com autorização e acompanhamento dos
+        pais ou responsáveis legais.
+      </p>
+
+      <h2>11. Mudanças nesta política</h2>
+      <p>
+        Podemos atualizar esta política. Mudanças relevantes serão avisadas por e-mail ou na plataforma antes de entrarem
+        em vigor. A data no topo indica a última atualização.
+      </p>
+    </LegalPage>
+  );
+}

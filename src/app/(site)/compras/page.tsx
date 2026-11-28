@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage } from "@/components/content/LegalPage";
+import { legal, legalRoutes } from "@/config/legal";
+import { routes } from "@/config/site";
+
+export const metadata: Metadata = {
+  title: "Compras e reembolso",
+  description: "Como funcionam os planos da FORGE: cobrança, renovação, cancelamento, direito de arrependimento e reembolso.",
+  alternates: { canonical: legalRoutes.purchases },
+};
+
+export default function PurchasesPage() {
+  return (
+    <LegalPage title="Termos de compra e reembolso" current={legalRoutes.purchases}>
+      <h2>1. Planos</h2>
+      <p>
+        Os planos, seus recursos, limites de uso e preços estão na página <Link href={routes.plans}>Planos</Link>. O preço
+        cobrado é sempre o exibido no momento da contratação.
+      </p>
+
+      <h2>2. Pagamento e renovação</h2>
+      <ul>
+        <li>As assinaturas são mensais e pagas com cartão de crédito, processadas pelo Asaas.</li>
+        <li>
+          A renovação é automática: a cobrança se repete a cada mês, na mesma data da contratação, até você cancelar.
+        </li>
+        <li>
+          Se um pagamento falhar, faremos novas tentativas e avisaremos você. Enquanto o pagamento estiver pendente, os
+          recursos do plano podem ficar suspensos até a regularização.
+        </li>
+      </ul>
+
+      <h2>3. Direito de arrependimento: 7 dias</h2>
+      <p>
+        Você pode desistir da contratação em até <strong>7 dias corridos</strong> a partir do primeiro pagamento, sem precisar
+        justificar, e recebe <strong>100% do valor de volta</strong> (art. 49 do Código de Defesa do Consumidor).
+      </p>
+      <ul>
+        <li>
+          Para pedir, escreva para <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a> com o e-mail da sua
+          conta, dentro do prazo.
+        </li>
+        <li>
+          O estorno é feito no mesmo cartão. O prazo para o valor aparecer na fatura depende da operadora do cartão e pode
+          levar até duas faturas.
+        </li>
+        <li>Ao desistir, o plano é encerrado e sua conta volta ao acesso gratuito.</li>
+      </ul>
+
+      <h2>4. Cancelamento após 7 dias</h2>
+      <ul>
+        <li>Você pode cancelar a qualquer momento, sem multa nem fidelidade.</li>
+        <li>
+          O cancelamento interrompe as próximas cobranças. Você continua com acesso ao plano até o fim do período já pago.
+        </li>
+        <li>Não há reembolso proporcional dos dias restantes do período em curso, salvo nos casos do item 5.</li>
+      </ul>
+
+      <h2>5. Quando também reembolsamos</h2>
+      <ul>
+        <li>cobranças em duplicidade ou em valor diferente do contratado;</li>
+        <li>cobranças feitas após o cancelamento;</li>
+        <li>
+          indisponibilidade da plataforma por responsabilidade nossa que impeça o uso do plano por período relevante — nesse
+          caso, reembolsamos proporcionalmente o tempo afetado.
+        </li>
+      </ul>
+
+      <h2>6. Mudança de preço</h2>
+      <p>
+        Se o preço de um plano mudar, avisaremos com pelo menos 30 dias de antecedência. O novo valor vale a partir da
+        renovação seguinte ao aviso, e você pode cancelar antes dela sem custo.
+      </p>
+
+      <h2>7. Limites de uso</h2>
+      <p>
+        Recursos com inteligência artificial têm limites mensais por plano, informados na página de planos. Limites não
+        usados não se acumulam para o mês seguinte. O uso abusivo ou automatizado para contornar limites pode levar à
+        suspensão do recurso, conforme os <Link href={legalRoutes.terms}>Termos de uso</Link>.
+      </p>
+
+      <h2>8. Exclusão da conta</h2>
+      <p>
+        Para excluir a conta, é preciso cancelar antes a assinatura ativa — assim nenhuma cobrança continua depois da
+        exclusão.
+      </p>
+
+      <h2>9. Contato</h2>
+      <p>
+        Dúvidas sobre cobranças, cancelamento ou reembolso: <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a>.
+      </p>
+    </LegalPage>
+  );
+}

@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage } from "@/components/content/LegalPage";
+import { legal, legalRoutes } from "@/config/legal";
+
+export const metadata: Metadata = {
+  title: "Termos de uso",
+  description: "Regras de uso da plataforma FORGE: conta, conteúdo, inteligência artificial, responsabilidades e encerramento.",
+  alternates: { canonical: legalRoutes.terms },
+};
+
+export default function TermsPage() {
+  return (
+    <LegalPage title="Termos de uso" current={legalRoutes.terms}>
+      <h2>1. Aceitação</h2>
+      <p>
+        Estes termos regem o uso da FORGE (forgebuild.com.br), operada por <strong>{legal.company}</strong>, inscrita sob o nº{" "}
+        {legal.document}. Ao criar uma conta ou usar a plataforma, você concorda com estes termos, com a{" "}
+        <Link href={legalRoutes.privacy}>Política de privacidade</Link> e, se contratar um plano, com os{" "}
+        <Link href={legalRoutes.purchases}>Termos de compra e reembolso</Link>.
+      </p>
+
+      <h2>2. O que é a FORGE</h2>
+      <p>
+        A FORGE reúne conteúdo, ferramentas e recursos com inteligência artificial para ajudar você a construir produtos,
+        serviços e projetos digitais. Algumas áreas estão em construção ou em versão beta e podem mudar, ganhar ou perder
+        funcionalidades ao longo do tempo.
+      </p>
+
+      <h2>3. Sua conta</h2>
+      <ul>
+        <li>O acesso é feito por código enviado ao seu e-mail ou pela sua conta Google. Não há senha.</li>
+        <li>A conta é pessoal e intransferível. Você é responsável pelo acesso ao e-mail e à conta Google usados no login.</li>
+        <li>Mantenha seus dados corretos e avise-nos se suspeitar de uso indevido da sua conta.</li>
+        <li>É preciso ter 18 anos ou mais, ou autorização dos pais ou responsáveis.</li>
+      </ul>
+
+      <h2>4. Uso permitido</h2>
+      <p>Você concorda em não:</p>
+      <ul>
+        <li>usar a plataforma para atividades ilegais, fraudulentas ou que violem direitos de terceiros;</li>
+        <li>tentar acessar contas, dados ou áreas sem autorização, ou contornar limites de uso e de plano;</li>
+        <li>atacar, sobrecarregar ou interferir no funcionamento da plataforma, inclusive com robôs ou coleta automatizada;</li>
+        <li>copiar, revender ou redistribuir o conteúdo da Biblioteca como se fosse seu ou como produto concorrente;</li>
+        <li>usar os recursos de IA para gerar spam, malware, conteúdo enganoso ou que viole a lei.</li>
+      </ul>
+
+      <h2>5. Conteúdo da FORGE e seu conteúdo</h2>
+      <ul>
+        <li>
+          A plataforma, a marca, o design e o conteúdo da Biblioteca pertencem à FORGE. Você pode usar o que aprender e os
+          trechos de código dos guias nos seus próprios projetos, pessoais ou comerciais.
+        </li>
+        <li>
+          O que você cria ou envia continua sendo seu. Você nos autoriza a processar esse conteúdo apenas para prestar o
+          serviço.
+        </li>
+      </ul>
+
+      <h2>6. Inteligência artificial</h2>
+      <p>
+        Os recursos de IA geram respostas automaticamente e podem conter erros, imprecisões ou resultados inadequados.
+        Revise tudo antes de usar, publicar ou tomar decisões com base nesses resultados — especialmente em temas jurídicos,
+        financeiros, de saúde ou de segurança. Você é responsável pelo uso que faz do conteúdo gerado.
+      </p>
+
+      <h2>7. Planos e pagamentos</h2>
+      <p>
+        Recursos pagos, preços, renovação, cancelamento e reembolso seguem os{" "}
+        <Link href={legalRoutes.purchases}>Termos de compra e reembolso</Link>.
+      </p>
+
+      <h2>8. Disponibilidade</h2>
+      <p>
+        Trabalhamos para manter a FORGE estável e segura, mas ela pode passar por manutenções, falhas ou interrupções.
+        Avisaremos com antecedência sobre manutenções programadas sempre que possível.
+      </p>
+
+      <h2>9. Responsabilidade</h2>
+      <p>
+        Na extensão permitida pela lei, a FORGE não responde por danos indiretos decorrentes do uso que você faz dos
+        conteúdos e dos resultados gerados, nem por serviços de terceiros que você decidir usar. Nada nestes termos limita
+        os direitos garantidos pelo Código de Defesa do Consumidor.
+      </p>
+
+      <h2>10. Suspensão e encerramento</h2>
+      <ul>
+        <li>
+          Podemos suspender ou encerrar contas que violem estes termos, com aviso prévio sempre que a situação permitir.
+        </li>
+        <li>
+          Você pode excluir sua conta a qualquer momento na página <Link href="/conta">Sua conta</Link>. A conta fica
+          desativada por 15 dias e depois é apagada; entrar novamente nesse período cancela a exclusão. Se houver assinatura
+          ativa, é preciso cancelá-la antes.
+        </li>
+      </ul>
+
+      <h2>11. Mudanças nos termos</h2>
+      <p>
+        Podemos atualizar estes termos. Mudanças relevantes serão avisadas por e-mail ou na plataforma antes de entrarem em
+        vigor. Se você não concordar, pode cancelar e excluir sua conta.
+      </p>
+
+      <h2>12. Lei aplicável e contato</h2>
+      <p>
+        Estes termos seguem a legislação brasileira. Fica eleito o foro do domicílio do consumidor. Dúvidas:{" "}
+        <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a>.
+      </p>
+    </LegalPage>
+  );
+}

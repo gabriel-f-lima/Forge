@@ -5,6 +5,8 @@ import { safeNext } from "@/auth/paths";
 import { Corners } from "@/components/matrix/Corners";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { EmailSignIn } from "@/features/auth/EmailSignIn";
+import Link from "next/link";
+import { legalRoutes } from "@/config/legal";
 
 export const metadata: Metadata = {
   title: "Entrar",
@@ -72,6 +74,18 @@ export default async function SignInPage({ searchParams }: Props) {
         </div>
 
         <EmailSignIn next={next} />
+
+        <p className="mt-6 text-xs leading-relaxed text-ink-500">
+          Ao entrar, você concorda com os{" "}
+          <Link href={legalRoutes.terms} className="text-ink-300 underline underline-offset-2 hover:text-ink-50">
+            Termos de uso
+          </Link>{" "}
+          e a{" "}
+          <Link href={legalRoutes.privacy} className="text-ink-300 underline underline-offset-2 hover:text-ink-50">
+            Política de privacidade
+          </Link>
+          .
+        </p>
       </div>
     </section>
   );

@@ -32,6 +32,7 @@ animação — o motor de quadrados é próprio.
 | `/ferramentas`, `/laboratorios`, `/stack-builder`, `/prospeccao`, `/agente`, `/projetos` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
 | `/painel` | Perfil/dashboard: estado vazio + atalhos. Exige login |
 | `/entrar` | Login sem senha: Google ou código por e-mail |
+| `/termos`, `/privacidade`, `/compras` | Termos de uso, política de privacidade (LGPD) e termos de compra e reembolso. Dados do responsável em `src/config/legal.ts` |
 | `/conta` | Nome, e-mail, plano, "Sair" e exclusão da conta (código no e-mail; desativada por 15 dias, cancelada se a pessoa entrar de novo) |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
 
