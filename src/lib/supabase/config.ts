@@ -6,8 +6,9 @@ import type { CookieOptionsWithName } from "@supabase/ssr";
  * Nunca use aqui a chave secreta (service_role).
  */
 export function supabaseConfig() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  // trim: valores colados no terminal costumam trazer quebra de linha
+  const url = process.env.SUPABASE_URL?.trim();
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
   return url && key ? { url, key } : null;
 }
 
