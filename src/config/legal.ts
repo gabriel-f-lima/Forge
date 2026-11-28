@@ -1,16 +1,25 @@
 /**
  * Dados do responsável pela FORGE nos documentos legais.
- * Preencha os campos entre colchetes antes de publicar.
+ * Campos `null` não aparecem nas páginas: preencha quando estiverem disponíveis
+ * (ex.: `document: "00.000.000/0001-00"`).
  */
-export const legal = {
-  company: "[RAZÃO SOCIAL OU NOME COMPLETO]",
-  document: "[CNPJ OU CPF]",
-  address: "[ENDEREÇO COMPLETO]",
-  dpo: "[NOME DO ENCARREGADO DE DADOS]",
+export const legal: {
+  company: string;
+  document: string | null;
+  address: string | null;
+  dpo: string | null;
+  contactEmail: string;
+  privacyEmail: string;
+  updatedAt: string;
+} = {
+  company: "Núcleo",
+  document: null,
+  address: null,
+  dpo: null,
   contactEmail: "contato@forgebuild.com.br",
   privacyEmail: "privacidade@forgebuild.com.br",
   updatedAt: "28 de novembro de 2026",
-} as const;
+};
 
 export const legalRoutes = {
   privacy: "/privacidade",

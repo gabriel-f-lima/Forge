@@ -14,12 +14,14 @@ export default function PrivacyPage() {
     <LegalPage title="Política de privacidade" current={legalRoutes.privacy}>
       <h2>1. Quem somos</h2>
       <p>
-        A FORGE (forgebuild.com.br) é operada por <strong>{legal.company}</strong>, inscrita sob o nº {legal.document}, com
-        endereço em {legal.address}. Para os fins da Lei Geral de Proteção de Dados (Lei nº 13.709/2018, &ldquo;LGPD&rdquo;),
+        A FORGE (forgebuild.com.br) é operada por <strong>{legal.company}</strong>
+        {legal.document && `, inscrita no CNPJ sob o nº ${legal.document}`}
+        {legal.address && `, com endereço em ${legal.address}`}. Para os fins da Lei Geral de Proteção de Dados (Lei nº 13.709/2018, &ldquo;LGPD&rdquo;),
         somos a controladora dos dados pessoais tratados na plataforma.
       </p>
       <p>
-        Encarregado pelo tratamento de dados: {legal.dpo} — <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>.
+        {legal.dpo ? `Encarregado pelo tratamento de dados: ${legal.dpo} — ` : "Canal de atendimento sobre privacidade e dados pessoais: "}
+        <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>.
       </p>
 
       <h2>2. Quais dados coletamos</h2>

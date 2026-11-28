@@ -14,8 +14,8 @@ export default function TermsPage() {
     <LegalPage title="Termos de uso" current={legalRoutes.terms}>
       <h2>1. Aceitação</h2>
       <p>
-        Estes termos regem o uso da FORGE (forgebuild.com.br), operada por <strong>{legal.company}</strong>, inscrita sob o nº{" "}
-        {legal.document}. Ao criar uma conta ou usar a plataforma, você concorda com estes termos, com a{" "}
+        Estes termos regem o uso da FORGE (forgebuild.com.br), operada por <strong>{legal.company}</strong>
+        {legal.document && `, inscrita no CNPJ sob o nº ${legal.document}`}. Ao criar uma conta ou usar a plataforma, você concorda com estes termos, com a{" "}
         <Link href={legalRoutes.privacy}>Política de privacidade</Link> e, se contratar um plano, com os{" "}
         <Link href={legalRoutes.purchases}>Termos de compra e reembolso</Link>.
       </p>
