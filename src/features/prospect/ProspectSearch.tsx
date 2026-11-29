@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
 import { prospectCategories, type ProspectLimits } from "./config";
 import { NichePicker } from "./NichePicker";
+import { clearSavedSearches, SAVED_MAX_AGE, savedKey } from "./saved-search";
 import { StartSiteButton } from "./StartSiteButton";
 
 // o mapa (Leaflet) só carrega para quem escolhe área no mapa
@@ -36,13 +37,11 @@ const PAGE = 60;
 type Ok = Extract<ProspectResponse, { ok: true }>;
 type Result = Ok & { categoryId: string | null };
 
-/**
- * Última busca guardada nesta aba (sessionStorage): sair e voltar para a página
- * não perde a lista. Some ao fechar a aba e nunca vai para o servidor.
- */
-const SAVED = "forge:prospeccao";
+/** Última busca guardada no navegador (ver saved-search.ts). */
 interface Saved {
   v: 1;
+  /** Quando a busca foi feita (descartada depois de 30 dias). */
+  at: number;
   categoryId: string;
   place: string;
   query: string;
@@ -56,10 +55,14 @@ interface Saved {
   visible: number;
 }
 
-function readSaved(): Saved | null {
+function readSaved(key: string): Saved | null {
   try {
-    const s = JSON.parse(window.sessionStorage.getItem(SAVED) ?? "null") as Saved | null;
+    const s = JSON.parse(window.localStorage.getItem(key) ?? "null") as Saved | null;
     if (!s || s.v !== 1 || (s.result && !Array.isArray(s.result.leads))) return null;
+    if (!(s.at > Date.now() - SAVED_MAX_AGE)) {
+      window.localStorage.removeItem(key);
+      return null;
+    }
     // links só http(s), mesmo vindo do próprio navegador
     s.result?.leads.forEach((l) => (l.websites = l.websites.filter((w) => /^https?:\/\//i.test(w))));
     return s;
@@ -75,6 +78,8 @@ interface Props {
   mapKey: string | null;
   /** Cache de 30 dias ligado (muda só o texto do rodapé). */
   cacheOn: boolean;
+  /** A busca guardada é da conta (outra pessoa no mesmo navegador não vê). */
+  userId: string;
 }
 
 const noop = () => () => {};
@@ -88,9 +93,12 @@ export function ProspectSearch(props: Props) {
   return browser ? <Search {...props} /> : <div aria-busy="true" className="mt-10 min-h-[720px] md:mt-12" />;
 }
 
-function Search({ limits, initialUsage, mapKey, cacheOn }: Props) {
+function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
   const withMap = mapKey !== null;
-  const [saved] = useState(readSaved);
+  const storageKey = savedKey(userId);
+  const [saved] = useState(() => readSaved(storageKey));
+  // data da busca atual: só muda quando chega uma busca nova
+  const [searchedAt, setSearchedAt] = useState(saved?.at ?? 0);
   const [usage, setUsage] = useState(initialUsage);
   const [categoryId, setCategoryId] = useState<string>(saved?.categoryId ?? prospectCategories[0].id);
   const [result, setResult] = useState<Result | null>(saved?.result ?? null);
@@ -141,13 +149,14 @@ function Search({ limits, initialUsage, mapKey, cacheOn }: Props) {
 
   useEffect(() => {
     if (!result && !picked) return;
-    const s: Saved = { v: 1, categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areaLabel, visible };
+    const s: Saved = { v: 1, at: searchedAt || Date.now(), categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areaLabel, visible };
     try {
-      window.sessionStorage.setItem(SAVED, JSON.stringify(s));
+      window.localStorage.setItem(storageKey, JSON.stringify(s));
+      clearSavedSearches(storageKey); // buscas de outra conta neste navegador
     } catch {
-      // sem armazenamento (modo privado, cheio): a busca só não sobrevive à troca de página
+      // sem armazenamento (modo privado, cheio): a busca só não sobrevive à saída da página
     }
-  }, [categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areaLabel, visible]);
+  }, [storageKey, searchedAt, categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areaLabel, visible]);
 
   const apply = (res: ProspectResponse, catId: string | null) => {
     if (res.usage) setUsage(res.usage);
@@ -161,6 +170,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn }: Props) {
     setOnlyPhone(false);
     setNoSite(false);
     setSelected(null);
+    setSearchedAt(Date.now());
     setResult({ ...res, categoryId: catId });
   };
 

@@ -59,7 +59,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>No seu aparelho:</strong> favoritos, checklists, progresso nos guias e a última busca da prospecção (até
-          fechar a aba) ficam salvos apenas no armazenamento local do seu navegador e não são enviados para nós.
+          você fazer outra, por no máximo 30 dias, e apagada ao sair da conta) ficam salvos apenas no armazenamento local do
+          seu navegador e não são enviados para nós.
         </li>
       </ul>
 

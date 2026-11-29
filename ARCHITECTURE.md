@@ -96,7 +96,7 @@ Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do níve
 | Mapa (Forge) | `features/prospect/ProspectMap.tsx` | Leaflet + peças escuras da TomTom (`street-dark`), carregado só nessa tela; toque escolhe o centro, resultados viram pontos (tocar no ponto escolhe a empresa) |
 | Cache | `features/prospect/cache.ts` + `prospect_cache` | 30 dias, chave = tipo + centro arredondado + raio; entradas assinadas com HMAC-SHA256; desligado sem `PROSPECT_CACHE_SECRET` |
 | Projetos | `features/projects/store.ts` / `ProjectsBoard.tsx` / `NewSiteBrief.tsx` | "Começar a produzir" salva a empresa como projeto no aparelho (localStorage, até 50) e abre `/projetos?projeto=<id>`; tudo lido do navegador passa por `toBrief` (limites de tamanho) e é exibido só como texto |
-| Última busca | `ProspectSearch.tsx` (sessionStorage) | Resultados, filtros, empresa escolhida e ponto do mapa sobrevivem à troca de página; somem ao fechar a aba. A busca monta só no navegador para já nascer com eles |
+| Última busca | `ProspectSearch.tsx` + `saved-search.ts` (localStorage, por conta) | Resultados, filtros, empresa escolhida e ponto do mapa ficam até a próxima busca, mesmo fechando a aba ou o navegador; descartados após 30 dias (termos da TomTom) e apagados ao sair da conta ou quando outra conta busca no mesmo navegador. A busca monta só no navegador para já nascer com eles |
 
 - **Limites:** Builder 5 km a partir do centro da cidade, 100 requisições/mês, divisão de até 4; Forge (e admin)
   15 km com área escolhida no mapa, 300/mês, até 10. "Ir para" (geocodificação) não gasta a cota.

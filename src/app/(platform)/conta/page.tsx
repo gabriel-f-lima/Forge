@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { SignOutForm } from "@/features/auth/SignOutForm";
 import { redirect } from "next/navigation";
 import { getSession } from "@/auth";
-import { signOut } from "@/auth/actions";
 import { signInPath } from "@/auth/paths";
 import { Corners } from "@/components/matrix/Corners";
 import { Button } from "@/components/ui/Button";
@@ -62,11 +62,7 @@ export default async function AccountPage({ searchParams }: Props) {
           <Button href={routes.plans} variant="secondary">
             Ver planos
           </Button>
-          <form action={signOut}>
-            <Button type="submit" variant="ghost">
-              Sair da conta
-            </Button>
-          </form>
+          <SignOutForm />
         </div>
 
         <section aria-labelledby="excluir" className="mt-16 border-t border-ink-700 pt-8">

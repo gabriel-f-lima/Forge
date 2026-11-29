@@ -94,8 +94,9 @@ Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no ser
   `"TEXTO_ALEATORIO" | npx wrangler secret put PROSPECT_CACHE_SECRET`. Para desligar:
   `npx wrangler secret delete PROSPECT_CACHE_SECRET`.
 - **Da lista ao site:** tocar numa empresa abre "Enviar no WhatsApp" (só celular, com mensagem que pede a
-  ligação) e "Começar a produzir", que salva a empresa como projeto em `/projetos`. Projetos e a última busca
-  ficam no navegador do usuário (os termos da TomTom não permitem guardar os dados no nosso servidor).
+  ligação) e "Começar a produzir", que cria o site só com o nome da empresa e abre o editor.
+- **Última busca:** fica no navegador do usuário, por conta, até a próxima busca (mesmo fechando a aba), por no
+  máximo 30 dias; sair da conta apaga. Os termos da TomTom não permitem guardar os resultados no nosso servidor.
 
 ## Sites (editor visual)
 

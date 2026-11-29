@@ -10,7 +10,7 @@ import { ProspectTips } from "./ProspectTips";
 export async function ProspectPanel() {
   const session = await getSession();
   const limits = session ? prospectLimits(session.access) : null;
-  if (!limits) return null;
+  if (!session || !limits) return null;
 
   const supabase = await createClient();
   if (!supabase || !tomtomConfigured()) {
@@ -27,7 +27,7 @@ export async function ProspectPanel() {
   const mapKey = limits.mapSelection ? (process.env.TOMTOM_MAP_KEY?.trim() ?? null) : null;
   return (
     <>
-      <ProspectSearch limits={limits} initialUsage={usage} mapKey={mapKey || null} cacheOn={cacheEnabled()} />
+      <ProspectSearch limits={limits} initialUsage={usage} mapKey={mapKey || null} cacheOn={cacheEnabled()} userId={session.user.id} />
       <ProspectTips />
     </>
   );
