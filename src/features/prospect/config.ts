@@ -29,12 +29,14 @@ export interface ProspectLimits {
   radius: number;
   /** Requisições extras permitidas ao dividir uma área saturada (só com filtro de tipo). */
   splitBudget: number;
+  /** Escolher o centro da busca no mapa (Forge). */
+  mapSelection: boolean;
 }
 
 /** Limites por nível de acesso (admin entra como "pro"). */
 export function prospectLimits(access: AccessLevel): ProspectLimits | null {
-  if (access === "pro") return { radius: 15_000, splitBudget: 10 };
-  if (access === "builder") return { radius: 5_000, splitBudget: 4 };
+  if (access === "pro") return { radius: 15_000, splitBudget: 10, mapSelection: true };
+  if (access === "builder") return { radius: 5_000, splitBudget: 4, mapSelection: false };
   return null;
 }
 

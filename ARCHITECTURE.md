@@ -93,8 +93,12 @@ Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do níve
 | TomTom | `integrations/tomtom.ts` | Geocoding, Discover e créditos; chave `TOMTOM_API_KEY` no cabeçalho |
 | Regras | `features/prospect/config.ts` / `geo.ts` | Categorias → `poiTypes`, limites por plano, divisão em 4 células |
 | Cota | `prospect_usage` + `consume_prospect_requests()` | Reserva atômica antes de chamar a TomTom; sem função de estorno |
+| Mapa (Forge) | `features/prospect/ProspectMap.tsx` | Leaflet + peças escuras da TomTom (`street-dark`), carregado só nessa tela; toque escolhe o centro, resultados viram pontos |
 
-- **Limites:** Builder 5 km, 100 requisições/mês, divisão de até 4; Forge (e admin) 15 km, 300/mês, até 10.
+- **Limites:** Builder 5 km a partir do centro da cidade, 100 requisições/mês, divisão de até 4; Forge (e admin)
+  15 km com área escolhida no mapa, 300/mês, até 10. "Ir para" (geocodificação) não gasta a cota.
+- **Chaves:** `TOMTOM_API_KEY` (servidor, Places + Geocoding) e `TOMTOM_MAP_KEY` (pública, só Map Display,
+  restrita ao domínio). A CSP libera `api.tomtom.com` só em `img-src`, para as peças do mapa.
   Texto livre (sem tipo da lista) nunca divide.
 - **Divisão:** uma busca que volta 100 resultados está saturada (máximo da API, sem paginação). Com
   confirmação do usuário, o círculo vira 4 células de raio 0,71×; células que saturam são divididas de novo

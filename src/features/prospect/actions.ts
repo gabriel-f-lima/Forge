@@ -67,25 +67,64 @@ const text = (value: unknown, min: number, max: number) => {
   return s.length >= min && s.length <= max ? s : null;
 };
 
+/** Centro em [lon, lat] vindo do navegador: só números finitos e dentro do Brasil. */
+const toCenter = (value: unknown): LonLat | null => {
+  if (!Array.isArray(value) || value.length !== 2 || !value.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
+  const center: LonLat = [value[0], value[1]];
+  return insideBrazil(center) ? center : null;
+};
+
+/** Leva o mapa até uma cidade ou bairro (Forge). Não gasta a cota de busca. */
+export async function prospectLocate(place: unknown): Promise<{ ok: true; title: string; center: LonLat } | { ok: false; error: string }> {
+  const ctx = await context();
+  if (!ctx.ok) return ctx;
+  if (!ctx.limits.mapSelection) return { ok: false, error: "A escolha de área no mapa faz parte do plano Forge." };
+  const query = text(place, 2, 80);
+  if (!query) return { ok: false, error: "Informe a cidade ou o bairro (ex.: Piracicaba, SP)." };
+  try {
+    const area = await geocodeArea(query);
+    if (!area || !insideBrazil(area.center)) return { ok: false, error: "Não encontramos esse local no Brasil." };
+    return { ok: true, ...area };
+  } catch (e) {
+    console.error("[prospect] localizar falhou:", e instanceof Error ? e.message : e);
+    return { ok: false, error: FAILED };
+  }
+}
+
 const toView = (leads: Iterable<Lead>, center: LonLat, radius: number): ProspectLead[] =>
   [...leads]
     .map((l) => ({ ...l, distance: Math.round(distance(center, l.position)) }))
     .filter((l) => l.distance <= radius * 1.02)
     .sort((a, b) => a.distance - b.distance);
 
-/** Busca inicial: 1 requisição, as 100 empresas mais próximas do centro do local. */
-export async function prospectSearch(input: { place: unknown; categoryId?: unknown; query?: unknown }): Promise<ProspectResponse> {
+/**
+ * Busca inicial: 1 requisição, as 100 empresas mais próximas do centro.
+ * O centro vem do nome do local (geocodificado) ou, no Forge, do ponto escolhido no mapa.
+ */
+export async function prospectSearch(input: {
+  place?: unknown;
+  center?: unknown;
+  areaLabel?: unknown;
+  categoryId?: unknown;
+  query?: unknown;
+}): Promise<ProspectResponse> {
   const ctx = await context();
   if (!ctx.ok) return { ok: false, error: ctx.error };
 
-  const place = text(input.place, 2, 80);
-  if (!place) return { ok: false, error: "Informe a cidade ou o bairro (ex.: Piracicaba, SP)." };
+  const fromMap = input.center !== undefined;
+  if (fromMap && !ctx.limits.mapSelection) return { ok: false, error: "A escolha de área no mapa faz parte do plano Forge." };
+  const mapCenter = fromMap ? toCenter(input.center) : null;
+  if (fromMap && !mapCenter) return { ok: false, error: "Escolha um ponto no Brasil tocando no mapa." };
+  const place = fromMap ? null : text(input.place, 2, 80);
+  if (!fromMap && !place) return { ok: false, error: "Informe a cidade ou o bairro (ex.: Piracicaba, SP)." };
   const category = prospectCategories.find((c) => c.id === input.categoryId);
   const freeText = category ? null : text(input.query, 2, 60);
   if (!category && !freeText) return { ok: false, error: "Escolha um tipo de estabelecimento ou descreva o que procura." };
 
   try {
-    const area = await geocodeArea(place);
+    const area = mapCenter
+      ? { title: text(input.areaLabel, 1, 120) ?? "área escolhida no mapa", center: mapCenter }
+      : await geocodeArea(place!);
     if (!area || !insideBrazil(area.center)) {
       return { ok: false, error: "Não encontramos esse local no Brasil. Tente cidade e estado, ex.: Piracicaba, SP." };
     }
@@ -125,10 +164,8 @@ export async function prospectSplit(input: { center: unknown; categoryId: unknow
 
   const category = prospectCategories.find((c) => c.id === input.categoryId);
   if (!category) return { ok: false, error: "Escolha um tipo de estabelecimento para buscar a área inteira." };
-  const c = input.center;
-  const center: LonLat | null =
-    Array.isArray(c) && c.length === 2 && c.every((n) => typeof n === "number" && Number.isFinite(n)) ? [c[0], c[1]] : null;
-  if (!center || !insideBrazil(center)) return { ok: false, error: "Local inválido. Faça a busca de novo." };
+  const center = toCenter(input.center);
+  if (!center) return { ok: false, error: "Local inválido. Faça a busca de novo." };
 
   const budget = ctx.limits.splitBudget;
   const found = new Map<string, Lead>();

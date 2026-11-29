@@ -81,6 +81,9 @@ Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no ser
 - **Chave:** crie em developer.tomtom.com uma chave só para o servidor, com apenas *Places Search API* e
   *Geocoding API*, e cadastre no Worker: `"SUA_CHAVE" | npx wrangler secret put TOMTOM_API_KEY` (PowerShell).
   Sem a chave, a tela avisa que a prospecção está indisponível.
+- **Mapa (Forge):** crie uma segunda chave, só com *Map Display API*, com **Domain whitelist** ligado para
+  `forgebuild.com.br`, e cadastre como `TOMTOM_MAP_KEY`. Ela é pública por natureza (o navegador carrega as
+  peças do mapa), por isso precisa da restrição de domínio. Sem ela, o Forge usa o campo de cidade.
 - **Termos da TomTom:** resultados não podem ser guardados nem reaproveitados entre usuários (cl. 11.4 e 11.6.1),
   e a chave "Evaluation" é só para teste interno. Antes de abrir para clientes, mude a chave para um plano pago.
   Listas salvas, exportação e cache compartilhado dependem de um acordo por escrito com a TomTom.

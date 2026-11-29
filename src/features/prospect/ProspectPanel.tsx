@@ -21,5 +21,7 @@ export async function ProspectPanel() {
 
   const { data } = await supabase.rpc("prospect_usage_status");
   const usage = { used: Number(data?.used ?? 0), quota: Number(data?.quota ?? 0) };
-  return <ProspectSearch limits={limits} initialUsage={usage} />;
+  // chave pública do mapa (restrita ao domínio no painel da TomTom); só para quem escolhe área no mapa
+  const mapKey = limits.mapSelection ? (process.env.TOMTOM_MAP_KEY?.trim() ?? null) : null;
+  return <ProspectSearch limits={limits} initialUsage={usage} mapKey={mapKey || null} />;
 }
