@@ -34,6 +34,7 @@ export interface EditorSite {
 export type DialogName = "add" | "settings" | "publish" | "library" | "generate";
 export type SettingsTab = "business" | "team" | "versions";
 type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
+type ToastAction = { label: string; run: () => void };
 
 interface EditorApi {
   site: EditorSite;
@@ -49,7 +50,9 @@ interface EditorApi {
   ai: { text: boolean; images: boolean };
   flush: () => Promise<boolean>;
   revision: () => number;
-  notify: (text: string, tone?: "ok" | "error") => void;
+  notify: (text: string, tone?: "ok" | "error", action?: ToastAction) => void;
+  /** Remove a seção ou o item (com "Desfazer" no aviso). */
+  remove: (id: string) => void;
   images: SiteImage[] | null;
   reloadImages: () => Promise<void>;
   /** Nó de imagem esperando uma imagem da biblioteca. */
@@ -74,7 +77,7 @@ const ROLE_LABEL: Record<string, string> = { eyebrow: "Sobretítulo", title: "T�
 
 /** Barra de ações em cima do que está selecionado no site. */
 function SelectionBar({ canvas }: { canvas: React.RefObject<HTMLDivElement | null> }) {
-  const { doc, selectedId, select, update, openDialog } = useEditor();
+  const { doc, selectedId, select, update, openDialog, remove } = useEditor();
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const section = doc.sections.find((s) => s.id === selectedId);
   const found = !section && selectedId ? findNode(doc, selectedId) : null;
@@ -126,11 +129,7 @@ function SelectionBar({ canvas }: { canvas: React.RefObject<HTMLDivElement | nul
         icon="trash"
         label="Remover"
         tone="danger"
-        onClick={() => {
-          if (section && !window.confirm("Remover esta seção? (Dá para desfazer.)")) return;
-          update((d) => (section ? removeSection(d, id) : removeNode(d, id)));
-          select(null);
-        }}
+        onClick={() => remove(id)}
       />
     </div>
   );
@@ -148,7 +147,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("business");
   const [saveState, setSaveState] = useState<SaveState>("saved");
-  const [toast, setToast] = useState<{ text: string; tone: "ok" | "error" } | null>(null);
+  const [toast, setToast] = useState<{ text: string; tone: "ok" | "error"; action?: ToastAction } | null>(null);
   const [images, setImages] = useState<SiteImage[] | null>(null);
   const [pickTarget, setPickTarget] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -163,7 +162,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
   const mergeRef = useRef<{ key: string | null; at: number }>({ key: null, at: 0 });
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  const notify = useCallback((text: string, tone: "ok" | "error" = "ok") => setToast({ text, tone }), []);
+  const notify = useCallback((text: string, tone: "ok" | "error" = "ok", action?: ToastAction) => setToast({ text, tone, action }), []);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 5000);
@@ -226,6 +225,22 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
     commit(future[0]);
     markDirty();
   }, [past, future, commit, markDirty]);
+
+  // o "Desfazer" do aviso usa sempre o desfazer mais recente
+  const undoRef = useRef(undo);
+  useEffect(() => {
+    undoRef.current = undo;
+  });
+  const remove = useCallback(
+    (id: string) => {
+      const isSection = docRef.current.sections.some((s) => s.id === id);
+      if (!isSection && !findNode(docRef.current, id)) return;
+      update((d) => (isSection ? removeSection(d, id) : removeNode(d, id)));
+      setSelectedId(null);
+      notify(isSection ? "Seção removida." : "Item removido.", "ok", { label: "Desfazer", run: () => undoRef.current() });
+    },
+    [update, notify],
+  );
 
   // ── salvamento automático (1,2 s depois da última alteração) ──
   const flush = useCallback(async (): Promise<boolean> => {
@@ -307,6 +322,12 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
       const el = e.target as HTMLElement;
       if (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return;
       if (e.key === "Escape" && !dialog) setSelectedId(null);
+      // Delete/Backspace remove o que está selecionado (texto em edição não chega aqui)
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedId && !dialog && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        remove(selectedId);
+        return;
+      }
       if (!(e.ctrlKey || e.metaKey)) return;
       const k = e.key.toLowerCase();
       if (k === "z" && !e.shiftKey) {
@@ -319,7 +340,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo, dialog]);
+  }, [undo, redo, dialog, selectedId, remove]);
 
   // texto selecionado: foco no texto editável, cursor no fim
   useEffect(() => {
@@ -409,6 +430,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
       flush,
       revision: () => revisionRef.current,
       notify,
+      remove,
       images,
       reloadImages,
       pickTarget,
@@ -417,7 +439,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
       settingsTab,
       generation,
     }),
-    [site, patchSite, doc, update, replaceDoc, selectedId, select, props.imageBase, props.ai, flush, notify, images, reloadImages, pickTarget, openDialog, closeDialog, settingsTab, generation],
+    [site, patchSite, doc, update, replaceDoc, selectedId, select, props.imageBase, props.ai, flush, notify, remove, images, reloadImages, pickTarget, openDialog, closeDialog, settingsTab, generation],
   );
 
   const live = !!site.slug && !!site.publishedAt;
@@ -494,7 +516,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
 
         <div className="relative flex min-h-0 flex-1">
           {showPanels && desktop && (
-            <aside aria-label="Seções e estilo" className="w-[272px] shrink-0 overflow-y-auto border-r border-ink-800 bg-ink-950">
+            <aside aria-label="Seções e estilo" className="w-[272px] shrink-0 overflow-x-hidden overflow-y-auto border-r border-ink-800 bg-ink-950">
               <LeftPanel />
             </aside>
           )}
@@ -509,7 +531,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
           </main>
 
           {showPanels && desktop && (
-            <aside aria-label="Propriedades" className="w-[320px] shrink-0 overflow-y-auto border-l border-ink-800 bg-ink-950">
+            <aside aria-label="Propriedades" className="w-[320px] shrink-0 overflow-x-hidden overflow-y-auto border-l border-ink-800 bg-ink-950">
               <Inspector />
             </aside>
           )}
@@ -567,6 +589,18 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
           >
             <Icon name={toast.tone === "error" ? "alert" : "check"} size={15} className={toast.tone === "error" ? "text-danger" : "text-signal"} />
             {toast.text}
+            {toast.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.action!.run();
+                  setToast(null);
+                }}
+                className="ml-2 font-semibold text-signal underline underline-offset-2"
+              >
+                {toast.action.label}
+              </button>
+            )}
           </p>
         )}
       </div>

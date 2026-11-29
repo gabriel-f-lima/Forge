@@ -11,39 +11,55 @@ import { useEditor } from "./SiteEditor";
 import { Button, Divider, Field, Icon, Segmented } from "./ui";
 
 function SectionsTab() {
-  const { doc, update, select, selectedId, openDialog } = useEditor();
+  const { doc, update, select, selectedId, openDialog, remove } = useEditor();
   const current = doc.sections.find((s) => s.id === selectedId || [...walk(s)].some((n) => n.id === selectedId));
   return (
     <div className="p-2">
-      <ol className="grid gap-0.5">
-        {doc.sections.map((s, i) => (
-          <li key={s.id} className={cn("group flex items-center gap-1 pr-1", current?.id === s.id ? "bg-ink-800" : "hover:bg-ink-900")}>
-            <button type="button" onClick={() => select(s.id, true)} className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left">
-              <LayoutThumb type={s.type} layout={s.variant} className={cn("h-7 w-11 shrink-0 border border-ink-700 bg-ink-950 p-0.5", current?.id === s.id ? "text-signal" : "text-ink-400")} />
-              <span className="min-w-0">
-                <span className={cn("block truncate text-[0.8125rem]", s.hidden ? "text-ink-500" : "text-ink-100")}>{SECTION_LABELS[s.type]}</span>
-                <span className="block truncate text-[0.6875rem] text-ink-500">{s.hidden ? "Oculta no site" : (LAYOUTS[s.type].find((l) => l.id === s.variant)?.label ?? "")}</span>
-              </span>
-            </button>
-            <div className="flex opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
-              <button type="button" aria-label={`Subir ${SECTION_LABELS[s.type]}`} disabled={i === 0} onClick={() => update((d) => moveSection(d, s.id, -1))} className="grid size-7 place-items-center text-ink-400 hover:text-ink-50 disabled:opacity-20">
-                <Icon name="up" size={15} />
+      {/* coluna flexível (a grade crescia com o texto e criava rolagem lateral) */}
+      <ol className="flex flex-col gap-0.5">
+        {doc.sections.map((s, i) => {
+          const active = current?.id === s.id;
+          const name = SECTION_LABELS[s.type];
+          const action = "grid size-7 place-items-center text-ink-300 hover:bg-ink-700 hover:text-ink-50 disabled:opacity-20";
+          return (
+            <li key={s.id} className={cn("group relative min-w-0", active ? "bg-ink-800" : "hover:bg-ink-900")}>
+              <button type="button" onClick={() => select(s.id, true)} className="flex w-full min-w-0 items-center gap-3 px-2 py-2 text-left">
+                <LayoutThumb type={s.type} layout={s.variant} className={cn("h-7 w-11 shrink-0 border border-ink-700 bg-ink-950 p-0.5", active ? "text-signal" : "text-ink-400")} />
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block truncate text-[0.8125rem]", s.hidden ? "text-ink-500" : "text-ink-100")}>{name}</span>
+                  <span className="block truncate text-[0.6875rem] text-ink-500">{s.hidden ? "Oculta no site" : (LAYOUTS[s.type].find((l) => l.id === s.variant)?.label ?? "")}</span>
+                </span>
               </button>
-              <button type="button" aria-label={`Descer ${SECTION_LABELS[s.type]}`} disabled={i === doc.sections.length - 1} onClick={() => update((d) => moveSection(d, s.id, 1))} className="grid size-7 place-items-center text-ink-400 hover:text-ink-50 disabled:opacity-20">
-                <Icon name="down" size={15} />
-              </button>
-              <button
-                type="button"
-                aria-label={s.hidden ? `Mostrar ${SECTION_LABELS[s.type]}` : `Ocultar ${SECTION_LABELS[s.type]}`}
-                onClick={() => update((d) => d.sections.forEach((x) => x.id === s.id && (x.hidden = !x.hidden)))}
-                className="grid size-7 place-items-center text-ink-400 hover:text-ink-50"
+              <div
+                className={cn(
+                  "absolute inset-y-0 right-0 items-center gap-0.5 pr-1 pl-1",
+                  active ? "flex bg-ink-800" : "hidden bg-ink-900 group-focus-within:flex group-hover:flex max-lg:flex max-lg:bg-ink-950",
+                )}
               >
-                <Icon name={s.hidden ? "eyeOff" : "eye"} size={15} />
-              </button>
-            </div>
-          </li>
-        ))}
+                <button type="button" aria-label={`Subir ${name}`} title="Subir" disabled={i === 0} onClick={() => update((d) => moveSection(d, s.id, -1))} className={action}>
+                  <Icon name="up" size={15} />
+                </button>
+                <button type="button" aria-label={`Descer ${name}`} title="Descer" disabled={i === doc.sections.length - 1} onClick={() => update((d) => moveSection(d, s.id, 1))} className={action}>
+                  <Icon name="down" size={15} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={s.hidden ? `Mostrar ${name}` : `Ocultar ${name}`}
+                  title={s.hidden ? "Mostrar no site" : "Ocultar do site"}
+                  onClick={() => update((d) => d.sections.forEach((x) => x.id === s.id && (x.hidden = !x.hidden)))}
+                  className={action}
+                >
+                  <Icon name={s.hidden ? "eyeOff" : "eye"} size={15} />
+                </button>
+                <button type="button" aria-label={`Excluir ${name}`} title="Excluir seção" onClick={() => remove(s.id)} className={cn(action, "hover:bg-danger/15 hover:text-danger")}>
+                  <Icon name="trash" size={15} />
+                </button>
+              </div>
+            </li>
+          );
+        })}
       </ol>
+      <p className="px-2 pt-2 text-[0.6875rem] leading-relaxed text-ink-500">Passe o mouse numa seção para subir, descer, ocultar ou excluir. Com uma seção selecionada, a tecla Delete também exclui.</p>
       <div className="p-2 pt-3">
         <Button icon="plus" onClick={() => openDialog("add")} className="w-full">
           Adicionar seção

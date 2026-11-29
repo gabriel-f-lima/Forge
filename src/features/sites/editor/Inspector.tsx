@@ -28,7 +28,7 @@ import {
 import { applyLayout } from "../templates";
 import { prepareImage } from "./compress";
 import { LayoutThumb } from "./LayoutThumb";
-import { addImage, addItem } from "./mutations";
+import { addImage, addItem, duplicateSection } from "./mutations";
 import { useEditor } from "./SiteEditor";
 import { Button, Divider, Field, Icon, inputClass, Note, Range, Segmented, Swatches } from "./ui";
 
@@ -287,7 +287,7 @@ function GroupInspector({ node }: { node: GroupNode }) {
 }
 
 function SectionInspector({ section }: { section: Section }) {
-  const { update, doc, select } = useEditor();
+  const { update, doc, select, remove } = useEditor();
   const set = (fn: (s: Section) => void, merge?: string) =>
     update((d) => {
       const s = d.sections.find((x) => x.id === section.id);
@@ -364,6 +364,24 @@ function SectionInspector({ section }: { section: Section }) {
         </label>
         {section.type === "testimonials" && <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-500">Use só depoimentos reais, com autorização do cliente.</p>}
       </Field>
+      <Divider />
+      <Field>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            icon="copy"
+            onClick={() => {
+              let id: string | null = null;
+              update((d) => (id = duplicateSection(d, section.id)));
+              if (id) select(id, true);
+            }}
+          >
+            Duplicar
+          </Button>
+          <Button tone="danger" icon="trash" onClick={() => remove(section.id)}>
+            Excluir seção
+          </Button>
+        </div>
+      </Field>
     </>
   );
 }
@@ -418,7 +436,7 @@ function Empty() {
 }
 
 export function Inspector() {
-  const { doc, selectedId, select } = useEditor();
+  const { doc, selectedId, select, remove } = useEditor();
   const section = doc.sections.find((s) => s.id === selectedId);
   const found = !section && selectedId ? findNode(doc, selectedId) : null;
   if (!section && !found) return <Empty />;
@@ -456,6 +474,16 @@ export function Inspector() {
       {node?.kind === "image" && <ImageInspector key={node.id} node={node} />}
       {node?.kind === "button" && <ButtonInspector key={node.id} node={node} />}
       {node?.kind === "group" && <GroupInspector node={node} />}
+      {node && (
+        <>
+          <Divider />
+          <Field>
+            <Button tone="danger" icon="trash" className="w-full" onClick={() => remove(node.id)}>
+              Excluir {node.kind === "group" ? "item" : label.toLowerCase()}
+            </Button>
+          </Field>
+        </>
+      )}
     </div>
   );
 }
