@@ -13,6 +13,7 @@ import { routes } from "@/config/site";
 import { modules } from "@/data/modules";
 import { accessLabels } from "@/domain/access";
 import { areasByModule, statusLabels } from "@/domain/areas";
+import { cn } from "@/lib/utils/cn";
 import { pad } from "@/lib/utils/format";
 import type { AreaId } from "@/types/forge";
 import { AreaGlyphField } from "./AreaGlyphField";
@@ -71,7 +72,13 @@ export async function AreaScreen({ areaId, children }: AreaScreenProps) {
             </dl>
           </div>
 
-          <div className="relative aspect-square border border-ink-700 bg-ink-950 sm:aspect-[4/3] lg:col-span-5 lg:aspect-auto lg:min-h-80">
+          {/* com ferramenta pronta, o glifo sai do caminho no celular */}
+          <div
+            className={cn(
+              "relative aspect-square border border-ink-700 bg-ink-950 sm:aspect-[4/3] lg:col-span-5 lg:aspect-auto lg:min-h-80",
+              Boolean(children) && access.allowed && "hidden lg:block",
+            )}
+          >
             <Corners size={6} active />
             <AreaGlyphField glyph={area.glyph} />
             <p className="label-sys absolute bottom-3 left-4 text-[0.5625rem] text-ink-500">{area.href}</p>

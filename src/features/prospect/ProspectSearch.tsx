@@ -150,7 +150,15 @@ export function ProspectSearch({ limits, initialUsage, mapKey }: Props) {
               Ir
             </Button>
           </form>
-          <ProspectMap mapKey={mapKey} center={picked} radius={limits.radius} leads={result?.leads ?? []} focus={focus} onPick={onPick} />
+          <ProspectMap
+            mapKey={mapKey}
+            center={picked}
+            radius={limits.radius}
+            leads={result?.leads ?? []}
+            focus={focus}
+            onPick={onPick}
+            searching={pending}
+          />
           <form onSubmit={search} className="grid grid-cols-1 gap-3 border-t border-ink-700 p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-5">
             {typeField}
             <Button type="submit" disabled={pending || remaining === 0 || !picked} className="h-12 md:w-56">

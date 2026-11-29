@@ -14,6 +14,8 @@ interface ProspectMapProps {
   /** Muda quando a pessoa vai para outra cidade. */
   focus: { center: LonLat; zoom: number } | null;
   onPick: (center: LonLat) => void;
+  /** Busca em andamento: o círculo pulsa. */
+  searching?: boolean;
 }
 
 const BRAZIL: L.LatLngExpression = [-15.8, -47.9];
@@ -21,7 +23,7 @@ const ATTRIBUTION = "©TomTom, ©OpenStreetMap";
 const SIGNAL = "#2dff85";
 
 /** Mapa escuro da TomTom: toque para escolher o centro da busca. */
-export default function ProspectMap({ mapKey, center, radius, leads, focus, onPick }: ProspectMapProps) {
+export default function ProspectMap({ mapKey, center, radius, leads, focus, onPick, searching = false }: ProspectMapProps) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const area = useRef<L.LayerGroup | null>(null);
@@ -58,12 +60,20 @@ export default function ProspectMap({ mapKey, center, radius, leads, focus, onPi
     area.current?.clearLayers();
     if (!center || !area.current) return;
     const latLng: L.LatLngExpression = [center[1], center[0]];
-    L.circle(latLng, { radius, color: SIGNAL, weight: 1.5, fillColor: SIGNAL, fillOpacity: 0.06 }).addTo(area.current);
+    L.circle(latLng, { radius, color: SIGNAL, weight: 1.5, fillColor: SIGNAL, fillOpacity: 0.06, className: "prospect-area" }).addTo(area.current);
     L.circleMarker(latLng, { radius: 5, color: "#030403", weight: 2, fillColor: SIGNAL, fillOpacity: 1 }).addTo(area.current);
   }, [center, radius]);
 
   useEffect(() => {
     markers.current?.clearLayers();
+    // aproxima dos resultados para os pontos não ficarem empilhados
+    if (leads.length > 1) {
+      map.current?.flyToBounds(L.latLngBounds(leads.map((l) => [l.position[1], l.position[0]] as L.LatLngTuple)), {
+        padding: [36, 36],
+        maxZoom: 16,
+        duration: 0.8,
+      });
+    }
     leads.forEach((lead) => {
       // texto puro (nunca HTML): nomes vêm de fonte externa
       const label = document.createElement("span");
@@ -74,5 +84,14 @@ export default function ProspectMap({ mapKey, center, radius, leads, focus, onPi
     });
   }, [leads]);
 
-  return <div ref={el} role="application" aria-label="Mapa: toque para escolher o centro da busca" className="prospect-map h-[360px] w-full md:h-[460px]" />;
+  return (
+    <div className="relative" data-searching={searching || undefined}>
+      <div ref={el} role="application" aria-label="Mapa: toque para escolher o centro da busca" className="prospect-map h-[360px] w-full md:h-[460px]" />
+      {searching && (
+        <p role="status" className="label-sys pointer-events-none absolute top-3 left-1/2 z-[500] -translate-x-1/2 border border-signal/40 bg-void/85 px-3 py-1.5 text-[0.625rem] text-signal">
+          Buscando empresas…
+        </p>
+      )}
+    </div>
+  );
 }

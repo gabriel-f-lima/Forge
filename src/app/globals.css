@@ -590,3 +590,14 @@
   border: 1px solid var(--color-ink-600);
   box-shadow: none;
 }
+
+/* busca em andamento: o círculo da área pulsa */
+@keyframes prospect-pulse {
+  50% {
+    stroke-opacity: 0.25;
+    fill-opacity: 0.16;
+  }
+}
+[data-searching] .prospect-area {
+  animation: prospect-pulse 0.9s ease-in-out infinite;
+}
