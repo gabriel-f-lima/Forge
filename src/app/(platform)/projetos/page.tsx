@@ -1,11 +1,15 @@
 import { areaMetadata } from "@/config/metadata";
 import { AreaScreen } from "@/features/platform/AreaScreen";
-import { parseBrief } from "@/features/projects/brief";
-import { NewSiteBrief } from "@/features/projects/NewSiteBrief";
+import { ProjectsBoard } from "@/features/projects/ProjectsBoard";
 
 export const metadata = areaMetadata("projetos");
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const brief = parseBrief(await searchParams);
-  return <AreaScreen areaId="projetos">{brief && <NewSiteBrief brief={brief} />}</AreaScreen>;
+  const { projeto } = await searchParams;
+  const openId = typeof projeto === "string" && projeto.length <= 120 ? projeto : null;
+  return (
+    <AreaScreen areaId="projetos">
+      <ProjectsBoard openId={openId} />
+    </AreaScreen>
+  );
 }

@@ -49,8 +49,9 @@ export default function PrivacyPage() {
           você, registramos apenas quantas buscas fez no mês, para controlar a cota do plano.
         </li>
         <li>
-          <strong>No seu aparelho:</strong> favoritos, checklists e progresso nos guias ficam salvos apenas no armazenamento
-          local do seu navegador e não são enviados para nós.
+          <strong>No seu aparelho:</strong> favoritos, checklists, progresso nos guias, a última busca da prospecção (até
+          fechar a aba) e os projetos criados a partir dela ficam salvos apenas no armazenamento local do seu navegador e
+          não são enviados para nós.
         </li>
       </ul>
 

@@ -1,11 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { routes } from "@/config/site";
-import { briefHref } from "@/features/projects/brief";
+import { briefFromLead } from "@/features/projects/brief";
+import { saveProject } from "@/features/projects/store";
 import type { LonLat } from "@/integrations/tomtom";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
@@ -39,6 +40,39 @@ const GROUPS = prospectGroups.map((group) => ({
 GROUPS[GROUPS.length - 1].types.push({ id: "livre", label: "Outro" });
 
 type Ok = Extract<ProspectResponse, { ok: true }>;
+type Result = Ok & { categoryId: string | null };
+
+/**
+ * Última busca guardada nesta aba (sessionStorage): sair e voltar para a página
+ * não perde a lista. Some ao fechar a aba e nunca vai para o servidor.
+ */
+const SAVED = "forge:prospeccao";
+interface Saved {
+  v: 1;
+  categoryId: string;
+  place: string;
+  query: string;
+  result: Result | null;
+  filter: string;
+  onlyPhone: boolean;
+  noSite: boolean;
+  selected: string | null;
+  picked: LonLat | null;
+  areaLabel: string | null;
+  visible: number;
+}
+
+function readSaved(): Saved | null {
+  try {
+    const s = JSON.parse(window.sessionStorage.getItem(SAVED) ?? "null") as Saved | null;
+    if (!s || s.v !== 1 || (s.result && !Array.isArray(s.result.leads))) return null;
+    // links só http(s), mesmo vindo do próprio navegador
+    s.result?.leads.forEach((l) => (l.websites = l.websites.filter((w) => /^https?:\/\//i.test(w))));
+    return s;
+  } catch {
+    return null;
+  }
+}
 
 interface Props {
   limits: ProspectLimits;
@@ -49,23 +83,39 @@ interface Props {
   cacheOn: boolean;
 }
 
-export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props) {
+const noop = () => () => {};
+
+/**
+ * A busca monta só no navegador: assim ela já nasce com a última busca da aba,
+ * sem piscar vazia antes. No servidor (e só no primeiro carregamento) fica um espaço reservado.
+ */
+export function ProspectSearch(props: Props) {
+  const browser = useSyncExternalStore(noop, () => true, () => false);
+  return browser ? <Search {...props} /> : <div aria-busy="true" className="mt-10 min-h-[720px] md:mt-12" />;
+}
+
+function Search({ limits, initialUsage, mapKey, cacheOn }: Props) {
   const withMap = mapKey !== null;
+  const [saved] = useState(readSaved);
   const [usage, setUsage] = useState(initialUsage);
-  const [categoryId, setCategoryId] = useState<string>(prospectCategories[0].id);
-  const [result, setResult] = useState<(Ok & { categoryId: string | null }) | null>(null);
+  const [categoryId, setCategoryId] = useState<string>(saved?.categoryId ?? prospectCategories[0].id);
+  const [result, setResult] = useState<Result | null>(saved?.result ?? null);
   const [error, setError] = useState<string | null>(null);
-  const [visible, setVisible] = useState(PAGE);
+  const [visible, setVisible] = useState(saved?.visible ?? PAGE);
   const [pending, start] = useTransition();
   // filtros da lista (no navegador, sem gastar requisição)
-  const [filter, setFilter] = useState("");
-  const [onlyPhone, setOnlyPhone] = useState(false);
-  const [noSite, setNoSite] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [filter, setFilter] = useState(saved?.filter ?? "");
+  const [onlyPhone, setOnlyPhone] = useState(saved?.onlyPhone ?? false);
+  const [noSite, setNoSite] = useState(saved?.noSite ?? false);
+  const [selected, setSelected] = useState<string | null>(saved?.selected ?? null);
   // modo mapa
-  const [picked, setPicked] = useState<LonLat | null>(null);
-  const [areaLabel, setAreaLabel] = useState<string | null>(null);
-  const [focus, setFocus] = useState<{ center: LonLat; zoom: number } | null>(null);
+  const [picked, setPicked] = useState<LonLat | null>(saved?.picked ?? null);
+  const [areaLabel, setAreaLabel] = useState<string | null>(saved?.areaLabel ?? null);
+  const [focus, setFocus] = useState<{ center: LonLat; zoom: number } | null>(
+    saved?.picked && !saved.result ? { center: saved.picked, zoom: limits.radius > 10_000 ? 10 : 12 } : null,
+  );
+  const [place, setPlace] = useState(saved?.place ?? "");
+  const [query, setQuery] = useState(saved?.query ?? "");
 
   const remaining = Math.max(0, usage.quota - usage.used);
   const free = categoryId === "livre";
@@ -95,6 +145,16 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
     if (selected) document.getElementById(`lead-${selected}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [selected]);
 
+  useEffect(() => {
+    if (!result && !picked) return;
+    const s: Saved = { v: 1, categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areaLabel, visible };
+    try {
+      window.sessionStorage.setItem(SAVED, JSON.stringify(s));
+    } catch {
+      // sem armazenamento (modo privado, cheio): a busca só não sobrevive à troca de página
+    }
+  }, [categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areaLabel, visible]);
+
   const apply = (res: ProspectResponse, catId: string | null) => {
     if (res.usage) setUsage(res.usage);
     if (!res.ok) {
@@ -113,7 +173,6 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
   // onSubmit (e não form action): o React 19 limparia os campos após cada envio
   const locate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const place = new FormData(e.currentTarget).get("place");
     start(async () => {
       const res = await prospectLocate(place);
       if (!res.ok) return setError(res.error);
@@ -131,11 +190,10 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
 
   const search = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
     const catId = free ? null : categoryId;
     start(async () => {
-      const where = withMap ? { center: picked ?? undefined, areaLabel } : { place: form.get("place") };
-      apply(await prospectSearch({ ...where, categoryId: catId ?? undefined, query: form.get("query") }), catId);
+      const where = withMap ? { center: picked ?? undefined, areaLabel } : { place };
+      apply(await prospectSearch({ ...where, categoryId: catId ?? undefined, query }), catId);
     });
   };
 
@@ -177,7 +235,7 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
   const freeField = free && (
     <label className="grid gap-2 md:col-span-full">
       <span className={label}>O que você procura?</span>
-      <input name="query" required maxLength={60} placeholder="ex.: dentista, gráfica, autoescola" autoComplete="off" className={field} />
+      <input name="query" value={query} onChange={(e) => setQuery(e.target.value)} required maxLength={60} placeholder="ex.: dentista, gráfica, autoescola" autoComplete="off" className={field} />
     </label>
   );
   const hint = (
@@ -212,7 +270,7 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
             <label className="sr-only" htmlFor="ir-para">
               Ir para cidade ou bairro
             </label>
-            <input id="ir-para" name="place" required maxLength={80} placeholder="Ir para: Piracicaba, SP" autoComplete="off" className={field} />
+            <input id="ir-para" name="place" value={place} onChange={(e) => setPlace(e.target.value)} required maxLength={80} placeholder="Ir para: Piracicaba, SP" autoComplete="off" className={field} />
             <Button type="submit" variant="secondary" disabled={pending} className="h-12">
               Ir
             </Button>
@@ -242,7 +300,7 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
         <form onSubmit={search} className="mt-6 grid grid-cols-1 gap-4 border border-ink-700 bg-ink-950 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-6">
           <label className="grid gap-2 md:col-span-full">
             <span className={label}>Cidade ou bairro</span>
-            <input name="place" required maxLength={80} placeholder="Piracicaba, SP" autoComplete="off" className={field} />
+            <input name="place" value={place} onChange={(e) => setPlace(e.target.value)} required maxLength={80} placeholder="Piracicaba, SP" autoComplete="off" className={field} />
           </label>
           {typePicker}
           {freeField}
@@ -382,7 +440,12 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
                           Sem telefone: vá pessoalmente
                         </span>
                       )}
-                      <Button href={briefHref(routes.projects, lead)} arrow className="h-11">
+                      <Button
+                        href={`${routes.projects}?projeto=${encodeURIComponent(lead.id)}`}
+                        onClick={() => saveProject(lead.id, briefFromLead(lead))}
+                        arrow
+                        className="h-11"
+                      >
                         Começar a produzir
                       </Button>
                       {!wa && tel && <p className="text-[0.75rem] text-ink-500 sm:col-span-2">Número fixo: sem WhatsApp, ligue.</p>}
