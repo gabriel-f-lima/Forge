@@ -601,3 +601,46 @@
 [data-searching] .prospect-area {
   animation: prospect-pulse 0.9s ease-in-out infinite;
 }
+
+/* ── Editor de sites: seleção e estados ─────────────────────────────── */
+.site-edit [data-node],
+.site-edit [data-section],
+.site-edit [data-business] {
+  cursor: pointer;
+}
+.site-edit [data-node]:hover,
+.site-edit [data-business]:hover {
+  outline: 1px dashed rgb(45 255 133 / 0.7);
+  outline-offset: 3px;
+}
+.site-edit [data-selected] {
+  outline: 2px solid #2dff85 !important;
+  outline-offset: 3px;
+}
+.site-edit section[data-selected] {
+  outline-offset: -2px;
+}
+.site-edit [contenteditable="true"] {
+  cursor: text;
+  caret-color: #2dff85;
+}
+.site-edit [data-draft] {
+  text-decoration: underline dotted rgb(127 127 127 / 0.6);
+  text-underline-offset: 4px;
+}
+.site-edit [data-draft]::after {
+  content: "exemplo";
+  margin-left: 0.5em;
+  padding: 1px 5px;
+  font: 600 10px/1.4 ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  color: #030403;
+  background: #ffc857;
+  text-decoration: none;
+  display: inline-block;
+}
+.site-edit [data-hidden] {
+  opacity: 0.4;
+}

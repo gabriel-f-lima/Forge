@@ -85,26 +85,56 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>8. Planos e pagamentos</h2>
+      <h2>8. Sites</h2>
+      <p>
+        Com o editor você cria, edita e publica sites em <code>forgebuild.com.br/sites/endereço</code>. Sites publicados são
+        públicos.
+      </p>
+      <ul>
+        <li>
+          Você é responsável pelo conteúdo dos sites que cria e publica: textos, imagens e dados de contato. Use apenas
+          imagens, marcas e textos que você tem direito de usar.
+        </li>
+        <li>
+          Ao começar um site a partir da prospecção, só o nome do estabelecimento é usado. Telefone, endereço, horários e
+          preços devem ser confirmados por você com o responsável antes de publicar; a publicação só é liberada depois dessa
+          confirmação.
+        </li>
+        <li>
+          Textos e imagens gerados por IA podem conter erros: revise antes de publicar. É proibido publicar depoimentos,
+          avaliações, preços ou dados inventados.
+        </li>
+        <li>
+          É proibido publicar conteúdo ilegal, enganoso, que imite outra empresa ou pessoa, que colete senhas ou dados de
+          pagamento ou que viole direitos de terceiros. A FORGE pode tirar do ar, sem aviso prévio, qualquer site que viole
+          estes termos ou receba denúncia procedente.
+        </li>
+        <li>
+          Colaboradores convidados podem editar o site; só o dono publica, apaga e convida. Os limites de sites, imagens e
+          publicações dependem do plano.
+        </li>
+      </ul>
+
+      <h2>9. Planos e pagamentos</h2>
       <p>
         Recursos pagos, preços, renovação, cancelamento e reembolso seguem os{" "}
         <Link href={legalRoutes.purchases}>Termos de compra e reembolso</Link>.
       </p>
 
-      <h2>9. Disponibilidade</h2>
+      <h2>10. Disponibilidade</h2>
       <p>
         Trabalhamos para manter a FORGE estável e segura, mas ela pode passar por manutenções, falhas ou interrupções.
         Avisaremos com antecedência sobre manutenções programadas sempre que possível.
       </p>
 
-      <h2>10. Responsabilidade</h2>
+      <h2>11. Responsabilidade</h2>
       <p>
         Na extensão permitida pela lei, a FORGE não responde por danos indiretos decorrentes do uso que você faz dos
         conteúdos e dos resultados gerados, nem por serviços de terceiros que você decidir usar. Nada nestes termos limita
         os direitos garantidos pelo Código de Defesa do Consumidor.
       </p>
 
-      <h2>11. Suspensão e encerramento</h2>
+      <h2>12. Suspensão e encerramento</h2>
       <ul>
         <li>
           Podemos suspender ou encerrar contas que violem estes termos, com aviso prévio sempre que a situação permitir.
@@ -116,13 +146,13 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>12. Mudanças nos termos</h2>
+      <h2>13. Mudanças nos termos</h2>
       <p>
         Podemos atualizar estes termos. Mudanças relevantes serão avisadas por e-mail ou na plataforma antes de entrarem em
         vigor. Se você não concordar, pode cancelar e excluir sua conta.
       </p>
 
-      <h2>13. Lei aplicável e contato</h2>
+      <h2>14. Lei aplicável e contato</h2>
       <p>
         Estes termos seguem a legislação brasileira. Fica eleito o foro do domicílio do consumidor. Dúvidas:{" "}
         <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a>.

@@ -19,6 +19,7 @@ export const plans: PlanDefinition[] = [
     ],
     features: [
       "100 requisições de prospecção por mês",
+      "Editor visual de sites: 2 sites por dia, 5 imagens de IA por site, até 5 publicados",
       "Busca por tipo de estabelecimento, com telefone e site quando disponíveis",
       "Biblioteca completa: guias, conceitos e playgrounds",
       "Stack Builder e catálogo de ferramentas",
@@ -39,6 +40,7 @@ export const plans: PlanDefinition[] = [
     features: [
       "Tudo do Builder",
       "300 requisições de prospecção por mês",
+      "Editor visual de sites: 3 sites por dia, 6 imagens de IA por site, até 20 publicados",
       "Busca por tipo de estabelecimento com alcance ampliado",
       "Limites de uso maiores nas IAs",
       "Acesso antecipado a novos recursos",

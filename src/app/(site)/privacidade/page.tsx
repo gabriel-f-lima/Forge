@@ -49,9 +49,17 @@ export default function PrivacyPage() {
           você, registramos apenas quantas buscas fez no mês, para controlar a cota do plano.
         </li>
         <li>
-          <strong>No seu aparelho:</strong> favoritos, checklists, progresso nos guias, a última busca da prospecção (até
-          fechar a aba) e os projetos criados a partir dela ficam salvos apenas no armazenamento local do seu navegador e
-          não são enviados para nós.
+          <strong>Sites:</strong> o conteúdo dos sites que você cria (textos, dados do estabelecimento que você informar e
+          imagens enviadas ou geradas) fica salvo na sua conta. Sites publicados e as imagens usadas neles são públicos. As
+          fotos enviadas são reduzidas no seu navegador e perdem os metadados (como a localização) antes do envio.
+        </li>
+        <li>
+          <strong>Colaboração:</strong> se você convidar alguém para editar um site, guardamos o e-mail convidado. Quem tem
+          acesso ao site vê os e-mails do dono e dos colaboradores.
+        </li>
+        <li>
+          <strong>No seu aparelho:</strong> favoritos, checklists, progresso nos guias e a última busca da prospecção (até
+          fechar a aba) ficam salvos apenas no armazenamento local do seu navegador e não são enviados para nós.
         </li>
       </ul>
 
@@ -89,6 +97,13 @@ export default function PrivacyPage() {
           <strong>TomTom</strong> — busca de estabelecimentos na prospecção. Recebe só o local e o tipo pesquisados, sem dados
           da sua conta.
         </li>
+        <li>
+          <strong>Anthropic</strong> — textos gerados com IA nos sites. Recebe só o nome e o tipo do estabelecimento e as notas
+          de estilo que você escrever, sem dados da sua conta.
+        </li>
+        <li>
+          <strong>OpenAI</strong> — imagens geradas com IA nos sites. Recebe só a descrição da imagem, sem dados da sua conta.
+        </li>
       </ul>
       <p>
         Também podemos compartilhar dados quando exigido por lei, por ordem judicial ou para defender nossos direitos em
@@ -105,6 +120,7 @@ export default function PrivacyPage() {
       <h2>6. Por quanto tempo guardamos</h2>
       <ul>
         <li><strong>Dados da conta:</strong> enquanto a conta existir.</li>
+        <li><strong>Sites e imagens:</strong> até você apagar o site, a imagem ou a conta.</li>
         <li>
           <strong>Exclusão da conta:</strong> ao pedir a exclusão, a conta é desativada imediatamente e apagada de forma
           definitiva após 15 dias. Se você entrar novamente nesse período, a exclusão é cancelada.

@@ -97,6 +97,27 @@ Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no ser
   ligação) e "Começar a produzir", que salva a empresa como projeto em `/projetos`. Projetos e a última busca
   ficam no navegador do usuário (os termos da TomTom não permitem guardar os dados no nosso servidor).
 
+## Sites (editor visual)
+
+Em **Projetos**, cada site é editado clicando direto na página (`/editor/<id>`): textos, cores da paleta, tamanhos
+prontos ou livres, imagens (do computador, da biblioteca ou geradas com IA), seções prontas, dados do
+estabelecimento, equipe, versões e publicação em `forgebuild.com.br/sites/<endereço>`.
+
+- **Banco:** rode `supabase/migrations/20261202000000_sites.sql` (cria o bucket `site-images` e as regras).
+  Teste local das regras: `npm run test:db` (Postgres real em memória, sem tocar no Supabase).
+- **Da prospecção ao site:** "Começar a produzir" cria o site só com o **nome** do estabelecimento. Telefone, endereço,
+  horários e preços são combinados com o dono; a publicação só libera com a confirmação marcada.
+- **Limites (no banco):** Builder 2 sites/dia, 5 imagens de IA por site, 5 publicados; Forge 3/dia, 6 imagens, 20
+  publicados. Salvamentos, envios, convites e publicações têm limite por minuto/hora/dia contra robôs.
+- **IA (opcional):** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (textos, Haiku 5.5) e
+  `"CHAVE" | npx wrangler secret put OPENAI_API_KEY` (imagens, GPT Image 2.5 Flare). Sem as chaves, os botões de IA
+  avisam que não está disponível. Tamanho e qualidade das imagens são fixos no servidor (abertura 1536×1024 medium,
+  conteúdo 1024 medium, miniaturas 1024 low).
+- **Contra robôs nos sites publicados:** no painel da Cloudflare, em Security → WAF → Rate limiting rules, crie uma
+  regra para `/sites/*` (por exemplo, 60 requisições por minuto por IP, ação Block por 10 minutos).
+- **Moderação:** o painel admin lista os sites no ar e tira do ar em caso de denúncia (link "Denunciar" no rodapé de
+  todo site publicado).
+
 ## Publicação (Cloudflare Workers)
 
 O projeto já está configurado (`wrangler.jsonc`, `open-next.config.ts`). Pelo painel, sem terminal:

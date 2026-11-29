@@ -1,0 +1,370 @@
+/**
+ * Documento de um site: a estrutura que o editor altera e o renderizador desenha.
+ * Tudo que entra (navegador, banco, IA) passa por `parseSiteDoc`, que descarta o
+ * que estiver fora do formato. Nada daqui vira HTML cru: textos são texto, cores
+ * só hexadecimais, links só http(s) e imagens só caminhos do nosso armazenamento.
+ */
+
+export const COLOR_TOKENS = ["bg", "surface", "text", "muted", "primary", "accent", "onPrimary"] as const;
+export type ColorToken = (typeof COLOR_TOKENS)[number];
+export type ThemeColors = Record<ColorToken, string>;
+
+export const COLOR_LABELS: Record<ColorToken, string> = {
+  bg: "Fundo",
+  surface: "Fundo alternativo",
+  text: "Texto",
+  muted: "Texto suave",
+  primary: "Destaque",
+  accent: "Detalhe",
+  onPrimary: "Texto sobre destaque",
+};
+
+/** Tamanhos prontos (px no desktop; títulos diminuem no celular). */
+export const TEXT_SIZES = { sm: 14, md: 17, lg: 21, xl: 28, "2xl": 40, "3xl": 56 } as const;
+export const IMAGE_WIDTHS = { sm: 40, md: 60, lg: 80, full: 100 } as const;
+export const PADDINGS = { sm: 40, md: 72, lg: 112 } as const;
+/** Limites dos controles livres. */
+export const FREE = { text: [12, 96], image: [20, 100], padding: [0, 240] } as const;
+
+export type TextSize = keyof typeof TEXT_SIZES | number;
+export type ImageWidth = keyof typeof IMAGE_WIDTHS | number;
+export type Padding = keyof typeof PADDINGS | number;
+
+export const RATIOS = ["auto", "1:1", "4:3", "3:2", "16:9", "3:4"] as const;
+export const RADII = ["none", "sm", "md", "lg", "full"] as const;
+export const THEME_RADII = ["none", "sm", "md", "lg"] as const;
+
+export const FONTS = {
+  sans: { label: "Moderna", stack: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' },
+  geist: { label: "Geométrica", stack: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif" },
+  archivo: { label: "Marcante", stack: "var(--font-archivo), ui-sans-serif, system-ui, sans-serif" },
+  serif: { label: "Clássica", stack: 'Georgia, Cambria, "Times New Roman", Times, serif' },
+  elegant: { label: "Elegante", stack: '"Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif' },
+  rounded: { label: "Amigável", stack: 'ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", system-ui, sans-serif' },
+} as const;
+export type FontId = keyof typeof FONTS;
+
+export const SECTION_TYPES = ["hero", "about", "features", "gallery", "menu", "testimonials", "contact", "cta", "footer"] as const;
+export type SectionType = (typeof SECTION_TYPES)[number];
+export const SECTION_LABELS: Record<SectionType, string> = {
+  hero: "Abertura",
+  about: "Sobre",
+  features: "Destaques",
+  gallery: "Galeria",
+  menu: "Cardápio / serviços",
+  testimonials: "Depoimentos",
+  contact: "Contato",
+  cta: "Chamada final",
+  footer: "Rodapé",
+};
+
+export const TEXT_ROLES = ["eyebrow", "title", "subtitle", "body", "caption", "price"] as const;
+export const IMAGE_ROLES = ["hero", "content", "thumb"] as const;
+export const BUTTON_ACTIONS = ["whatsapp", "phone", "email", "link", "section"] as const;
+
+export interface TextNode {
+  id: string;
+  kind: "text";
+  role: (typeof TEXT_ROLES)[number];
+  text: string;
+  size: TextSize;
+  color: ColorToken;
+  weight: "normal" | "medium" | "bold";
+  align: "start" | "center" | "end";
+  font: "heading" | "body";
+  /** Texto de exemplo: aparece só no editor até ser editado. */
+  draft?: boolean;
+}
+
+export interface ImageNode {
+  id: string;
+  kind: "image";
+  role: (typeof IMAGE_ROLES)[number];
+  /** Caminho no armazenamento (`<dono>/<id>.<ext>`) ou null (vazio). */
+  src: string | null;
+  alt: string;
+  width: ImageWidth;
+  ratio: (typeof RATIOS)[number];
+  radius: (typeof RADII)[number];
+  fit: "cover" | "contain";
+  /** Descrição usada para gerar a imagem com IA. */
+  prompt: string;
+}
+
+export interface ButtonNode {
+  id: string;
+  kind: "button";
+  label: string;
+  action: (typeof BUTTON_ACTIONS)[number];
+  /** URL (ação "link") ou id de seção (ação "section"). */
+  target: string;
+  variant: "solid" | "outline";
+  color: ColorToken;
+  size: "sm" | "md" | "lg";
+}
+
+export type LeafNode = TextNode | ImageNode | ButtonNode;
+
+export interface GroupNode {
+  id: string;
+  kind: "group";
+  children: LeafNode[];
+}
+
+export type SiteNode = LeafNode | GroupNode;
+
+export interface Section {
+  id: string;
+  type: SectionType;
+  /** "a" ou "b": variação de layout (ex.: imagem à direita ou à esquerda). */
+  variant: "a" | "b";
+  bg: ColorToken;
+  padding: Padding;
+  hidden: boolean;
+  nodes: SiteNode[];
+}
+
+export interface Business {
+  name: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  instagram: string;
+  hours: string;
+  /** O usuário confirmou os dados com o responsável pelo estabelecimento. */
+  confirmed: boolean;
+}
+
+export interface SiteTheme {
+  palette: string;
+  colors: ThemeColors;
+  fontHeading: FontId;
+  fontBody: FontId;
+  radius: (typeof THEME_RADII)[number];
+}
+
+export interface SiteDoc {
+  v: 1;
+  theme: SiteTheme;
+  business: Business;
+  sections: Section[];
+}
+
+export const MAX = { sections: 30, nodes: 40, children: 8, groups: 12, text: 1200, short: 200, label: 60, alt: 160, prompt: 400 };
+
+// ── validação ────────────────────────────────────────────────────────────
+
+const ID = /^[a-z0-9]{4,24}$/;
+const HEX = /^#[0-9a-f]{6}$/i;
+export const IMAGE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
+const SINGLE_LINE: ReadonlySet<string> = new Set(["eyebrow", "title", "caption", "price"]);
+
+type Raw = Record<string, unknown>;
+const obj = (v: unknown): Raw | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Raw) : null);
+const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T =>
+  typeof v === "string" && (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
+const bool = (v: unknown) => v === true;
+
+/** Texto limpo: sem caracteres de controle, tamanho limitado. */
+export function cleanText(v: unknown, max: number, multiline = false): string {
+  if (typeof v !== "string") return "";
+  const noControl = v.replace(multiline ? /[\u0000-\u0009\u000B-\u001F\u007F]/g : /[\u0000-\u001F\u007F]/g, multiline ? "" : " ");
+  const text = multiline ? noControl.replace(/\n{3,}/g, "\n\n") : noControl.replace(/\s+/g, " ");
+  return text.trim().slice(0, max);
+}
+
+const sizeOr = <K extends string>(v: unknown, presets: Record<K, number>, [min, max]: readonly [number, number], fallback: K): K | number => {
+  if (typeof v === "string" && v in presets) return v as K;
+  if (typeof v === "number" && Number.isFinite(v)) return Math.round(Math.min(max, Math.max(min, v)));
+  return fallback;
+};
+
+/** Link externo seguro (http/https) ou null. */
+export function safeUrl(v: unknown): string | null {
+  if (typeof v !== "string" || v.length > 300) return null;
+  const raw = v.trim();
+  const scheme = /^[a-z][a-z0-9+.-]*:/i.test(raw);
+  // qualquer outro protocolo (javascript:, data:, ftp:…) é recusado
+  if (scheme && !/^https?:\/\//i.test(raw)) return null;
+  try {
+    const url = new URL(scheme ? raw : `https://${raw}`);
+    return (url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".") ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseLeaf(raw: unknown, ids: Set<string>): LeafNode | null {
+  const n = obj(raw);
+  if (!n || typeof n.id !== "string" || !ID.test(n.id) || ids.has(n.id)) return null;
+  ids.add(n.id);
+  if (n.kind === "text") {
+    const role = pick(n.role, TEXT_ROLES, "body");
+    return {
+      id: n.id,
+      kind: "text",
+      role,
+      text: cleanText(n.text, SINGLE_LINE.has(role) ? MAX.short : MAX.text, !SINGLE_LINE.has(role)),
+      size: sizeOr(n.size, TEXT_SIZES, FREE.text, "md"),
+      color: pick(n.color, COLOR_TOKENS, "text"),
+      weight: pick(n.weight, ["normal", "medium", "bold"] as const, "normal"),
+      align: pick(n.align, ["start", "center", "end"] as const, "start"),
+      font: pick(n.font, ["heading", "body"] as const, "body"),
+      ...(bool(n.draft) ? { draft: true } : {}),
+    };
+  }
+  if (n.kind === "image") {
+    return {
+      id: n.id,
+      kind: "image",
+      role: pick(n.role, IMAGE_ROLES, "content"),
+      src: typeof n.src === "string" && IMAGE_PATH.test(n.src) ? n.src : null,
+      alt: cleanText(n.alt, MAX.alt),
+      width: sizeOr(n.width, IMAGE_WIDTHS, FREE.image, "full"),
+      ratio: pick(n.ratio, RATIOS, "4:3"),
+      radius: pick(n.radius, RADII, "md"),
+      fit: pick(n.fit, ["cover", "contain"] as const, "cover"),
+      prompt: cleanText(n.prompt, MAX.prompt),
+    };
+  }
+  if (n.kind === "button") {
+    const action = pick(n.action, BUTTON_ACTIONS, "whatsapp");
+    const target =
+      action === "link" ? (safeUrl(n.target) ?? "") : action === "section" && typeof n.target === "string" && ID.test(n.target) ? n.target : "";
+    return {
+      id: n.id,
+      kind: "button",
+      label: cleanText(n.label, MAX.label) || "Saiba mais",
+      action,
+      target,
+      variant: pick(n.variant, ["solid", "outline"] as const, "solid"),
+      color: pick(n.color, COLOR_TOKENS, "primary"),
+      size: pick(n.size, ["sm", "md", "lg"] as const, "md"),
+    };
+  }
+  return null;
+}
+
+function parseNode(raw: unknown, ids: Set<string>): SiteNode | null {
+  const n = obj(raw);
+  if (n?.kind !== "group") return parseLeaf(raw, ids);
+  if (typeof n.id !== "string" || !ID.test(n.id) || ids.has(n.id)) return null;
+  ids.add(n.id);
+  const children = (Array.isArray(n.children) ? n.children : [])
+    .slice(0, MAX.children)
+    .map((c) => parseLeaf(c, ids))
+    .filter((c): c is LeafNode => !!c);
+  return { id: n.id, kind: "group", children };
+}
+
+export function parseSection(raw: unknown, ids: Set<string>): Section | null {
+  const s = obj(raw);
+  if (!s || typeof s.id !== "string" || !ID.test(s.id) || ids.has(s.id)) return null;
+  if (!(SECTION_TYPES as readonly unknown[]).includes(s.type)) return null;
+  ids.add(s.id);
+  const nodes = (Array.isArray(s.nodes) ? s.nodes : [])
+    .slice(0, MAX.nodes)
+    .map((n) => parseNode(n, ids))
+    .filter((n): n is SiteNode => !!n);
+  return {
+    id: s.id,
+    type: s.type as SectionType,
+    variant: pick(s.variant, ["a", "b"] as const, "a"),
+    bg: pick(s.bg, COLOR_TOKENS, "bg"),
+    padding: sizeOr(s.padding, PADDINGS, FREE.padding, "md"),
+    hidden: bool(s.hidden),
+    nodes,
+  };
+}
+
+const DEFAULT_COLORS: ThemeColors = {
+  bg: "#faf6f0",
+  surface: "#efe4d6",
+  text: "#3b2a1f",
+  muted: "#7a6656",
+  primary: "#b5653a",
+  accent: "#e0b48a",
+  onPrimary: "#ffffff",
+};
+
+const phone = (v: unknown) => cleanText(v, 30).replace(/[^\d+()\s-]/g, "");
+
+/** Documento válido e normalizado, ou null se não for um documento. */
+export function parseSiteDoc(input: unknown): SiteDoc | null {
+  const d = obj(input);
+  if (!d || d.v !== 1) return null;
+  const t = obj(d.theme) ?? {};
+  const rawColors = obj(t.colors) ?? {};
+  const colors = Object.fromEntries(
+    COLOR_TOKENS.map((k) => [k, typeof rawColors[k] === "string" && HEX.test(rawColors[k] as string) ? (rawColors[k] as string).toLowerCase() : DEFAULT_COLORS[k]]),
+  ) as ThemeColors;
+  const fontIds = Object.keys(FONTS) as FontId[];
+  const b = obj(d.business) ?? {};
+  const email = cleanText(b.email, 254);
+  const ids = new Set<string>();
+  return {
+    v: 1,
+    theme: {
+      palette: cleanText(t.palette, 24),
+      colors,
+      fontHeading: pick(t.fontHeading, fontIds, "serif"),
+      fontBody: pick(t.fontBody, fontIds, "sans"),
+      radius: pick(t.radius, THEME_RADII, "md"),
+    },
+    business: {
+      name: cleanText(b.name, 120),
+      phone: phone(b.phone),
+      whatsapp: phone(b.whatsapp),
+      email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : "",
+      address: cleanText(b.address, 200),
+      instagram: cleanText(b.instagram, 31).replace(/^@/, "").replace(/[^A-Za-z0-9._]/g, ""),
+      hours: cleanText(b.hours, 200, true),
+      confirmed: bool(b.confirmed),
+    },
+    sections: (Array.isArray(d.sections) ? d.sections : [])
+      .slice(0, MAX.sections)
+      .map((s) => parseSection(s, ids))
+      .filter((s): s is Section => !!s),
+  };
+}
+
+// ── utilidades compartilhadas ─────────────────────────────────────────────
+
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
+/** Id curto e aleatório (navegador, Worker e Node). */
+export function uid(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join("");
+}
+
+export const digits = (v: string) => v.replace(/\D/g, "");
+
+/** Número brasileiro com DDI (55), para links de WhatsApp e telefone. */
+export function brPhone(v: string): string | null {
+  const d = digits(v);
+  if (d.length === 10 || d.length === 11) return `55${d}`;
+  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) return d;
+  return null;
+}
+
+/** Todos os nós de uma seção, incluindo os de dentro de grupos. */
+export function* walk(section: Section): Generator<SiteNode> {
+  for (const n of section.nodes) {
+    yield n;
+    if (n.kind === "group") yield* n.children;
+  }
+}
+
+export function findNode(doc: SiteDoc, id: string): { section: Section; node: SiteNode; group: GroupNode | null } | null {
+  for (const section of doc.sections) {
+    for (const n of section.nodes) {
+      if (n.id === id) return { section, node: n, group: null };
+      if (n.kind === "group") {
+        const child = n.children.find((c) => c.id === id);
+        if (child) return { section, node: child, group: n };
+      }
+    }
+  }
+  return null;
+}

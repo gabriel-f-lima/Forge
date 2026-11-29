@@ -114,6 +114,24 @@ Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do níve
   o jsonb reordena chaves e quebraria a assinatura. Entrada que não confere é descartada e buscada de novo.
   A reserva da cota acontece antes, com ou sem cache. Limpeza diária via pg_cron.
 
+## Sites
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Documento | `features/sites/doc.ts` | Tipos e `parseSiteDoc`: tudo que entra (navegador, banco, IA) é normalizado. Cores só hex, links só http(s) com domínio, imagens só caminhos `<dono>/<id>.<ext>`, limites de tamanho e quantidade |
+| Renderizador | `features/sites/SiteView.tsx` | Mesmo componente no editor e no público, sem hooks e sem HTML cru; responsivo por container queries (prévia de celular fiel) |
+| Modelos | `features/sites/templates.ts` | Paletas, seções prontas (biblioteca de "Adicionar seção"), site inicial por nicho, aplicação dos textos da IA. Fatos (história, itens, preços, depoimentos) começam como **exemplo** e não são publicados até serem editados |
+| Editor | `features/sites/editor/*` | Seleção por clique, texto direto na página, inspetor (prontos e livres), painéis, desfazer/refazer, autosave com revisão (conflito quando outra pessoa salvou) |
+| Servidor | `features/sites/actions.ts`, `app/api/sites/[id]/{doc,images}` | Ações com sessão; rotas de salvar (até 300 KB) e upload (até 2 MB) com checagem de origem, tamanho e bytes da imagem |
+| IA | `integrations/anthropic.ts`, `integrations/openai-images.ts` | Haiku 5.5 com saída em JSON Schema (só nome + nicho + notas); GPT Image 2.5 Flare com tamanho/qualidade por papel |
+| Banco | `20261202000000_sites.sql` | Tabelas fechadas; tudo por funções que conferem dono/editor, plano, cotas e frequência; storage só aceita caminho reservado |
+| Público | `app/sites/[slug]` | Só a versão publicada; rodapé com "Denunciar"; admin tira do ar |
+
+- **Imagens:** o navegador reduz (2048 px) e recodifica (remove GPS/EXIF); o servidor confere tipo pelos bytes e
+  dimensões; o banco reserva o caminho e conta a cota. Imagens de IA: contador por site que nunca diminui.
+- **Testes:** `npm run test:db` (52 testes SQL em PGlite com auth/storage do Supabase) e `npm run test:unit`
+  (validador contra documentos maliciosos).
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:

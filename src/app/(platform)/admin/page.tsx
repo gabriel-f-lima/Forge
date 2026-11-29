@@ -6,6 +6,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { areas } from "@/config/areas";
 import { routes } from "@/config/site";
 import { plans } from "@/data/plans";
+import { PublishedSites } from "@/features/admin/PublishedSites";
 import { SignupsChart } from "@/features/admin/SignupsChart";
 import { getAdminOverview } from "@/services/admin.service";
 import { getLibraryStats } from "@/services/library.service";
@@ -164,6 +165,8 @@ export default async function AdminPage() {
                 </table>
               </div>
             </section>
+
+            <PublishedSites />
           </>
         )}
       </div>

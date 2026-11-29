@@ -771,7 +771,7 @@ $$;
 -- ── Storage: bucket público só para leitura ───────────────────────────────
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('site-images', 'site-images', true, 2097152, array['image/webp', 'image/png', 'image/jpeg'])
+values ('site-images', 'site-images', true, 5242880, array['image/webp', 'image/png', 'image/jpeg'])
 on conflict (id) do update
   set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 

@@ -2,6 +2,17 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
+/** Origem do armazenamento de imagens dos sites (Supabase Storage). */
+const storageOrigin = (() => {
+  try {
+    return process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL.trim()).origin : null;
+  } catch {
+    return null;
+  }
+})();
+// teste local com Supabase em http: sem forçar https nas imagens
+const localStorage = storageOrigin?.startsWith("http:") ?? false;
+
 /**
  * CSP sem nonce para manter as páginas estáticas. Nada externo é carregado:
  * scripts, estilos, fontes e imagens vêm do próprio domínio.
@@ -11,8 +22,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  // api.tomtom.com: peças do mapa da prospecção
-  "img-src 'self' data: blob: https://api.tomtom.com",
+  // api.tomtom.com: peças do mapa da prospecção; supabase.co: imagens dos sites
+  `img-src 'self' data: blob: https://api.tomtom.com https://*.supabase.co${storageOrigin ? ` ${storageOrigin}` : ""}`,
   "font-src 'self'",
   "connect-src 'self'",
   "media-src 'self'",
@@ -20,7 +31,7 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ...(isDev || localStorage ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const securityHeaders = [

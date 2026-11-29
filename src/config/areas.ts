@@ -146,15 +146,11 @@ export const areas: AreaDefinition[] = [
     href: "/projetos",
     scope: "platform",
     module: "projects",
-    status: "building",
+    status: "available",
     access: "member",
     glyph: "projects",
-    summary: "Seus projetos em construção e cases reais documentados do problema ao deploy.",
-    planned: [
-      "Espaço para organizar seus projetos",
-      "Cases reais documentados etapa por etapa",
-      "Registro de progresso por fase de construção",
-    ],
+    summary: "Seus sites: crie, edite clicando direto na página, publique e trabalhe em equipe.",
+    planned: [],
   },
   {
     id: "biblioteca",

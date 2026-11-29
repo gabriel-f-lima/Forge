@@ -4,13 +4,11 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
-import { routes } from "@/config/site";
-import { briefFromLead } from "@/features/projects/brief";
-import { saveProject } from "@/features/projects/store";
 import type { LonLat } from "@/integrations/tomtom";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
 import { prospectCategories, prospectGroups, type ProspectLimits } from "./config";
+import { StartSiteButton } from "./StartSiteButton";
 
 // o mapa (Leaflet) só carrega para quem escolhe área no mapa
 const ProspectMap = dynamic(() => import("./ProspectMap"), {
@@ -440,14 +438,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn }: Props) {
                           Sem telefone: vá pessoalmente
                         </span>
                       )}
-                      <Button
-                        href={`${routes.projects}?projeto=${encodeURIComponent(lead.id)}`}
-                        onClick={() => saveProject(lead.id, briefFromLead(lead))}
-                        arrow
-                        className="h-11"
-                      >
-                        Começar a produzir
-                      </Button>
+                      <StartSiteButton name={lead.name} niche={result.categoryId} />
                       {!wa && tel && <p className="text-[0.75rem] text-ink-500 sm:col-span-2">Número fixo: sem WhatsApp, ligue.</p>}
                     </div>
                   )}

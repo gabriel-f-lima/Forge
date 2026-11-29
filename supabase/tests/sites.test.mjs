@@ -1,7 +1,11 @@
 import { as, createDb } from "./harness.mjs";
 
 let pass = 0, fail = 0;
-const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + m); };
+const ok = (c, m) => {
+  if (c) pass++;
+  else fail++;
+  console.log((c ? "PASS " : "FAIL ") + m);
+};
 const err = async (p) => { try { await p; return null; } catch (e) { return e.message; } };
 
 const db = await createDb();
