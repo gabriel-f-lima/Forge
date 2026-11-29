@@ -51,7 +51,11 @@ export default async function PlansPage() {
             </Reveal>
           ))}
         </div>
-        <p className="label-sys mt-12 text-center text-ink-500">
+        <p className="mx-auto mt-12 max-w-2xl text-center text-sm leading-relaxed text-pretty text-ink-400">
+          Na prospecção, cada busca usa uma ou mais requisições, conforme a densidade da área. Você sempre é avisado antes
+          de gastar mais que o normal.
+        </p>
+        <p className="label-sys mt-6 text-center text-ink-500">
           Valores anunciados na abertura da plataforma · recursos podem mudar até o lançamento
         </p>
       </section>

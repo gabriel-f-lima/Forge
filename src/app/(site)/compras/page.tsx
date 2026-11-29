@@ -75,7 +75,9 @@ export default function PurchasesPage() {
 
       <h2>7. Limites de uso</h2>
       <p>
-        Recursos com inteligência artificial têm limites mensais por plano, informados na página de planos. Limites não
+        Recursos com inteligência artificial e a prospecção têm limites mensais por plano, informados na página de planos.
+        Na prospecção, cada busca usa uma ou mais requisições, conforme a densidade da área, e você é avisado antes de
+        gastar mais que o normal. Limites não
         usados não se acumulam para o mês seguinte. O uso abusivo ou automatizado para contornar limites pode levar à
         suspensão do recurso, conforme os <Link href={legalRoutes.terms}>Termos de uso</Link>.
       </p>

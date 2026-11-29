@@ -15,9 +15,14 @@ export const plans: PlanDefinition[] = [
     tools: [
       { name: "IA de prompt", detail: "Forge 4.5 High" },
       { name: "IA construtora de sites", detail: "Forge 4.5 High" },
-      { name: "Prospecção", detail: "Alcance padrão" },
+      { name: "Prospecção", detail: "5 km do centro" },
     ],
-    features: ["Biblioteca completa: guias, conceitos e playgrounds", "Stack Builder e catálogo de ferramentas", "Limites mensais de uso"],
+    features: [
+      "100 requisições de prospecção por mês",
+      "Busca por tipo de estabelecimento, com telefone e site quando disponíveis",
+      "Biblioteca completa: guias, conceitos e playgrounds",
+      "Stack Builder e catálogo de ferramentas",
+    ],
   },
   {
     id: "forge",
@@ -29,9 +34,15 @@ export const plans: PlanDefinition[] = [
     tools: [
       { name: "IA de prompt", detail: "Forge 5.0 Ultra" },
       { name: "IA construtora de sites", detail: "Forge 5.0 Ultra" },
-      { name: "Prospecção", detail: "Alcance ampliado" },
+      { name: "Prospecção", detail: "15 km · área no mapa" },
     ],
-    features: ["Tudo do Builder", "Limites de uso maiores", "Acesso antecipado a novos recursos"],
+    features: [
+      "Tudo do Builder",
+      "300 requisições de prospecção por mês",
+      "Busca por tipo de estabelecimento com alcance ampliado",
+      "Limites de uso maiores nas IAs",
+      "Acesso antecipado a novos recursos",
+    ],
     highlight: true,
   },
 ];
