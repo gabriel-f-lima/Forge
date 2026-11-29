@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const MIGRATIONS = fileURLToPath(new URL("../migrations", import.meta.url));
 
 const STUBS = `
-create role anon nologin; create role authenticated nologin;
+create role anon nologin; create role authenticated nologin; create role service_role nologin;
 create schema auth; create schema storage; create schema cron;
 create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz default now(),
   created_at timestamptz default now(), last_sign_in_at timestamptz, raw_app_meta_data jsonb default '{}');
@@ -43,7 +43,8 @@ export async function createDb() {
 /** Executa como um usuário (claims do JWT) ou como anon. */
 export async function as(db, user, sql, params = []) {
   return db.transaction(async (tx) => {
-    await tx.query("select set_config('request.jwt.claims', $1, true)", [user ? JSON.stringify({ sub: user.id, email: user.email, role: "authenticated" }) : ""]);
+    const claims = user ? { sub: user.id, email: user.email, role: "authenticated", aal: user.aal ?? "aal1", amr: user.amr ?? [] } : null;
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [claims ? JSON.stringify(claims) : ""]);
     await tx.query(user ? "set local role authenticated" : "set local role anon");
     return (await tx.query(sql, params)).rows;
   });

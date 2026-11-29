@@ -12,7 +12,7 @@ const db = await createDb();
 const A = { id: "aaaaaaaa-0000-4000-8000-000000000001", email: "ana@teste.com" };   // Builder
 const B = { id: "bbbbbbbb-0000-4000-8000-000000000002", email: "bia@teste.com" };   // Forge
 const C = { id: "cccccccc-0000-4000-8000-000000000003", email: "caio@teste.com" };  // sem plano
-const D = { id: "dddddddd-0000-4000-8000-000000000004", email: "dani@teste.com" };  // admin
+const D = { id: "dddddddd-0000-4000-8000-000000000004", email: "dani@teste.com", aal: "aal2" };  // admin com 2 fatores
 for (const u of [A, B, C, D]) await db.query("insert into auth.users (id, email) values ($1, $2)", [u.id, u.email]);
 await db.query("insert into public.subscriptions (user_id, plan, status) values ($1, 'builder', 'active'), ($2, 'forge', 'active')", [A.id, B.id]);
 await db.query("insert into public.admins (user_id) values ($1)", [D.id]);
