@@ -34,7 +34,14 @@ async function request(path: string, init: RequestInit & { version: string; attr
   };
   if (init.attributes) headers.Attributes = init.attributes;
   if (init.body) headers["Content-Type"] = "application/json";
-  const res = await fetch(`${BASE}${path}`, { method: init.method ?? "GET", body: init.body, headers, cache: "no-store" });
+  // prazo curto: uma TomTom lenta não segura a requisição (nem o Worker) indefinidamente
+  const res = await fetch(`${BASE}${path}`, {
+    method: init.method ?? "GET",
+    body: init.body,
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!res.ok) throw new Error(`tomtom_${res.status}`);
   return res.json();
 }
@@ -100,11 +107,20 @@ export async function discover(input: { query: string; poiTypes?: readonly strin
   return ((data?.results ?? []) as RawPlace[]).map(toLead).filter((l): l is Lead => !!l);
 }
 
-/** Créditos exigidos pela TomTom (cl. 17.3), gerados pela API de copyright. */
+let credits: { text: string; until: number } | null = null;
+
+/**
+ * Créditos exigidos pela TomTom (cl. 17.3), gerados pela API de copyright.
+ * O texto (não são resultados de busca) fica 12 h em memória: evita uma chamada extra a cada busca.
+ */
 export async function attribution(): Promise<string> {
+  if (credits && credits.until > Date.now()) return credits.text;
   try {
     const data = await request("/copyrights/caption.json?apiVersion=1", { version: "1" });
-    return typeof data?.copyrightsCaption === "string" ? data.copyrightsCaption : FALLBACK_ATTRIBUTION;
+    const text = typeof data?.copyrightsCaption === "string" && data.copyrightsCaption.length <= 200 ? data.copyrightsCaption : null;
+    if (!text) return FALLBACK_ATTRIBUTION;
+    credits = { text, until: Date.now() + 12 * 3600_000 };
+    return text;
   } catch {
     return FALLBACK_ATTRIBUTION;
   }

@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // sem otimizador de imagens (dispensa o binding pago de Images na Cloudflare)
   images: { unoptimized: true },
-  // as Server Actions só recebem e-mail e código
+  // as Server Actions recebem só campos curtos (e-mail, código, local, nicho)
   experimental: { serverActions: { bodySizeLimit: "16kb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

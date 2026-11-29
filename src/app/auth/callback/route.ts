@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
     console.error("[auth] troca do código falhou:", error.name, error.status, error.message);
   }
 
-  console.error("[auth] login com Google falhou:", failure, searchParams.get("error_description") ?? "");
+  // texto vindo da URL: cortado para não poluir os logs
+  console.error("[auth] login com Google falhou:", failure.slice(0, 60), (searchParams.get("error_description") ?? "").slice(0, 200));
   return NextResponse.redirect(new URL(`/entrar?erro=google&motivo=${reason(failure)}`, origin));
 }

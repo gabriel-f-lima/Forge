@@ -48,7 +48,8 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    **nunca** a secret/service_role. Na Cloudflare, cadastre as duas como variáveis do Worker.
 2. **Banco** — rode no SQL Editor, nesta ordem, os arquivos de `supabase/migrations/`:
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
-   `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
+   `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`

@@ -92,7 +92,7 @@ Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do níve
 | Ações | `features/prospect/actions.ts` | `prospectSearch` (1 requisição) e `prospectSplit` (divide a área) |
 | TomTom | `integrations/tomtom.ts` | Geocoding, Discover e créditos; chave `TOMTOM_API_KEY` no cabeçalho |
 | Regras | `features/prospect/config.ts` / `geo.ts` | Nichos visuais (por `poiTypes` ou pelo nome, conferidos na API), limites por plano, divisão em 4 células |
-| Cota | `prospect_usage` + `consume_prospect_requests()` | Reserva atômica antes de chamar a TomTom; sem função de estorno |
+| Cota | `prospect_usage` + `consume_prospect_requests()` / `consume_prospect_geocode()` | Reserva atômica antes de chamar a TomTom; sem função de estorno. Geocodificação limitada a 3× a cota; leitura e gravação do cache limitadas a uma por requisição reservada — as funções se protegem sozinhas porque a API do banco também pode ser chamada fora do site |
 | Mapa (Forge) | `features/prospect/ProspectMap.tsx` | Leaflet + peças escuras da TomTom (`street-dark`), carregado só nessa tela; toque escolhe o centro, resultados viram pontos (tocar no ponto escolhe a empresa) |
 | Cache | `features/prospect/cache.ts` + `prospect_cache` | 30 dias, chave = tipo + centro arredondado + raio; entradas assinadas com HMAC-SHA256; desligado sem `PROSPECT_CACHE_SECRET` |
 | Projetos | `features/projects/store.ts` / `ProjectsBoard.tsx` / `NewSiteBrief.tsx` | "Começar a produzir" salva a empresa como projeto no aparelho (localStorage, até 50) e abre `/projetos?projeto=<id>`; tudo lido do navegador passa por `toBrief` (limites de tamanho) e é exibido só como texto |

@@ -62,6 +62,13 @@ async function reserve(supabase: Supabase, amount: number): Promise<(ProspectUsa
   return { ok: data.ok === true, used: Number(data.used ?? 0), quota: Number(data.quota ?? 0) };
 }
 
+/** Cada geocodificação custa na TomTom: o banco limita a 3× a cota do mês. */
+async function allowGeocode(supabase: Supabase): Promise<boolean> {
+  const { data, error } = await supabase.rpc("consume_prospect_geocode");
+  return !error && data === true;
+}
+const GEOCODE_LIMIT = "Você atingiu o limite de buscas de local deste mês. A cota renova no dia 1º.";
+
 const quotaMessage = (u: ProspectUsage) =>
   `Você usou ${u.used} de ${u.quota} requisições deste mês. A cota renova no dia 1º.`;
 
@@ -84,6 +91,7 @@ export async function prospectLocate(place: unknown): Promise<{ ok: true; title:
   if (!ctx.limits.mapSelection) return { ok: false, error: "A escolha de área no mapa faz parte do plano Forge." };
   const query = text(place, 2, 80);
   if (!query) return { ok: false, error: "Informe a cidade ou o bairro (ex.: Piracicaba, SP)." };
+  if (!(await allowGeocode(ctx.supabase))) return { ok: false, error: GEOCODE_LIMIT };
   try {
     const area = await geocodeArea(query);
     if (!area || !insideBrazil(area.center)) return { ok: false, error: "Não encontramos esse local no Brasil." };
@@ -123,6 +131,8 @@ export async function prospectSearch(input: {
   const category = prospectCategories.find((c) => c.id === input.categoryId);
   const freeText = category ? null : text(input.query, 2, 60);
   if (!category && !freeText) return { ok: false, error: "Escolha um nicho ou descreva o que procura." };
+
+  if (!mapCenter && !(await allowGeocode(ctx.supabase))) return { ok: false, error: GEOCODE_LIMIT };
 
   try {
     const area = mapCenter
