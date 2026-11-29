@@ -84,6 +84,24 @@ servidor; o navegador não recebe chave nem cliente do Supabase.
 
 Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do nível `member` no registro de áreas.
 
+## Prospecção
+
+| Peça | Arquivo | Papel |
+| --- | --- | --- |
+| Tela | `app/(platform)/prospeccao` + `features/prospect/ProspectPanel.tsx` / `ProspectSearch.tsx` | Formulário, resultados, aviso de área saturada |
+| Ações | `features/prospect/actions.ts` | `prospectSearch` (1 requisição) e `prospectSplit` (divide a área) |
+| TomTom | `integrations/tomtom.ts` | Geocoding, Discover e créditos; chave `TOMTOM_API_KEY` no cabeçalho |
+| Regras | `features/prospect/config.ts` / `geo.ts` | Categorias → `poiTypes`, limites por plano, divisão em 4 células |
+| Cota | `prospect_usage` + `consume_prospect_requests()` | Reserva atômica antes de chamar a TomTom; sem função de estorno |
+
+- **Limites:** Builder 5 km, 100 requisições/mês, divisão de até 4; Forge (e admin) 15 km, 300/mês, até 10.
+  Texto livre (sem tipo da lista) nunca divide.
+- **Divisão:** uma busca que volta 100 resultados está saturada (máximo da API, sem paginação). Com
+  confirmação do usuário, o círculo vira 4 células de raio 0,71×; células que saturam são divididas de novo
+  enquanto couber no limite. Resultados são deduplicados por id.
+- **Termos da TomTom:** nada é guardado nem reaproveitado entre usuários (cl. 11.4 e 11.6.1); créditos
+  exibidos via API de copyright (cl. 17.3); os termos de uso citam os termos de terceiros da TomTom.
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:

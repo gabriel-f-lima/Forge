@@ -1,0 +1,184 @@
+"use server";
+
+import { checkAreaAccess, getSession } from "@/auth";
+import { getArea } from "@/config/areas";
+import { attribution, discover, geocodeArea, tomtomConfigured, type Lead, type LonLat } from "@/integrations/tomtom";
+import { createClient } from "@/lib/supabase/server";
+import { prospectCategories, prospectLimits, SATURATED } from "./config";
+import { distance, insideBrazil, splitCell, type Cell } from "./geo";
+
+export interface ProspectUsage {
+  used: number;
+  quota: number;
+}
+
+export interface ProspectLead extends Lead {
+  distance: number;
+}
+
+export type ProspectResponse =
+  | {
+      ok: true;
+      area: string;
+      center: LonLat;
+      leads: ProspectLead[];
+      /** Ainda há mais empresas do que a busca conseguiu trazer. */
+      saturated: boolean;
+      requests: number;
+      usage: ProspectUsage;
+      attribution: string;
+    }
+  | { ok: false; error: string; usage?: ProspectUsage };
+
+const UNAVAILABLE = "A prospecção está indisponível no momento. Tente novamente mais tarde.";
+const FAILED = "Não foi possível buscar agora. Tente de novo em instantes.";
+
+type Context =
+  | { ok: true; limits: NonNullable<ReturnType<typeof prospectLimits>>; supabase: NonNullable<Awaited<ReturnType<typeof createClient>>> }
+  | { ok: false; error: string };
+
+/** Sessão, plano e cliente do banco — ou o motivo de não poder buscar. */
+async function context(): Promise<Context> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "Sua sessão expirou. Entre novamente para buscar." };
+  const limits = prospectLimits(session.access);
+  if (!checkAreaAccess(getArea("prospeccao"), session).allowed || !limits) {
+    return { ok: false, error: "A prospecção faz parte dos planos Builder e Forge." };
+  }
+  const supabase = await createClient();
+  if (!supabase || !tomtomConfigured()) return { ok: false, error: UNAVAILABLE };
+  return { ok: true, limits, supabase };
+}
+
+type Supabase = NonNullable<Awaited<ReturnType<typeof createClient>>>;
+
+/** Reserva requisições na cota do mês (atômico, no banco) antes de chamar a TomTom. */
+async function reserve(supabase: Supabase, amount: number): Promise<(ProspectUsage & { ok: boolean }) | null> {
+  const { data, error } = await supabase.rpc("consume_prospect_requests", { amount });
+  if (error || !data) return null;
+  return { ok: data.ok === true, used: Number(data.used ?? 0), quota: Number(data.quota ?? 0) };
+}
+
+const quotaMessage = (u: ProspectUsage) =>
+  `Você usou ${u.used} de ${u.quota} requisições deste mês. A cota renova no dia 1º.`;
+
+const text = (value: unknown, min: number, max: number) => {
+  const s = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+  return s.length >= min && s.length <= max ? s : null;
+};
+
+const toView = (leads: Iterable<Lead>, center: LonLat, radius: number): ProspectLead[] =>
+  [...leads]
+    .map((l) => ({ ...l, distance: Math.round(distance(center, l.position)) }))
+    .filter((l) => l.distance <= radius * 1.02)
+    .sort((a, b) => a.distance - b.distance);
+
+/** Busca inicial: 1 requisição, as 100 empresas mais próximas do centro do local. */
+export async function prospectSearch(input: { place: unknown; categoryId?: unknown; query?: unknown }): Promise<ProspectResponse> {
+  const ctx = await context();
+  if (!ctx.ok) return { ok: false, error: ctx.error };
+
+  const place = text(input.place, 2, 80);
+  if (!place) return { ok: false, error: "Informe a cidade ou o bairro (ex.: Piracicaba, SP)." };
+  const category = prospectCategories.find((c) => c.id === input.categoryId);
+  const freeText = category ? null : text(input.query, 2, 60);
+  if (!category && !freeText) return { ok: false, error: "Escolha um tipo de estabelecimento ou descreva o que procura." };
+
+  try {
+    const area = await geocodeArea(place);
+    if (!area || !insideBrazil(area.center)) {
+      return { ok: false, error: "Não encontramos esse local no Brasil. Tente cidade e estado, ex.: Piracicaba, SP." };
+    }
+
+    const usage = await reserve(ctx.supabase, 1);
+    if (!usage) return { ok: false, error: UNAVAILABLE };
+    if (!usage.ok) return { ok: false, error: quotaMessage(usage), usage };
+
+    const [leads, credits] = await Promise.all([
+      discover({ query: category?.query ?? freeText!, poiTypes: category?.poiTypes, center: area.center, radius: ctx.limits.radius }),
+      attribution(),
+    ]);
+    return {
+      ok: true,
+      area: area.title,
+      center: area.center,
+      leads: toView(leads, area.center, ctx.limits.radius),
+      saturated: leads.length >= SATURATED,
+      requests: 1,
+      usage,
+      attribution: credits,
+    };
+  } catch (e) {
+    console.error("[prospect] busca falhou:", e instanceof Error ? e.message : e);
+    return { ok: false, error: FAILED };
+  }
+}
+
+/**
+ * Busca a área inteira dividindo-a em células menores (só com filtro de tipo).
+ * Cada célula é 1 requisição, reservada antes; células que saturam são
+ * divididas de novo enquanto couber no limite do plano (Builder 4, Forge 10).
+ */
+export async function prospectSplit(input: { center: unknown; categoryId: unknown; area?: unknown }): Promise<ProspectResponse> {
+  const ctx = await context();
+  if (!ctx.ok) return { ok: false, error: ctx.error };
+
+  const category = prospectCategories.find((c) => c.id === input.categoryId);
+  if (!category) return { ok: false, error: "Escolha um tipo de estabelecimento para buscar a área inteira." };
+  const c = input.center;
+  const center: LonLat | null =
+    Array.isArray(c) && c.length === 2 && c.every((n) => typeof n === "number" && Number.isFinite(n)) ? [c[0], c[1]] : null;
+  if (!center || !insideBrazil(center)) return { ok: false, error: "Local inválido. Faça a busca de novo." };
+
+  const budget = ctx.limits.splitBudget;
+  const found = new Map<string, Lead>();
+  let queue: Cell[] = splitCell({ center, radius: ctx.limits.radius });
+  let spent = 0;
+  let saturated = false;
+  let usage: ProspectUsage | null = null;
+
+  try {
+    while (queue.length) {
+      if (spent + queue.length > budget) {
+        saturated = true;
+        break;
+      }
+      const reserved = await reserve(ctx.supabase, queue.length);
+      if (!reserved) return { ok: false, error: UNAVAILABLE };
+      usage = reserved;
+      if (!reserved.ok) {
+        if (spent === 0) return { ok: false, error: quotaMessage(reserved), usage: reserved };
+        saturated = true;
+        break;
+      }
+      spent += queue.length;
+
+      const cells = queue;
+      const results = await Promise.all(
+        cells.map((cell) => discover({ query: category.query, poiTypes: category.poiTypes, center: cell.center, radius: cell.radius })),
+      );
+      const next: Cell[] = [];
+      results.forEach((list, i) => {
+        list.forEach((lead) => found.set(lead.id, lead));
+        if (list.length < SATURATED) return;
+        if (spent + next.length + 4 <= budget) next.push(...splitCell(cells[i]));
+        else saturated = true;
+      });
+      queue = next;
+    }
+
+    return {
+      ok: true,
+      area: text(input.area, 1, 120) ?? "Área escolhida",
+      center,
+      leads: toView(found.values(), center, ctx.limits.radius),
+      saturated,
+      requests: spent,
+      usage: usage ?? { used: 0, quota: 0 },
+      attribution: await attribution(),
+    };
+  } catch (e) {
+    console.error("[prospect] divisão falhou:", e instanceof Error ? e.message : e);
+    return { ok: false, error: FAILED, usage: usage ?? undefined };
+  }
+}

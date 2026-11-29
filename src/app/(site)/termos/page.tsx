@@ -64,26 +64,44 @@ export default function TermsPage() {
         financeiros, de saúde ou de segurança. Você é responsável pelo uso que faz do conteúdo gerado.
       </p>
 
-      <h2>7. Planos e pagamentos</h2>
+      <h2>7. Prospecção</h2>
+      <p>
+        Os dados de estabelecimentos da prospecção são fornecidos pela TomTom (©TomTom, ©OpenStreetMap) e podem estar
+        incompletos ou desatualizados. Ao usar a prospecção, você também concorda com os{" "}
+        <a href="https://www.tomtom.com/en-gb/legal/third-party-product-terms/" target="_blank" rel="noopener noreferrer">
+          termos de produtos de terceiros da TomTom
+        </a>
+        .
+      </p>
+      <ul>
+        <li>Os resultados são exibidos no momento da busca e não ficam salvos na FORGE.</li>
+        <li>É proibido usar a prospecção para montar, vender ou redistribuir bases de dados.</li>
+        <li>
+          Você é responsável por como aborda as empresas encontradas: respeite a LGPD, não envie mensagens em massa não
+          solicitadas e atenda a quem pedir para não ser mais contatado.
+        </li>
+      </ul>
+
+      <h2>8. Planos e pagamentos</h2>
       <p>
         Recursos pagos, preços, renovação, cancelamento e reembolso seguem os{" "}
         <Link href={legalRoutes.purchases}>Termos de compra e reembolso</Link>.
       </p>
 
-      <h2>8. Disponibilidade</h2>
+      <h2>9. Disponibilidade</h2>
       <p>
         Trabalhamos para manter a FORGE estável e segura, mas ela pode passar por manutenções, falhas ou interrupções.
         Avisaremos com antecedência sobre manutenções programadas sempre que possível.
       </p>
 
-      <h2>9. Responsabilidade</h2>
+      <h2>10. Responsabilidade</h2>
       <p>
         Na extensão permitida pela lei, a FORGE não responde por danos indiretos decorrentes do uso que você faz dos
         conteúdos e dos resultados gerados, nem por serviços de terceiros que você decidir usar. Nada nestes termos limita
         os direitos garantidos pelo Código de Defesa do Consumidor.
       </p>
 
-      <h2>10. Suspensão e encerramento</h2>
+      <h2>11. Suspensão e encerramento</h2>
       <ul>
         <li>
           Podemos suspender ou encerrar contas que violem estes termos, com aviso prévio sempre que a situação permitir.
@@ -95,13 +113,13 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>11. Mudanças nos termos</h2>
+      <h2>12. Mudanças nos termos</h2>
       <p>
         Podemos atualizar estes termos. Mudanças relevantes serão avisadas por e-mail ou na plataforma antes de entrarem em
         vigor. Se você não concordar, pode cancelar e excluir sua conta.
       </p>
 
-      <h2>12. Lei aplicável e contato</h2>
+      <h2>13. Lei aplicável e contato</h2>
       <p>
         Estes termos seguem a legislação brasileira. Fica eleito o foro do domicílio do consumidor. Dúvidas:{" "}
         <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a>.

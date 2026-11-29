@@ -29,7 +29,8 @@ animação — o motor de quadrados é próprio.
 | `/biblioteca` | Biblioteca: catálogo com busca, filtros facetados, ordenação e favoritos |
 | `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
 | `/guias` | O catálogo da Biblioteca filtrado por guias |
-| `/ferramentas`, `/laboratorios`, `/stack-builder`, `/prospeccao`, `/agente`, `/projetos` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
+| `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Builder e Forge |
+| `/ferramentas`, `/laboratorios`, `/stack-builder`, `/agente`, `/projetos` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
 | `/painel` | Perfil/dashboard: estado vazio + atalhos. Exige login |
 | `/entrar` | Login sem senha: Google ou código por e-mail |
 | `/termos`, `/privacidade`, `/compras` | Termos de uso, política de privacidade (LGPD) e termos de compra e reembolso. Dados do responsável em `src/config/legal.ts` |
@@ -47,7 +48,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    **nunca** a secret/service_role. Na Cloudflare, cadastre as duas como variáveis do Worker.
 2. **Banco** — rode no SQL Editor, nesta ordem, os arquivos de `supabase/migrations/`:
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
-   `20261128010000_admin.sql`. Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -72,6 +73,17 @@ protegidas levam ao login, que avisa que ainda está indisponível.
 6. **Conferir** — mantenha *Confirm email* ligado e o login anônimo desligado.
 
 O desenho de segurança está em [ARCHITECTURE.md](./ARCHITECTURE.md#autenticação).
+
+## Prospecção (TomTom)
+
+Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no servidor.
+
+- **Chave:** crie em developer.tomtom.com uma chave só para o servidor, com apenas *Places Search API* e
+  *Geocoding API*, e cadastre no Worker: `"SUA_CHAVE" | npx wrangler secret put TOMTOM_API_KEY` (PowerShell).
+  Sem a chave, a tela avisa que a prospecção está indisponível.
+- **Termos da TomTom:** resultados não podem ser guardados nem reaproveitados entre usuários (cl. 11.4 e 11.6.1),
+  e a chave "Evaluation" é só para teste interno. Antes de abrir para clientes, mude a chave para um plano pago.
+  Listas salvas, exportação e cache compartilhado dependem de um acordo por escrito com a TomTom.
 
 ## Publicação (Cloudflare Workers)
 

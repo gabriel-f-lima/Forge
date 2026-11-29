@@ -44,6 +44,11 @@ export default function PrivacyPage() {
           pelos provedores de hospedagem e autenticação.
         </li>
         <li>
+          <strong>Prospecção:</strong> o local e o tipo de estabelecimento que você pesquisa. Os estabelecimentos encontrados
+          vêm da TomTom e não ficam salvos na FORGE; registramos apenas quantas buscas você fez no mês, para controlar a cota
+          do plano.
+        </li>
+        <li>
           <strong>No seu aparelho:</strong> favoritos, checklists e progresso nos guias ficam salvos apenas no armazenamento
           local do seu navegador e não são enviados para nós.
         </li>
@@ -79,6 +84,10 @@ export default function PrivacyPage() {
         <li><strong>Resend</strong> — envio dos e-mails com códigos de acesso.</li>
         <li><strong>Asaas</strong> — processamento de pagamentos e assinaturas.</li>
         <li><strong>Google</strong> — somente se você escolher entrar com sua conta Google.</li>
+        <li>
+          <strong>TomTom</strong> — busca de estabelecimentos na prospecção. Recebe só o local e o tipo pesquisados, sem dados
+          da sua conta.
+        </li>
       </ul>
       <p>
         Também podemos compartilhar dados quando exigido por lei, por ordem judicial ou para defender nossos direitos em
