@@ -116,7 +116,8 @@ export default function ProspectMap(props: ProspectMapProps) {
   }, [selectedId]);
 
   return (
-    <div className="relative" data-searching={searching || undefined}>
+    // isolate: as camadas do Leaflet (z-index até 1000) não passam por cima do cabeçalho fixo
+    <div className="relative isolate" data-searching={searching || undefined}>
       <div ref={el} role="application" aria-label="Mapa: toque para escolher o centro da busca" className="prospect-map h-[360px] w-full md:h-[460px]" />
       {searching && (
         <p role="status" className="label-sys pointer-events-none absolute top-3 left-1/2 z-[500] -translate-x-1/2 border border-signal/40 bg-void/85 px-3 py-1.5 text-[0.625rem] text-signal">

@@ -9,7 +9,7 @@ import { briefHref } from "@/features/projects/brief";
 import type { LonLat } from "@/integrations/tomtom";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
-import { prospectCategories, type ProspectLimits } from "./config";
+import { prospectCategories, prospectGroups, type ProspectLimits } from "./config";
 
 // o mapa (Leaflet) só carrega para quem escolhe área no mapa
 const ProspectMap = dynamic(() => import("./ProspectMap"), {
@@ -32,7 +32,11 @@ const whatsapp = (phone: string) => {
 const waText = (name: string) =>
   `Olá, ${name}! Tudo bem? Preparei uma ideia de site para vocês e queria mostrar. Posso ligar rapidinho ou passar aí?`;
 const PAGE = 60;
-const TYPES = [...prospectCategories.map(({ id, label }) => ({ id, label })), { id: "livre", label: "Outro" }];
+const GROUPS = prospectGroups.map((group) => ({
+  group,
+  types: prospectCategories.filter((c) => c.group === group).map(({ id, label }) => ({ id, label })),
+}));
+GROUPS[GROUPS.length - 1].types.push({ id: "livre", label: "Outro" });
 
 type Ok = Extract<ProspectResponse, { ok: true }>;
 
@@ -143,36 +147,43 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
 
   const typePicker = (
     <fieldset className="md:col-span-full">
-      <legend className={label}>Tipo de estabelecimento</legend>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {TYPES.map((t) => {
-          const on = categoryId === t.id;
-          return (
-            <label
-              key={t.id}
-              className={cn(
-                "cursor-pointer border px-3 py-2 text-[0.8125rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal",
-                on ? "border-signal bg-signal-ghost text-signal" : "border-ink-600 text-ink-200 hover:border-ink-400 hover:text-ink-50",
-              )}
-            >
-              <input type="radio" name="tipo" value={t.id} checked={on} onChange={() => setCategoryId(t.id)} className="sr-only" />
-              {t.label}
-            </label>
-          );
-        })}
+      <legend className={label}>Nicho</legend>
+      <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:gap-x-8">
+        {GROUPS.map(({ group, types }) => (
+          <div key={group}>
+            <p className="font-mono text-[0.625rem] text-ink-500">{group}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {types.map((t) => {
+                const on = categoryId === t.id;
+                return (
+                  <label
+                    key={t.id}
+                    className={cn(
+                      "cursor-pointer border px-3 py-2 text-[0.8125rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal",
+                      on ? "border-signal bg-signal-ghost text-signal" : "border-ink-600 text-ink-200 hover:border-ink-400 hover:text-ink-50",
+                    )}
+                  >
+                    <input type="radio" name="tipo" value={t.id} checked={on} onChange={() => setCategoryId(t.id)} className="sr-only" />
+                    {t.label}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </fieldset>
   );
   const freeField = free && (
     <label className="grid gap-2 md:col-span-full">
       <span className={label}>O que você procura?</span>
-      <input name="query" required maxLength={60} placeholder="ex.: cafeteria, gráfica, autoescola" autoComplete="off" className={field} />
+      <input name="query" required maxLength={60} placeholder="ex.: dentista, gráfica, autoescola" autoComplete="off" className={field} />
     </label>
   );
   const hint = (
     <p className="text-[0.8125rem] leading-relaxed text-ink-500 md:col-span-full">
       Raio de {km(limits.radius)} a partir do {withMap ? "ponto escolhido" : "centro do local"} · cada busca usa 1 requisição.
-      {free && " Sem um tipo da lista, a busca mostra só as empresas mais próximas do centro."}
+      {free && " Fora da lista, a busca mostra só as empresas mais próximas do centro."}
     </p>
   );
 
@@ -260,7 +271,7 @@ export function ProspectSearch({ limits, initialUsage, mapKey, cacheOn }: Props)
           {result.saturated && (
             <div className="mt-4 border border-warn/40 bg-warn/5 p-4 text-[0.875rem] leading-relaxed text-ink-200 md:p-5">
               {!category ? (
-                <p>Mostrando as empresas mais próximas do centro. Escolha um tipo da lista para buscar a área inteira.</p>
+                <p>Mostrando as empresas mais próximas do centro. Escolha um nicho da lista para buscar a área inteira.</p>
               ) : result.requests > 1 ? (
                 <p>
                   Ainda há mais {category.label.toLowerCase()} do que esta busca alcança. Para ver o restante, escolha um ponto

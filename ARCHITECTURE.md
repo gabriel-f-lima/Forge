@@ -91,7 +91,7 @@ Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do níve
 | Tela | `app/(platform)/prospeccao` + `features/prospect/ProspectPanel.tsx` / `ProspectSearch.tsx` | Formulário, resultados, aviso de área saturada |
 | Ações | `features/prospect/actions.ts` | `prospectSearch` (1 requisição) e `prospectSplit` (divide a área) |
 | TomTom | `integrations/tomtom.ts` | Geocoding, Discover e créditos; chave `TOMTOM_API_KEY` no cabeçalho |
-| Regras | `features/prospect/config.ts` / `geo.ts` | Categorias → `poiTypes`, limites por plano, divisão em 4 células |
+| Regras | `features/prospect/config.ts` / `geo.ts` | Nichos visuais (por `poiTypes` ou pelo nome, conferidos na API), limites por plano, divisão em 4 células |
 | Cota | `prospect_usage` + `consume_prospect_requests()` | Reserva atômica antes de chamar a TomTom; sem função de estorno |
 | Mapa (Forge) | `features/prospect/ProspectMap.tsx` | Leaflet + peças escuras da TomTom (`street-dark`), carregado só nessa tela; toque escolhe o centro, resultados viram pontos (tocar no ponto escolhe a empresa) |
 | Cache | `features/prospect/cache.ts` + `prospect_cache` | 30 dias, chave = tipo + centro arredondado + raio; entradas assinadas com HMAC-SHA256; desligado sem `PROSPECT_CACHE_SECRET` |

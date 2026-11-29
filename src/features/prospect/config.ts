@@ -1,28 +1,44 @@
 import type { AccessLevel } from "@/types/forge";
 
-/** Categorias da busca, ligadas aos tipos (poiTypes) da TomTom. IDs conferidos na API. */
-export const prospectCategories = [
-  { id: "restaurantes", label: "Restaurantes", query: "restaurante", poiTypes: ["restaurant"] },
-  { id: "lanchonetes", label: "Lanchonetes", query: "lanchonete", poiTypes: ["fast_food"] },
-  { id: "academias", label: "Academias", query: "academia", poiTypes: ["fitness_center", "fitness_club_and_center"] },
-  { id: "saloes", label: "Salões de beleza", query: "salão de beleza", poiTypes: ["beauty_salon"] },
-  { id: "oficinas", label: "Oficinas", query: "oficina mecânica", poiTypes: ["car_repair_and_service", "motorcycle_repair", "tire_service"] },
-  { id: "clinicas", label: "Clínicas e médicos", query: "clínica", poiTypes: ["clinic", "doctor"] },
-  { id: "dentistas", label: "Dentistas", query: "dentista", poiTypes: ["dentist"] },
-  { id: "farmacias", label: "Farmácias", query: "farmácia", poiTypes: ["pharmacy"] },
-  { id: "pet", label: "Pet shops", query: "pet shop", poiTypes: ["animal_service"] },
-  { id: "imobiliarias", label: "Imobiliárias", query: "imobiliária", poiTypes: ["real_estate_agent"] },
-  { id: "escolas", label: "Escolas e faculdades", query: "escola", poiTypes: ["school", "collegeoruniversity"] },
-  { id: "hoteis", label: "Hotéis", query: "hotel", poiTypes: ["hotel", "hostel"] },
-  { id: "roupas", label: "Lojas de roupas", query: "loja de roupas", poiTypes: ["clothing_shop", "specialty_clothing_shop", "women_s_clothing"] },
-  { id: "mercados", label: "Mercados e empórios", query: "mercado", poiTypes: ["food_and_drinks_shop", "wholesale_club"] },
-  { id: "construcao", label: "Materiais de construção", query: "material de construção", poiTypes: ["construction_material_and_equipment"] },
-  { id: "concessionarias", label: "Concessionárias", query: "concessionária", poiTypes: ["car_dealer", "motorcycle_dealer"] },
-  { id: "advocacia", label: "Advocacia", query: "advogado", poiTypes: ["legal_services"] },
-  { id: "seguradoras", label: "Seguradoras", query: "seguradora", poiTypes: ["insurance_company"] },
-] as const;
+export const prospectGroups = ["Comida", "Beleza", "Moda e casa", "Eventos e serviços"] as const;
 
-export type ProspectCategoryId = (typeof prospectCategories)[number]["id"];
+export interface ProspectCategory {
+  id: string;
+  label: string;
+  group: (typeof prospectGroups)[number];
+  query: string;
+  /** Tipo da TomTom. Sem ele, a busca é pelo nome (`query`). */
+  poiTypes?: readonly string[];
+}
+
+/**
+ * Nichos visuais (quem mais ganha com um site bonito), conferidos na API em nov/2026.
+ * No Brasil a TomTom quase não usa tipos como pizzaria, cafeteria ou japonês (cai tudo em
+ * "restaurant") e não tem tipo para ótica, joalheria, tatuagem etc.: esses vão pelo nome.
+ */
+export const prospectCategories: readonly ProspectCategory[] = [
+  { id: "restaurantes", label: "Restaurantes", group: "Comida", query: "restaurante", poiTypes: ["restaurant"] },
+  { id: "hamburguerias", label: "Hamburguerias", group: "Comida", query: "hamburgueria" },
+  { id: "pizzarias", label: "Pizzarias", group: "Comida", query: "pizzaria" },
+  { id: "japones", label: "Japonês e sushi", group: "Comida", query: "sushi" },
+  { id: "confeitarias", label: "Confeitarias e doces", group: "Comida", query: "confeitaria" },
+  { id: "cafeterias", label: "Cafeterias", group: "Comida", query: "cafeteria" },
+  { id: "acai", label: "Açaí", group: "Comida", query: "açaí" },
+  { id: "saloes", label: "Salões de beleza", group: "Beleza", query: "salão de beleza", poiTypes: ["beauty_salon"] },
+  { id: "barbearias", label: "Barbearias", group: "Beleza", query: "barbearia" },
+  { id: "esmalterias", label: "Esmalterias", group: "Beleza", query: "esmalteria" },
+  { id: "estetica", label: "Clínicas de estética", group: "Beleza", query: "clínica de estética" },
+  { id: "tatuagem", label: "Tatuagem", group: "Beleza", query: "tattoo" },
+  { id: "moda", label: "Moda e boutiques", group: "Moda e casa", query: "loja de roupas", poiTypes: ["clothing_shop", "specialty_clothing_shop", "women_s_clothing", "men_s_clothing", "children_s_clothes"] },
+  { id: "oticas", label: "Óticas", group: "Moda e casa", query: "ótica" },
+  { id: "joias", label: "Joias e semijoias", group: "Moda e casa", query: "joalheria" },
+  { id: "flores", label: "Floriculturas", group: "Moda e casa", query: "floricultura", poiTypes: ["florists"] },
+  { id: "moveis", label: "Móveis planejados", group: "Moda e casa", query: "móveis planejados" },
+  { id: "fotografia", label: "Fotografia", group: "Eventos e serviços", query: "fotografia" },
+  { id: "eventos", label: "Festas e eventos", group: "Eventos e serviços", query: "eventos" },
+  { id: "hoteis", label: "Hotéis e pousadas", group: "Eventos e serviços", query: "pousada", poiTypes: ["hotel", "hostel", "bandb_or_guest_house"] },
+  { id: "pet", label: "Pet shops", group: "Eventos e serviços", query: "pet shop", poiTypes: ["animal_service", "pet_supplies"] },
+];
 
 export interface ProspectLimits {
   /** Raio a partir do centro do local, em metros. */

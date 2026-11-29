@@ -122,7 +122,7 @@ export async function prospectSearch(input: {
   if (!fromMap && !place) return { ok: false, error: "Informe a cidade ou o bairro (ex.: Piracicaba, SP)." };
   const category = prospectCategories.find((c) => c.id === input.categoryId);
   const freeText = category ? null : text(input.query, 2, 60);
-  if (!category && !freeText) return { ok: false, error: "Escolha um tipo de estabelecimento ou descreva o que procura." };
+  if (!category && !freeText) return { ok: false, error: "Escolha um nicho ou descreva o que procura." };
 
   try {
     const area = mapCenter
@@ -159,7 +159,7 @@ export async function prospectSearch(input: {
 }
 
 /**
- * Busca a área inteira dividindo-a em células menores (só com filtro de tipo).
+ * Busca a área inteira dividindo-a em células menores (só com nicho da lista).
  * Cada célula é 1 requisição, reservada antes; células que saturam são
  * divididas de novo enquanto couber no limite do plano (Builder 4, Forge 10).
  */
@@ -168,7 +168,7 @@ export async function prospectSplit(input: { center: unknown; categoryId: unknow
   if (!ctx.ok) return { ok: false, error: ctx.error };
 
   const category = prospectCategories.find((c) => c.id === input.categoryId);
-  if (!category) return { ok: false, error: "Escolha um tipo de estabelecimento para buscar a área inteira." };
+  if (!category) return { ok: false, error: "Escolha um nicho da lista para buscar a área inteira." };
   const raw = toCenter(input.center);
   if (!raw) return { ok: false, error: "Local inválido. Faça a busca de novo." };
   const center = snap(raw);
