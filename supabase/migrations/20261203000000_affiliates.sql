@@ -132,7 +132,7 @@ on conflict do nothing;
 -- ── Auxiliares internas ───────────────────────────────────────────────────
 
 create or replace function public.affiliate_terms_version()
-returns text language sql immutable set search_path = '' as $$ select '2026-12-03' $$;
+returns text language sql immutable set search_path = '' as $$ select '2026-11-29' $$;
 
 create or replace function public.sp_date()
 returns date language sql stable set search_path = '' as $$ select (now() at time zone 'America/Sao_Paulo')::date $$;
@@ -304,8 +304,11 @@ begin
   elsif new.status in ('refunded', 'chargeback') and tg_op = 'UPDATE' then
     select * into original from public.affiliate_commissions where payment_id = new.id and kind = 'commission';
     if found then
+      -- ainda em carência: o estorno vence junto com a comissão (os dois se anulam);
+      -- já disponível ou paga: desconta do próximo repasse.
       insert into public.affiliate_commissions (affiliate_id, payment_id, kind, rate, base_cents, amount_cents, available_at)
-      values (original.affiliate_id, new.id, 'reversal', original.rate, original.base_cents, -original.amount_cents, now())
+      values (original.affiliate_id, new.id, 'reversal', original.rate, original.base_cents, -original.amount_cents,
+              greatest(now(), original.available_at))
       on conflict (payment_id, kind) do nothing;
     end if;
   end if;
@@ -488,8 +491,11 @@ as $$
     select p.user_id, min(p.paid_at) as first_at from public.payments p join origins o on o.user_id = p.user_id
     where p.status = 'received' group by p.user_id
   ),
+  -- ganhos por período contam pela data do pagamento (o estorno anula a comissão no mesmo período)
   comm as (
-    select c.* from public.affiliate_commissions c where c.affiliate_id = aff
+    select c.*, coalesce(p.paid_at, c.created_at) as earned_at
+    from public.affiliate_commissions c left join public.payments p on p.id = c.payment_id
+    where c.affiliate_id = aff
   ),
   bounds as (
     select public.sp_midnight(public.sp_date()) as today,
@@ -520,9 +526,9 @@ as $$
         'pending', (select count(*) from subs where plan = 'forge' and status = 'past_due'),
         'canceled', (select count(*) from subs where plan = 'forge' and status = 'canceled'))),
     'earnings', jsonb_build_object(
-      'today', (select coalesce(sum(amount_cents), 0) from comm, bounds where comm.created_at >= bounds.today),
-      'week', (select coalesce(sum(amount_cents), 0) from comm, bounds where comm.created_at >= bounds.week),
-      'month', (select coalesce(sum(amount_cents), 0) from comm, bounds where comm.created_at >= bounds.month),
+      'today', (select coalesce(sum(amount_cents), 0) from comm, bounds where comm.earned_at >= bounds.today),
+      'week', (select coalesce(sum(amount_cents), 0) from comm, bounds where comm.earned_at >= bounds.week),
+      'month', (select coalesce(sum(amount_cents), 0) from comm, bounds where comm.earned_at >= bounds.month),
       'total', (select coalesce(sum(amount_cents), 0) from comm)),
     'period', period,
     'due_cents', (select coalesce(sum(amount_cents), 0) from comm, bounds where payout_id is null and available_at <= bounds.cutoff),

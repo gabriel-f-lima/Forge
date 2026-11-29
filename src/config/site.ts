@@ -19,6 +19,8 @@ export const routes = {
   admin: "/admin",
   explore: "/explorar",
   plans: "/planos",
+  affiliates: "/afiliados",
+  affiliatePanel: "/afiliados/painel",
   system: "/sistema",
   buildSelector: "/#construir",
   prospect: "/prospeccao",

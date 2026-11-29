@@ -25,4 +25,5 @@ export const legalRoutes = {
   privacy: "/privacidade",
   terms: "/termos",
   purchases: "/compras",
+  affiliates: "/afiliados/termos",
 } as const;

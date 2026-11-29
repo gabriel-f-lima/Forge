@@ -59,14 +59,17 @@ export function PlatformSidebar() {
       </nav>
 
       <div className="shrink-0 border-t border-ink-700 p-3">
-        <div className="mb-3 flex gap-1">
-          <Link href={routes.explore} className="label-sys flex-1 px-2 py-2 text-[0.5625rem] text-ink-400 hover:text-ink-50">
+        <div className="mb-3 grid grid-cols-2 gap-x-1">
+          <Link href={routes.explore} className="label-sys px-2 py-1.5 text-[0.5625rem] text-ink-400 hover:text-ink-50">
             Explorar
           </Link>
-          <Link href={routes.plans} className="label-sys flex-1 px-2 py-2 text-[0.5625rem] text-ink-400 hover:text-ink-50">
+          <Link href={routes.plans} className="label-sys px-2 py-1.5 text-[0.5625rem] text-ink-400 hover:text-ink-50">
             Planos
           </Link>
-          <Link href={routes.home} className="label-sys flex-1 px-2 py-2 text-[0.5625rem] text-ink-400 hover:text-ink-50">
+          <Link href={routes.affiliatePanel} className="label-sys px-2 py-1.5 text-[0.5625rem] text-ink-400 hover:text-ink-50">
+            Afiliados
+          </Link>
+          <Link href={routes.home} className="label-sys px-2 py-1.5 text-[0.5625rem] text-ink-400 hover:text-ink-50">
             Site
           </Link>
         </div>

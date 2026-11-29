@@ -6,6 +6,7 @@ const docs = [
   { href: legalRoutes.terms, label: "Termos de uso" },
   { href: legalRoutes.privacy, label: "Política de privacidade" },
   { href: legalRoutes.purchases, label: "Compras e reembolso" },
+  { href: legalRoutes.affiliates, label: "Programa de afiliados" },
 ];
 
 /** Moldura dos documentos legais: título, data de atualização e navegação entre eles. */

@@ -120,6 +120,10 @@ export default function TermsPage() {
         Recursos pagos, preços, renovação, cancelamento e reembolso seguem os{" "}
         <Link href={legalRoutes.purchases}>Termos de compra e reembolso</Link>.
       </p>
+      <p>
+        Quem divulga a FORGE em troca de comissão participa do programa de afiliados, com regras próprias de pagamento,
+        divulgação e penalidades, nos <Link href={legalRoutes.affiliates}>Termos do programa de afiliados</Link>.
+      </p>
 
       <h2>10. Disponibilidade</h2>
       <p>

@@ -62,6 +62,9 @@ export default async function AccountPage({ searchParams }: Props) {
           <Button href={routes.plans} variant="secondary">
             Ver planos
           </Button>
+          <Button href={routes.affiliatePanel} variant="secondary">
+            Programa de afiliados
+          </Button>
           <SignOutForm />
         </div>
 

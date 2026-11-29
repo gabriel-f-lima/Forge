@@ -48,6 +48,12 @@ export function SiteFooter() {
                 </li>
               ))}
               <li>
+                <Link href={routes.affiliates} className="group flex items-baseline gap-2 text-sm text-ink-200 transition-colors hover:text-ink-50">
+                  <span className="font-mono text-[0.625rem] text-ink-500 group-hover:text-signal">%</span>
+                  Afiliados
+                </Link>
+              </li>
+              <li>
                 <Link href={routes.system} className="group flex items-baseline gap-2 text-sm text-ink-200 transition-colors hover:text-ink-50">
                   <span className="font-mono text-[0.625rem] text-ink-500 group-hover:text-signal">DS</span>
                   Design system
@@ -76,6 +82,7 @@ export function SiteFooter() {
             <Link href={legalRoutes.terms} className="hover:text-ink-50">Termos</Link>
             <Link href={legalRoutes.privacy} className="hover:text-ink-50">Privacidade</Link>
             <Link href={legalRoutes.purchases} className="hover:text-ink-50">Compras e reembolso</Link>
+            <Link href={legalRoutes.affiliates} className="hover:text-ink-50">Afiliados</Link>
           </span>
         </div>
       </div>

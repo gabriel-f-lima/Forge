@@ -119,6 +119,20 @@ estabelecimento, equipe, versões e publicação em `forgebuild.com.br/sites/<en
 - **Moderação:** o painel admin lista os sites no ar e tira do ar em caso de denúncia (link "Denunciar" no rodapé de
   todo site publicado).
 
+## Programa de afiliados
+
+Apresentação em `/afiliados`, termos em `/afiliados/termos` e painel em `/afiliados/painel`. O link de cada afiliado é
+`forgebuild.com.br/r/<tópico>`.
+
+- **Banco:** rode `supabase/migrations/20261203000000_affiliates.sql`. Toda conta passa a ter uma origem: `dono`
+  (direta, padrão) ou o tópico do afiliado cujo link criou a conta (só contas novas, até 2 h depois de criadas).
+- **Comissão:** 30%, 40% a partir de 3 assinaturas ativas, 50% a partir de 10, sobre o valor líquido de cada
+  mensalidade recebida. A taxa fica gravada em cada comissão. 7 dias de carência; reembolso ou contestação geram
+  estorno (descontado do próximo repasse se já tiver sido pago). Repasses nos dias 1 e 15.
+- **Pagamentos recebidos:** o webhook do Asaas (a fazer) chama `record_payment` com a chave service_role, só no servidor.
+- **Segurança:** troca de nome, PIX ou contatos exige código no e-mail (login de até 10 minutos) e fica registrada;
+  o afiliado vê só números, nunca dados dos indicados.
+
 ## Publicação (Cloudflare Workers)
 
 O projeto já está configurado (`wrangler.jsonc`, `open-next.config.ts`). Pelo painel, sem terminal:

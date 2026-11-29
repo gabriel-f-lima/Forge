@@ -58,6 +58,16 @@ export default function PrivacyPage() {
           acesso ao site vê os e-mails do dono e dos colaboradores.
         </li>
         <li>
+          <strong>Origem da conta:</strong> se a conta foi criada pelo link de um afiliado, registramos qual afiliado indicou;
+          caso contrário, a conta fica marcada como origem direta. O afiliado vê apenas números (cadastros, planos e
+          assinaturas ativas ou canceladas), nunca o seu nome, e-mail ou outros dados.
+        </li>
+        <li>
+          <strong>Programa de afiliados (só para quem se cadastra nele):</strong> nome completo do titular, telefone, e-mail,
+          tipo e chave PIX, rede social e link do perfil, aceite dos termos, comissões, repasses e o registro das alterações
+          desses dados. Usamos para pagar, enviar comprovantes e avisos e verificar a divulgação.
+        </li>
+        <li>
           <strong>No seu aparelho:</strong> favoritos, checklists, progresso nos guias e a última busca da prospecção (até
           você fazer outra, por no máximo 30 dias, e apagada ao sair da conta) ficam salvos apenas no armazenamento local do
           seu navegador e não são enviados para nós.
@@ -73,6 +83,10 @@ export default function PrivacyPage() {
         <li>
           <strong>Processar pagamentos e manter registros fiscais e contábeis</strong> — execução de contrato e cumprimento de
           obrigação legal (art. 7º, II e V).
+        </li>
+        <li>
+          <strong>Pagar comissões do programa de afiliados e registrar a origem das contas</strong> — execução de contrato com
+          o afiliado e cumprimento de obrigação legal (registros de pagamento).
         </li>
         <li>
           <strong>Enviar códigos de acesso e mensagens sobre sua conta e assinatura</strong> — execução de contrato.
@@ -128,7 +142,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Registros de pagamento:</strong> pelo prazo exigido pela legislação fiscal e contábil, mesmo após a
-          exclusão da conta.
+          exclusão da conta. Isso inclui comissões e repasses do programa de afiliados, com o nome e a chave PIX usados em cada
+          repasse.
         </li>
         <li>
           <strong>Registros de acesso:</strong> pelo prazo de 6 meses previsto no Marco Civil da Internet (Lei nº
@@ -138,7 +153,9 @@ export default function PrivacyPage() {
 
       <h2>7. Cookies e armazenamento local</h2>
       <p>
-        Usamos apenas cookies essenciais: os que mantêm você conectado e os que protegem o login. Eles são inacessíveis a
+        Usamos apenas cookies essenciais: os que mantêm você conectado, os que protegem o login e, quando você chega pelo
+        link de um afiliado, um cookie de até 30 dias que guarda só o tópico do link, para registrar a indicação ao criar a
+        conta. Eles são inacessíveis a
         scripts da página e não servem para rastreamento ou publicidade. O armazenamento local do navegador guarda
         favoritos, checklists e progresso; você pode apagá-lo a qualquer momento nas configurações do navegador.
       </p>

@@ -131,8 +131,22 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 - **Imagens:** o navegador reduz (2048 px) e recodifica (remove GPS/EXIF); o servidor confere tipo pelos bytes e
   dimensões; o banco reserva o caminho e conta a cota. Imagens de IA: contador por site que nunca diminui.
-- **Testes:** `npm run test:db` (52 testes SQL em PGlite com auth/storage do Supabase) e `npm run test:unit`
+- **Testes:** `npm run test:db` (52 testes SQL de sites e 58 de afiliados em PGlite com auth/storage do Supabase) e `npm run test:unit`
   (validador contra documentos maliciosos).
+
+## Afiliados
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Link | `app/r/[code]/route.ts` | Guarda o tópico num cookie httpOnly (30 dias) e leva à página inicial |
+| Atribuição | `features/affiliates/referral.ts` | No login (`destinationAfterSignIn`): `attribute_account` liga a conta ao afiliado se ela for nova, ainda `dono` e não for o próprio afiliado; apaga o cookie |
+| Cadastro e painel | `features/affiliates/*`, `app/(platform)/afiliados/painel` | Formulário com validação dos dois lados, confirmações obrigatórias e revisão antes de enviar; painel só com números |
+| Banco | `20261203000000_affiliates.sql` | `account_origins`, `payments`, `affiliate_commissions` (gatilho no pagamento), `affiliate_payouts` (cópia do nome e PIX usados), `affiliate_events` (auditoria). Tudo fechado; acesso só por funções |
+| Admin | `require_admin()` | Lista do admin exige estar em `admins` **e** sessão com 2 fatores (`aal2`) |
+
+- **Dinheiro em centavos inteiros**, comissão arredondada para baixo. "Ganhos" por período contam pela data do
+  pagamento (o estorno anula no mesmo período). Valor do repasse = comissões e estornos sem repasse, disponíveis até
+  00:00 (horário de Brasília) do dia 1 ou 15.
 
 ## Malha de quadrados
 

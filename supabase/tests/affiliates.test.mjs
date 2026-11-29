@@ -167,6 +167,18 @@ await upd(fresh(A));
 const ev = (await db.query("select detail from public.affiliate_events where action = 'profile_updated'")).rows[0];
 ok(ev?.detail.pix_changed === true, "troca de chave PIX fica registrada");
 
+// reembolso ainda na carência: estorno vence junto com a comissão (não mexe no repasse atual)
+const dueBefore = (await as(db, A, "select public.affiliate_dashboard() d"))[0].d.summary.due_cents;
+await pay(R[1], "pay_hold", 5000, "builder", 2);
+await db.query("update public.payments set status = 'refunded' where id = 'pay_hold'");
+const hold = (await db.query("select kind, available_at from public.affiliate_commissions where payment_id = 'pay_hold' order by kind")).rows;
+ok(hold.length === 2 && +hold[0].available_at === +hold[1].available_at, "estorno na carência fica disponível junto com a comissão");
+const sAfter = (await as(db, A, "select public.affiliate_dashboard() d"))[0].d.summary;
+ok(sAfter.due_cents === dueBefore, "reembolso na carência não desconta do repasse atual");
+const e = sAfter.earnings;
+const total = (await db.query("select sum(amount_cents)::int s from public.affiliate_commissions where affiliate_id = $1", [A.id])).rows[0].s;
+ok(e.today === 0 && e.week === 0 && e.month === total && e.total === total, "ganhos por período contam pela data do pagamento; estorno anula no mesmo período");
+
 // ── acesso direto bloqueado ──
 ok(/permission denied/.test(await err(as(db, A, "select * from public.affiliates"))), "tabela de afiliados não é legível direto");
 ok(/permission denied/.test(await err(as(db, A, "select * from public.payments"))), "pagamentos não são legíveis direto");
