@@ -22,7 +22,7 @@ export function NewSiteForm() {
         const form = new FormData(e.currentTarget);
         start(async () => {
           const res = await createSiteAction({ name: form.get("name"), niche });
-          if (res.ok) router.push(`/editor/${res.id}`);
+          if (res.ok) router.push(`/editor/${res.id}?gerar=1`);
           else setError(res.error);
         });
       }}
@@ -36,6 +36,7 @@ export function NewSiteForm() {
           {pending ? "Criando…" : "Criar site"}
         </Button>
       </div>
+      <p className="-mt-2 text-[0.75rem] text-ink-500">A IA planeja o visual, escreve os textos e cria as fotos em cerca de 1 minuto. Depois é só ajustar.</p>
       <NichePicker value={niche} onChange={setNiche} otherId="" name="niche" />
       {error && (
         <p role="alert" className="text-[0.875rem] text-danger">

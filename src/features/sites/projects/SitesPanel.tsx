@@ -76,10 +76,12 @@ export async function SitesPanel() {
                       {s.role === "editor" && " · compartilhado com você"}
                     </p>
                   </div>
-                  {s.published && s.slug && (
-                    <a href={`/sites/${s.slug}`} target="_blank" rel="noopener noreferrer" className="label-sys shrink-0 text-[0.5625rem] text-signal">
-                      no ar ↗
+                  {s.published && s.slug ? (
+                    <a href={`/sites/${s.slug}`} target="_blank" rel="noopener noreferrer" className="label-sys shrink-0 border border-signal/40 px-2 py-1 text-[0.5625rem] text-signal">
+                      No ar ↗
                     </a>
+                  ) : (
+                    <span className="label-sys shrink-0 border border-ink-700 px-2 py-1 text-[0.5625rem] text-ink-400">Rascunho</span>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">

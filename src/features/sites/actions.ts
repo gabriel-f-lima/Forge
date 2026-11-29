@@ -1,13 +1,12 @@
 "use server";
 
 import { prospectCategories } from "@/features/prospect/config";
-import { generateSiteCopy } from "@/integrations/anthropic";
 import { generateImage, type ImageRole } from "@/integrations/openai-images";
 import { UUID } from "@/lib/http/same-origin";
 import { cleanText, parseSiteDoc, type SiteDoc } from "./doc";
 import { acceptImage, IMAGE_LIMITS } from "./image-bytes";
 import { BUCKET, siteError, sitesContext } from "./server";
-import { applyAiCopy, nicheInfo, starterDoc } from "./templates";
+import { starterDoc } from "./templates";
 
 /**
  * Ações do editor. Cada uma confere a sessão aqui e o banco confere de novo
@@ -155,29 +154,6 @@ export async function deleteImageAction(imageId: unknown): Promise<Result> {
   return { ok: true };
 }
 
-/** Textos com IA (Haiku 5.5): só nome e nicho vão para a IA. Conta no limite do site. */
-export async function generateTextAction(id: unknown, notes: unknown, revision: unknown): Promise<Result<{ doc: SiteDoc; revision: number }>> {
-  if (!isId(id) || !Number.isInteger(revision)) return INVALID;
-  const ctx = await sitesContext();
-  if (!ctx) return SESSION;
-  const { data: run, error } = await ctx.supabase.rpc("consume_site_ai_text", { sid: id });
-  if (error) return fail(error.message);
-  try {
-    const copy = await generateSiteCopy({ name: String(run.name), label: nicheInfo(run.niche ?? null).label, notes: cleanText(notes, 500) });
-    const { data: site, error: readError } = await ctx.supabase.rpc("get_site", { sid: id });
-    const current = parseSiteDoc(site?.doc);
-    if (readError || !current) return fail(readError?.message);
-    const doc = parseSiteDoc(applyAiCopy(current, copy))!;
-    const { data: saved, error: saveError } = await ctx.supabase.rpc("save_site_doc", { sid: id, new_doc: doc, expected_revision: revision });
-    if (saveError) return fail(saveError.message);
-    if (saved?.conflict) return { ok: false, error: "O site mudou enquanto a IA escrevia. Recarregue e tente de novo." };
-    return { ok: true, doc, revision: Number(saved.revision) };
-  } catch (e) {
-    console.error("[sites] IA de texto falhou:", e instanceof Error ? e.message : e);
-    return fail(e);
-  }
-}
-
 /** Imagem com IA: reserva (conta no limite do site) antes de gerar; tamanho e qualidade decididos no servidor. */
 export async function generateImageAction(id: unknown, role: unknown, prompt: unknown): Promise<Result<{ path: string }>> {
   const text = cleanText(prompt, 400);
@@ -190,7 +166,7 @@ export async function generateImageAction(id: unknown, role: unknown, prompt: un
   if (error) return fail(error.message);
   const path = String(reserved.path);
   try {
-    const bytes = await generateImage(`${text} Sem texto, letreiros ou logotipos.`, role as ImageRole);
+    const bytes = await generateImage(`${text} Photorealistic. No text, letters, signage, watermarks or logos.`, role as ImageRole);
     const info = acceptImage(bytes, IMAGE_LIMITS.ai);
     if (!info) throw new Error("invalid_image");
     const { error: upError } = await ctx.supabase.storage

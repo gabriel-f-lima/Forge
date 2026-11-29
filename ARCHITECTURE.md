@@ -121,11 +121,12 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Peça | Onde | O quê |
 | --- | --- | --- |
 | Documento | `features/sites/doc.ts` | Tipos e `parseSiteDoc`: tudo que entra (navegador, banco, IA) é normalizado. Cores só hex, links só http(s) com domínio, imagens só caminhos `<dono>/<id>.<ext>`, limites de tamanho e quantidade |
-| Renderizador | `features/sites/SiteView.tsx` | Mesmo componente no editor e no público, sem hooks e sem HTML cru; responsivo por container queries (prévia de celular fiel) |
-| Modelos | `features/sites/templates.ts` | Paletas, seções prontas (biblioteca de "Adicionar seção"), site inicial por nicho, aplicação dos textos da IA. Fatos (história, itens, preços, depoimentos) começam como **exemplo** e não são publicados até serem editados |
-| Editor | `features/sites/editor/*` | Seleção por clique, texto direto na página, inspetor (prontos e livres), painéis, desfazer/refazer, autosave com revisão (conflito quando outra pessoa salvou) |
-| Servidor | `features/sites/actions.ts`, `app/api/sites/[id]/{doc,images}` | Ações com sessão; rotas de salvar (até 300 KB) e upload (até 2 MB) com checagem de origem, tamanho e bytes da imagem |
-| IA | `integrations/anthropic.ts`, `integrations/openai-images.ts` | Haiku 5.5 com saída em JSON Schema (só nome + nicho + notas); GPT Image 2.5 Flare com tamanho/qualidade por papel |
+| Renderizador | `features/sites/SiteView.tsx` | Mesmo componente no editor e no público, sem hooks e sem HTML cru; 27 layouts (`LAYOUTS` em `doc.ts`), cabeçalho com menu, responsivo por container queries (prévia de celular fiel). Seção só com textos de exemplo não aparece no publicado |
+| Visual | `features/sites/fonts.ts`, `color.ts` | Fontes locais (sem pré-carregar); contraste corrigido automaticamente (`fixColors`) |
+| Modelos | `features/sites/templates.ts` | Paletas, plano visual padrão por nicho, conteúdo padrão, `composeSite` (monta o site a partir de plano + conteúdo, da IA ou padrão), `applyLayout` (troca de layout ajusta alinhamento e cores), `carryOverImages`. Fatos (história, preços, depoimentos) começam como **exemplo** |
+| Editor | `features/sites/editor/*` | Casca e estado (`SiteEditor`), painel esquerdo (seções e estilo), inspetor, diálogos (adicionar seção, configurações, publicar, biblioteca), fluxo de geração (`Generate`), barra flutuante sobre a seleção; autosave com revisão (conflito quando outra pessoa salvou) |
+| Servidor | `features/sites/actions.ts`, `app/api/sites/[id]/{doc,images,generate}` | Ações com sessão; rotas de salvar (até 300 KB), upload (até 2 MB) e geração (progresso em linhas JSON), todas com checagem de origem |
+| IA | `features/sites/ai.ts`, `integrations/anthropic.ts`, `integrations/openai-images.ts` | Duas etapas com Haiku 5.5 e JSON Schema (diretor de arte → redator; só nome + nicho + notas), validadas de novo no servidor; erros do SDK viram códigos com mensagem própria; GPT Image 2.5 Flare com tamanho/qualidade por papel |
 | Banco | `20261202000000_sites.sql` | Tabelas fechadas; tudo por funções que conferem dono/editor, plano, cotas e frequência; storage só aceita caminho reservado |
 | Público | `app/sites/[slug]` | Só a versão publicada; rodapé com "Denunciar"; tirar do ar é feito por SQL (o painel só lê) |
 

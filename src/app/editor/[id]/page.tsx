@@ -14,8 +14,11 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Editor de site", robots: { index: false, follow: false } };
 
 /** Editor em tela cheia. Só dono e colaboradores abrem (o banco confere). */
-export default async function EditorPage({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function EditorPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const gerar = (await searchParams).gerar === "1";
   if (!UUID.test(id)) notFound();
   const session = await getSession();
   if (!session) redirect(signInPath(`/editor/${id}`));
@@ -47,6 +50,8 @@ export default async function EditorPage({ params }: { params: Promise<{ id: str
       initialDoc={doc}
       imageBase={imageBase()}
       ai={{ text: anthropicConfigured(), images: openaiConfigured() }}
+      // site recém-criado: a IA monta sozinha (só na primeira vez)
+      autoGenerate={gerar && Number(data.ai_text_runs ?? 0) === 0}
     />
   );
 }

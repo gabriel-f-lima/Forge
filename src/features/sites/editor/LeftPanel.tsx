@@ -1,0 +1,196 @@
+"use client";
+
+import { useState } from "react";
+import { cn } from "@/lib/utils/cn";
+import { contrast } from "../color";
+import { BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONTS, LAYOUTS, SECTION_LABELS, THEME_RADII, walk, type FontId } from "../doc";
+import { PALETTES } from "../templates";
+import { moveSection } from "./mutations";
+import { LayoutThumb } from "./LayoutThumb";
+import { useEditor } from "./SiteEditor";
+import { Button, Divider, Field, Icon, Segmented } from "./ui";
+
+function SectionsTab() {
+  const { doc, update, select, selectedId, openDialog } = useEditor();
+  const current = doc.sections.find((s) => s.id === selectedId || [...walk(s)].some((n) => n.id === selectedId));
+  return (
+    <div className="p-2">
+      <ol className="grid gap-0.5">
+        {doc.sections.map((s, i) => (
+          <li key={s.id} className={cn("group flex items-center gap-1 pr-1", current?.id === s.id ? "bg-ink-800" : "hover:bg-ink-900")}>
+            <button type="button" onClick={() => select(s.id, true)} className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left">
+              <LayoutThumb type={s.type} layout={s.variant} className={cn("h-7 w-11 shrink-0 border border-ink-700 bg-ink-950 p-0.5", current?.id === s.id ? "text-signal" : "text-ink-400")} />
+              <span className="min-w-0">
+                <span className={cn("block truncate text-[0.8125rem]", s.hidden ? "text-ink-500" : "text-ink-100")}>{SECTION_LABELS[s.type]}</span>
+                <span className="block truncate text-[0.6875rem] text-ink-500">{s.hidden ? "Oculta no site" : (LAYOUTS[s.type].find((l) => l.id === s.variant)?.label ?? "")}</span>
+              </span>
+            </button>
+            <div className="flex opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
+              <button type="button" aria-label={`Subir ${SECTION_LABELS[s.type]}`} disabled={i === 0} onClick={() => update((d) => moveSection(d, s.id, -1))} className="grid size-7 place-items-center text-ink-400 hover:text-ink-50 disabled:opacity-20">
+                <Icon name="up" size={15} />
+              </button>
+              <button type="button" aria-label={`Descer ${SECTION_LABELS[s.type]}`} disabled={i === doc.sections.length - 1} onClick={() => update((d) => moveSection(d, s.id, 1))} className="grid size-7 place-items-center text-ink-400 hover:text-ink-50 disabled:opacity-20">
+                <Icon name="down" size={15} />
+              </button>
+              <button
+                type="button"
+                aria-label={s.hidden ? `Mostrar ${SECTION_LABELS[s.type]}` : `Ocultar ${SECTION_LABELS[s.type]}`}
+                onClick={() => update((d) => d.sections.forEach((x) => x.id === s.id && (x.hidden = !x.hidden)))}
+                className="grid size-7 place-items-center text-ink-400 hover:text-ink-50"
+              >
+                <Icon name={s.hidden ? "eyeOff" : "eye"} size={15} />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="p-2 pt-3">
+        <Button icon="plus" onClick={() => openDialog("add")} className="w-full">
+          Adicionar seção
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+const RADIUS_LABEL = { none: "Retos", sm: "Leves", md: "Médios", lg: "Redondos" } as const;
+const BUTTON_LABEL = { pill: "Pílula", rounded: "Arredondado", square: "Reto" } as const;
+const BUTTON_RADIUS = { pill: "999px", rounded: "6px", square: "0px" } as const;
+
+function StyleTab() {
+  const { doc, update } = useEditor();
+  const [custom, setCustom] = useState(false);
+  const t = doc.theme;
+  const lowContrast = contrast(t.colors.text, t.colors.bg) < 4.5 || contrast(t.colors.onPrimary, t.colors.primary) < 4.5;
+  return (
+    <div>
+      <Field label="Paleta de cores">
+        <div className="grid grid-cols-3 gap-2">
+          {Object.entries(PALETTES).map(([id, p]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={t.palette === id}
+              onClick={() => update((d) => (d.theme = { ...d.theme, palette: id, colors: { ...p.colors } }))}
+              className={cn("overflow-hidden border text-left transition-colors", t.palette === id ? "border-signal" : "border-ink-700 hover:border-ink-500")}
+            >
+              <span className="flex h-8" style={{ background: p.colors.bg }}>
+                <span className="m-1.5 flex flex-1 items-end gap-1">
+                  <span className="h-full w-2/5 rounded-sm" style={{ background: p.colors.primary }} />
+                  <span className="h-3/5 flex-1 rounded-sm" style={{ background: p.colors.accent }} />
+                  <span className="h-2/5 flex-1 rounded-sm" style={{ background: p.colors.text }} />
+                </span>
+              </span>
+              <span className="block px-1.5 py-1 text-[0.6875rem] text-ink-200">{p.label}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={() => setCustom((c) => !c)} className="mt-3 flex items-center gap-1.5 text-[0.75rem] text-ink-400 hover:text-ink-100">
+          <Icon name={custom ? "up" : "down"} size={14} />
+          Ajustar cores uma a uma
+        </button>
+        {custom && (
+          <div className="mt-3 grid gap-2">
+            {COLOR_TOKENS.map((k) => (
+              <label key={k} className="flex items-center gap-3 text-[0.75rem] text-ink-200">
+                <input
+                  type="color"
+                  value={t.colors[k]}
+                  onChange={(e) =>
+                    update((d) => {
+                      d.theme.colors[k] = e.target.value.toLowerCase();
+                      d.theme.palette = "";
+                    }, `color-${k}`)
+                  }
+                  className="h-7 w-9 cursor-pointer border border-ink-700 bg-transparent"
+                />
+                <span className="flex-1">{COLOR_LABELS[k]}</span>
+                <span className="font-mono text-[0.6875rem] text-ink-500">{t.colors[k]}</span>
+              </label>
+            ))}
+            {lowContrast && <p className="text-[0.6875rem] text-warn">Atenção: alguns textos podem ficar difíceis de ler com essas cores.</p>}
+          </div>
+        )}
+      </Field>
+      <Divider />
+      <Field label="Fontes">
+        <p className="mb-1.5 text-[0.6875rem] text-ink-500">Títulos</p>
+        <FontGrid value={t.fontHeading} onChange={(v) => update((d) => (d.theme.fontHeading = v))} heading />
+        <p className="mb-1.5 mt-4 text-[0.6875rem] text-ink-500">Textos</p>
+        <FontGrid value={t.fontBody} onChange={(v) => update((d) => (d.theme.fontBody = v))} />
+      </Field>
+      <Divider />
+      <Field label="Botões">
+        <div role="radiogroup" aria-label="Forma dos botões" className="grid grid-cols-3 gap-2">
+          {BUTTON_STYLES.map((b) => (
+            <button
+              key={b}
+              type="button"
+              role="radio"
+              aria-checked={t.buttons === b}
+              onClick={() => update((d) => (d.theme.buttons = b))}
+              className={cn("flex flex-col items-center gap-2 border px-2 py-3 text-[0.6875rem]", t.buttons === b ? "border-signal text-ink-50" : "border-ink-700 text-ink-300 hover:border-ink-500")}
+            >
+              <span className="h-5 w-14" style={{ background: t.colors.primary, borderRadius: BUTTON_RADIUS[b] }} />
+              {BUTTON_LABEL[b]}
+            </button>
+          ))}
+        </div>
+      </Field>
+      <Field label="Cantos de fotos e cartões">
+        <Segmented label="Cantos" value={t.radius} options={THEME_RADII.map((r) => ({ value: r, label: RADIUS_LABEL[r] }))} onChange={(v) => update((d) => (d.theme.radius = v))} />
+      </Field>
+    </div>
+  );
+}
+
+function FontGrid({ value, onChange, heading = false }: { value: FontId; onChange: (v: FontId) => void; heading?: boolean }) {
+  return (
+    <div role="radiogroup" aria-label={heading ? "Fonte dos títulos" : "Fonte dos textos"} className="grid grid-cols-2 gap-1.5">
+      {FONT_IDS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={value === id}
+          onClick={() => onChange(id)}
+          className={cn("flex items-baseline gap-2 border px-2.5 py-2 text-left", value === id ? "border-signal bg-signal-ghost/40" : "border-ink-700 hover:border-ink-500")}
+        >
+          <span className="text-[1.125rem] leading-none text-ink-50" style={{ fontFamily: FONTS[id].stack, fontWeight: heading ? FONTS[id].bold : 400 }}>
+            Aa
+          </span>
+          <span className="truncate text-[0.6875rem] text-ink-300">{FONTS[id].label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function LeftPanel() {
+  const [tab, setTab] = useState<"sections" | "style">("sections");
+  return (
+    <div>
+      <div role="tablist" aria-label="Painel" className="sticky top-0 z-10 grid grid-cols-2 border-b border-ink-800 bg-ink-950">
+        {(
+          [
+            ["sections", "layers", "Seções"],
+            ["style", "palette", "Estilo"],
+          ] as const
+        ).map(([id, icon, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn("flex items-center justify-center gap-2 border-b-2 py-3 text-[0.8125rem] transition-colors", tab === id ? "border-signal text-ink-50" : "border-transparent text-ink-400 hover:text-ink-100")}
+          >
+            <Icon name={icon} size={15} />
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === "sections" ? <SectionsTab /> : <StyleTab />}
+    </div>
+  );
+}

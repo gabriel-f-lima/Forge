@@ -103,9 +103,21 @@ Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no ser
 
 ## Sites (editor visual)
 
-Em **Projetos**, cada site é editado clicando direto na página (`/editor/<id>`): textos, cores da paleta, tamanhos
-prontos ou livres, imagens (do computador, da biblioteca ou geradas com IA), seções prontas, dados do
-estabelecimento, equipe, versões e publicação em `forgebuild.com.br/sites/<endereço>`.
+Ao criar um site (em **Projetos** ou em "Começar a produzir" na prospecção), a IA monta o site sozinha em duas
+etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na página (`/editor/<id>`).
+
+- **Geração em duas etapas (Claude Haiku 5.5 nas duas):** 1) o diretor de arte escreve o plano do site (conceito,
+  paleta, fontes, ordem e layout das seções, instruções para o redator e os pedidos das fotos); 2) o redator escreve
+  todos os textos seguindo esse plano. O servidor monta e valida o site, corrige o contraste das cores e salva; depois
+  as fotos são geradas (o limite do plano menos 1, guardado para trocar depois). No plano Forge, a IA pensa mais em
+  cada etapa (esforço `medium`; Builder usa `low`). Gerar de novo mantém os dados do negócio e reaproveita as fotos.
+- **Visual:** 27 layouts de seção, cabeçalho com menu, botão flutuante de WhatsApp, 15 paletas e 13 fontes
+  hospedadas no próprio site (`src/assets/fonts/sites`, licença OFL; cada site baixa só as que usa).
+- **Editor:** à esquerda, Seções (ordem, ocultar, adicionar com miniaturas) e Estilo (paleta, fontes, botões, cantos);
+  à direita, o inspetor do que estiver selecionado (layout por miniaturas, texto, imagem, botão); no topo, Gerar com
+  IA, Configurações (dados do negócio, equipe, versões) e Publicar. No celular, barra inferior com folha.
+- **Erros da IA:** a tela diz o motivo (chave recusada, conta sem créditos, modelo indisponível, sobrecarga, tempo
+  esgotado); o detalhe vai para o log do servidor (`wrangler tail`), sem a chave.
 
 - **Banco:** rode `supabase/migrations/20261202000000_sites.sql` (cria o bucket `site-images` e as regras).
   Teste local das regras: `npm run test:db` (Postgres real em memória, sem tocar no Supabase).
@@ -113,9 +125,9 @@ estabelecimento, equipe, versões e publicação em `forgebuild.com.br/sites/<en
   horários e preços são combinados com o dono; a publicação só libera com a confirmação marcada.
 - **Limites (no banco):** Builder 2 sites/dia, 5 imagens de IA por site, 5 publicados; Forge 3/dia, 6 imagens, 20
   publicados. Salvamentos, envios, convites e publicações têm limite por minuto/hora/dia contra robôs.
-- **IA (opcional):** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (textos, Haiku 5.5) e
-  `"CHAVE" | npx wrangler secret put OPENAI_API_KEY` (imagens, GPT Image 2.5 Flare). Sem as chaves, os botões de IA
-  avisam que não está disponível. Tamanho e qualidade das imagens são fixos no servidor (abertura 1536×1024 medium,
+- **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos, Haiku 5.5; a conta da Anthropic
+  precisa de créditos) e `"CHAVE" | npx wrangler secret put OPENAI_API_KEY` (imagens, GPT Image 2.5 Flare). Sem as
+  chaves, o site começa com o modelo padrão do nicho e os botões de IA avisam que não está disponível. Tamanho e qualidade das imagens são fixos no servidor (abertura 1536×1024 medium,
   conteúdo 1024 medium, miniaturas 1024 low).
 - **Contra robôs nos sites publicados:** no painel da Cloudflare, em Security → WAF → Rate limiting rules, crie uma
   regra para `/sites/*` (por exemplo, 60 requisições por minuto por IP, ação Block por 10 minutos).

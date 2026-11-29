@@ -603,6 +603,27 @@
 }
 
 /* ── Editor de sites: seleção e estados ─────────────────────────────── */
+.site-view [data-role="eyebrow"][data-align="start"]::before {
+  content: "";
+  display: inline-block;
+  width: 26px;
+  height: 1.5px;
+  margin-right: 12px;
+  vertical-align: middle;
+  background: currentColor;
+  opacity: 0.7;
+  transform: translateY(-2px);
+}
+.site-view .s-link {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+.site-view .s-link:hover {
+  text-decoration-color: currentColor;
+}
 .site-edit [data-node],
 .site-edit [data-section],
 .site-edit [data-business] {

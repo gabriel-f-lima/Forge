@@ -20,7 +20,7 @@ export const COLOR_LABELS: Record<ColorToken, string> = {
 };
 
 /** Tamanhos prontos (px no desktop; títulos diminuem no celular). */
-export const TEXT_SIZES = { sm: 14, md: 17, lg: 21, xl: 28, "2xl": 40, "3xl": 56 } as const;
+export const TEXT_SIZES = { sm: 14, md: 17, lg: 21, xl: 28, "2xl": 40, "3xl": 56, "4xl": 72 } as const;
 export const IMAGE_WIDTHS = { sm: 40, md: 60, lg: 80, full: 100 } as const;
 export const PADDINGS = { sm: 40, md: 72, lg: 112 } as const;
 /** Limites dos controles livres. */
@@ -34,15 +34,34 @@ export const RATIOS = ["auto", "1:1", "4:3", "3:2", "16:9", "3:4"] as const;
 export const RADII = ["none", "sm", "md", "lg", "full"] as const;
 export const THEME_RADII = ["none", "sm", "md", "lg"] as const;
 
+const SERIF = 'Georgia, Cambria, "Times New Roman", serif';
+const SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+/**
+ * Fontes dos sites (arquivos em assets/fonts/sites). `bold`: peso usado nos títulos
+ * em negrito; `tracking`: espaçamento dos títulos grandes.
+ */
 export const FONTS = {
-  sans: { label: "Moderna", stack: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' },
-  geist: { label: "Geométrica", stack: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif" },
-  archivo: { label: "Marcante", stack: "var(--font-archivo), ui-sans-serif, system-ui, sans-serif" },
-  serif: { label: "Clássica", stack: 'Georgia, Cambria, "Times New Roman", Times, serif' },
-  elegant: { label: "Elegante", stack: '"Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, serif' },
-  rounded: { label: "Amigável", stack: 'ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", system-ui, sans-serif' },
+  fraunces: { label: "Acolhedora", stack: `var(--sf-fraunces), ${SERIF}`, bold: 600, tracking: "-0.02em" },
+  playfair: { label: "Elegante", stack: `var(--sf-playfair), ${SERIF}`, bold: 600, tracking: "-0.01em" },
+  cormorant: { label: "Sofisticada", stack: `var(--sf-cormorant), ${SERIF}`, bold: 600, tracking: "-0.01em" },
+  dmserif: { label: "Clássica", stack: `var(--sf-dmserif), ${SERIF}`, bold: 400, tracking: "-0.01em" },
+  lora: { label: "Literária", stack: `var(--sf-lora), ${SERIF}`, bold: 600, tracking: "-0.01em" },
+  bricolage: { label: "Criativa", stack: `var(--sf-bricolage), ${SANS}`, bold: 700, tracking: "-0.03em" },
+  spacegrotesk: { label: "Tecnológica", stack: `var(--sf-spacegrotesk), ${SANS}`, bold: 600, tracking: "-0.03em" },
+  outfit: { label: "Geométrica", stack: `var(--sf-outfit), ${SANS}`, bold: 600, tracking: "-0.02em" },
+  archivo: { label: "Marcante", stack: `var(--font-archivo), ${SANS}`, bold: 800, tracking: "-0.02em" },
+  inter: { label: "Neutra", stack: `var(--sf-inter), ${SANS}`, bold: 700, tracking: "-0.025em" },
+  dmsans: { label: "Moderna", stack: `var(--sf-dmsans), ${SANS}`, bold: 700, tracking: "-0.02em" },
+  manrope: { label: "Limpa", stack: `var(--sf-manrope), ${SANS}`, bold: 700, tracking: "-0.02em" },
+  nunito: { label: "Amigável", stack: `var(--sf-nunito), ${SANS}`, bold: 800, tracking: "-0.01em" },
 } as const;
 export type FontId = keyof typeof FONTS;
+export const FONT_IDS = Object.keys(FONTS) as FontId[];
+/** Nomes das versões anteriores do editor. */
+const LEGACY_FONTS: Record<string, FontId> = { sans: "inter", geist: "dmsans", serif: "fraunces", elegant: "playfair", rounded: "nunito" };
+
+export const BUTTON_STYLES = ["pill", "rounded", "square"] as const;
+export type ButtonStyle = (typeof BUTTON_STYLES)[number];
 
 export const SECTION_TYPES = ["hero", "about", "features", "gallery", "menu", "testimonials", "contact", "cta", "footer"] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
@@ -57,6 +76,61 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   cta: "Chamada final",
   footer: "Rodapé",
 };
+
+/** Layouts de cada tipo de seção (o primeiro é o padrão). */
+export const LAYOUTS = {
+  hero: [
+    { id: "split", label: "Texto e foto" },
+    { id: "split-left", label: "Foto e texto" },
+    { id: "cover", label: "Foto de fundo" },
+    { id: "center", label: "Centralizada" },
+  ],
+  about: [
+    { id: "split", label: "Foto à esquerda" },
+    { id: "split-right", label: "Foto à direita" },
+    { id: "overlap", label: "Foto com moldura" },
+    { id: "quote", label: "Frase em destaque" },
+  ],
+  features: [
+    { id: "cards", label: "Cartões" },
+    { id: "lines", label: "Colunas" },
+    { id: "split", label: "Título ao lado" },
+  ],
+  menu: [
+    { id: "list", label: "Lista com preços" },
+    { id: "cards", label: "Cartões" },
+    { id: "center", label: "Coluna central" },
+  ],
+  gallery: [
+    { id: "grid", label: "Grade" },
+    { id: "mosaic", label: "Mosaico" },
+    { id: "strip", label: "Faixa" },
+  ],
+  testimonials: [
+    { id: "cards", label: "Cartões" },
+    { id: "quote", label: "Citação" },
+  ],
+  contact: [
+    { id: "split", label: "Texto e dados" },
+    { id: "card", label: "Cartão" },
+    { id: "center", label: "Centralizado" },
+  ],
+  cta: [
+    { id: "band", label: "Faixa colorida" },
+    { id: "card", label: "Cartão" },
+    { id: "split", label: "Lado a lado" },
+  ],
+  footer: [
+    { id: "simple", label: "Simples" },
+    { id: "columns", label: "Colunas" },
+  ],
+} as const satisfies Record<SectionType, readonly { id: string; label: string }[]>;
+export type LayoutId<T extends SectionType = SectionType> = (typeof LAYOUTS)[T][number]["id"];
+const LEGACY_LAYOUTS: Partial<Record<SectionType, Record<string, string>>> = {
+  hero: { a: "split", b: "split-left" },
+  about: { a: "split-right", b: "split" },
+};
+export const layoutIds = (type: SectionType): readonly string[] => LAYOUTS[type].map((l) => l.id);
 
 export const TEXT_ROLES = ["eyebrow", "title", "subtitle", "body", "caption", "price"] as const;
 export const IMAGE_ROLES = ["hero", "content", "thumb"] as const;
@@ -116,8 +190,8 @@ export type SiteNode = LeafNode | GroupNode;
 export interface Section {
   id: string;
   type: SectionType;
-  /** "a" ou "b": variação de layout (ex.: imagem à direita ou à esquerda). */
-  variant: "a" | "b";
+  /** Layout da seção (ver LAYOUTS). */
+  variant: string;
   bg: ColorToken;
   padding: Padding;
   hidden: boolean;
@@ -142,6 +216,7 @@ export interface SiteTheme {
   fontHeading: FontId;
   fontBody: FontId;
   radius: (typeof THEME_RADII)[number];
+  buttons: ButtonStyle;
 }
 
 export interface SiteDoc {
@@ -263,14 +338,17 @@ export function parseSection(raw: unknown, ids: Set<string>): Section | null {
   if (!s || typeof s.id !== "string" || !ID.test(s.id) || ids.has(s.id)) return null;
   if (!(SECTION_TYPES as readonly unknown[]).includes(s.type)) return null;
   ids.add(s.id);
+  const type = s.type as SectionType;
+  const layouts = layoutIds(type);
+  const legacy = typeof s.variant === "string" ? LEGACY_LAYOUTS[type]?.[s.variant] : undefined;
   const nodes = (Array.isArray(s.nodes) ? s.nodes : [])
     .slice(0, MAX.nodes)
     .map((n) => parseNode(n, ids))
     .filter((n): n is SiteNode => !!n);
   return {
     id: s.id,
-    type: s.type as SectionType,
-    variant: pick(s.variant, ["a", "b"] as const, "a"),
+    type,
+    variant: legacy ?? pick(s.variant, layouts, layouts[0]),
     bg: pick(s.bg, COLOR_TOKENS, "bg"),
     padding: sizeOr(s.padding, PADDINGS, FREE.padding, "md"),
     hidden: bool(s.hidden),
@@ -299,7 +377,7 @@ export function parseSiteDoc(input: unknown): SiteDoc | null {
   const colors = Object.fromEntries(
     COLOR_TOKENS.map((k) => [k, typeof rawColors[k] === "string" && HEX.test(rawColors[k] as string) ? (rawColors[k] as string).toLowerCase() : DEFAULT_COLORS[k]]),
   ) as ThemeColors;
-  const fontIds = Object.keys(FONTS) as FontId[];
+  const font = (v: unknown, fallback: FontId): FontId => (typeof v === "string" && LEGACY_FONTS[v]) || pick(v, FONT_IDS, fallback);
   const b = obj(d.business) ?? {};
   const email = cleanText(b.email, 254);
   const ids = new Set<string>();
@@ -308,9 +386,10 @@ export function parseSiteDoc(input: unknown): SiteDoc | null {
     theme: {
       palette: cleanText(t.palette, 24),
       colors,
-      fontHeading: pick(t.fontHeading, fontIds, "serif"),
-      fontBody: pick(t.fontBody, fontIds, "sans"),
+      fontHeading: font(t.fontHeading, "fraunces"),
+      fontBody: font(t.fontBody, "inter"),
       radius: pick(t.radius, THEME_RADII, "md"),
+      buttons: pick(t.buttons, BUTTON_STYLES, "rounded"),
     },
     business: {
       name: cleanText(b.name, 120),

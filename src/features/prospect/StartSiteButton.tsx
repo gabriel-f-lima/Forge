@@ -19,7 +19,7 @@ export function StartSiteButton({ name, niche }: { name: string; niche: string |
         onClick={() =>
           start(async () => {
             const res = await createSiteAction({ name, niche });
-            if (res.ok) router.push(`/editor/${res.id}`);
+            if (res.ok) router.push(`/editor/${res.id}?gerar=1`);
             else setError(res.error);
           })
         }
