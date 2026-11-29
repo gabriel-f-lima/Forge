@@ -87,6 +87,13 @@ Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no ser
 - **Termos da TomTom:** resultados não podem ser guardados nem reaproveitados entre usuários (cl. 11.4 e 11.6.1),
   e a chave "Evaluation" é só para teste interno. Antes de abrir para clientes, mude a chave para um plano pago.
   Listas salvas, exportação e cache compartilhado dependem de um acordo por escrito com a TomTom.
+- **Cache de 30 dias (desligado por padrão):** buscas iguais (tipo + ponto arredondado a ~1 km + raio) reaproveitam
+  o resultado, sem gastar a TomTom (a cota do usuário conta igual). Rode `supabase/migrations/20261130000000_prospect_cache.sql`
+  e, **só depois da autorização por escrito da TomTom**, ligue com um texto aleatório de 32+ caracteres:
+  `"TEXTO_ALEATORIO" | npx wrangler secret put PROSPECT_CACHE_SECRET`. Para desligar:
+  `npx wrangler secret delete PROSPECT_CACHE_SECRET`.
+- **Da lista ao site:** tocar numa empresa abre "Enviar no WhatsApp" (só celular, com mensagem que pede a
+  ligação) e "Começar a produzir", que leva o briefing da empresa para `/projetos` pela URL.
 
 ## Publicação (Cloudflare Workers)
 

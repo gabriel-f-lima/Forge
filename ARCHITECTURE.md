@@ -93,7 +93,9 @@ Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do níve
 | TomTom | `integrations/tomtom.ts` | Geocoding, Discover e créditos; chave `TOMTOM_API_KEY` no cabeçalho |
 | Regras | `features/prospect/config.ts` / `geo.ts` | Categorias → `poiTypes`, limites por plano, divisão em 4 células |
 | Cota | `prospect_usage` + `consume_prospect_requests()` | Reserva atômica antes de chamar a TomTom; sem função de estorno |
-| Mapa (Forge) | `features/prospect/ProspectMap.tsx` | Leaflet + peças escuras da TomTom (`street-dark`), carregado só nessa tela; toque escolhe o centro, resultados viram pontos |
+| Mapa (Forge) | `features/prospect/ProspectMap.tsx` | Leaflet + peças escuras da TomTom (`street-dark`), carregado só nessa tela; toque escolhe o centro, resultados viram pontos (tocar no ponto escolhe a empresa) |
+| Cache | `features/prospect/cache.ts` + `prospect_cache` | 30 dias, chave = tipo + centro arredondado + raio; entradas assinadas com HMAC-SHA256; desligado sem `PROSPECT_CACHE_SECRET` |
+| Briefing | `features/projects/brief.ts` / `NewSiteBrief.tsx` | "Começar a produzir" leva os dados públicos da empresa para `/projetos?novo=site…`; leitura com limite de tamanho, exibida só como texto |
 
 - **Limites:** Builder 5 km a partir do centro da cidade, 100 requisições/mês, divisão de até 4; Forge (e admin)
   15 km com área escolhida no mapa, 300/mês, até 10. "Ir para" (geocodificação) não gasta a cota.
@@ -103,8 +105,13 @@ Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do níve
 - **Divisão:** uma busca que volta 100 resultados está saturada (máximo da API, sem paginação). Com
   confirmação do usuário, o círculo vira 4 células de raio 0,71×; células que saturam são divididas de novo
   enquanto couber no limite. Resultados são deduplicados por id.
-- **Termos da TomTom:** nada é guardado nem reaproveitado entre usuários (cl. 11.4 e 11.6.1); créditos
-  exibidos via API de copyright (cl. 17.3); os termos de uso citam os termos de terceiros da TomTom.
+- **Termos da TomTom:** sem acordo por escrito, nada é guardado nem reaproveitado entre usuários (cl. 11.4 e
+  11.6.1), por isso o cache só liga com `PROSPECT_CACHE_SECRET`. Créditos exibidos via API de copyright
+  (cl. 17.3); os termos de uso citam os termos de terceiros da TomTom.
+- **Cache:** `prospect_cache_get()` só responde a quem tem cota (> 0); `prospect_cache_put()` limita o tamanho;
+  a tabela não é legível pelo navegador (RLS sem políticas). O conteúdo vai como texto exato (`{ body }`) porque
+  o jsonb reordena chaves e quebraria a assinatura. Entrada que não confere é descartada e buscada de novo.
+  A reserva da cota acontece antes, com ou sem cache. Limpeza diária via pg_cron.
 
 ## Malha de quadrados
 

@@ -21,6 +21,8 @@ import { AreaGlyphField } from "./AreaGlyphField";
 interface AreaScreenProps {
   areaId: AreaId;
   children?: React.ReactNode;
+  /** Cabeçalho enxuto para áreas cuja ferramenta já está pronta. */
+  compact?: boolean;
 }
 
 /**
@@ -30,7 +32,7 @@ interface AreaScreenProps {
  * Autorização no servidor: visitante vai para o login; plano insuficiente
  * nunca recebe o conteúdo da área (`children`).
  */
-export async function AreaScreen({ areaId, children }: AreaScreenProps) {
+export async function AreaScreen({ areaId, children, compact = false }: AreaScreenProps) {
   const area = getArea(areaId);
   const session = await getSession();
   const access = checkAreaAccess(area, session);
@@ -42,6 +44,13 @@ export async function AreaScreen({ areaId, children }: AreaScreenProps) {
   return (
     <div className="px-(--gutter) py-8 md:py-12 lg:py-14">
       <div className="mx-auto max-w-6xl">
+        {compact && access.allowed ? (
+          <header>
+            <SectionLabel index={`A.${pad(area.index)}`}>{mod ? `${mod.name} · ${mod.label}` : "FORGE"}</SectionLabel>
+            <h1 className="font-display mt-5 text-4xl text-ink-50 md:text-5xl">{area.title}</h1>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-pretty text-ink-300">{area.summary}</p>
+          </header>
+        ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <SectionLabel index={`A.${pad(area.index)}`}>{mod ? `${mod.name} · ${mod.label}` : "FORGE"}</SectionLabel>
@@ -84,6 +93,7 @@ export async function AreaScreen({ areaId, children }: AreaScreenProps) {
             <p className="label-sys absolute bottom-3 left-4 text-[0.5625rem] text-ink-500">{area.href}</p>
           </div>
         </div>
+        )}
 
         {access.allowed ? (
           children

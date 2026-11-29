@@ -2,10 +2,11 @@
 
 import { checkAreaAccess, getSession } from "@/auth";
 import { getArea } from "@/config/areas";
-import { attribution, discover, geocodeArea, tomtomConfigured, type Lead, type LonLat } from "@/integrations/tomtom";
+import { attribution, geocodeArea, tomtomConfigured, type Lead, type LonLat } from "@/integrations/tomtom";
 import { createClient } from "@/lib/supabase/server";
+import { cachedDiscover } from "./cache";
 import { prospectCategories, prospectLimits, SATURATED } from "./config";
-import { distance, insideBrazil, splitCell, type Cell } from "./geo";
+import { distance, insideBrazil, snap, splitCell, type Cell } from "./geo";
 
 export interface ProspectUsage {
   used: number;
@@ -25,6 +26,8 @@ export type ProspectResponse =
       /** Ainda há mais empresas do que a busca conseguiu trazer. */
       saturated: boolean;
       requests: number;
+      /** Quantas dessas requisições vieram do cache (sem chamar a TomTom). */
+      cached: number;
       usage: ProspectUsage;
       attribution: string;
     }
@@ -133,17 +136,19 @@ export async function prospectSearch(input: {
     if (!usage) return { ok: false, error: UNAVAILABLE };
     if (!usage.ok) return { ok: false, error: quotaMessage(usage), usage };
 
-    const [leads, credits] = await Promise.all([
-      discover({ query: category?.query ?? freeText!, poiTypes: category?.poiTypes, center: area.center, radius: ctx.limits.radius }),
+    const center = snap(area.center);
+    const [{ leads, cached }, credits] = await Promise.all([
+      cachedDiscover(ctx.supabase, { query: category?.query ?? freeText!, poiTypes: category?.poiTypes, center, radius: ctx.limits.radius }),
       attribution(),
     ]);
     return {
       ok: true,
       area: area.title,
-      center: area.center,
-      leads: toView(leads, area.center, ctx.limits.radius),
+      center,
+      leads: toView(leads, center, ctx.limits.radius),
       saturated: leads.length >= SATURATED,
       requests: 1,
+      cached: cached ? 1 : 0,
       usage,
       attribution: credits,
     };
@@ -164,13 +169,15 @@ export async function prospectSplit(input: { center: unknown; categoryId: unknow
 
   const category = prospectCategories.find((c) => c.id === input.categoryId);
   if (!category) return { ok: false, error: "Escolha um tipo de estabelecimento para buscar a área inteira." };
-  const center = toCenter(input.center);
-  if (!center) return { ok: false, error: "Local inválido. Faça a busca de novo." };
+  const raw = toCenter(input.center);
+  if (!raw) return { ok: false, error: "Local inválido. Faça a busca de novo." };
+  const center = snap(raw);
 
   const budget = ctx.limits.splitBudget;
   const found = new Map<string, Lead>();
   let queue: Cell[] = splitCell({ center, radius: ctx.limits.radius });
   let spent = 0;
+  let fromCache = 0;
   let saturated = false;
   let usage: ProspectUsage | null = null;
 
@@ -192,10 +199,13 @@ export async function prospectSplit(input: { center: unknown; categoryId: unknow
 
       const cells = queue;
       const results = await Promise.all(
-        cells.map((cell) => discover({ query: category.query, poiTypes: category.poiTypes, center: cell.center, radius: cell.radius })),
+        cells.map((cell) =>
+          cachedDiscover(ctx.supabase, { query: category.query, poiTypes: category.poiTypes, center: cell.center, radius: cell.radius }),
+        ),
       );
       const next: Cell[] = [];
-      results.forEach((list, i) => {
+      results.forEach(({ leads: list, cached }, i) => {
+        if (cached) fromCache++;
         list.forEach((lead) => found.set(lead.id, lead));
         if (list.length < SATURATED) return;
         if (spent + next.length + 4 <= budget) next.push(...splitCell(cells[i]));
@@ -211,6 +221,7 @@ export async function prospectSplit(input: { center: unknown; categoryId: unknow
       leads: toView(found.values(), center, ctx.limits.radius),
       saturated,
       requests: spent,
+      cached: fromCache,
       usage: usage ?? { used: 0, quota: 0 },
       attribution: await attribution(),
     };

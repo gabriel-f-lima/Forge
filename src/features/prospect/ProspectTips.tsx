@@ -1,0 +1,40 @@
+import { pad } from "@/lib/utils/format";
+
+const tips = [
+  {
+    title: "Ligue ou vá pessoalmente",
+    text: "Voz e presença passam uma confiança que mensagem nenhuma passa. Use o WhatsApp para marcar a conversa e mandar o link depois, não para vender. Ligue no meio da manhã ou da tarde, fora do horário de pico.",
+  },
+  {
+    title: "Comece por quem não tem site",
+    text: "Marque o filtro Sem site: quem não tem site é quem mais ganha com o que você entrega. Quem já tem um site antigo vem depois, com uma proposta de reforma.",
+  },
+  {
+    title: "Chegue com algo pronto",
+    text: "Escolha a empresa e comece a produzir antes da conversa. Mostrar o site do cliente, com o nome dele, convence mais do que qualquer explicação.",
+  },
+  {
+    title: "Fale do resultado",
+    text: "Mais gente encontrando pelo Google, pedido direto no WhatsApp, cardápio sempre atualizado. Ninguém compra um site feito com IA: compra cliente novo.",
+  },
+];
+
+/** Como transformar a lista em clientes: fica abaixo da busca. */
+export function ProspectTips() {
+  return (
+    <section aria-labelledby="como-abordar" className="mt-14 md:mt-20">
+      <h2 id="como-abordar" className="label-sys mb-5 text-ink-400">
+        Como abordar
+      </h2>
+      <ol className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-2">
+        {tips.map((tip, i) => (
+          <li key={tip.title} className="flex flex-col gap-3 bg-void p-5 md:p-6">
+            <span className="font-mono text-[0.6875rem] text-signal">{pad(i + 1)}</span>
+            <h3 className="text-[1.0625rem] font-medium text-ink-50">{tip.title}</h3>
+            <p className="text-[0.875rem] leading-relaxed text-pretty text-ink-300">{tip.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

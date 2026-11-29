@@ -74,7 +74,10 @@ export default function TermsPage() {
         .
       </p>
       <ul>
-        <li>Os resultados são exibidos no momento da busca e não ficam salvos na FORGE.</li>
+        <li>
+          Os resultados são exibidos no momento da busca. Buscas iguais (mesmo tipo e mesma área) podem ser
+          reaproveitadas por até 30 dias, sem registrar quem pesquisou.
+        </li>
         <li>É proibido usar a prospecção para montar, vender ou redistribuir bases de dados.</li>
         <li>
           Você é responsável por como aborda as empresas encontradas: respeite a LGPD, não envie mensagens em massa não

@@ -21,4 +21,7 @@ export const routes = {
   plans: "/planos",
   system: "/sistema",
   buildSelector: "/#construir",
+  prospect: "/prospeccao",
+  /** Produção de sites (recebe o briefing da prospecção pela URL). */
+  projects: "/projetos",
 } as const;

@@ -249,7 +249,7 @@ export const listaDeProspeccaoQualificada: LibraryDoc = {
   ],
   next: [
     { slug: "triagem-atendimento-ia", text: "Automatize o processamento das respostas que chegarem." },
-    { href: "/prospeccao", label: "Prospecção", text: "Veja o que está sendo construído no módulo de prospecção da FORGE." },
+    { href: "/prospeccao", label: "Prospecção", text: "Encontre empresas na sua região e comece o site do cliente na hora." },
   ],
   resources: [
     { label: "Dados abertos de CNPJ (Receita Federal)", url: "https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj" },

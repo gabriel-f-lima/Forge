@@ -114,15 +114,11 @@ export const areas: AreaDefinition[] = [
     href: "/prospeccao",
     scope: "platform",
     module: "prospect",
-    status: "building",
+    status: "available",
     access: "builder",
     glyph: "prospect",
-    summary: "Métodos e ferramentas para encontrar, abordar e acompanhar clientes.",
-    planned: [
-      "Construção de listas qualificadas",
-      "Modelos de abordagem por canal",
-      "Pipeline de oportunidades",
-    ],
+    summary: "Encontre empresas perto de você, escolha quem abordar e comece o site do cliente na hora.",
+    planned: [],
   },
   {
     id: "agente",

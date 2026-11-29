@@ -33,5 +33,8 @@ export function splitCell({ center, radius }: Cell): Cell[] {
   ].map((c) => ({ center: c as LonLat, radius: child }));
 }
 
+/** Arredonda o centro para uma grade de ~1 km: buscas próximas reaproveitam o mesmo cache. */
+export const snap = ([lon, lat]: LonLat): LonLat => [Math.round(lon * 100) / 100, Math.round(lat * 100) / 100];
+
 /** Coordenada plausível no Brasil (as buscas são sempre restritas ao país). */
 export const insideBrazil = ([lon, lat]: LonLat) => lon >= -74.5 && lon <= -28 && lat >= -34.5 && lat <= 6;

@@ -1,8 +1,10 @@
 import { getSession } from "@/auth";
 import { tomtomConfigured } from "@/integrations/tomtom";
 import { createClient } from "@/lib/supabase/server";
+import { cacheEnabled } from "./cache";
 import { prospectLimits } from "./config";
 import { ProspectSearch } from "./ProspectSearch";
+import { ProspectTips } from "./ProspectTips";
 
 /** Conteúdo da área de prospecção (o AreaScreen já garante login e plano). */
 export async function ProspectPanel() {
@@ -23,5 +25,10 @@ export async function ProspectPanel() {
   const usage = { used: Number(data?.used ?? 0), quota: Number(data?.quota ?? 0) };
   // chave pública do mapa (restrita ao domínio no painel da TomTom); só para quem escolhe área no mapa
   const mapKey = limits.mapSelection ? (process.env.TOMTOM_MAP_KEY?.trim() ?? null) : null;
-  return <ProspectSearch limits={limits} initialUsage={usage} mapKey={mapKey || null} />;
+  return (
+    <>
+      <ProspectSearch limits={limits} initialUsage={usage} mapKey={mapKey || null} cacheOn={cacheEnabled()} />
+      <ProspectTips />
+    </>
+  );
 }

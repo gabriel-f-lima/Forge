@@ -10,29 +10,44 @@ interface ProspectMapProps {
   mapKey: string;
   center: LonLat | null;
   radius: number;
-  leads: { id: string; name: string; position: LonLat }[];
+  /** Pontos exibidos (já filtrados). */
+  leads: MapLead[];
+  /** Resultado da busca: o mapa se ajusta a ele (e não a cada filtro). */
+  fitTo: MapLead[] | null;
   /** Muda quando a pessoa vai para outra cidade. */
   focus: { center: LonLat; zoom: number } | null;
   onPick: (center: LonLat) => void;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
   /** Busca em andamento: o círculo pulsa. */
   searching?: boolean;
 }
+
+type MapLead = { id: string; name: string; position: LonLat };
 
 const BRAZIL: L.LatLngExpression = [-15.8, -47.9];
 const ATTRIBUTION = "©TomTom, ©OpenStreetMap";
 const SIGNAL = "#2dff85";
 
 /** Mapa escuro da TomTom: toque para escolher o centro da busca. */
-export default function ProspectMap({ mapKey, center, radius, leads, focus, onPick, searching = false }: ProspectMapProps) {
+const DOT = { radius: 3.5, color: "#9dffc6", weight: 1, fillColor: SIGNAL, fillOpacity: 0.9 };
+const CHOSEN = { radius: 8, color: "#ffffff", weight: 2, fillColor: SIGNAL, fillOpacity: 1 };
+
+export default function ProspectMap(props: ProspectMapProps) {
+  const { mapKey, center, radius, leads, fitTo, focus, onPick, selectedId, onSelect, searching = false } = props;
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const area = useRef<L.LayerGroup | null>(null);
   const markers = useRef<L.LayerGroup | null>(null);
+  const byId = useRef(new Map<string, L.CircleMarker>());
   const pick = useRef(onPick);
+  const select = useRef(onSelect);
+  const chosen = useRef(selectedId);
 
   useEffect(() => {
     pick.current = onPick;
-  }, [onPick]);
+    select.current = onSelect;
+  }, [onPick, onSelect]);
 
   useEffect(() => {
     if (!el.current) return;
@@ -64,25 +79,41 @@ export default function ProspectMap({ mapKey, center, radius, leads, focus, onPi
     L.circleMarker(latLng, { radius: 5, color: "#030403", weight: 2, fillColor: SIGNAL, fillOpacity: 1 }).addTo(area.current);
   }, [center, radius]);
 
+  // aproxima dos resultados para os pontos não ficarem empilhados
+  useEffect(() => {
+    if (!fitTo || fitTo.length < 2) return;
+    map.current?.flyToBounds(L.latLngBounds(fitTo.map((l) => [l.position[1], l.position[0]] as L.LatLngTuple)), {
+      padding: [36, 36],
+      maxZoom: 16,
+      duration: 0.8,
+    });
+  }, [fitTo]);
+
   useEffect(() => {
     markers.current?.clearLayers();
-    // aproxima dos resultados para os pontos não ficarem empilhados
-    if (leads.length > 1) {
-      map.current?.flyToBounds(L.latLngBounds(leads.map((l) => [l.position[1], l.position[0]] as L.LatLngTuple)), {
-        padding: [36, 36],
-        maxZoom: 16,
-        duration: 0.8,
-      });
-    }
+    byId.current.clear();
     leads.forEach((lead) => {
       // texto puro (nunca HTML): nomes vêm de fonte externa
       const label = document.createElement("span");
       label.textContent = lead.name;
-      L.circleMarker([lead.position[1], lead.position[0]], { radius: 3.5, color: "#9dffc6", weight: 1, fillColor: SIGNAL, fillOpacity: 0.9 })
+      // bubblingMouseEvents: false — tocar no ponto escolhe a empresa, não um novo centro
+      const marker = L.circleMarker([lead.position[1], lead.position[0]], {
+        ...(lead.id === chosen.current ? CHOSEN : DOT),
+        bubblingMouseEvents: false,
+      })
         .bindTooltip(label)
+        .on("click", () => select.current(lead.id))
         .addTo(markers.current!);
+      byId.current.set(lead.id, marker);
     });
   }, [leads]);
+
+  useEffect(() => {
+    byId.current.get(chosen.current ?? "")?.setStyle(DOT).setRadius(DOT.radius);
+    chosen.current = selectedId;
+    const marker = byId.current.get(selectedId ?? "");
+    marker?.setStyle(CHOSEN).setRadius(CHOSEN.radius).bringToFront();
+  }, [selectedId]);
 
   return (
     <div className="relative" data-searching={searching || undefined}>

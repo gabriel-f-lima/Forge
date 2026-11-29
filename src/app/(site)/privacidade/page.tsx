@@ -45,8 +45,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Prospecção:</strong> o local e o tipo de estabelecimento que você pesquisa. Os estabelecimentos encontrados
-          vêm da TomTom e não ficam salvos na FORGE; registramos apenas quantas buscas você fez no mês, para controlar a cota
-          do plano.
+          vêm da TomTom e podem ser reaproveitados por até 30 dias em buscas iguais, sem registrar quem pesquisou. Sobre
+          você, registramos apenas quantas buscas fez no mês, para controlar a cota do plano.
         </li>
         <li>
           <strong>No seu aparelho:</strong> favoritos, checklists e progresso nos guias ficam salvos apenas no armazenamento
