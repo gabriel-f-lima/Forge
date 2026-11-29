@@ -11,6 +11,9 @@ export const IMAGE_POLICY: Record<ImageRole, { size: string; quality: "low" | "m
   thumb: { size: "1024x1024", quality: "low" },
 };
 
+/** Preços do GPT Image 2.5 Flare (US$ por milhão de tokens) para estimar o custo no log. */
+const PRICE = { textIn: 5, imageOut: 30 };
+
 const key = () => process.env.OPENAI_API_KEY?.trim() || null;
 export const openaiConfigured = () => Boolean(key());
 const model = () => process.env.OPENAI_IMAGE_MODEL?.trim() || "gpt-image-2.5-flare";
@@ -29,6 +32,16 @@ export async function generateImage(prompt: string, role: ImageRole): Promise<Ui
   });
   if (!res.ok) throw new Error(`openai_${res.status}`);
   const data = await res.json();
+  // o que a OpenAI cobrou de verdade (aparece nos logs do Worker: `wrangler tail`)
+  const usage = data?.usage;
+  if (usage) {
+    const out = Number(usage.output_tokens ?? 0);
+    const textIn = Number(usage.input_tokens_details?.text_tokens ?? usage.input_tokens ?? 0);
+    const usd = (out * PRICE.imageOut + textIn * PRICE.textIn) / 1_000_000;
+    console.log(
+      `[imagem] ${role} pedido ${size}/${quality} · entregue ${data.size ?? "?"}/${data.quality ?? "?"} · tokens: saída ${out}, entrada ${textIn} · ~US$ ${usd.toFixed(4)}`,
+    );
+  }
   const b64 = data?.data?.[0]?.b64_json;
   if (typeof b64 !== "string" || b64.length > 7_000_000) throw new Error("openai_empty");
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
