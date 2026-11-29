@@ -7,7 +7,8 @@ import { Tag } from "@/components/ui/Tag";
 import type { LonLat } from "@/integrations/tomtom";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
-import { prospectCategories, prospectGroups, type ProspectLimits } from "./config";
+import { prospectCategories, type ProspectLimits } from "./config";
+import { NichePicker } from "./NichePicker";
 import { StartSiteButton } from "./StartSiteButton";
 
 // o mapa (Leaflet) só carrega para quem escolhe área no mapa
@@ -31,11 +32,6 @@ const whatsapp = (phone: string) => {
 const waText = (name: string) =>
   `Olá, ${name}! Tudo bem? Preparei uma ideia de site para vocês e queria mostrar. Posso ligar rapidinho ou passar aí?`;
 const PAGE = 60;
-const GROUPS = prospectGroups.map((group) => ({
-  group,
-  types: prospectCategories.filter((c) => c.group === group).map(({ id, label }) => ({ id, label })),
-}));
-GROUPS[GROUPS.length - 1].types.push({ id: "livre", label: "Outro" });
 
 type Ok = Extract<ProspectResponse, { ok: true }>;
 type Result = Ok & { categoryId: string | null };
@@ -201,35 +197,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn }: Props) {
       apply(await prospectSplit({ center: result.center, categoryId: result.categoryId, area: result.area }), result.categoryId);
     });
 
-  const typePicker = (
-    <fieldset className="md:col-span-full">
-      <legend className={label}>Nicho</legend>
-      <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:gap-x-8">
-        {GROUPS.map(({ group, types }) => (
-          <div key={group}>
-            <p className="font-mono text-[0.625rem] text-ink-500">{group}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {types.map((t) => {
-                const on = categoryId === t.id;
-                return (
-                  <label
-                    key={t.id}
-                    className={cn(
-                      "cursor-pointer border px-3 py-2 text-[0.8125rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal",
-                      on ? "border-signal bg-signal-ghost text-signal" : "border-ink-600 text-ink-200 hover:border-ink-400 hover:text-ink-50",
-                    )}
-                  >
-                    <input type="radio" name="tipo" value={t.id} checked={on} onChange={() => setCategoryId(t.id)} className="sr-only" />
-                    {t.label}
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-    </fieldset>
-  );
+  const typePicker = <NichePicker value={categoryId} onChange={setCategoryId} otherId="livre" name="tipo" className="md:col-span-full" />;
   const freeField = free && (
     <label className="grid gap-2 md:col-span-full">
       <span className={label}>O que você procura?</span>

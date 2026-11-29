@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
-import { prospectCategories, prospectGroups } from "@/features/prospect/config";
+import { NichePicker } from "@/features/prospect/NichePicker";
 import { createSiteAction, deleteSiteAction } from "../actions";
 
 const field =
@@ -13,45 +13,32 @@ export function NewSiteForm() {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [niche, setNiche] = useState("");
   return (
     <form
-      className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto] md:items-end"
+      className="mt-4 grid gap-5"
       onSubmit={(e) => {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
         start(async () => {
-          const res = await createSiteAction({ name: form.get("name"), niche: form.get("niche") });
+          const res = await createSiteAction({ name: form.get("name"), niche });
           if (res.ok) router.push(`/editor/${res.id}`);
           else setError(res.error);
         });
       }}
     >
-      <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
-        Nome do estabelecimento
-        <input name="name" required maxLength={120} placeholder="Doce Encanto" autoComplete="off" className={field} />
-      </label>
-      <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
-        Nicho
-        <select name="niche" defaultValue="" className={field}>
-          <option value="">Outro</option>
-          {prospectGroups.map((g) => (
-            <optgroup key={g} label={g}>
-              {prospectCategories
-                .filter((c) => c.group === g)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
-      <Button type="submit" disabled={pending} className="h-11">
-        {pending ? "Criando…" : "Criar site"}
-      </Button>
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
+          Nome do estabelecimento
+          <input name="name" required maxLength={120} placeholder="Doce Encanto" autoComplete="off" className={field} />
+        </label>
+        <Button type="submit" disabled={pending} className="h-11">
+          {pending ? "Criando…" : "Criar site"}
+        </Button>
+      </div>
+      <NichePicker value={niche} onChange={setNiche} otherId="" name="niche" />
       {error && (
-        <p role="alert" className="text-[0.875rem] text-danger md:col-span-3">
+        <p role="alert" className="text-[0.875rem] text-danger">
           {error}
         </p>
       )}

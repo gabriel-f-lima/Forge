@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Select } from "@/components/ui/Select";
 import { generateImageAction } from "../actions";
 import {
   cleanText,
@@ -294,14 +295,15 @@ function ButtonInspector({ node }: { node: ButtonNode }) {
           </div>
         )}
         {node.action === "section" && (
-          <select aria-label="Seção de destino" value={node.target} onChange={(e) => set((n) => (n.target = e.target.value))} className={`${inputClass} mt-2`}>
-            <option value="">Escolha a seção</option>
-            {doc.sections.map((s, i) => (
-              <option key={s.id} value={s.id}>
-                {i + 1}. {SECTION_LABELS[s.type]}
-              </option>
-            ))}
-          </select>
+          <div className="mt-2">
+            <Select
+              label="Seção de destino"
+              value={node.target}
+              placeholder="Escolha a seção"
+              options={doc.sections.map((s, i) => ({ value: s.id, label: `${i + 1}. ${SECTION_LABELS[s.type]}` }))}
+              onChange={(v) => set((n) => (n.target = v))}
+            />
+          </div>
         )}
         {["whatsapp", "phone", "email"].includes(node.action) && (
           <p className="mt-2 text-[0.6875rem] text-ink-500">Usa o contato informado em Dados do estabelecimento.</p>

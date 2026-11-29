@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Select } from "@/components/ui/Select";
 import { useEffect, useRef, useState } from "react";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
@@ -99,7 +100,8 @@ export function SectionsPanel() {
 
 export function ThemePanel() {
   const { doc, update } = useEditor();
-  const fonts = Object.entries(FONTS) as [FontId, (typeof FONTS)[FontId]][];
+  // cada opção aparece na própria fonte
+  const fontOptions = (Object.entries(FONTS) as [FontId, (typeof FONTS)[FontId]][]).map(([id, f]) => ({ value: id, label: f.label, style: { fontFamily: f.stack } }));
   return (
     <div>
       <PanelTitle hint="Vale para o site inteiro.">Aparência</PanelTitle>
@@ -144,26 +146,10 @@ export function ThemePanel() {
         </div>
       </Group>
       <Group label="Fontes">
-        <label className="block text-[0.75rem] text-ink-400">
-          Títulos
-          <select value={doc.theme.fontHeading} onChange={(e) => update((d) => (d.theme.fontHeading = e.target.value as FontId))} className={`${inputClass} mt-1`}>
-            {fonts.map(([id, f]) => (
-              <option key={id} value={id}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="mt-2 block text-[0.75rem] text-ink-400">
-          Textos
-          <select value={doc.theme.fontBody} onChange={(e) => update((d) => (d.theme.fontBody = e.target.value as FontId))} className={`${inputClass} mt-1`}>
-            {fonts.map(([id, f]) => (
-              <option key={id} value={id}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <p className="mb-1 text-[0.75rem] text-ink-400">Títulos</p>
+        <Select label="Fonte dos títulos" value={doc.theme.fontHeading} options={fontOptions} onChange={(v) => update((d) => (d.theme.fontHeading = v))} />
+        <p className="mb-1 mt-3 text-[0.75rem] text-ink-400">Textos</p>
+        <Select label="Fonte dos textos" value={doc.theme.fontBody} options={fontOptions} onChange={(v) => update((d) => (d.theme.fontBody = v))} />
       </Group>
       <Group label="Cantos">
         <Segmented

@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Select } from "@/components/ui/Select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MatrixGlyph } from "@/components/matrix/MatrixGlyph";
 import { categories, formats, levels, objectives, technologies, timeBuckets, tools, type FormatId } from "@/content/taxonomy";
@@ -174,21 +175,15 @@ export function LibraryCatalog({ entries, lockedFormat }: LibraryCatalogProps) {
                 Filtros
                 {filters > 0 && <span className="bg-signal px-1.5 text-void">{filters}</span>}
               </button>
-              <label htmlFor="biblioteca-ordem" className="sr-only">
-                Ordenar
-              </label>
-              <select
-                id="biblioteca-ordem"
-                value={query.sort}
-                onChange={(e) => commit({ ...query, sort: e.target.value as SortId })}
-                className="h-9 border border-ink-600 bg-ink-950 px-2 text-[0.75rem] text-ink-100 outline-none focus:border-signal"
-              >
-                {(Object.keys(sortLabels) as SortId[]).map((s) => (
-                  <option key={s} value={s}>
-                    {sortLabels[s]}
-                  </option>
-                ))}
-              </select>
+              <div className="w-44">
+                <Select
+                  label="Ordenar"
+                  value={query.sort}
+                  options={(Object.keys(sortLabels) as SortId[]).map((s) => ({ value: s, label: sortLabels[s] }))}
+                  onChange={(v) => commit({ ...query, sort: v })}
+                  className="h-9 bg-ink-950 text-[0.75rem]"
+                />
+              </div>
             </div>
           </div>
 

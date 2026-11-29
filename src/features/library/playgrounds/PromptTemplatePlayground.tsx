@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Select } from "@/components/ui/Select";
 import { cn } from "@/lib/utils/cn";
 import type { PlaygroundPreset } from "@/types/library";
 import { CopyButton } from "../blocks/code";
@@ -36,13 +37,7 @@ export default function PromptTemplatePlayground({ preset }: { preset?: Playgrou
     <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-2">
       <div className="space-y-4 bg-ink-950 p-4 md:p-5">
         <Field label="Começar de um exemplo" htmlFor="tp-preset">
-          <select id="tp-preset" value={presetId} onChange={(e) => loadPreset(e.target.value)} className={fieldClass}>
-            {presets.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <Select id="tp-preset" value={presetId} onChange={loadPreset} options={presets.map((p) => ({ value: p.id, label: p.label }))} />
         </Field>
         <Field label="Template" hint="use {{variavel}}" htmlFor="tp-template">
           <textarea

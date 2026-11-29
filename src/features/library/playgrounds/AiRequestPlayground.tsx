@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Select } from "@/components/ui/Select";
 import { track } from "@/integrations/analytics";
 import { tokenizeLines } from "@/lib/code/highlight";
 import { cn } from "@/lib/utils/cn";
@@ -55,13 +56,7 @@ export default function AiRequestPlayground() {
       {/* parâmetros */}
       <div className="space-y-4 bg-ink-950 p-4 md:p-5">
         <Field label="Modelo" htmlFor="pg-model">
-          <select id="pg-model" value={model} onChange={(e) => setModel(e.target.value)} className={fieldClass}>
-            {MODELS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label} — {m.id}
-              </option>
-            ))}
-          </select>
+          <Select id="pg-model" value={model} onChange={setModel} options={MODELS.map((m) => ({ value: m.id, label: `${m.label} — ${m.id}` }))} />
         </Field>
         <Field label="System prompt" hint="opcional" htmlFor="pg-system">
           <textarea id="pg-system" rows={3} value={system} onChange={(e) => setSystem(e.target.value)} className={cn(fieldClass, "resize-y leading-relaxed")} />
@@ -82,12 +77,17 @@ export default function AiRequestPlayground() {
             />
           </Field>
           <Field label="Effort" hint="output_config" htmlFor="pg-effort">
-            <select id="pg-effort" value={effort} onChange={(e) => setEffort(e.target.value as Effort)} className={fieldClass}>
-              <option value="padrao">Padrão</option>
-              <option value="low">low — respostas rápidas</option>
-              <option value="medium">medium</option>
-              <option value="high">high — mais aprofundado</option>
-            </select>
+            <Select<Effort>
+              id="pg-effort"
+              value={effort}
+              onChange={setEffort}
+              options={[
+                { value: "padrao", label: "Padrão" },
+                { value: "low", label: "low — respostas rápidas" },
+                { value: "medium", label: "medium" },
+                { value: "high", label: "high — mais aprofundado" },
+              ]}
+            />
           </Field>
         </div>
 
