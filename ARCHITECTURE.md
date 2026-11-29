@@ -62,7 +62,7 @@ servidor; o navegador não recebe chave nem cliente do Supabase.
 | Acesso | `checkAreaAccess` + `AreaScreen` | Visitante vai para o login; plano insuficiente não recebe o conteúdo da área |
 | Conta | `app/(platform)/conta` | Dados da sessão e "Sair" (Server Action) |
 | Exclusão | `auth/actions.ts` (`deleteAccount`) + `request_account_deletion` | Código no e-mail + "EXCLUIR" agenda a exclusão para 15 dias e encerra todas as sessões; o banco exige código conferido há até 10 min e recusa se houver assinatura ativa |
-| Admin | tabela `admins` + `account_context()` + `admin_overview()` | Admin definido no banco por id (sem e-mail no código); acesso total às áreas; `/admin` responde 404 para os demais e a função recusa quem não é admin |
+| Admin | tabela `admins` + `is_verified_admin()` + `require_admin()` | Admin definido no banco por id (sem e-mail no código). Poder de admin só com TOTP confirmado há até 12 h (`aal2` + `amr` do token); sem isso, conta comum. `/admin` responde 404 para os demais. Tela do código em `features/admin/MfaGate.tsx`; cadastro do app exige login por e-mail recente |
 | Carência | `account_deletions` + `getSession` + `auth/reactivate.ts` | Conta pendente é tratada como deslogada; qualquer login chama `cancel_account_deletion`; um job diário do pg_cron apaga as vencidas |
 
 **Decisões de segurança**
@@ -127,7 +127,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Servidor | `features/sites/actions.ts`, `app/api/sites/[id]/{doc,images}` | Ações com sessão; rotas de salvar (até 300 KB) e upload (até 2 MB) com checagem de origem, tamanho e bytes da imagem |
 | IA | `integrations/anthropic.ts`, `integrations/openai-images.ts` | Haiku 5.5 com saída em JSON Schema (só nome + nicho + notas); GPT Image 2.5 Flare com tamanho/qualidade por papel |
 | Banco | `20261202000000_sites.sql` | Tabelas fechadas; tudo por funções que conferem dono/editor, plano, cotas e frequência; storage só aceita caminho reservado |
-| Público | `app/sites/[slug]` | Só a versão publicada; rodapé com "Denunciar"; admin tira do ar |
+| Público | `app/sites/[slug]` | Só a versão publicada; rodapé com "Denunciar"; tirar do ar é feito por SQL (o painel só lê) |
 
 - **Imagens:** o navegador reduz (2048 px) e recodifica (remove GPS/EXIF); o servidor confere tipo pelos bytes e
   dimensões; o banco reserva o caminho e conta a cota. Imagens de IA: contador por site que nunca diminui.
@@ -142,7 +142,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Atribuição | `features/affiliates/referral.ts` | No login (`destinationAfterSignIn`): `attribute_account` liga a conta ao afiliado se ela for nova, ainda `dono` e não for o próprio afiliado; apaga o cookie |
 | Cadastro e painel | `features/affiliates/*`, `app/(platform)/afiliados/painel` | Formulário com validação dos dois lados, confirmações obrigatórias e revisão antes de enviar; painel só com números |
 | Banco | `20261203000000_affiliates.sql` | `account_origins`, `payments`, `affiliate_commissions` (gatilho no pagamento), `affiliate_payouts` (cópia do nome e PIX usados), `affiliate_events` (auditoria). Tudo fechado; acesso só por funções |
-| Admin | `require_admin()` | Lista do admin exige estar em `admins` **e** sessão com 2 fatores (`aal2`) |
+| Admin | `app/(platform)/admin/afiliados`, `admin_affiliates()`, `admin_mark_payout()` | Lista por repasse (atual ou previsão do próximo), detalhes e a única ação: pago / não pago. O "pago" leva o valor que estava na tela; se mudou (estorno, nova comissão), o banco recusa. Só no dia do repasse ou depois; desfazer em até 7 dias; tudo auditado |
 
 - **Dinheiro em centavos inteiros**, comissão arredondada para baixo. "Ganhos" por período contam pela data do
   pagamento (o estorno anula no mesmo período). Valor do repasse = comissões e estornos sem repasse, disponíveis até

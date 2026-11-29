@@ -34,7 +34,9 @@ animação — o motor de quadrados é próprio.
 | `/painel` | Perfil/dashboard: estado vazio + atalhos. Exige login |
 | `/entrar` | Login sem senha: Google ou código por e-mail |
 | `/termos`, `/privacidade`, `/compras` | Termos de uso, política de privacidade (LGPD) e termos de compra e reembolso. Dados do responsável em `src/config/legal.ts` |
-| `/admin` | Panorama para administradores: usuários, cadastros por dia, formas de entrada, assinaturas, exclusões pendentes, últimos cadastros e conteúdo. Para quem não é admin, responde 404 |
+| `/admin` | Panorama para administradores (exige o código do app autenticador): usuários, cadastros por dia, formas de entrada, assinaturas, exclusões pendentes, últimos cadastros, conteúdo, resumo dos afiliados e sites no ar (só leitura). Para quem não é admin, responde 404 |
+| `/admin/afiliados` | Repasses dos dias 1 e 15: valor a pagar de cada afiliado, resumos, WhatsApp, e-mail e PIX para copiar. Única ação: pago / não pago. Detalhes em `/admin/afiliados/<id>` |
+| `/afiliados`, `/afiliados/termos`, `/afiliados/painel` | Programa de afiliados: apresentação, termos e painel do afiliado (link, cadastro, ganhos) |
 | `/conta` | Nome, e-mail, plano, "Sair" e exclusão da conta (código no e-mail; desativada por 15 dias, cancelada se a pessoa entrar de novo) |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
 
@@ -49,7 +51,8 @@ protegidas levam ao login, que avisa que ainda está indisponível.
 2. **Banco** — rode no SQL Editor, nesta ordem, os arquivos de `supabase/migrations/`:
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
-   `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
+   `20261203000000_affiliates.sql` e `20261204000000_admin_security.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -116,8 +119,22 @@ estabelecimento, equipe, versões e publicação em `forgebuild.com.br/sites/<en
   conteúdo 1024 medium, miniaturas 1024 low).
 - **Contra robôs nos sites publicados:** no painel da Cloudflare, em Security → WAF → Rate limiting rules, crie uma
   regra para `/sites/*` (por exemplo, 60 requisições por minuto por IP, ação Block por 10 minutos).
-- **Moderação:** o painel admin lista os sites no ar e tira do ar em caso de denúncia (link "Denunciar" no rodapé de
-  todo site publicado).
+- **Moderação:** o painel admin lista os sites no ar, só para consulta (link "Denunciar" no rodapé de todo site
+  publicado). Para tirar um site do ar, no SQL Editor:
+  `update public.sites set published_version_id = null, published_at = null where slug = 'endereco-do-site';`
+
+## Admin com 2 fatores
+
+O painel `/admin` só mostra dados depois do código de um app autenticador (Google Authenticator, Microsoft
+Authenticator, 1Password…). No primeiro acesso, o admin confirma um código no e-mail e escaneia o QR code; depois,
+digita só os 6 números. O poder de admin (painel, cotas e acesso total) vale por 12 horas a partir do código; a
+conta sem o código é tratada como conta comum. O banco confere isso em toda função de admin (`require_admin()`).
+
+- **No Supabase:** Authentication → Multi-Factor → deixe **TOTP (app autenticador)** ativo.
+- **Configure logo:** faça o primeiro acesso ao `/admin` assim que publicar.
+- **Celular perdido:** no SQL Editor, `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'EMAIL');`
+  e configure de novo no próximo acesso.
+- **Limites:** 5 tentativas de código a cada 15 minutos por admin.
 
 ## Programa de afiliados
 

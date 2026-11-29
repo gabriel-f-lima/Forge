@@ -92,27 +92,7 @@ export async function registerAffiliateAction(input: PayoutFields & { code: unkn
   return error ? fail(error.message) : { ok: true };
 }
 
-/** Alterar dados de pagamento: 1) código por e-mail; 2) conferir o código; 3) salvar (até 10 min). */
-export async function sendEditCodeAction(): Promise<Result> {
-  const supabase = await createClient();
-  const { data } = (await supabase?.auth.getClaims()) ?? {};
-  const email = typeof data?.claims.email === "string" ? data.claims.email : null;
-  if (!supabase || !email) return { ok: false, error: "Sua sessão expirou. Entre de novo." };
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-  return error ? { ok: false, error: error.status === 429 ? "Aguarde um minuto para pedir outro código." : "Não foi possível enviar o código." } : { ok: true };
-}
-
-export async function verifyEditCodeAction(code: unknown): Promise<Result> {
-  const supabase = await createClient();
-  const { data } = (await supabase?.auth.getClaims()) ?? {};
-  const email = typeof data?.claims.email === "string" ? data.claims.email : null;
-  const token = typeof code === "string" ? code.replace(/\s/g, "") : "";
-  if (!supabase || !email) return { ok: false, error: "Sua sessão expirou. Entre de novo." };
-  if (!/^\d{6,10}$/.test(token)) return { ok: false, error: "Digite apenas os números do código." };
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-  return error ? { ok: false, error: "Código inválido ou expirado." } : { ok: true };
-}
-
+/** Alterar dados de pagamento: exige o código do e-mail (`verifyReauthCodeAction`) há até 10 min. */
 export async function updateAffiliateAction(input: PayoutFields): Promise<Result> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Sua sessão expirou. Entre de novo." };

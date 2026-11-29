@@ -1,5 +1,4 @@
 import { createClient } from "@/lib/supabase/server";
-import { UnpublishButton } from "./UnpublishButton";
 
 interface PublishedSite {
   slug: string;
@@ -10,7 +9,10 @@ interface PublishedSite {
 
 const when = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 
-/** Sites no ar (moderação de denúncias). A função do banco só responde para admin. */
+/**
+ * Sites no ar, só para consulta (o painel não executa ações importantes). Para tirar um
+ * site denunciado do ar, use o SQL descrito no README (seção Sites → Moderação).
+ */
 export async function PublishedSites() {
   const supabase = await createClient();
   const { data, error } = (await supabase?.rpc("admin_published_sites")) ?? { data: null, error: null };
@@ -27,7 +29,7 @@ export async function PublishedSites() {
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead>
               <tr className="label-sys text-[0.625rem] text-ink-500">
-                {["Site", "Endereço", "Dono", "Publicado", ""].map((h) => (
+                {["Site", "Endereço", "Dono", "Publicado"].map((h) => (
                   <th key={h} className="px-5 py-3 font-normal">
                     {h}
                   </th>
@@ -45,14 +47,11 @@ export async function PublishedSites() {
                   </td>
                   <td className="max-w-[14rem] truncate px-5 py-3 text-ink-300">{s.owner}</td>
                   <td className="px-5 py-3 font-mono text-[0.8125rem] text-ink-300">{when.format(new Date(s.published_at))}</td>
-                  <td className="px-5 py-3 text-right">
-                    <UnpublishButton slug={s.slug} />
-                  </td>
                 </tr>
               ))}
               {sites.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-5 py-6 text-ink-500">
+                  <td colSpan={4} className="px-5 py-6 text-ink-500">
                     Nenhum site publicado.
                   </td>
                 </tr>

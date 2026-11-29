@@ -14,7 +14,8 @@ const text = (value: unknown) => (typeof value === "string" && value.trim() ? va
  * assinatura do token (nunca confie em `getSession()` no servidor).
  * Plano, exclusão pendente e admin vêm de `account_context()` (uma consulta).
  * Conta com exclusão agendada fica desativada: tratada como sem sessão.
- * Admin tem acesso total, acima de qualquer plano.
+ * Admin tem acesso total, acima de qualquer plano, só depois dos 2 fatores
+ * (o banco confere: TOTP confirmado nas últimas 12 horas).
  */
 export const getSession = cache(async (): Promise<Session | null> => {
   const supabase = await createClient();
@@ -26,7 +27,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   const { data: context } = await supabase.rpc("account_context");
   if (context?.deletion_pending === true) return null;
-  const isAdmin = context?.is_admin === true;
+  const isAdmin = context?.is_admin === true && context?.admin_verified === true;
   const plan = plans.find((p) => p.id === context?.plan);
 
   const email = text(claims.email) ?? "";
@@ -36,6 +37,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     plan: plan?.id ?? null,
     access: isAdmin ? "pro" : (plan?.access ?? "member"),
     isAdmin,
+    adminPending: context?.is_admin === true && !isAdmin,
   };
 });
 

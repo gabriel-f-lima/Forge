@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
-import { sendEditCodeAction, verifyEditCodeAction } from "./actions";
+import { sendReauthCodeAction, verifyReauthCodeAction } from "@/auth/reauth-actions";
 import { AffiliateForm } from "./AffiliateForm";
 import type { SocialNetwork } from "./config";
 
@@ -29,7 +29,7 @@ export function EditPayout({ defaults }: { defaults: { name: string; phone: stri
           className="justify-self-start"
           onClick={() =>
             start(async () => {
-              const res = await sendEditCodeAction();
+              const res = await sendReauthCodeAction();
               if (res.ok) setStep("code");
               else setError(res.error);
             })
@@ -43,7 +43,7 @@ export function EditPayout({ defaults }: { defaults: { name: string; phone: stri
           onSubmit={(e) => {
             e.preventDefault();
             start(async () => {
-              const res = await verifyEditCodeAction(code);
+              const res = await verifyReauthCodeAction(code);
               if (res.ok) setStep("form");
               else setError(res.error);
             });

@@ -204,13 +204,3 @@ export async function generateImageAction(id: unknown, role: unknown, prompt: un
     return fail(e);
   }
 }
-
-/** Moderação: admin tira do ar um site denunciado (o banco confere se é admin). */
-export async function adminUnpublishAction(slug: unknown): Promise<Result> {
-  if (typeof slug !== "string" || slug.length > 60) return INVALID;
-  const ctx = await sitesContext();
-  if (!ctx) return SESSION;
-  const { data, error } = await ctx.supabase.rpc("admin_unpublish_site", { site_slug: slug });
-  if (error) return fail(error.message);
-  return data === true ? { ok: true } : { ok: false, error: "Nenhum site publicado com esse endereço." };
-}

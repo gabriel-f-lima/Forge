@@ -28,8 +28,10 @@ const fresh = (u) => ({ ...u, amr: [{ method: "otp", timestamp: Math.floor(Date.
 
 const A = await newUser("joao@teste.com");
 const B = await newUser("maria@teste.com");
-const D = { ...(await newUser("dani@teste.com")), aal: "aal2" };
-const D1 = { ...D, aal: "aal1" };
+const now = () => Math.floor(Date.now() / 1000);
+// admin com o código do app autenticador (TOTP) confirmado agora
+const D = { ...(await newUser("dani@teste.com")), aal: "aal2", amr: [{ method: "totp", timestamp: now() }, { method: "otp", timestamp: now() - 60 }] };
+const D1 = { ...D, aal: "aal1", amr: [{ method: "otp", timestamp: now() }] };
 await db.query("insert into public.admins (user_id) values ($1)", [D.id]);
 
 // ── origem de toda conta ──
@@ -77,7 +79,7 @@ ok((await as(db, R[1], "select public.attribute_account('nao-existe') r"))[0].r 
 for (const u of R.slice(1)) await as(db, u, "select public.attribute_account('joao')");
 
 // ── pagamentos e comissões em degraus ──
-const pay = async (u, id, net, plan = "builder", daysAgo = 20) => {
+const pay = async (u, id, net, plan = "builder", daysAgo = 25) => {
   await db.query("insert into public.subscriptions (user_id, plan, status) values ($1, $2, 'active') on conflict (user_id) do update set status = 'active'", [u.id, plan]);
   await db.query("insert into public.payments (id, user_id, plan, gross_cents, net_cents, status, paid_at) values ($1, $2, $3, $4, $4, 'received', now() - make_interval(days => $5))", [id, u.id, plan, net, daysAgo]);
   return (await db.query("select rate, amount_cents, available_at - (select paid_at from public.payments where id = $1) as hold from public.affiliate_commissions where payment_id = $1 and kind = 'commission'", [id])).rows[0];
@@ -130,20 +132,38 @@ ok(dash2.summary.subscriptions.builder.canceled === 1 && dash2.summary.rate === 
 
 // ── admin: 2 fatores e repasse ──
 const next = (await db.query("select public.next_payout_date()::text d")).rows[0].d;
+const cur = (await db.query("select public.current_payout_date()::text d")).rows[0].d;
+const today = (await db.query("select public.sp_date()::text d")).rows[0].d;
+ok(cur <= today && next >= today && /-(01|15)$/.test(cur) && /-(01|15)$/.test(next), "repasse atual (já venceu) e próximo são dias 1 ou 15");
+const stale = { ...D, amr: [{ method: "totp", timestamp: now() - 13 * 3600 }] };
+ok(/mfa_required/.test(await err(as(db, stale, "select public.admin_affiliates()"))), "código de 2 fatores com mais de 12 horas não vale");
+ok(/mfa_required/.test(await err(as(db, { ...D, amr: [{ method: "otp", timestamp: now() }] }, "select public.admin_affiliates()"))), "aal2 sem TOTP não vale");
+const ctx1 = (await as(db, D1, "select public.account_context() c"))[0].c;
+const ctx2 = (await as(db, D, "select public.account_context() c"))[0].c;
+ok(ctx1.is_admin === true && ctx1.admin_verified === false && ctx2.admin_verified === true, "contexto separa admin na lista e admin verificado");
+ok((await as(db, D1, "select public.prospect_quota() q"))[0].q === 0 && (await as(db, D, "select public.prospect_quota() q"))[0].q === 300, "cota de admin só com 2 fatores");
+const tries = [];
+for (let i = 0; i < 6; i++) tries.push((await as(db, D1, "select public.admin_mfa_attempt() ok"))[0].ok);
+ok(tries.slice(0, 5).every(Boolean) && tries[5] === false, "no máximo 5 tentativas de código a cada 15 minutos");
+ok(/forbidden/.test(await err(as(db, A, "select public.admin_mfa_attempt()"))), "quem não é admin não usa o limite de tentativas");
 ok(/mfa_required/.test(await err(as(db, D1, "select public.admin_affiliates()"))), "admin sem 2 fatores não vê afiliados");
 ok(/mfa_required/.test(await err(as(db, D1, "select public.admin_overview()"))), "admin sem 2 fatores não vê o panorama");
 ok(/forbidden/.test(await err(as(db, A, "select public.admin_affiliates()"))), "usuário comum não acessa o admin");
 const list = (await as(db, D, "select public.admin_affiliates() l"))[0].l;
 const row = list.affiliates.find((a) => a.code === "joao");
-ok(list.period === next && row.due_cents === expectedDue && row.payout === null, "admin vê o valor a pagar no próximo repasse");
+ok(list.period === cur && list.next_period === next && row.due_cents === expectedDue && row.payout === null, "admin vê o valor a pagar no repasse atual");
+ok(row.pix_key === "52998224725" && row.revenue_cents > 0, "lista traz a chave PIX para copiar e a receita gerada");
 ok(row.phone === "5519999990000" && row.email === "joao@teste.com", "admin vê telefone e e-mail para contato");
 const detail = (await as(db, D, "select public.admin_affiliate_detail($1) d", [A.id]))[0].d;
 ok(detail.pix_key === "52998224725" && detail.commissions.length > 0, "detalhe mostra a chave PIX completa e as comissões");
-ok(/invalid_period/.test(await err(as(db, D, "select public.admin_mark_payout($1, '2026-01-10')", [A.id]))), "repasse só nos dias 1 e 15");
-ok(/affiliate_blocked/.test(await err(as(db, D, "select public.admin_mark_payout($1, $2::date)", [B.id, next]))), "afiliado banido não recebe repasse");
-const marked = (await as(db, D, "select public.admin_mark_payout($1, $2::date) r", [A.id, next]))[0].r;
+ok(/invalid_period/.test(await err(as(db, D, "select public.admin_mark_payout($1, '2026-01-10', 1)", [A.id]))), "repasse só nos dias 1 e 15");
+if (next > today) ok(/invalid_period/.test(await err(as(db, D, "select public.admin_mark_payout($1, $2::date, $3)", [A.id, next, expectedDue]))), "não marca como pago antes do dia do repasse");
+ok(/affiliate_blocked/.test(await err(as(db, D, "select public.admin_mark_payout($1, $2::date, 1)", [B.id, cur]))), "afiliado banido não recebe repasse");
+ok(/amount_changed/.test(await err(as(db, D, "select public.admin_mark_payout($1, $2::date, $3)", [A.id, cur, expectedDue + 1]))), "valor diferente do que estava na tela é recusado");
+ok(/mfa_required/.test(await err(as(db, stale, "select public.admin_mark_payout($1, $2::date, $3)", [A.id, cur, expectedDue]))), "marcar como pago exige 2 fatores recentes");
+const marked = (await as(db, D, "select public.admin_mark_payout($1, $2::date, $3) r", [A.id, cur, expectedDue]))[0].r;
 ok(marked.amount_cents === expectedDue, "marcar como pago grava exatamente o valor calculado");
-ok(/already_paid/.test(await err(as(db, D, "select public.admin_mark_payout($1, $2::date)", [A.id, next]))), "não paga o mesmo repasse duas vezes");
+ok(/already_paid/.test(await err(as(db, D, "select public.admin_mark_payout($1, $2::date, $3)", [A.id, cur, expectedDue]))), "não paga o mesmo repasse duas vezes");
 const snap = (await db.query("select pix_key, affiliate_name from public.affiliate_payouts where id = $1", [marked.id])).rows[0];
 ok(snap.pix_key === "52998224725" && snap.affiliate_name === "João da Silva", "repasse guarda nome e chave PIX usados no pagamento");
 ok((await as(db, A, "select public.affiliate_dashboard() d"))[0].d.summary.paid_cents === expectedDue, "afiliado vê o valor pago");
@@ -151,7 +171,7 @@ ok((await as(db, A, "select public.affiliate_dashboard() d"))[0].d.summary.paid_
 // estorno depois de pago: desconta no próximo
 await db.query("update public.payments set status = 'chargeback' where id = 'pay_3'");
 const after = (await as(db, A, "select public.affiliate_dashboard() d"))[0].d.summary;
-ok(after.due_cents === -2000, "contestação depois do pagamento fica negativa para descontar no próximo repasse");
+ok(after.due_cents + after.pending_cents === -2000, "contestação depois do pagamento fica negativa para descontar no próximo repasse");
 await as(db, D, "select public.admin_unmark_payout($1)", [marked.id]);
 ok((await db.query("select count(*)::int n from public.affiliate_commissions where payout_id is not null")).rows[0].n === 0, "desfazer o pago devolve as comissões para o repasse");
 ok((await db.query("select count(*)::int n from public.affiliate_events where action in ('payout_marked', 'payout_unmarked')")).rows[0].n === 2, "marcar e desmarcar ficam registrados na auditoria");

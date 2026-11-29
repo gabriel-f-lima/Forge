@@ -7,15 +7,16 @@
 --   * 30%; 40% a partir de 3 assinaturas ATIVAS de indicados; 50% a partir de 10.
 --     A taxa fica gravada em cada comissão (mudanças futuras não alteram o passado);
 --   * carência de 7 dias (garantia de reembolso) antes de entrar num repasse;
---   * reembolso/contestação gera estorno (negativo); se a comissão já foi paga,
---     o estorno é descontado no próximo repasse;
+--   * reembolso/contestação gera estorno (negativo): se a comissão ainda não foi paga,
+--     os dois se anulam no mesmo repasse; se já foi paga, desconta no próximo;
 --   * repasses nos dias 1 e 15: entra tudo que ficou disponível até 00:00 do dia;
 --   * afiliado suspenso não recebe repasse; banido não gera novas comissões;
 --   * indicar a si mesmo não gera comissão; conta só é atribuída a um link nas
 --     primeiras 2 horas de vida (não dá para "puxar" contas antigas).
 -- Admin: todas as funções de admin exigem 2 fatores (aal2) e só leem dados,
 -- exceto marcar/desmarcar um repasse como pago (com registro de auditoria).
--- Pode rodar mais de uma vez.
+-- Pode rodar mais de uma vez. Se rodar de novo, rode também a 20261204 em seguida:
+-- ela endurece as regras de admin definidas aqui.
 
 -- ── Tabelas ───────────────────────────────────────────────────────────────
 
@@ -304,11 +305,11 @@ begin
   elsif new.status in ('refunded', 'chargeback') and tg_op = 'UPDATE' then
     select * into original from public.affiliate_commissions where payment_id = new.id and kind = 'commission';
     if found then
-      -- ainda em carência: o estorno vence junto com a comissão (os dois se anulam);
-      -- já disponível ou paga: desconta do próximo repasse.
+      -- comissão ainda não paga: o estorno cai no mesmo repasse (os dois se anulam);
+      -- já paga: desconta do próximo repasse.
       insert into public.affiliate_commissions (affiliate_id, payment_id, kind, rate, base_cents, amount_cents, available_at)
       values (original.affiliate_id, new.id, 'reversal', original.rate, original.base_cents, -original.amount_cents,
-              greatest(now(), original.available_at))
+              case when original.payout_id is null then original.available_at else now() end)
       on conflict (payment_id, kind) do nothing;
     end if;
   end if;
@@ -626,7 +627,8 @@ begin
     'summary', public.affiliate_summary(aff, public.next_payout_date()),
     'commissions', (select coalesce(jsonb_agg(jsonb_build_object(
         'kind', c.kind, 'rate', c.rate, 'base_cents', c.base_cents, 'amount_cents', c.amount_cents,
-        'plan', pm.plan, 'paid_at', pm.paid_at, 'available_at', c.available_at, 'paid', c.payout_id is not null
+        'plan', pm.plan, 'paid_at', pm.paid_at, 'available_at', c.available_at, 'paid', c.payout_id is not null,
+        'in_hold', c.payout_id is null and c.available_at > now()
       ) order by c.created_at desc), '[]'::jsonb)
       from (select * from public.affiliate_commissions where affiliate_id = aff order by created_at desc limit 100) c
       join public.payments pm on pm.id = c.payment_id),
