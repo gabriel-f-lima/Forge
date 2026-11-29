@@ -48,3 +48,15 @@ export const plans: PlanDefinition[] = [
     highlight: true,
   },
 ];
+
+/**
+ * Aviso de escassez na página de Planos ("últimas vagas").
+ * Só deixe ligado enquanto for verdade: anúncio de escassez falsa é publicidade
+ * enganosa (Código de Defesa do Consumidor, art. 37). Para desligar: enabled: false.
+ */
+export const scarcity = {
+  enabled: true,
+  badge: "Últimas vagas",
+  title: "Últimas vagas com a condição de lançamento",
+  text: "As vagas desta turma estão acabando. Garanta a sua antes que o valor de lançamento feche.",
+};

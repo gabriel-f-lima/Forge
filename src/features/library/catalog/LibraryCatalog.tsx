@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Select } from "@/components/ui/Select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MatrixGlyph } from "@/components/matrix/MatrixGlyph";
-import { categories, formats, levels, objectives, technologies, timeBuckets, tools, type FormatId } from "@/content/taxonomy";
+import { categories, formats, levels, objectives, technologies, timeBuckets, tools } from "@/content/taxonomy";
 import {
   activeFilterCount,
   facetCounts,
@@ -34,30 +34,25 @@ const facetMeta: Record<FacetKey, { label: string; options: Record<string, { lab
 
 interface LibraryCatalogProps {
   entries: LibraryIndexEntry[];
-  /** Fixa um formato (ex.: a área Guias mostra só guias). */
-  lockedFormat?: FormatId;
+  /** Etiquetas "Aberto"/"Assinantes" para quem não assina (vem do servidor). */
+  badges?: Record<string, "aberto" | "assinantes">;
 }
 
-export function LibraryCatalog({ entries, lockedFormat }: LibraryCatalogProps) {
+export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const favorites = useFavorites();
   const favSet = useMemo(() => new Set(favorites.values), [favorites.values]);
 
-  const query = useMemo(() => {
-    const q = parseQuery(new URLSearchParams(params.toString()));
-    if (lockedFormat) q.format = [lockedFormat];
-    return q;
-  }, [params, lockedFormat]);
+  const query = useMemo(() => parseQuery(new URLSearchParams(params.toString())), [params]);
 
   const [text, setText] = useState(query.q);
   const [sheet, setSheet] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const commit = (next: LibraryQuery) => {
-    const clean = lockedFormat ? { ...next, format: [] } : next;
-    const qs = serializeQuery(clean);
+    const qs = serializeQuery(next);
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
@@ -87,7 +82,7 @@ export function LibraryCatalog({ entries, lockedFormat }: LibraryCatalogProps) {
 
   const results = useMemo(() => runQuery(entries, query, favSet), [entries, query, favSet]);
   const counts = useMemo(() => facetCounts(entries, query, favSet), [entries, query, favSet]);
-  const filters = activeFilterCount(query) - (lockedFormat ? 1 : 0);
+  const filters = activeFilterCount(query);
   const pristine = !query.q && filters === 0 && query.sort === "populares";
   const [featured, ...rest] = results;
 
@@ -102,7 +97,7 @@ export function LibraryCatalog({ entries, lockedFormat }: LibraryCatalogProps) {
     commit({ ...query, q: "", format: [], category: [], level: [], time: [], objective: [], technology: [], tool: [], favorites: false });
   };
 
-  const facets = (Object.keys(facetMeta) as FacetKey[]).filter((k) => !(lockedFormat && k === "format"));
+  const facets = Object.keys(facetMeta) as FacetKey[];
 
   const panel = (
     <div className="space-y-7">
@@ -219,13 +214,13 @@ export function LibraryCatalog({ entries, lockedFormat }: LibraryCatalogProps) {
               {pristine && featured ? (
                 <>
                   <p className="label-sys pt-5 text-[0.5625rem] text-signal">Comece por aqui</p>
-                  <DocRow entry={featured} featured />
+                  <DocRow entry={featured} featured badge={badges[featured.slug]} />
                   {rest.map((e) => (
-                    <DocRow key={e.slug} entry={e} />
+                    <DocRow key={e.slug} entry={e} badge={badges[e.slug]} />
                   ))}
                 </>
               ) : (
-                results.map((e) => <DocRow key={e.slug} entry={e} />)
+                results.map((e) => <DocRow key={e.slug} entry={e} badge={badges[e.slug]} />)
               )}
             </div>
           )}

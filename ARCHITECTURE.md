@@ -42,9 +42,9 @@ Componentes nunca importam `data/` diretamente para conteúdo de página — ass
 (`/explorar`) e telas de área leem dali. Cada área tem `scope` (`site` | `platform`), `module`, `status`, `access`
 (nível exigido) e `planned` (capacidades exibidas enquanto está em construção).
 
-**Para implementar uma área** (ex.: Guias):
+**Para implementar uma área** (ex.: Ferramentas):
 1. Crie `src/features/guides/` com a UI da feature.
-2. Em `src/app/(platform)/guias/page.tsx`, renderize a feature no lugar de `<AreaScreen>`.
+2. Em `src/app/(platform)/ferramentas/page.tsx`, renderize a feature no lugar de `<AreaScreen>`.
 3. Mude `status` para `"available"` em `config/areas.ts`.
 
 ## Autenticação
@@ -74,15 +74,17 @@ servidor; o navegador não recebe chave nem cliente do Supabase.
 - Destino pós-login passa por `safeNext()`: só caminhos internos (bloqueia `//site`, `/\site`, `https://…`).
 - Mensagens de erro genéricas: o login não revela se um e-mail tem conta.
 - Sem configuração, o app falha fechado: telas protegidas levam ao login, que avisa que está indisponível.
-- Telas que leem a sessão são sempre dinâmicas (`cookies()` antes de tudo); Biblioteca, Guias e site seguem
-  estáticos, porque o shell da plataforma não lê a sessão.
+- Telas que leem a sessão são sempre dinâmicas (`cookies()` antes de tudo); o site público segue estático.
 - Banco: `subscriptions` com RLS — o usuário só **lê** a própria linha; escrita apenas pelo servidor de
   pagamentos com a chave secreta (webhook do Asaas, ainda não implementado).
 - Cabeçalhos em `next.config.ts`: CSP sem origens externas, HSTS, `frame-ancestors 'none'`, `nosniff`,
   `Referrer-Policy`, `Permissions-Policy`. A CSP usa `'unsafe-inline'` em scripts porque nonces
   obrigariam todas as páginas a serem dinâmicas.
 
-Biblioteca e Guias são abertos (não chamam `checkAreaAccess`), apesar do nível `member` no registro de áreas.
+Biblioteca: o catálogo é público (vitrine, com etiquetas "Aberto"/"Assinantes"); o conteúdo completo exige o
+plano Builder ou superior, conferido no servidor em `features/library/access.ts`. Os guias do "Conhecimento
+recomendado" (página de Planos) ficam abertos. Sem plano, `/biblioteca/[slug]` envia só a prévia.
+Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, conta, Biblioteca e afiliados).
 
 ## Prospecção
 
@@ -188,8 +190,8 @@ src/features/library/
 └── state/local-store.ts     Favoritos e checklists (por visitante, no navegador)
 ```
 
-**Rotas:** `/biblioteca` (catálogo), `/biblioteca/[slug]` (gerado estaticamente para cada documento),
-`/guias` (o mesmo catálogo com o formato "guia" fixo).
+**Rotas:** `/biblioteca` (catálogo), `/biblioteca/[slug]` (dinâmico: confere o plano a cada acesso),
+`/guias` (redireciona para `/biblioteca?formato=guia`).
 
 ### Escrevendo um conteúdo
 

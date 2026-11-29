@@ -1,6 +1,7 @@
 import { Corners } from "@/components/matrix/Corners";
 import { Button } from "@/components/ui/Button";
 import { routes } from "@/config/site";
+import { scarcity } from "@/data/plans";
 import { formatPlanPrice } from "@/domain/plans";
 import { cn } from "@/lib/utils/cn";
 import { ForgePlanField } from "./ForgePlanField";
@@ -26,7 +27,15 @@ export function PlanCard({ plan }: { plan: PlanDefinition }) {
       <Corners size={top ? 8 : 6} active={top} />
 
       <div className={cn("relative flex items-center justify-between border-b px-5 py-3", top ? "border-signal/30" : "border-ink-700")}>
-        <span className="label-sys text-[0.625rem] text-ink-400">{top ? "Plano completo" : "Plano essencial"}</span>
+        <span className="label-sys flex items-center gap-3 text-[0.625rem] text-ink-400">
+          {top ? "Plano completo" : "Plano essencial"}
+          {top && scarcity.enabled && (
+            <span className="flex items-center gap-1.5 text-warn">
+              <i aria-hidden="true" className="block size-1.5 animate-pulse bg-warn" />
+              {scarcity.badge}
+            </span>
+          )}
+        </span>
         {top && <span className="label-sys bg-signal px-2.5 py-1 text-[0.625rem] font-semibold text-void">O mais completo</span>}
       </div>
 

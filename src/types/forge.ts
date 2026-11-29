@@ -7,7 +7,6 @@ export type ModuleId = "learn" | "build" | "lab" | "agent" | "prospect" | "stack
 export type AreaId =
   | "home"
   | "explorar"
-  | "guias"
   | "ferramentas"
   | "laboratorios"
   | "stack-builder"

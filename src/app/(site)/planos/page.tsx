@@ -5,6 +5,7 @@ import { Reveal, RevealWords } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { areaMetadata } from "@/config/metadata";
 import { recommendedKnowledge } from "@/features/plans/knowledge";
+import { scarcity } from "@/data/plans";
 import { PlanCard } from "@/features/plans/PlanCard";
 import { getLibraryEntries } from "@/services/library.service";
 import { getPlans } from "@/services/plans.service";
@@ -44,6 +45,17 @@ export default async function PlansPage() {
       <MatrixDivider seed={21} />
 
       <section className="container-forge py-12 md:py-20" aria-label="Planos disponíveis">
+        {scarcity.enabled && (
+          <div role="note" className="mx-auto mb-10 flex max-w-5xl flex-col gap-2 border border-warn/60 bg-warn/10 px-5 py-4 md:flex-row md:items-center md:gap-5 md:px-6">
+            <span className="label-sys flex shrink-0 items-center gap-2 text-[0.6875rem] text-warn">
+              <i aria-hidden="true" className="block size-2 animate-pulse bg-warn shadow-[0_0_12px_rgb(255_200_87/0.9)]" />
+              {scarcity.badge}
+            </span>
+            <p className="text-[0.9375rem] leading-relaxed text-ink-100">
+              <strong className="font-medium text-ink-50">{scarcity.title}.</strong> {scarcity.text}
+            </p>
+          </div>
+        )}
         <div className="mx-auto grid max-w-5xl grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8">
           {plans.map((plan, i) => (
             <Reveal key={plan.id} delay={i * 120} className={plan.highlight ? "order-first h-full lg:order-none" : "h-full lg:py-8"}>

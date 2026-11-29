@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import { pad } from "@/lib/utils/format";
 import type { AreaId } from "@/types/forge";
 
-const shortcuts: AreaId[] = ["guias", "stack-builder", "laboratorios", "agente", "ferramentas", "prospeccao"];
+const shortcuts: AreaId[] = ["biblioteca", "projetos", "prospeccao", "stack-builder", "agente", "ferramentas"];
 
 /** Estado inicial do painel: nenhum projeto ainda + atalhos para os módulos. */
 export function WorkspaceOverview() {

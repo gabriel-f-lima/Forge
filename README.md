@@ -28,7 +28,7 @@ animação — o motor de quadrados é próprio.
 | `/planos` | Dois planos (Builder e Forge) com as mesmas ferramentas — IA de prompt, IA construtora de sites e prospecção — e IA/alcance diferentes; seção "Não vendemos curso" com conhecimento recomendado por ferramenta |
 | `/biblioteca` | Biblioteca: catálogo com busca, filtros facetados, ordenação e favoritos |
 | `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
-| `/guias` | O catálogo da Biblioteca filtrado por guias |
+| `/guias` | Redireciona para a Biblioteca filtrada em guias (sem página duplicada) |
 | `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Builder e Forge |
 | `/ferramentas`, `/laboratorios`, `/stack-builder`, `/agente`, `/projetos` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
 | `/painel` | Perfil/dashboard: estado vazio + atalhos. Exige login |

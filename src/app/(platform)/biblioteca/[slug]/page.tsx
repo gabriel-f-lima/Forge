@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getSession } from "@/auth";
+import { canReadDoc, OPEN_DOCS } from "@/features/library/access";
 import { DocView } from "@/features/library/doc/DocView";
-import { getLibraryDoc, getLibraryEntries, getLibrarySlugs, getRelatedDocs } from "@/services/library.service";
+import { LockedDoc } from "@/features/library/doc/LockedDoc";
+import { getLibraryDoc, getLibraryEntries, getRelatedDocs } from "@/services/library.service";
 
 type Params = { params: Promise<{ slug: string }> };
-
-export const dynamicParams = false;
-
-export async function generateStaticParams() {
-  const slugs = await getLibrarySlugs();
-  return slugs.map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
@@ -28,6 +24,11 @@ export default async function LibraryDocPage({ params }: Params) {
   const { slug } = await params;
   const doc = await getLibraryDoc(slug);
   if (!doc) notFound();
+  // conferido no servidor a cada acesso: sem plano, só a prévia é enviada
+  const session = await getSession();
+  if (!canReadDoc(doc.slug, session)) {
+    return <LockedDoc doc={doc} signedIn={!!session} open={await getLibraryEntries([...OPEN_DOCS])} />;
+  }
   const [linked, related] = await Promise.all([
     getLibraryEntries(doc.next.map((n) => n.slug).filter((s): s is string => !!s)),
     getRelatedDocs(doc),

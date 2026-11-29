@@ -4,12 +4,14 @@ import { LibraryCatalog } from "@/features/library/catalog/LibraryCatalog";
 import { LibraryHeader } from "@/features/library/catalog/LibraryHeader";
 import { pad } from "@/lib/utils/format";
 import { getArea } from "@/config/areas";
+import { getSession } from "@/auth";
+import { docBadges } from "@/features/library/access";
 import { getLibraryIndex, getLibraryStats } from "@/services/library.service";
 
 export const metadata = areaMetadata("biblioteca");
 
 export default async function LibraryPage() {
-  const [entries, stats] = await Promise.all([getLibraryIndex(), getLibraryStats()]);
+  const [entries, stats, session] = await Promise.all([getLibraryIndex(), getLibraryStats(), getSession()]);
 
   return (
     <div className="px-(--gutter) py-8 md:py-12">
@@ -23,7 +25,7 @@ export default async function LibraryPage() {
         />
         <div className="pt-10">
           <Suspense fallback={null}>
-            <LibraryCatalog entries={entries} />
+            <LibraryCatalog entries={entries} badges={docBadges(entries.map((e) => e.slug), session)} />
           </Suspense>
         </div>
       </div>

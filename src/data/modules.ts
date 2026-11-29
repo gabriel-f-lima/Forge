@@ -9,7 +9,7 @@ export const modules: ModuleDefinition[] = [
     description:
       "Guias práticos, trilhas e uma biblioteca de referência. Conhecimento organizado para ser aplicado, não apenas consumido.",
     glyph: "learn",
-    areas: ["guias", "biblioteca"],
+    areas: ["biblioteca"],
     connects: ["build", "stack", "agent"],
   },
   {

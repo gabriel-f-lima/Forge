@@ -40,7 +40,7 @@ export function StatusTag({ status }: { status: LibraryIndexEntry["status"] }) {
 }
 
 /** Linha do catálogo: índice técnico, não um card genérico. */
-export function DocRow({ entry, featured = false }: { entry: LibraryIndexEntry; featured?: boolean }) {
+export function DocRow({ entry, featured = false, badge }: { entry: LibraryIndexEntry; featured?: boolean; badge?: "aberto" | "assinantes" }) {
   const cat = categories[entry.category];
   const pending = entry.status !== "publicado";
   return (
@@ -56,6 +56,8 @@ export function DocRow({ entry, featured = false }: { entry: LibraryIndexEntry; 
             <span aria-hidden="true">·</span>
             <span>{cat.label}</span>
             <StatusTag status={entry.status} />
+            {badge === "aberto" && <span className="label-sys bg-signal-ghost px-1.5 py-0.5 text-[0.5rem] text-signal">Aberto</span>}
+            {badge === "assinantes" && <span className="label-sys bg-ink-800 px-1.5 py-0.5 text-[0.5rem] text-ink-300">Assinantes</span>}
             {entry.hasPlayground && <span className="text-ink-300">· playground</span>}
           </p>
           <h3
