@@ -190,7 +190,7 @@ período pago (o banco confere a cada minuto). Os sites publicados ficam mais 7 
 3. **Secrets do Worker** (nunca no código; o terminal pede o valor):
    `npx wrangler secret put ASAAS_API_KEY`, `npx wrangler secret put ASAAS_WEBHOOK_TOKEN` e
    `npx wrangler secret put SUPABASE_SECRET_KEY` (chave secreta do Supabase, usada só pelo webhook e pelo pedido).
-   Para cobrar de verdade, crie a variável `ASAAS_ENV=production` no Worker; sem ela, tudo vai para o sandbox.
+   O ambiente sai da própria chave: `$aact_hmlg_…` vai para o sandbox e `$aact_prod_…` cobra de verdade.
 4. **Forge com desconto no 1º pagamento:** depois do 1º pagamento, o servidor muda a assinatura para R$ 399,90. No
    cartão, o Asaas só deixa mudar o valor com a tokenização de cartão ativa na conta (peça ao suporte do Asaas). Se
    não der, o log mostra `VALOR NÃO AJUSTADO` e a assinatura segue com o valor do 1º pagamento. Para conferir:

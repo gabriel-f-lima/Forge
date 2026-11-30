@@ -1,7 +1,8 @@
 /**
  * Asaas (só no servidor; chave ASAAS_API_KEY). Nunca recebemos dados de cartão: o cliente
  * paga na página do próprio Asaas (checkout recorrente no cartão, fatura no Pix).
- * Ambiente: ASAAS_ENV=production usa a API de produção; qualquer outro valor, o sandbox.
+ * Ambiente: vem da própria chave ($aact_prod_ = produção, $aact_hmlg_ = sandbox). Chave sem
+ * esse prefixo: ASAAS_ENV=production usa a produção; qualquer outro valor, o sandbox.
  */
 const PRODUCTION = "https://api.asaas.com/v3";
 const SANDBOX = "https://api-sandbox.asaas.com/v3";
@@ -13,6 +14,10 @@ function base(): string {
   // servidor simulado dos testes locais (nunca um endereço externo)
   const local = process.env.ASAAS_BASE_URL?.trim();
   if (local && /^http:\/\/127\.0\.0\.1:\d+\/v3$/.test(local)) return local;
+  // a chave só funciona no ambiente dela: o prefixo decide (evita chave e endereço trocados)
+  const k = key() ?? "";
+  if (k.startsWith("$aact_prod_")) return PRODUCTION;
+  if (k.startsWith("$aact_hmlg_")) return SANDBOX;
   return process.env.ASAAS_ENV?.trim() === "production" ? PRODUCTION : SANDBOX;
 }
 
