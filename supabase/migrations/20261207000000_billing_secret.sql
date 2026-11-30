@@ -27,6 +27,7 @@ create table if not exists billing_private.secret (
   hash text not null check (hash ~ '^[0-9a-f]{64}$'),
   created_at timestamptz not null default now()
 );
+alter table billing_private.secret enable row level security;
 revoke all on table billing_private.secret from public, anon, authenticated;
 
 create or replace function public.billing_secret_ok(p_secret text)
