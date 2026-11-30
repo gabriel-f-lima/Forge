@@ -3,7 +3,7 @@ import { routes } from "@/config/site";
 import { hostingPackages, plans } from "@/data/plans";
 import { createClient } from "@/lib/supabase/server";
 import { CancelRenewal } from "./CancelRenewal";
-import { formatCents } from "./products";
+import { formatCents, getProduct } from "./products";
 
 interface Line {
   status: "active" | "past_due" | "canceled";
@@ -27,8 +27,12 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const nameOf = (product: string) =>
   plans.find((p) => p.id === product) ? `Plano ${plans.find((p) => p.id === product)!.name}` : `Hospedagem ${hostingPackages.find((h) => h.id === product)?.name ?? product}`;
+const cents = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+/** Valor da renovação gravado no pedido; sem ele (banco sem a migração 20261211), o preço atual do produto. */
+const renewal = (o: Order) => (cents(o.monthly_cents) ? o.monthly_cents : (getProduct(o.product)?.monthlyCents ?? null));
 // desconto só no 1º pagamento: avisa enquanto o 1º período não acabou
-const inFirstMonth = (o: Order) => o.first_cents !== o.monthly_cents && Date.now() - new Date(o.created_at).getTime() < 35 * 86_400_000;
+const inFirstMonth = (o: Order) =>
+  cents(o.first_cents) && cents(o.monthly_cents) && o.first_cents !== o.monthly_cents && Date.now() - new Date(o.created_at).getTime() < 35 * 86_400_000;
 
 /** Situação da assinatura e da hospedagem da pessoa (uma leitura por página). */
 export async function getBillingStatus(): Promise<BillingStatusData | null> {
@@ -81,7 +85,8 @@ export function BillingStatus({ status: s }: { status: BillingStatusData | null 
         {items.map(({ key, line }) => {
           const order = s.orders.find((o) => o.product === key);
           const end = line.period_end ? when(line.period_end) : null;
-          const price = order ? formatCents(order.monthly_cents) : "";
+          const value = order ? renewal(order) : null;
+          const price = value ? formatCents(value) : "";
           return (
             <li key={key} className="grid gap-2 border-b border-ink-700 p-4 last:border-b-0">
               <p className="text-[0.9375rem] text-ink-50">{nameOf(key)}</p>
@@ -89,7 +94,7 @@ export function BillingStatus({ status: s }: { status: BillingStatusData | null 
                 {line.status === "active"
                   ? end
                     ? order
-                      ? `${order.method === "card" ? `Renova no cartão por ${price}/mês` : `Próxima cobrança Pix de ${price} chega por e-mail`} · acesso até ${end}`
+                      ? `${order.method === "card" ? (price ? `Renova no cartão por ${price}/mês` : "Renova no cartão") : price ? `Próxima cobrança Pix de ${price} chega por e-mail` : "Próxima cobrança Pix chega por e-mail"} · acesso até ${end}`
                       : `Sem renovação · acesso até ${end}`
                     : "Ativo (liberado pela FORGE)"
                   : line.status === "past_due"
