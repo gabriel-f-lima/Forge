@@ -19,7 +19,11 @@ const ERRORS: Record<string, string> = {
 const fail = (code: keyof typeof ERRORS) => ({ ok: false as const, code, error: ERRORS[code] });
 
 /** Falha técnica com um código curto na tela (sem detalhes internos), para o suporte saber a etapa. */
-const broken = (code: string) => ({ ok: false as const, code, error: `${ERRORS.payment_failed} (código ${code})` });
+const broken = (code: string, reason?: string) => ({
+  ok: false as const,
+  code,
+  error: `${ERRORS.payment_failed} (código ${code}${reason ? `: ${reason.replace(/\s+/g, " ").slice(0, 160)}` : ""})`,
+});
 
 class DbError extends Error {
   constructor(
@@ -35,7 +39,7 @@ const db = <T>(res: { data: T; error: { message: string; code?: string } | null 
 };
 /** Qual problema do banco: chave errada, sem permissão (chave publishable) ou funções que não existem. */
 function dbCode(e: DbError): string {
-  if (/invalid api key|jwt|unauthorized|no api key/i.test(e.message)) return "BANCO_CHAVE";
+  if (/invalid api key|jwt|unauthorized|no api key|legacy api keys/i.test(e.message)) return "BANCO_CHAVE";
   if (e.code === "42501" || /permission denied/i.test(e.message)) return "BANCO_PERMISSAO";
   if (e.code === "PGRST202" || /could not find the function|schema cache/i.test(e.message)) return "BANCO_FUNCOES";
   return "BANCO";
@@ -111,7 +115,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e);
     console.error("[pagamento] checkout", e instanceof DbError ? "banco:" : "", detail.slice(0, 300));
-    if (e instanceof DbError) return broken(dbCode(e));
+    if (e instanceof DbError) return broken(dbCode(e), e.message);
     if (e instanceof AsaasError) {
       if (e.status === 401 || e.status === 403) return broken("ASAAS_CHAVE");
       if (e.status === 0) return broken("ASAAS_FORA");
