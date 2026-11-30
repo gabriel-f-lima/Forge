@@ -138,7 +138,7 @@ const secret = (await db.query("select public.billing_new_secret() s")).rows[0].
 ok(/^fbs_[0-9a-f]{64}$/.test(secret), "segredo gerado pelo banco (64 caracteres aleatórios)");
 ok(!(await db.query("select hash from billing_private.secret")).rows[0].hash.includes(secret.slice(4, 20)), "banco guarda só o hash do segredo");
 ok(/permission denied/.test(await err(as(db, A, "select * from billing_private.secret"))), "hash do segredo não é legível pelo navegador");
-ok(/billing_forbidden/.test(await err(srv(null, secret.slice(0, -1) + "0", "customer", { user: A.id }))), "segredo errado é recusado");
+ok(/billing_forbidden/.test(await err(srv(null, secret.slice(0, -1) + (secret.endsWith("0") ? "1" : "0"), "customer", { user: A.id }))), "segredo errado é recusado");
 ok(/billing_forbidden/.test(await err(srv(null, null, "customer", { user: A.id }))), "sem segredo é recusado");
 ok((await srv(null, secret, "customer", { user: A.id })) === "cus_ana", "com o segredo, o servidor lê o cliente (chave publishable)");
 ok((await srv(A, secret, "order_subscription", { user: B.id, order: o3 })) === null, "porta respeita o dono do pedido");
@@ -148,6 +148,25 @@ ok(r2?.id === o2, "resolver pedido pela porta do servidor");
 const old = secret;
 await db.query("select public.billing_new_secret()");
 ok(/billing_forbidden/.test(await err(srv(null, old, "customer", { user: A.id }))), "gerar de novo troca o segredo (o antigo para na hora)");
+
+// ── conectar pelo painel admin (2 fatores) ──
+const ADM = { id: "dddddddd-0000-4000-8000-000000000024", email: "adm@teste.com" };
+await db.query("insert into auth.users (id, email) values ($1, $2)", [ADM.id, ADM.email]);
+await db.query("insert into public.admins (user_id) values ($1)", [ADM.id]);
+const ADM2FA = { ...ADM, aal: "aal2", amr: [{ method: "totp", timestamp: Math.floor(Date.now() / 1000) }] };
+const SERVER_SECRET = "segredo-do-worker-0123456789abcdefghijklmnop";
+ok(/forbidden/.test(await err(as(db, A, "select public.billing_admin_connect($1)", [SERVER_SECRET]))), "quem não é admin não conecta");
+ok(/mfa_required/.test(await err(as(db, ADM, "select public.billing_admin_connect($1)", [SERVER_SECRET]))), "admin sem o código de 2 fatores não conecta");
+ok(/permission denied/.test(await err(as(db, null, "select public.billing_admin_connect($1)", [SERVER_SECRET]))), "visitante não conecta");
+ok(/secret_too_short/.test(await err(as(db, ADM2FA, "select public.billing_admin_connect($1)", ["curto"]))), "segredo curto é recusado");
+await as(db, ADM2FA, "select public.billing_admin_connect($1)", [SERVER_SECRET]);
+ok((await srv(null, SERVER_SECRET, "ping", {})) === "ok", "depois de conectar, o servidor entra com o segredo dele");
+ok(/billing_forbidden/.test(await err(srv(null, old, "ping", {}))), "segredo anterior deixa de valer");
+await srv(null, SERVER_SECRET, "event_seen", { type: "PAYMENT_CREATED" });
+await srv(null, SERVER_SECRET, "event_seen", { type: "PAYMENT_CONFIRMED" });
+const status = (await as(db, ADM2FA, "select public.billing_admin_status() s"))[0].s;
+ok(status.secret_set_at && status.last_event_type === "PAYMENT_CONFIRMED" && Number(status.events_total) === 2 && status.last_payment_at, "painel mostra conexão, último aviso do Asaas e último pagamento");
+ok(/forbidden/.test(await err(as(db, A, "select public.billing_admin_status()"))), "status dos pagamentos só para admin");
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

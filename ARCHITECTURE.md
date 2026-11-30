@@ -136,7 +136,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 - **Imagens:** o navegador reduz (2048 px) e recodifica (remove GPS/EXIF); o servidor confere tipo pelos bytes e
   dimensões; o banco reserva o caminho e conta a cota. Imagens de IA: contador por site que nunca diminui.
-- **Testes:** `npm run test:db` (53 testes SQL de sites, 69 de afiliados, 24 de hospedagem e 58 de pagamentos em PGlite com auth/storage do Supabase) e `npm run test:unit`
+- **Testes:** `npm run test:db` (53 testes SQL de sites, 69 de afiliados, 24 de hospedagem e 66 de pagamentos em PGlite com auth/storage do Supabase) e `npm run test:unit`
   (validador contra documentos maliciosos).
 
 ## Afiliados
@@ -160,7 +160,8 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Asaas | `integrations/asaas.ts` | Cliente, assinatura Pix, checkout recorrente no cartão, mudar valor, cancelar. Cabeçalhos `access_token` e `User-Agent`; sandbox por padrão |
 | Pedido | `app/api/checkout`, `features/billing/checkout.ts`, `app/(platform)/assinar` | Mesma origem e login; nome e CPF/CNPJ só na 1ª compra (vão para o Asaas, não ficam aqui); preços de `data/plans.ts` |
 | Webhook | `app/api/webhooks/asaas`, `features/billing/webhook.ts` | Token `asaas-access-token` em tempo constante; idempotente pelo id do pagamento; troca de plano cancela a assinatura antiga; reembolso corta o acesso e para a renovação |
-| Banco | `20261206000000_billing.sql`, `20261207000000_billing_secret.sql` | `billing_customers`, `billing_orders`, `billing_applied`; funções `billing_*` fechadas; o servidor entra só por `billing_server(segredo, ação, args)` (hash SHA-256 do segredo em `billing_private`); `billing_expire()` a cada minuto (pg_cron) |
+| Banco | `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql` | `billing_customers`, `billing_orders`, `billing_applied`; funções `billing_*` fechadas; o servidor entra só por `billing_server(segredo, ação, args)` (hash SHA-256 do segredo em `billing_private`); `billing_expire()` a cada minuto (pg_cron) |
+| Admin | `features/admin/BillingHealth.tsx`, `billing.ts`, `billing-actions.ts` | Confere chave do Asaas (ambiente), token, segredo e conexão; "Conectar pagamentos ao banco" grava o hash do segredo do Worker (`billing_admin_connect`, exige 2 fatores); último aviso do Asaas |
 | Conta | `features/billing/BillingStatus.tsx`, `actions.ts` | Até quando vale, como renova e "Cancelar renovação" (acesso segue até o fim do período) |
 
 - **Sem a chave secreta do Supabase:** o servidor usa a chave publishable e o segredo `BILLING_DB_SECRET`

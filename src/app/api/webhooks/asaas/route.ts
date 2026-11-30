@@ -31,6 +31,9 @@ export async function POST(request: Request) {
     console.error("[asaas] webhook sem BILLING_DB_SECRET (ou sem SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY)");
     return new Response("Indisponível", { status: 503 });
   }
+  // registra o aviso (o painel admin mostra o último recebido); falha aqui não impede o resto
+  const type = (event as { event?: unknown } | null)?.event;
+  await bill("event_seen", { type: typeof type === "string" ? type : "?" }).catch(() => null);
   try {
     await handleAsaasEvent(bill, event);
     return Response.json({ ok: true });

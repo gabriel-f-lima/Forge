@@ -21,6 +21,9 @@ function base(): string {
   return process.env.ASAAS_ENV?.trim() === "production" ? PRODUCTION : SANDBOX;
 }
 
+/** Ambiente em uso (o painel admin mostra). */
+export const asaasEnvironment = (): "production" | "sandbox" => (base() === PRODUCTION ? "production" : "sandbox");
+
 export class AsaasError extends Error {
   constructor(
     public status: number,
@@ -59,6 +62,11 @@ async function call<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, 
     throw new AsaasError(res.status, String(detail));
   }
   return data as T;
+}
+
+/** Teste da chave (lista 1 cliente, sem efeito nenhum). */
+export async function pingAsaas(): Promise<void> {
+  await call("GET", "/customers?limit=1");
 }
 
 /** Data de hoje em São Paulo (AAAA-MM-DD), para o vencimento da 1ª cobrança. */

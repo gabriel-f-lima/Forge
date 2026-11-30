@@ -4,6 +4,7 @@ import { areas } from "@/config/areas";
 import { routes } from "@/config/site";
 import { plans } from "@/data/plans";
 import { AdminFrame } from "@/features/admin/AdminFrame";
+import { BillingHealth } from "@/features/admin/BillingHealth";
 import { getAdminAffiliates, payable } from "@/features/admin/affiliates";
 import { guardAdmin } from "@/features/admin/mfa";
 import { MfaGate } from "@/features/admin/MfaGate";
@@ -50,6 +51,7 @@ export default async function AdminPage() {
 
   return (
     <AdminFrame title="Panorama" current={routes.admin}>
+      <BillingHealth />
       {!overview ? (
         <p role="alert" className="mt-10 border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger">
           Não foi possível carregar os dados. Confira se o SQL de administração foi aplicado no Supabase.
