@@ -78,15 +78,11 @@ export const areas: AreaDefinition[] = [
     href: "/stack-builder",
     scope: "platform",
     module: "stack",
-    status: "building",
+    status: "available",
     access: "builder",
     glyph: "stack",
-    summary: "Monte a arquitetura e a combinação de ferramentas ideal para o seu projeto.",
-    planned: [
-      "Recomendação de stack por objetivo",
-      "Diagrama visual da arquitetura",
-      "Estimativa de complexidade e custos recorrentes",
-    ],
+    summary: "Responda seis perguntas e receba a stack, o diagrama da arquitetura, os custos mensais e o roteiro do seu projeto.",
+    planned: [],
   },
   {
     id: "prospeccao",

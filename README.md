@@ -30,7 +30,8 @@ animação — o motor de quadrados é próprio.
 | `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
 | `/guias` | Redireciona para a Biblioteca filtrada em guias (sem página duplicada) |
 | `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Builder e Forge |
-| `/ferramentas`, `/laboratorios`, `/stack-builder`, `/agente` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
+| `/ferramentas`, `/laboratorios`, `/agente` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
+| `/stack-builder` | Seis perguntas (objetivo, recursos, escala, experiência, orçamento, mercado) → stack por camada com o porquê e alternativas, diagrama da arquitetura, custos mensais e únicos (referência nov/2026), complexidade, prazo, roteiro com guias da Biblioteca, e copiar prompt/resumo/link. Tudo no navegador, sem custo de IA; o link guarda as respostas. Planos Builder e Forge |
 | `/projetos` | Sites da conta com miniatura, status (rascunho, no ar, fora do ar por falta de vaga), filtros, uso do plano e criação de site. Exige login |
 | `/painel` | Uso da conta (prospecção, sites do dia, sites no ar, afiliado), sites recentes, próximos passos e atalhos. Exige login |
 | `/entrar` | Login sem senha: Google ou código por e-mail |

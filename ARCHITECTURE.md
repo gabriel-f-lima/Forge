@@ -168,6 +168,14 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
   (`lib/supabase/billing.ts`), que só abre as funções de pagamento. (A chave secreta, vinda de um Worker da
   Cloudflare, era recusada pelo portão do Supabase com 400 sem corpo.)
 
+## Stack Builder
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Catálogo | `features/stack/catalog.ts` | Perguntas, ferramentas (documentação, preços de referência por escala, como cobram), custos únicos, camadas e guias do roteiro |
+| Motor | `features/stack/engine.ts` | `recommend()` determinístico e explicável; `parseAnswers()` saneia qualquer entrada (link adulterado vira o padrão); resumo em Markdown, prompt para IA e link com as respostas. Testes em `__tests__/engine.test.ts` (inclui checar que os guias citados existem) |
+| Tela | `features/stack/StackBuilder.tsx`, `ArchitectureDiagram.tsx` | Atualiza na hora; o endereço guarda as respostas; diagrama em 3 colunas com setas numeradas e legenda (lista no celular) |
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:
