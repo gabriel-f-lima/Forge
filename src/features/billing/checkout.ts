@@ -21,11 +21,25 @@ const fail = (code: keyof typeof ERRORS) => ({ ok: false as const, code, error: 
 /** Falha técnica com um código curto na tela (sem detalhes internos), para o suporte saber a etapa. */
 const broken = (code: string) => ({ ok: false as const, code, error: `${ERRORS.payment_failed} (código ${code})` });
 
-class DbError extends Error {}
-const db = <T>(res: { data: T; error: { message: string } | null }): T => {
-  if (res.error) throw new DbError(res.error.message);
+class DbError extends Error {
+  constructor(
+    message: string,
+    public code = "",
+  ) {
+    super(message);
+  }
+}
+const db = <T>(res: { data: T; error: { message: string; code?: string } | null }): T => {
+  if (res.error) throw new DbError(res.error.message, res.error.code ?? "");
   return res.data;
 };
+/** Qual problema do banco: chave errada, sem permissão (chave publishable) ou funções que não existem. */
+function dbCode(e: DbError): string {
+  if (/invalid api key|jwt|unauthorized|no api key/i.test(e.message)) return "BANCO_CHAVE";
+  if (e.code === "42501" || /permission denied/i.test(e.message)) return "BANCO_PERMISSAO";
+  if (e.code === "PGRST202" || /could not find the function|schema cache/i.test(e.message)) return "BANCO_FUNCOES";
+  return "BANCO";
+}
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -65,7 +79,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
     if (created.error) {
       if (/already_active/.test(created.error.message)) return fail("already_active");
       if (/rate_limited/.test(created.error.message)) return fail("rate_limited");
-      throw new DbError(created.error.message);
+      throw new DbError(created.error.message, created.error.code ?? "");
     }
     const order = created.data as string;
     const base = siteConfig.url.replace(/\/$/, "");
@@ -97,7 +111,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e);
     console.error("[pagamento] checkout", e instanceof DbError ? "banco:" : "", detail.slice(0, 300));
-    if (e instanceof DbError) return broken("BANCO");
+    if (e instanceof DbError) return broken(dbCode(e));
     if (e instanceof AsaasError) {
       if (e.status === 401 || e.status === 403) return broken("ASAAS_CHAVE");
       if (e.status === 0) return broken("ASAAS_FORA");
