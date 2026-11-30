@@ -22,6 +22,7 @@ create function storage.foldername(name text) returns text[] language sql immuta
   $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 create function cron.schedule(job text, sched text, cmd text) returns bigint language sql as $$ select 1::bigint $$;
 grant usage on schema auth, storage, public to anon, authenticated;
+grant usage on schema public to service_role;
 grant execute on function auth.uid(), auth.jwt() to anon, authenticated;
 grant select, insert, delete on storage.objects to authenticated;
 `;
@@ -38,6 +39,15 @@ export async function createDb() {
     }
   }
   return db;
+}
+
+/** Executa como o servidor de pagamentos (papel service_role, sem usuário). */
+export async function asService(db, sql, params = []) {
+  return db.transaction(async (tx) => {
+    await tx.query("select set_config('request.jwt.claims', '', true)");
+    await tx.query("set local role service_role");
+    return (await tx.query(sql, params)).rows;
+  });
 }
 
 /** Executa como um usuário (claims do JWT) ou como anon. */

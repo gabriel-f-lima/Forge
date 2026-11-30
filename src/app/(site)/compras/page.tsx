@@ -27,13 +27,26 @@ export default function PurchasesPage() {
 
       <h2>2. Pagamento e renovação</h2>
       <ul>
-        <li>As assinaturas são mensais e pagas com cartão de crédito, processadas pelo Asaas.</li>
         <li>
-          A renovação é automática: a cobrança se repete a cada mês, na mesma data da contratação, até você cancelar.
+          As assinaturas são mensais e pagas com cartão de crédito ou Pix, processadas pelo Asaas. Você paga na página segura
+          do Asaas: a FORGE não recebe nem guarda os dados do seu cartão.
         </li>
         <li>
-          Se um pagamento falhar, faremos novas tentativas e avisaremos você. Enquanto o pagamento estiver pendente, os
-          recursos do plano podem ficar suspensos até a regularização.
+          <strong>Cartão de crédito:</strong> a renovação é automática. A cobrança se repete a cada mês, na mesma data da
+          contratação, até você cancelar.
+        </li>
+        <li>
+          <strong>Pix:</strong> todo mês o Asaas envia uma nova cobrança Pix para o seu e-mail. A assinatura só continua se
+          ela for paga.
+        </li>
+        <li>
+          Cada pagamento confirmado libera o acesso por 1 mês. O acesso vale até o fim exato do período pago: se a próxima
+          cobrança não for paga até lá, os recursos do plano param de funcionar na hora e voltam assim que o pagamento for
+          confirmado. Se um pagamento no cartão falhar, o Asaas faz novas tentativas e avisa você.
+        </li>
+        <li>
+          Os sites publicados continuam no ar por mais 7 dias depois do fim do período pago. Passado esse prazo sem
+          pagamento, saem do ar (continuam salvos na sua conta).
         </li>
       </ul>
 
@@ -56,7 +69,7 @@ export default function PurchasesPage() {
 
       <h2>4. Cancelamento após 7 dias</h2>
       <ul>
-        <li>Você pode cancelar a qualquer momento, sem multa nem fidelidade.</li>
+        <li>Você pode cancelar a qualquer momento, sem multa nem fidelidade, em “Sua conta” → Cancelar renovação.</li>
         <li>
           O cancelamento interrompe as próximas cobranças. Você continua com acesso ao plano até o fim do período já pago.
         </li>

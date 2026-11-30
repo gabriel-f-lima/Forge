@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "test:db": "node supabase/tests/sites.test.mjs && node supabase/tests/affiliates.test.mjs && node supabase/tests/hosting.test.mjs",
+    "test:db": "node supabase/tests/sites.test.mjs && node supabase/tests/affiliates.test.mjs && node supabase/tests/hosting.test.mjs && node supabase/tests/billing.test.mjs",
     "test:unit": "node --experimental-strip-types --no-warnings src/features/sites/__tests__/doc.test.ts"
   },
   "dependencies": {

@@ -10,6 +10,7 @@ import { routes } from "@/config/site";
 import { plans } from "@/data/plans";
 import { accessLabels } from "@/domain/access";
 import { DeleteAccount } from "@/features/auth/DeleteAccount";
+import { BillingStatus } from "@/features/billing/BillingStatus";
 
 export const metadata: Metadata = {
   title: "Sua conta",
@@ -22,7 +23,9 @@ export default async function AccountPage({ searchParams }: Props) {
   const session = await getSession();
   if (!session) redirect(signInPath(routes.account));
   const plan = plans.find((p) => p.id === session.plan);
-  const reactivated = (await searchParams).reativada === "1";
+  const params = await searchParams;
+  const reactivated = params.reativada === "1";
+  const paid = params.pagamento === "ok";
 
   const rows = [
     ["Nome", session.user.name],
@@ -40,6 +43,11 @@ export default async function AccountPage({ searchParams }: Props) {
         <SectionLabel>Conta</SectionLabel>
         <h1 className="font-display mt-6 text-display-lg text-ink-50">Sua conta</h1>
 
+        {paid && (
+          <p role="status" className="mt-8 border border-signal/40 bg-signal-ghost px-4 py-3 text-[0.875rem] text-signal">
+            Pagamento enviado. Assim que o Asaas confirmar (no cartão, em segundos), seu acesso é liberado: recarregue a página.
+          </p>
+        )}
         {reactivated && (
           <p role="status" className="mt-8 border border-signal/40 bg-signal-ghost px-4 py-3 text-[0.875rem] text-signal">
             Que bom ter você de volta: a exclusão da sua conta foi cancelada.
@@ -55,6 +63,8 @@ export default async function AccountPage({ searchParams }: Props) {
             </div>
           ))}
         </dl>
+
+        <BillingStatus />
 
         <div className="mt-8 flex flex-wrap items-center gap-4">
           {(session.isAdmin || session.adminPending) && (

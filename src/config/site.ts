@@ -19,6 +19,7 @@ export const routes = {
   admin: "/admin",
   explore: "/explorar",
   plans: "/planos",
+  checkout: "/assinar",
   affiliates: "/afiliados",
   affiliatePanel: "/afiliados/painel",
   system: "/sistema",

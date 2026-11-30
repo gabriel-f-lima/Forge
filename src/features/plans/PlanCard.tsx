@@ -95,7 +95,7 @@ export function PlanCard({ plan }: { plan: PlanDefinition }) {
             )}
             {plan.price?.note && <p className="mt-2 text-[0.8125rem] leading-relaxed text-warn">{plan.price.note}</p>}
           </div>
-          <Button href={routes.getStarted} variant={top ? "primary" : "secondary"} size={top ? "lg" : "md"} arrow className="w-full">
+          <Button href={`${routes.checkout}?produto=${plan.id}`} variant={top ? "primary" : "secondary"} size={top ? "lg" : "md"} arrow className="w-full">
             {top ? `Quero o ${plan.name}` : `Começar com o ${plan.name}`}
           </Button>
         </div>

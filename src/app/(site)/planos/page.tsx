@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { MatrixDivider } from "@/components/matrix/MatrixDivider";
+import { Button } from "@/components/ui/Button";
 import { PixelArrow } from "@/components/ui/PixelArrow";
 import { Reveal, RevealWords } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { areaMetadata } from "@/config/metadata";
+import { routes } from "@/config/site";
 import { AffiliateBanner } from "@/features/affiliates/AffiliateBanner";
 import { recommendedKnowledge } from "@/features/plans/knowledge";
 import { hostingIncludes, hostingPackages, scarcity } from "@/data/plans";
@@ -107,7 +109,9 @@ export default async function PlansPage() {
                   <span className="text-sm text-ink-400"> /mês</span>
                 </p>
                 <p className="mt-1 text-[0.75rem] text-ink-500">R$ {(p.price / p.sites).toFixed(2).replace(".", ",")} por site</p>
-                <span className="label-sys mt-6 border border-ink-600 px-4 py-3 text-center text-[0.625rem] text-ink-400">Contratação em breve</span>
+                <Button href={`${routes.checkout}?produto=${p.id}`} variant={"highlight" in p && p.highlight ? "primary" : "secondary"} className="mt-6 w-full">
+                  Contratar
+                </Button>
               </li>
             ))}
           </ul>

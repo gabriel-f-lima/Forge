@@ -136,7 +136,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 - **Imagens:** o navegador reduz (2048 px) e recodifica (remove GPS/EXIF); o servidor confere tipo pelos bytes e
   dimensões; o banco reserva o caminho e conta a cota. Imagens de IA: contador por site que nunca diminui.
-- **Testes:** `npm run test:db` (53 testes SQL de sites, 69 de afiliados e 24 de hospedagem em PGlite com auth/storage do Supabase) e `npm run test:unit`
+- **Testes:** `npm run test:db` (53 testes SQL de sites, 69 de afiliados, 24 de hospedagem e 46 de pagamentos em PGlite com auth/storage do Supabase) e `npm run test:unit`
   (validador contra documentos maliciosos).
 
 ## Afiliados
@@ -152,6 +152,19 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 - **Dinheiro em centavos inteiros**, comissão arredondada para baixo. "Ganhos" por período contam pela data do
   pagamento (o estorno anula no mesmo período). Valor do repasse = comissões e estornos sem repasse, disponíveis até
   00:00 (horário de Brasília) do dia 1 ou 15.
+
+## Pagamentos
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Asaas | `integrations/asaas.ts` | Cliente, assinatura Pix, checkout recorrente no cartão, mudar valor, cancelar. Cabeçalhos `access_token` e `User-Agent`; sandbox por padrão |
+| Pedido | `app/api/checkout`, `features/billing/checkout.ts`, `app/(platform)/assinar` | Mesma origem e login; nome e CPF/CNPJ só na 1ª compra (vão para o Asaas, não ficam aqui); preços de `data/plans.ts` |
+| Webhook | `app/api/webhooks/asaas`, `features/billing/webhook.ts` | Token `asaas-access-token` em tempo constante; idempotente pelo id do pagamento; troca de plano cancela a assinatura antiga; reembolso corta o acesso e para a renovação |
+| Banco | `20261206000000_billing.sql` | `billing_customers`, `billing_orders`, `billing_applied`; funções `billing_*` só para o papel service_role; `billing_expire()` a cada minuto (pg_cron) |
+| Conta | `features/billing/BillingStatus.tsx`, `actions.ts` | Até quando vale, como renova e "Cancelar renovação" (acesso segue até o fim do período) |
+
+- **Chave secreta do Supabase** (`SUPABASE_SECRET_KEY`) só em `lib/supabase/service.ts`, usada pelo webhook, pelo
+  pedido e pelo cancelamento. O resto do app continua só com a chave publishable.
 
 ## Malha de quadrados
 

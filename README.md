@@ -38,7 +38,8 @@ animação — o motor de quadrados é próprio.
 | `/admin` | Panorama para administradores (exige o código do app autenticador): usuários, cadastros por dia, formas de entrada, assinaturas, exclusões pendentes, últimos cadastros, conteúdo, resumo dos afiliados e sites no ar (só leitura). Para quem não é admin, responde 404 |
 | `/admin/afiliados` | Repasses dos dias 1 e 15: valor a pagar de cada afiliado, resumos, WhatsApp, e-mail e PIX para copiar. Única ação: pago / não pago. Detalhes em `/admin/afiliados/<id>` |
 | `/afiliados`, `/afiliados/termos`, `/afiliados/painel` | Programa de afiliados: apresentação, termos e painel do afiliado (link, cadastro, ganhos) |
-| `/conta` | Nome, e-mail, plano, "Sair" e exclusão da conta (código no e-mail; desativada por 15 dias, cancelada se a pessoa entrar de novo) |
+| `/assinar?produto=…` | Assinatura de plano ou pacote de hospedagem: resumo do preço, cartão ou Pix, e vai para a página de pagamento do Asaas |
+| `/conta` | Nome, e-mail, plano, assinatura (até quando vale, renovação e "Cancelar renovação"), "Sair" e exclusão da conta (código no e-mail; desativada por 15 dias, cancelada se a pessoa entrar de novo) |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
 
 ## Login e banco (Supabase)
@@ -53,7 +54,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql` e `20261205000000_hosting.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql` e `20261206000000_billing.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -169,9 +170,36 @@ Apresentação em `/afiliados`, termos em `/afiliados/termos` e painel em `/afil
 - **Comissão:** 30%, 40% a partir de 3 assinaturas ativas, 50% a partir de 10, sobre o valor líquido de cada
   mensalidade recebida. A taxa fica gravada em cada comissão. 7 dias de carência; reembolso ou contestação geram
   estorno (descontado do próximo repasse se já tiver sido pago). Repasses nos dias 1 e 15.
-- **Pagamentos recebidos:** o webhook do Asaas (a fazer) chama `record_payment` com a chave service_role, só no servidor.
+- **Pagamentos recebidos:** o webhook do Asaas registra cada mensalidade de plano (`record_payment`); hospedagem não gera comissão.
 - **Segurança:** troca de nome, PIX ou contatos exige código no e-mail (login de até 10 minutos) e fica registrada;
   o afiliado vê só números, nunca dados dos indicados.
+
+## Pagamentos (Asaas)
+
+Cartão de crédito (renova sozinho) e Pix (o Asaas manda uma cobrança por mês). O cliente paga na página do próprio
+Asaas: a FORGE nunca recebe dados de cartão. Cada pagamento confirmado libera 1 mês; o acesso vale até o fim exato do
+período pago (o banco confere a cada minuto). Os sites publicados ficam mais 7 dias no ar depois disso.
+
+1. **Banco:** rode `supabase/migrations/20261206000000_billing.sql` (depois da `20261205`). Usa o pg_cron.
+2. **No Asaas** (comece pelo sandbox, `sandbox.asaas.com`):
+   - Integrações → Chaves de API: gere a chave.
+   - Integrações → Webhooks: URL `https://forgebuild.com.br/api/webhooks/asaas`, versão v3, envio sequencial, um
+     token de autenticação aleatório (32+ caracteres, diferente da chave) e os eventos `PAYMENT_CONFIRMED`,
+     `PAYMENT_RECEIVED`, `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `SUBSCRIPTION_CREATED`,
+     `SUBSCRIPTION_DELETED` e `SUBSCRIPTION_INACTIVATED`.
+3. **Secrets do Worker** (nunca no código; o terminal pede o valor):
+   `npx wrangler secret put ASAAS_API_KEY`, `npx wrangler secret put ASAAS_WEBHOOK_TOKEN` e
+   `npx wrangler secret put SUPABASE_SECRET_KEY` (chave secreta do Supabase, usada só pelo webhook e pelo pedido).
+   Para cobrar de verdade, crie a variável `ASAAS_ENV=production` no Worker; sem ela, tudo vai para o sandbox.
+4. **Forge com desconto no 1º pagamento:** depois do 1º pagamento, o servidor muda a assinatura para R$ 399,90. No
+   cartão, o Asaas só deixa mudar o valor com a tokenização de cartão ativa na conta (peça ao suporte do Asaas). Se
+   não der, o log mostra `VALOR NÃO AJUSTADO` e a assinatura segue com o valor do 1º pagamento. Para conferir:
+   `select id, user_id from public.billing_orders where status = 'active' and first_cents <> monthly_cents and not price_updated;`
+5. **Teste:** `npm run test:db` cobre as regras (pagamento repetido, renovação, fim do período, troca de plano,
+   reembolso). No sandbox, assine com um cartão de teste do Asaas e confira a conta em `/conta`.
+
+Liberar um plano à mão (sem data de fim, não expira):
+`insert into public.subscriptions (user_id, plan, status) select id, 'forge', 'active' from auth.users where email = lower('EMAIL') on conflict (user_id) do update set plan = excluded.plan, status = 'active', current_period_end = null, updated_at = now();`
 
 ## Publicação (Cloudflare Workers)
 

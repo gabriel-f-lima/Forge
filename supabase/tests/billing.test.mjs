@@ -1,0 +1,134 @@
+// Pagamentos pelo Asaas: pedido, pagamento confirmado, renovação, fim exato do período,
+// troca de plano, reembolso, hospedagem e o que o navegador não pode fazer.
+import { as, asService, createDb } from "./harness.mjs";
+
+let pass = 0, fail = 0;
+const ok = (c, m) => {
+  if (c) pass++;
+  else fail++;
+  console.log((c ? "PASS " : "FAIL ") + m);
+};
+const err = async (p) => { try { await p; return null; } catch (e) { return e.message; } };
+
+const db = await createDb();
+const A = { id: "aaaaaaaa-0000-4000-8000-000000000021", email: "ana@teste.com" };
+const B = { id: "bbbbbbbb-0000-4000-8000-000000000022", email: "bia@teste.com" };
+const J = { id: "cccccccc-0000-4000-8000-000000000023", email: "joao@teste.com" }; // afiliado
+for (const u of [A, B, J]) await db.query("insert into auth.users (id, email) values ($1, $2)", [u.id, u.email]);
+
+const svc = (sql, params) => asService(db, sql, params);
+const one = async (sql, params) => Object.values((await svc(sql, params))[0])[0];
+const plan = async (u) => (await db.query("select plan, status, current_period_end from public.subscriptions where user_id = $1", [u.id])).rows[0];
+const ctxPlan = async (u) => (await as(db, u, "select public.account_context() c"))[0].c.plan;
+const order = (u, product, method, first, monthly) => one("select public.billing_order_create($1, $2, $3, $4, $5)", [u.id, product, method, first, monthly]);
+const apply = (o, pay, gross, net = gross) => one("select public.billing_apply_payment($1, $2, $3, $4, now())", [o, pay, gross, net]);
+const months = (t) => (new Date(t).getTime() - Date.now()) / (30.4 * 24 * 3600 * 1000);
+
+// afiliado João indicou a Ana
+const TERMS = (await db.query("select public.affiliate_terms_version() v")).rows[0].v;
+await as(db, J, "select public.affiliate_register($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)", [
+  "joao", "João da Silva", "5519999990000", "joao@teste.com", "cpf", "52998224725", "instagram", "https://instagram.com/joao", TERMS,
+  ["nome_titular", "pix_correto", "rede_social", "regras"],
+]);
+await db.query("update public.account_origins set affiliate_id = $1, topic = 'joao' where user_id = $2", [J.id, A.id]);
+
+// ── o navegador não mexe em pagamentos ──
+for (const fn of ["billing_apply_payment('00000000-0000-4000-8000-000000000000', 'p', 1, 1, now())", "billing_order_create($1, 'forge', 'pix', 1, 1)", "billing_expire()", "billing_set_customer($1, 'cus_x')"]) {
+  ok(/permission denied/.test(await err(as(db, A, `select public.${fn}`, fn.includes("$1") ? [A.id] : []))), `navegador não chama ${fn.split("(")[0]}`);
+}
+ok(/permission denied/.test(await err(as(db, null, "select public.billing_apply_payment('00000000-0000-4000-8000-000000000000', 'p', 1, 1, now())"))), "visitante não chama billing_apply_payment");
+ok(/permission denied/.test(await err(as(db, A, "select * from public.billing_orders"))), "tabela de pedidos não é legível pelo navegador");
+
+// ── Pix: Builder ──
+await svc("select public.billing_set_customer($1, 'cus_ana')", [A.id]);
+ok((await one("select public.billing_customer($1)", [A.id])) === "cus_ana", "cliente do Asaas guardado");
+const o1 = await order(A, "builder", "pix", 24990, 24990);
+await svc("select public.billing_order_link($1, null, 'sub_pix_ana')", [o1]);
+ok((await ctxPlan(A)) === null, "pedido criado não libera nada antes do pagamento");
+let r = await apply(o1, "pay_1", 24990, 24000);
+let p = await plan(A);
+ok(r.applied && p.plan === "builder" && p.status === "active" && Math.abs(months(p.current_period_end) - 1) < 0.05, "pagamento Pix confirmado: Builder por 1 mês");
+ok((await ctxPlan(A)) === "builder", "plano vale na hora");
+ok((await apply(o1, "pay_1", 24990)).applied === false && (await plan(A)).current_period_end.getTime() === p.current_period_end.getTime(), "aviso repetido do mesmo pagamento não libera tempo de novo");
+ok((await db.query("select net_cents from public.payments where id = 'pay_1'")).rows[0]?.net_cents === 24000, "pagamento do plano registrado com o valor líquido");
+ok((await db.query("select count(*)::int n from public.affiliate_commissions where payment_id = 'pay_1'")).rows[0].n === 1, "comissão do afiliado gerada");
+
+r = await apply(o1, "pay_2", 24990);
+ok(Math.abs(months((await plan(A)).current_period_end) - 2) < 0.05, "renovação emenda no fim do período (2 meses)");
+
+// ── fim exato do período ──
+await db.query("update public.subscriptions set current_period_end = now() + interval '1 minute' where user_id = $1", [A.id]);
+await db.query("select public.billing_expire()"); // como a tarefa agendada (dono do banco)
+ok((await plan(A)).status === "active", "1 minuto antes do fim: ainda ativo");
+await db.query("update public.subscriptions set current_period_end = now() - interval '1 second' where user_id = $1", [A.id]);
+await db.query("select public.billing_expire()"); // como a tarefa agendada (dono do banco)
+ok((await plan(A)).status === "past_due" && (await ctxPlan(A)) === null, "período acabou: plano para de valer na hora");
+r = await apply(o1, "pay_3", 24990);
+p = await plan(A);
+ok(p.status === "active" && Math.abs(months(p.current_period_end) - 1) < 0.05, "pagou atrasado: volta na hora e conta 1 mês a partir de agora");
+await db.query("update public.subscriptions set current_period_end = now() - interval '8 days', status = 'past_due' where user_id = $1", [A.id]);
+await db.query("select public.billing_expire()"); // como a tarefa agendada (dono do banco)
+ok((await plan(A)).status === "canceled", "7 dias depois do fim: cancelado (sites saem do ar)");
+await db.query("update public.subscriptions set current_period_end = now() + interval '20 days', status = 'active' where user_id = $1", [A.id]);
+
+// ── liberação manual (sem data de fim) não expira ──
+await db.query("insert into public.subscriptions (user_id, plan, status) values ($1, 'forge', 'active')", [B.id]);
+await db.query("select public.billing_expire()"); // como a tarefa agendada (dono do banco)
+ok((await plan(B)).status === "active", "plano liberado à mão (sem data de fim) não expira");
+
+// ── cartão: troca para o Forge com desconto só no 1º pagamento ──
+ok(/already_active/.test(await err(order(A, "builder", "card", 24990, 24990))), "não cria outra cobrança do mesmo plano já ativo");
+const o2 = await order(A, "forge", "card", 29990, 39990);
+ok((await one("select public.billing_resolve(null, 'cus_ana', 29990)")) === null, "aviso sem assinatura não liga pedido");
+ok((await one("select public.billing_resolve('sub_card_ana', 'cus_outro', 29990)")) === null, "cliente desconhecido não liga pedido");
+ok((await one("select public.billing_resolve('sub_card_ana', 'cus_ana', 39990)")) === null, "valor diferente do pedido não liga");
+const res = await one("select public.billing_resolve('sub_card_ana', 'cus_ana', 29990)");
+ok(res?.id === o2 && res.product === "forge", "checkout de cartão: assinatura ligada ao pedido pelo cliente e valor");
+ok((await one("select public.billing_resolve('sub_card_ana', null, 0)"))?.id === o2, "depois de ligado, acha pela assinatura");
+r = await apply(o2, "pay_4", 29990, 28800);
+p = await plan(A);
+ok(r.applied && p.plan === "forge" && Math.abs(months(p.current_period_end) - 1) < 0.05, "troca de plano: Forge conta 1 mês a partir de agora");
+ok(r.previous_subscription === "sub_pix_ana", "assinatura antiga (Pix do Builder) volta para ser cancelada no Asaas");
+ok(r.needs_price_update === true && r.monthly_cents === 39990, "1º pagamento com desconto: pede para subir a assinatura para R$ 399,90");
+ok((await db.query("select status from public.billing_orders where id = $1", [o1])).rows[0].status === "canceled", "pedido antigo fica cancelado");
+await svc("select public.billing_price_updated($1)", [o2]);
+ok((await apply(o2, "pay_5", 39990)).needs_price_update === false, "depois de ajustado, não pede de novo");
+
+// ── reembolso ──
+r = await one("select public.billing_refund('pay_5', 'refunded')");
+ok(r?.subscription === "sub_card_ana", "reembolso devolve a assinatura para cancelar no Asaas");
+ok((await plan(A)).status === "canceled" && (await ctxPlan(A)) === null, "reembolso corta o acesso na hora");
+ok((await db.query("select status from public.payments where id = 'pay_5'")).rows[0].status === "refunded", "pagamento marcado como reembolsado");
+ok((await db.query("select count(*)::int n from public.affiliate_commissions where payment_id = 'pay_5' and kind = 'reversal'")).rows[0].n === 1, "estorno da comissão gerado");
+ok(/invalid_status/.test(await err(svc("select public.billing_refund('pay_4', 'qualquer')"))), "status de reembolso inválido é recusado");
+ok((await one("select public.billing_refund('pay_inexistente', 'refunded')")) === null, "reembolso de pagamento desconhecido é ignorado");
+
+// ── hospedagem (sem comissão) ──
+await svc("select public.billing_set_customer($1, 'cus_bia')", [B.id]);
+const o3 = await order(B, "crescimento", "pix", 3900, 3900);
+await svc("select public.billing_order_link($1, null, 'sub_host_bia')", [o3]);
+await apply(o3, "pay_h1", 3900);
+const h = (await db.query("select package, status from public.hosting_subscriptions where user_id = $1", [B.id])).rows[0];
+ok(h?.package === "crescimento" && h.status === "active", "pacote de hospedagem ativo depois do pagamento");
+ok((await as(db, B, "select public.site_limits() l"))[0].l.max_published === 5, "Forge + Crescimento: 5 sites no ar");
+ok((await db.query("select count(*)::int n from public.payments where id = 'pay_h1'")).rows[0].n === 0, "hospedagem não entra nos pagamentos de comissão");
+ok((await plan(B)).plan === "forge", "pacote não mexe no plano");
+
+// ── cancelar a renovação ──
+ok((await one("select public.billing_order_subscription($1, $2)", [A.id, o3])) === null, "não acha a assinatura do pedido de outra pessoa");
+ok((await one("select public.billing_order_subscription($1, $2)", [B.id, o3])) === "sub_host_bia", "acha a assinatura do próprio pedido");
+await svc("select public.billing_subscription_ended('sub_host_bia')");
+ok((await db.query("select status from public.billing_orders where id = $1", [o3])).rows[0].status === "canceled" &&
+  (await db.query("select status from public.hosting_subscriptions where user_id = $1", [B.id])).rows[0].status === "active", "renovação cancelada: continua no ar até o fim do período pago");
+
+// ── conta ──
+const st = (await as(db, B, "select public.billing_my_status() s"))[0].s;
+ok(st.plan.plan === "forge" && st.hosting.package === "crescimento" && Array.isArray(st.orders), "página da conta lê só os próprios dados");
+ok(/permission denied/.test(await err(as(db, null, "select public.billing_my_status()"))), "visitante não lê status de pagamento");
+
+// ── limite de pedidos ──
+for (let i = 0; i < 9; i++) await order(B, "essencial", "pix", 1900, 1900);
+ok(/rate_limited/.test(await err(order(B, "essencial", "pix", 1900, 1900))), "no máximo 10 pedidos por hora");
+
+console.log(`\n${pass} passaram, ${fail} falharam`);
+process.exit(fail ? 1 : 0);
