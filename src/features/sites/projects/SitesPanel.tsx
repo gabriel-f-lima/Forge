@@ -145,7 +145,7 @@ export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {shown.map((s) => (
               <li key={s.id}>
-                <SiteCard site={s} imageBase={base} />
+                <SiteCard site={s} imageBase={base} agent={canCreate} />
               </li>
             ))}
           </ul>

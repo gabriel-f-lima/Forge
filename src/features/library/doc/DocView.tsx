@@ -19,6 +19,8 @@ interface DocViewProps {
   /** Metadados dos documentos citados em `next` e dos relacionados. */
   linked: LibraryIndexEntry[];
   related: LibraryIndexEntry[];
+  /** Mostra "Perguntar ao Agente" (quem tem acesso ao Agente FORGE). */
+  askAgent?: boolean;
 }
 
 const PHASE_ORDER: PhaseId[] = ["ler", "entender", "experimentar", "aplicar"];
@@ -36,7 +38,7 @@ function SectionHeading({ id, index, title, phase }: { id: string; index: number
 }
 
 /** Documento completo da Biblioteca, renderizado a partir do esquema de conteúdo. */
-export function DocView({ doc, linked, related }: DocViewProps) {
+export function DocView({ doc, linked, related, askAgent = false }: DocViewProps) {
   const cat = categories[doc.category];
   const firstPlayground = doc.sections.flatMap((s) => s.blocks).find((b) => b.type === "playground");
   const anchor = firstPlayground && firstPlayground.type === "playground" ? playgroundAnchor(firstPlayground.playground) : undefined;
@@ -118,7 +120,7 @@ export function DocView({ doc, linked, related }: DocViewProps) {
 
           {doc.status === "publicado" && (
             <div className="mt-8">
-              <DocActions slug={doc.slug} playgroundAnchor={anchor} docsUrl={doc.resources[0]?.url ?? (docsTool && "docs" in docsTool ? docsTool.docs : undefined)} />
+              <DocActions slug={doc.slug} title={doc.title} askAgent={askAgent} playgroundAnchor={anchor} docsUrl={doc.resources[0]?.url ?? (docsTool && "docs" in docsTool ? docsTool.docs : undefined)} />
             </div>
           )}
         </header>

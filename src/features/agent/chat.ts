@@ -1,7 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { AGENT_MODEL, AiError, anthropicClient, toAiError } from "@/integrations/anthropic";
 import type { ChatTurn } from "./prompt";
-import { runTool, STACK_TOOL } from "./tools";
+
+/** Executa uma ferramenta pedida pela IA (a entrada vem da IA: quem executa valida). */
+export type ToolRunner = (name: string, input: unknown) => Promise<{ ok: boolean; content: string }> | { ok: boolean; content: string };
 
 /** Builder: low (rápido). Forge e admin: high (pensa mais antes de responder). */
 export type AgentEffort = "low" | "high";
@@ -24,6 +26,8 @@ export async function runAgentTurn(input: {
   system: Anthropic.TextBlockParam[];
   history: ChatTurn[];
   effort: AgentEffort;
+  tools: Anthropic.Tool[];
+  runTool: ToolRunner;
   onText: (delta: string) => void;
   onTool: (name: string) => void;
 }): Promise<TurnResult> {
@@ -43,7 +47,7 @@ export async function runAgentTurn(input: {
       model: AGENT_MODEL,
       max_tokens: input.effort === "high" ? 16000 : 8000,
       system: input.system,
-      tools: [STACK_TOOL],
+      tools: input.tools,
       ...(round >= MAX_TOOL_ROUNDS ? { tool_choice: { type: "none" as const } } : {}),
       output_config: { effort: input.effort },
       messages,
@@ -84,13 +88,17 @@ export async function runAgentTurn(input: {
     }
 
     messages.push({ role: "assistant", content: message.content });
-    messages.push({
-      role: "user",
-      content: uses.map((use) => {
-        input.onTool(use.name);
-        const result = runTool(use.name, use.input);
-        return { type: "tool_result" as const, tool_use_id: use.id, content: result.content, is_error: !result.ok };
-      }),
-    });
+    const results: Anthropic.ToolResultBlockParam[] = [];
+    for (const use of uses) {
+      input.onTool(use.name);
+      let result: { ok: boolean; content: string };
+      try {
+        result = await input.runTool(use.name, use.input);
+      } catch {
+        result = { ok: false, content: "A ferramenta falhou. Responda sem ela." };
+      }
+      results.push({ type: "tool_result", tool_use_id: use.id, content: result.content, is_error: !result.ok });
+    }
+    messages.push({ role: "user", content: results });
   }
 }

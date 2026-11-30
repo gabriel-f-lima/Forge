@@ -183,9 +183,10 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Banco | `supabase/migrations/20261212000000_agent.sql` | Conversas e mensagens em tabelas fechadas; funções conferem dono, plano e limites (Builder 25/dia, Forge 75, admin 75; 6 por minuto; 100 conversas; 200 mensagens por conversa). A resposta só é gravada se houver pergunta esperando; falha da IA tira a pergunta, mas não devolve o limite. Conversas paradas há 180 dias somem (pg_cron). Testes em `supabase/tests/agent.test.mjs` |
 | Instruções | `features/agent/prompt.ts`, `server.ts` | Parte fixa (o que o agente faz, mapa da FORGE, guias publicados da Biblioteca, regras) em cache na Anthropic; contexto da pessoa separado: primeiro nome do perfil (nunca o e-mail), plano e sites. Histórico das últimas 24 mensagens, cortado em 80 mil caracteres |
 | IA | `features/agent/chat.ts`, `integrations/anthropic.ts` | Haiku 5.5 nos dois planos, em streaming; muda o `effort`: Builder `low`, Forge e admin `high`. Recusa e resposta cortada são tratadas; ferramenta com até 3 rodadas por mensagem |
-| Ferramenta | `features/agent/tools.ts` | `recomendar_stack` (esquema estrito) roda o motor do Stack Builder e devolve o resumo com o link do resultado completo |
+| Ferramentas | `features/agent/tools.ts`, `server.ts` | `recomendar_stack` (esquema estrito) roda o motor do Stack Builder e devolve o resumo com o link do resultado completo. `ler_site` lê os textos de um site da pessoa (acha pelo nome na lista dela e lê com `get_site` na sessão dela: o banco confere o dono); sem contatos do estabelecimento |
+| Integração | `features/agent/link.ts` | `/agente?pergunta=` só preenche a caixa (nunca envia sozinho; o endereço é limpo). Usado em: Stack Builder ("Levar para o Agente"), guias da Biblioteca ("Perguntar ao Agente"), cards de Projetos ("Pedir ao Agente"), Painel (pergunta rápida) e Prospecção (roteiro de abordagem, só com o nicho escolhido: nada dos resultados da TomTom). As instruções trazem os planos de `data/plans.ts` |
 | Rota | `app/api/agente/route.ts` | Mesma origem + sessão; responde em linhas JSON (`start`, `delta`, `tool`, `done`, `error`). Se a pessoa sair da página, a resposta continua e é salva |
-| Tela | `features/agent/AgentChat.tsx`, `Markdown.tsx`, `markdown.ts` | Lista de conversas, atalhos, uso do dia, renomear e apagar. O Markdown da IA vira elementos React (nunca HTML); links só internos ou `https`. Testes em `__tests__/agent.test.ts` |
+| Tela | `features/agent/AgentChat.tsx`, `Markdown.tsx`, `markdown.ts` | Lista de conversas (sem rolagem: "Mostrar mais"), atalhos, uso do dia, renomear e apagar. A tela inicial cresce com o conteúdo; só a conversa tem rolagem própria. Código e tabelas quebram linha (sem rolagem lateral). O Markdown da IA vira elementos React (nunca HTML); links só internos ou `https`. Testes em `__tests__/agent.test.ts` |
 
 ## Malha de quadrados
 
@@ -206,6 +207,12 @@ O elemento central da identidade. Três camadas:
   `MatrixDivider`, `MatrixMeter`, `Corners`.
 
 Presets em `lib/matrix/presets.ts` (`hero`, `stage`, `field`, `signature`, `still`) mantêm a linguagem consistente.
+
+## Barra de rolagem
+
+`app/globals.css` (camada base): barra própria da FORGE no Chrome, Edge e Safari (10 px, reta, escura, sem setas; clareia
+no hover e fica verde ao arrastar). O Firefox não aceita barra personalizada e usa a fina nas mesmas cores. `.no-scrollbar`
+continua escondendo a barra nos trilhos do celular.
 
 ## Responsividade
 

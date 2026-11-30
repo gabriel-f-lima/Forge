@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { CopyButton } from "@/features/affiliates/CopyButton";
+import { agentHref } from "@/features/agent/link";
 import { cn } from "@/lib/utils/cn";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { BUDGETS, DEFAULT_FEATURES, FEATURES, LAYERS, MARKETS, OBJECTIVES, PRICES_CHECKED, SCALES, SKILLS, TOOLS, USD_BRL } from "./catalog";
@@ -99,6 +100,16 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
   const toggle = (f: Answers["features"][number]) =>
     setAnswers((a) => ({ ...a, features: a.features.includes(f) ? a.features.filter((x) => x !== f) : [...a.features, f] }));
   const link = `${siteConfig.url.replace(/\/$/, "")}/stack-builder?${query}`;
+  // continuar no Agente FORGE com esta stack (a pessoa revisa e envia)
+  const agentLink = agentHref(
+    [
+      `O Stack Builder recomendou esta stack para o meu projeto (${OBJECTIVES.find((o) => o.id === answers.objective)?.label ?? answers.objective}):`,
+      ...result.picks.map((p) => `- ${LAYERS[p.layer]}: ${TOOLS[p.tool].name}`),
+      `Custo estimado: ${range(result.monthly.min, result.monthly.max)} por mês.`,
+      "",
+      "Me ajude a começar: monte o plano da primeira semana, passo a passo.",
+    ].join("\n"),
+  );
 
   return (
     <div className="mt-10 grid gap-10 md:mt-12 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12">
@@ -240,7 +251,14 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
         </Section>
 
         <Section id="levar" title="Levar com você">
-          <div className="grid gap-px border border-ink-700 bg-ink-700 sm:grid-cols-3">
+          <div className="grid gap-px border border-ink-700 bg-ink-700 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-col gap-2 bg-ink-950 p-4">
+              <p className="text-[0.9375rem] text-ink-50">Agente FORGE</p>
+              <p className="text-[0.8125rem] leading-relaxed text-ink-400">Continue no Agente: ele monta o plano da primeira semana com esta stack.</p>
+              <Link href={agentLink} className="mt-auto self-start border border-signal/60 px-3 py-1.5 text-[0.75rem] text-signal transition-colors hover:bg-signal-ghost/40">
+                Levar para o Agente
+              </Link>
+            </div>
             {[
               { title: "Prompt para a IA", text: "Cole no Claude ou no seu assistente para começar o projeto com esta stack.", value: toPrompt(answers, result), label: "Copiar prompt" },
               { title: "Resumo", text: "Stack, custos e roteiro em texto, para guardar ou mandar para alguém.", value: toMarkdown(answers, result), label: "Copiar resumo" },

@@ -6,7 +6,7 @@ import { agentEffort, parseUsage } from "./server";
 import type { AgentConversationItem, AgentMessage } from "./types";
 
 /** Carrega conversas, uso do dia e (se pedida no endereço) uma conversa aberta. */
-export async function AgentPage({ conversationId }: { conversationId: string | null }) {
+export async function AgentPage({ conversationId, prefill = "" }: { conversationId: string | null; prefill?: string }) {
   const [ctx, session] = await Promise.all([sitesContext(), getSession()]);
   if (!ctx || !session) return null;
   const wanted = conversationId && UUID.test(conversationId) ? conversationId : null;
@@ -26,6 +26,7 @@ export async function AgentPage({ conversationId }: { conversationId: string | n
       initialUsage={parseUsage(usage.data)}
       effort={agentEffort(session)}
       canUpgrade={!session.isAdmin && session.plan !== "forge"}
+      initialInput={prefill}
     />
   );
 }

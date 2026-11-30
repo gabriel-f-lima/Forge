@@ -1,7 +1,7 @@
 // node --experimental-strip-types src/features/agent/__tests__/agent.test.ts
 import { parseBlocks, parseInline, safeHref } from "../markdown.ts";
 import { prepareHistory, stableInstructions, userContext } from "../prompt.ts";
-import { runTool, STACK_TOOL } from "../tools.ts";
+import { findSite, runTool, SITE_TOOL, siteText, STACK_TOOL } from "../tools.ts";
 
 let pass = 0;
 let fail = 0;
@@ -104,6 +104,32 @@ const r = runTool("recomendar_stack", { objective: "saas", features: ["auth", "p
 ok(r.ok && r.content.includes("Custo estimado") && r.content.includes("/stack-builder?objetivo=saas"), "stack com custo e link do Stack Builder");
 ok(!r.content.includes("inexistente"), "recurso desconhecido é ignorado");
 ok(!runTool("outra", {}).ok && !runTool("recomendar_stack", { objective: "foguete", features: [] }).ok && !runTool("recomendar_stack", null).ok, "entrada inválida vira erro para a IA");
+
+// ── planos nas instruções ──
+const withPlans = stableInstructions([], [{ name: "Forge", price: "1º pagamento R$ 299,90, depois R$ 399,90/mês", features: ["Agente FORGE: 75 mensagens por dia"] }]);
+ok(withPlans.includes("# Planos da FORGE") && withPlans.includes("## Forge (1º pagamento R$ 299,90") && withPlans.includes("ler_site"), "instruções com planos e a ferramenta ler_site");
+
+// ── ler_site ──
+ok(SITE_TOOL.strict === true && SITE_TOOL.name === "ler_site", "ler_site com esquema estrito");
+const doc = {
+  business: { name: "Pastel do Zé", hours: "Seg a sáb, 10h às 20h", phone: "11999990000", address: "Rua X, 10", confirmed: false },
+  sections: [
+    { type: "hero", nodes: [{ kind: "text", text: "O melhor pastel" }, { kind: "button", label: "Pedir no WhatsApp" }, { kind: "image", alt: "Pastel crocante", src: "x" }] },
+    { type: "features", hidden: true, nodes: [{ kind: "group", children: [{ kind: "text", text: "Massa fina", draft: true }] }] },
+    { type: "gallery", nodes: [{ kind: "image", alt: "" }] },
+  ],
+};
+const txt = siteText({ name: "Pastel do Zé", niche: "pastelarias", doc });
+ok(txt.includes("## Abertura") && txt.includes("- O melhor pastel") && txt.includes("[botão] Pedir no WhatsApp") && txt.includes("[foto] Pastel crocante"), "texto do site por seção (textos, botões, fotos)");
+ok(txt.includes("## Diferenciais (oculta)") && txt.includes("(exemplo) Massa fina"), "seção oculta e texto de exemplo marcados");
+ok(!txt.includes("Galeria"), "seção sem texto fica de fora");
+ok(!txt.includes("11999990000") && !txt.includes("Rua X") && txt.includes("ainda não confirmados"), "contatos do negócio não vão para a IA");
+ok(siteText({ name: "x", niche: null, doc: { sections: [{ type: "about", nodes: [{ kind: "text", text: "a".repeat(500) }] }] } }, 100).endsWith("…(cortado)"), "texto longo é cortado");
+ok(siteText({ name: "x", niche: null, doc: null }).startsWith("Site: x"), "documento vazio não quebra");
+const sites = [{ name: "Pastel do Zé" }, { name: "Pizzaria Bella" }, { name: "Pizzaria Roma" }];
+ok(findSite(sites, "pastel do zé")?.name === "Pastel do Zé", "acha o site pelo nome (sem maiúsculas)");
+ok(findSite(sites, "Bella")?.name === "Pizzaria Bella", "acha por parte do nome quando é único");
+ok(findSite(sites, "Pizzaria") === null && findSite(sites, "") === null && findSite(sites, 42) === null, "nome ambíguo ou inválido: não escolhe nenhum");
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

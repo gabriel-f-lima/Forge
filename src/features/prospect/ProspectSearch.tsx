@@ -1,9 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
+import { agentHref } from "@/features/agent/link";
 import type { LonLat } from "@/integrations/tomtom";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
@@ -301,6 +303,17 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
               {result.cached > 0 && ` (${result.cached === result.requests ? "do cache" : `${result.cached} do cache`})`}
             </span>
           </p>
+          {/* só o nicho escolhido vai para o Agente: nada dos resultados da busca */}
+          {category && (
+            <Link
+              href={agentHref(
+                `Vou oferecer site para ${category.label.toLowerCase()} que ainda não têm site. Escreva um roteiro curto de ligação, uma mensagem de WhatsApp para marcar a conversa e quanto cobrar por um site simples.`,
+              )}
+              className="mt-2 inline-block text-[0.8125rem] text-signal underline underline-offset-2"
+            >
+              Roteiro de abordagem com o Agente FORGE
+            </Link>
+          )}
 
           {result.saturated && (
             <div className="mt-4 border border-warn/40 bg-warn/5 p-4 text-[0.875rem] leading-relaxed text-ink-200 md:p-5">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getSession } from "@/auth";
+import { checkAreaAccess, getSession } from "@/auth";
+import { getArea } from "@/config/areas";
 import { canReadDoc, OPEN_DOCS } from "@/features/library/access";
 import { DocView } from "@/features/library/doc/DocView";
 import { LockedDoc } from "@/features/library/doc/LockedDoc";
@@ -33,5 +34,5 @@ export default async function LibraryDocPage({ params }: Params) {
     getLibraryEntries(doc.next.map((n) => n.slug).filter((s): s is string => !!s)),
     getRelatedDocs(doc),
   ]);
-  return <DocView doc={doc} linked={linked} related={related} />;
+  return <DocView doc={doc} linked={linked} related={related} askAgent={checkAreaAccess(getArea("agente"), session).allowed} />;
 }

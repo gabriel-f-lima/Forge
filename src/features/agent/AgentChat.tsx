@@ -10,6 +10,12 @@ import type { AgentConversationItem, AgentMessage } from "./types";
 
 const MAX_CHARS = 8000;
 
+/** O que aparece enquanto o agente usa cada ferramenta. */
+const TOOL_LABEL: Record<string, string> = {
+  recomendar_stack: "Montando a stack no Stack Builder…",
+  ler_site: "Lendo o seu site…",
+};
+
 /** Pontos de partida: preenchem a caixa; o que está entre colchetes a pessoa troca. */
 const STARTERS = [
   { title: "Planejar um projeto", text: "Quero criar [descreva a ideia]. Monte um plano em etapas com o escopo do MVP, a stack, o custo mensal e um checklist para lançar." },
@@ -36,19 +42,22 @@ interface Props {
   initialUsage: { used: number; limit: number };
   effort: "low" | "high";
   canUpgrade: boolean;
+  /** Texto vindo de outra área (?pergunta=): só preenche a caixa, nunca envia sozinho. */
+  initialInput?: string;
 }
 
-export function AgentChat({ initialConversations, initialConversation, initialUsage, effort, canUpgrade }: Props) {
+export function AgentChat({ initialConversations, initialConversation, initialUsage, effort, canUpgrade, initialInput = "" }: Props) {
   const [conversations, setConversations] = useState(initialConversations);
   const [activeId, setActiveId] = useState<string | null>(initialConversation?.id ?? null);
   const [messages, setMessages] = useState<AgentMessage[]>(initialConversation?.messages ?? []);
   const [usage, setUsage] = useState(initialUsage);
-  const [input, setInput] = useState("");
-  const [streaming, setStreaming] = useState<{ text: string; tool: boolean } | null>(null);
+  const [input, setInput] = useState(initialInput);
+  const [streaming, setStreaming] = useState<{ text: string; tool: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [showList, setShowList] = useState(false);
+  const [listSize, setListSize] = useState(8);
   const scroller = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const buffer = useRef("");
@@ -58,6 +67,8 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
   const active = conversations.find((c) => c.id === activeId) ?? null;
   const busy = streaming !== null;
   const exhausted = usage.limit > 0 && usage.used >= usage.limit;
+  // com conversa: painel de altura fixa e rolagem própria; tela inicial cresce com o conteúdo (sem barra)
+  const chatting = messages.length > 0 || busy || loading;
 
   // endereço com a conversa aberta (dá para voltar a ela pelo histórico do navegador)
   useEffect(() => {
@@ -71,12 +82,26 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
     if (el && stick.current) el.scrollTop = el.scrollHeight;
   }, [messages, streaming]);
 
+  // texto vindo de outra área: caixa pronta para enviar, com o primeiro [campo] selecionado
+  useEffect(() => {
+    const el = box.current;
+    if (!initialInput || !el) return;
+    el.focus();
+    const start = initialInput.indexOf("[");
+    const end = initialInput.indexOf("]", start);
+    el.setSelectionRange(start >= 0 && end > start ? start : initialInput.length, start >= 0 && end > start ? end + 1 : initialInput.length);
+  }, [initialInput]);
+
   // caixa cresce com o texto (até um limite)
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+    // altura do texto + bordas; a barra só aparece quando passa do limite
+    const max = Math.round(window.innerHeight * 0.4);
+    const full = el.scrollHeight + el.offsetHeight - el.clientHeight;
+    el.style.height = `${Math.min(full, max)}px`;
+    el.style.overflowY = full > max ? "auto" : "hidden";
   }, [input]);
 
   function upsert(item: AgentConversationItem) {
@@ -165,7 +190,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
     stick.current = true;
     buffer.current = "";
     setMessages((m) => [...m, { id: tempId, role: "user", content }]);
-    setStreaming({ text: "", tool: false });
+    setStreaming({ text: "", tool: null });
 
     let res: Response;
     try {
@@ -198,7 +223,8 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
           });
         }
       } else if (typeof event.tool === "string") {
-        setStreaming((s) => (s ? { ...s, tool: true } : s));
+        const tool = event.tool;
+        setStreaming((s) => (s ? { ...s, tool } : s));
       } else if (event.done) {
         finished = true;
         if (frame.current !== null) cancelAnimationFrame(frame.current);
@@ -251,8 +277,8 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
       {conversations.length === 0 ? (
         <p className="px-1 py-3 text-[0.8125rem] text-ink-500">Suas conversas aparecem aqui.</p>
       ) : (
-        <ul className="grid max-h-[60dvh] gap-px overflow-y-auto lg:max-h-[min(72dvh,780px)]">
-          {conversations.map((c) => (
+        <ul className="grid grid-cols-1 gap-px">
+          {conversations.slice(0, listSize).map((c) => (
             <li key={c.id}>
               <button
                 type="button"
@@ -273,14 +299,25 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
           ))}
         </ul>
       )}
+      {conversations.length > listSize && (
+        <button type="button" onClick={() => setListSize((n) => n + 20)} className="px-3 py-1.5 text-left text-[0.75rem] text-ink-400 hover:text-ink-100">
+          Mostrar mais ({conversations.length - listSize})
+        </button>
+      )}
     </nav>
   );
 
   return (
-    <div className="mt-8 grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
-      <aside className={cn("lg:block", showList ? "block" : "hidden")}>{list}</aside>
+    <div className="mt-8 grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-6">
+      <aside className={cn("min-w-0 lg:block", showList ? "block" : "hidden")}>{list}</aside>
 
-      <section aria-label="Conversa com o Agente FORGE" className="flex h-[min(82dvh,880px)] min-h-[520px] min-w-0 flex-col border border-ink-700 bg-ink-950/60 lg:h-[max(540px,calc(100dvh-20rem))] lg:max-h-[960px]">
+      <section
+        aria-label="Conversa com o Agente FORGE"
+        className={cn(
+          "flex min-w-0 flex-col border border-ink-700 bg-ink-950/60",
+          chatting && "h-[min(82dvh,880px)] min-h-[520px] lg:h-[max(540px,calc(100dvh-20rem))] lg:max-h-[960px]",
+        )}
+      >
         <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink-800 px-4 py-3">
           <button type="button" onClick={() => setShowList((v) => !v)} aria-expanded={showList} className="border border-ink-600 px-2.5 py-1 text-[0.75rem] text-ink-200 hover:border-ink-400 lg:hidden">
             Conversas ({conversations.length})
@@ -322,7 +359,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
             const el = e.currentTarget;
             stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
           }}
-          className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6"
+          className={cn("px-4 py-5 md:px-6", chatting && "min-h-0 flex-1 overflow-y-auto")}
           aria-live="polite"
           aria-busy={busy}
         >
@@ -391,7 +428,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
                   }
                 }}
                 placeholder="Pergunte, peça um plano, cole um erro…"
-                className="max-h-[220px] min-h-11 w-full min-w-0 resize-none border border-ink-700 bg-ink-950 px-3 py-2.5 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
+                className="max-h-[40dvh] min-h-11 w-full min-w-0 resize-none border border-ink-700 bg-ink-950 px-3 py-2.5 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
               />
               <button
                 type="submit"
@@ -465,14 +502,14 @@ function UserBubble({ text }: { text: string }) {
   );
 }
 
-function AssistantBubble({ text, live = false, tool = false, effort }: { text: string; live?: boolean; tool?: boolean; effort?: "low" | "high" }) {
+function AssistantBubble({ text, live = false, tool = null, effort }: { text: string; live?: boolean; tool?: string | null; effort?: "low" | "high" }) {
   return (
     <div className="grid min-w-0 gap-2">
       <p className="label-sys flex items-center gap-2 text-[0.5625rem] text-signal">
         <i aria-hidden="true" className={cn("block size-1.5 bg-signal", live && "animate-pulse")} />
         Agente FORGE
       </p>
-      {tool && live && <p className="w-fit border border-ink-700 px-2.5 py-1 text-[0.75rem] text-ink-300">Montando a stack no Stack Builder…</p>}
+      {tool && live && <p className="w-fit border border-ink-700 px-2.5 py-1 text-[0.75rem] text-ink-300">{TOOL_LABEL[tool] ?? "Consultando a FORGE…"}</p>}
       {text ? (
         <Markdown text={text} />
       ) : (

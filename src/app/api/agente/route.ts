@@ -1,7 +1,7 @@
 import { getSession } from "@/auth";
 import { runAgentTurn } from "@/features/agent/chat";
 import { prepareHistory, type ChatTurn } from "@/features/agent/prompt";
-import { agentEffort, agentError, agentErrorStatus, agentSystem, parseUsage } from "@/features/agent/server";
+import { agentEffort, agentError, agentErrorStatus, loadAgent, parseUsage } from "@/features/agent/server";
 import { sitesContext } from "@/features/sites/server";
 import { AiError, anthropicConfigured, type AiErrorCode } from "@/integrations/anthropic";
 import { json, sameOrigin, UUID } from "@/lib/http/same-origin";
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   const history = prepareHistory((Array.isArray(started.history) ? started.history : []) as ChatTurn[]);
   const usage = parseUsage(started.usage);
   const effort = agentEffort(session);
-  const system = await agentSystem(ctx.supabase, session);
+  const agent = await loadAgent(ctx.supabase, session);
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       send({ start: { id: conversationId, title: String(started.title ?? "") }, usage, effort });
       try {
         if (!history.length) throw new AiError("ai_invalid");
-        const result = await runAgentTurn({ system, history, effort, onText: (delta) => send({ delta }), onTool: (tool) => send({ tool }) });
+        const result = await runAgentTurn({ ...agent, history, effort, onText: (delta) => send({ delta }), onTool: (tool) => send({ tool }) });
         let text = result.text.trim();
         if (result.truncated || text.length > MAX_REPLY) text = `${text.slice(0, MAX_REPLY)}\n\n_(Resposta cortada por ser longa demais. Peça a continuação.)_`;
         const { error: saveError } = await ctx.supabase.rpc("agent_save_reply", { cid: conversationId, content: text, tokens_in: result.tokensIn, tokens_out: result.tokensOut });

@@ -115,6 +115,37 @@ export async function Dashboard() {
         )}
       </section>
 
+      {(plan || session.isAdmin) && (
+        <section aria-labelledby="agente-rapido" className="border border-ink-700 bg-ink-950 p-5 md:p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="agente-rapido" className="label-sys text-ink-400">
+              Pergunte ao Agente FORGE
+            </h2>
+            <Link href="/agente" className="text-[0.8125rem] text-signal underline underline-offset-2">
+              Ver conversas
+            </Link>
+          </div>
+          {/* só abre o Agente com a pergunta na caixa; a pessoa envia de lá */}
+          <form action="/agente" method="get" className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <label className="sr-only" htmlFor="painel-pergunta">
+              Pergunta para o Agente FORGE
+            </label>
+            <input
+              id="painel-pergunta"
+              name="pergunta"
+              required
+              maxLength={2000}
+              autoComplete="off"
+              placeholder="Ex.: monte uma proposta de site para uma pizzaria do bairro"
+              className="h-11 min-w-0 flex-1 border border-ink-700 bg-void px-3 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
+            />
+            <button type="submit" className="h-11 shrink-0 bg-signal px-5 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-signal-bright">
+              Perguntar
+            </button>
+          </form>
+        </section>
+      )}
+
       {!affiliate && <AffiliateBanner variant="compact" />}
 
       <div className="grid gap-8 lg:grid-cols-12">

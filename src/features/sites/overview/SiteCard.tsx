@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CopyButton } from "@/features/affiliates/CopyButton";
+import { agentHref } from "@/features/agent/link";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
 import { DeleteSiteButton } from "../projects/SiteForms";
@@ -21,7 +22,7 @@ export function SiteStatus({ site }: { site: SiteRow }) {
 }
 
 /** Cartão de site com miniatura da abertura, status e ações. */
-export function SiteCard({ site, imageBase, compact = false }: { site: SiteRow; imageBase: string; compact?: boolean }) {
+export function SiteCard({ site, imageBase, compact = false, agent = false }: { site: SiteRow; imageBase: string; compact?: boolean; agent?: boolean }) {
   const url = site.slug ? `${siteConfig.url.replace(/\/$/, "")}/sites/${site.slug}` : null;
   return (
     <article className="group flex flex-col border border-ink-700 bg-ink-950 transition-colors hover:border-ink-500">
@@ -53,6 +54,16 @@ export function SiteCard({ site, imageBase, compact = false }: { site: SiteRow; 
             <Link href={`/editor/${site.id}`} className="inline-flex h-9 items-center bg-signal px-3.5 text-[0.8125rem] font-semibold text-void hover:bg-signal-bright">
               Abrir editor
             </Link>
+            {agent && (
+              <Link
+                href={agentHref(
+                  `Me ajude com o site "${site.name}" (${nicheInfo(site.niche).label}) que fiz na FORGE: revise os textos, escreva uma proposta para o dono do negócio com preço sugerido e a mensagem para mandar o link.`,
+                )}
+                className="inline-flex h-9 items-center border border-signal/60 px-3 text-[0.8125rem] text-signal hover:bg-signal-ghost/40"
+              >
+                Pedir ao Agente
+              </Link>
+            )}
             {site.live && url && (
               <>
                 <a href={`/sites/${site.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center border border-ink-600 px-3 text-[0.8125rem] text-ink-100 hover:border-ink-400">

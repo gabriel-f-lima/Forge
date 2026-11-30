@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { agentHref } from "@/features/agent/link";
 import { PixelArrow } from "@/components/ui/PixelArrow";
 import { track } from "@/integrations/analytics";
 import { cn } from "@/lib/utils/cn";
@@ -8,6 +10,8 @@ import { useFavorites } from "../state/local-store";
 
 interface DocActionsProps {
   slug: string;
+  title?: string;
+  askAgent?: boolean;
   playgroundAnchor?: string;
   docsUrl?: string;
   docsLabel?: string;
@@ -43,7 +47,7 @@ export function FavoriteButton({ slug, compact = false }: { slug: string; compac
   );
 }
 
-export function DocActions({ slug, playgroundAnchor, docsUrl, docsLabel }: DocActionsProps) {
+export function DocActions({ slug, title, askAgent = false, playgroundAnchor, docsUrl, docsLabel }: DocActionsProps) {
   const [copied, setCopied] = useState(false);
   const copyLink = async () => {
     try {
@@ -62,6 +66,14 @@ export function DocActions({ slug, playgroundAnchor, docsUrl, docsLabel }: DocAc
           Testar agora
           <PixelArrow className="size-2.5 rotate-90" />
         </a>
+      )}
+      {askAgent && title && (
+        <Link
+          href={agentHref(`Estou lendo o guia "${title}" na Biblioteca da FORGE. Minha dúvida: [escreva sua dúvida]`)}
+          className={cn(base, "border-signal/60 text-signal hover:bg-signal-ghost/40")}
+        >
+          Perguntar ao Agente
+        </Link>
       )}
       <FavoriteButton slug={slug} />
       <button type="button" onClick={copyLink} className={cn(base, "border-ink-600 text-ink-200 hover:border-ink-400")} aria-live="polite">

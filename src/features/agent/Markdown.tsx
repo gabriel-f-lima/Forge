@@ -77,7 +77,7 @@ export function Markdown({ text }: { text: string }) {
                   <span className="font-mono text-[0.6875rem] text-ink-500">{b.lang || "texto"}</span>
                   <CopyButton value={b.text} className="px-2 py-0.5 text-[0.6875rem]" />
                 </div>
-                <pre className="overflow-x-auto p-3 font-mono text-[0.8125rem] leading-relaxed text-ink-100">
+                <pre className="p-3 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap text-ink-100 [overflow-wrap:anywhere]">
                   <code>{b.text}</code>
                 </pre>
               </div>
@@ -113,8 +113,8 @@ export function Markdown({ text }: { text: string }) {
             );
           case "table":
             return (
-              <div key={i} className="min-w-0 overflow-x-auto border border-ink-700">
-                <table className="w-full text-left text-[0.8125rem]">
+              <div key={i} className="min-w-0 border border-ink-700">
+                <table className="w-full text-left text-[0.8125rem] [overflow-wrap:anywhere]">
                   <thead className="bg-ink-900 text-ink-100">
                     <tr>
                       {b.head.map((h, j) => (

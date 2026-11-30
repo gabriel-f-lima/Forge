@@ -125,7 +125,8 @@ export default function PrivacyPage() {
         <li>
           <strong>Anthropic</strong> — textos gerados com IA nos sites e respostas do Agente FORGE. Nos sites, recebe só o nome e
           o tipo do estabelecimento e as notas de estilo que você escrever. No Agente, recebe as mensagens da conversa, o
-          primeiro nome do seu perfil (se houver), o plano e os nomes e tipos dos seus sites; nunca o seu e-mail.
+          primeiro nome do seu perfil (se houver), o plano, os nomes e tipos dos seus sites e, quando o Agente precisa para
+          responder, os textos de um site seu; nunca o seu e-mail nem os contatos do estabelecimento.
         </li>
         <li>
           <strong>OpenAI</strong> — imagens geradas com IA nos sites. Recebe só a descrição da imagem, sem dados da sua conta.

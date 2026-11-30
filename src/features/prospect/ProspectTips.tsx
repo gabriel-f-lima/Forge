@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { agentHref } from "@/features/agent/link";
 import { pad } from "@/lib/utils/format";
 
 const tips = [
@@ -35,6 +37,16 @@ export function ProspectTips() {
           </li>
         ))}
       </ol>
+      <p className="mt-4 text-[0.875rem] text-ink-300">
+        Quer o roteiro pronto?{" "}
+        <Link
+          href={agentHref("Escreva um roteiro de abordagem para oferecer site a [tipo de negócio] da minha cidade: o que falar na ligação, a mensagem de WhatsApp para marcar a conversa e quanto cobrar.")}
+          className="text-signal underline underline-offset-2"
+        >
+          Peça ao Agente FORGE
+        </Link>
+        .
+      </p>
     </section>
   );
 }

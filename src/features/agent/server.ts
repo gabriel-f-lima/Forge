@@ -1,9 +1,12 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { Session } from "@/auth";
 import { libraryDocs } from "@/content/library";
+import { plans } from "@/data/plans";
+import { formatPlanFirst, formatPlanPrice } from "@/domain/plans";
 import type { Supabase } from "@/features/sites/server";
-import type { AgentEffort } from "./chat";
+import type { AgentEffort, ToolRunner } from "./chat";
 import { type AgentContext, type AgentSite, stableInstructions, userContext } from "./prompt";
+import { findSite, runTool, SITE_TOOL, siteText, STACK_TOOL } from "./tools";
 
 /** Mensagens para os erros das funções do banco do agente. */
 const ERRORS: Record<string, string> = {
@@ -47,10 +50,23 @@ export function parseUsage(value: unknown): AgentUsage {
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 
-/** Instruções: parte fixa (em cache) + contexto da pessoa (nome, plano e sites). */
-export async function agentSystem(supabase: Supabase, session: Session): Promise<Anthropic.TextBlockParam[]> {
+type SiteRef = AgentSite & { id: string };
+
+/** Planos como a IA deve conhecer (mesmos textos da página de planos). */
+const planInfo = () =>
+  plans.map((p) => {
+    const first = formatPlanFirst(p);
+    return { name: p.name, price: first ? `1º pagamento ${first}, depois ${formatPlanPrice(p)}/mês` : `${formatPlanPrice(p)}/mês`, features: p.features };
+  });
+
+/**
+ * Instruções (parte fixa em cache + contexto da pessoa), ferramentas e quem as executa.
+ * ler_site só alcança os sites da própria pessoa: a lista e a leitura passam pelo banco com a sessão dela.
+ */
+export async function loadAgent(supabase: Supabase, session: Session): Promise<{ system: Anthropic.TextBlockParam[]; tools: Anthropic.Tool[]; runTool: ToolRunner }> {
   const { data } = await supabase.rpc("list_sites");
-  const sites: AgentSite[] = (Array.isArray(data) ? data : []).map((s: Record<string, unknown>) => ({
+  const sites: SiteRef[] = (Array.isArray(data) ? data : []).map((s: Record<string, unknown>) => ({
+    id: String(s.id ?? ""),
     name: String(s.name ?? ""),
     niche: typeof s.niche === "string" ? s.niche : null,
     status: s.published ? (s.live ? "no ar" : "fora do ar") : "rascunho",
@@ -63,8 +79,18 @@ export async function agentSystem(supabase: Supabase, session: Session): Promise
     today: today(),
   };
   const guides = libraryDocs.filter((d) => d.status === "publicado").map((d) => ({ href: `/biblioteca/${d.slug}`, title: d.title }));
-  return [
-    { type: "text", text: stableInstructions(guides), cache_control: { type: "ephemeral" } },
+  const system: Anthropic.TextBlockParam[] = [
+    { type: "text", text: stableInstructions(guides, planInfo()), cache_control: { type: "ephemeral" } },
     { type: "text", text: userContext(ctx) },
   ];
+
+  const run: ToolRunner = async (name, input) => {
+    if (name !== SITE_TOOL.name) return runTool(name, input);
+    const site = findSite(sites, (input as { site?: unknown } | null)?.site);
+    if (!site) return { ok: false, content: `Site não encontrado. Sites da pessoa: ${sites.map((s) => s.name).join(", ") || "nenhum"}.` };
+    const { data: full, error } = await supabase.rpc("get_site", { sid: site.id });
+    if (error || !full) return { ok: false, content: "Não foi possível ler este site agora." };
+    return { ok: true, content: siteText({ name: site.name, niche: site.niche, doc: full.doc }) };
+  };
+  return { system, tools: [STACK_TOOL, SITE_TOOL], runTool: run };
 }
