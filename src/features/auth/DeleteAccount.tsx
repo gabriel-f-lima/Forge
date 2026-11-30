@@ -1,5 +1,6 @@
 "use client";
 
+import { maskCode } from "@/lib/utils/masks";
 import { useActionState } from "react";
 import { deleteAccount } from "@/auth/actions";
 
@@ -26,6 +27,7 @@ export function DeleteAccount({ email }: { email: string }) {
           <input
             id="codigo-exclusao"
             name="code"
+            onInput={(e) => (e.currentTarget.value = maskCode(e.currentTarget.value))}
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="[0-9 ]*"

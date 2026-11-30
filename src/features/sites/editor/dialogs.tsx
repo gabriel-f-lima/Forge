@@ -1,5 +1,6 @@
 "use client";
 
+import { maskEmail, maskInstagram, maskPhone } from "@/lib/utils/masks";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { routes } from "@/config/site";
@@ -102,6 +103,14 @@ const FIELDS: { key: Exclude<keyof Business, "confirmed">; label: string; placeh
   { key: "hours", label: "Horário", placeholder: "Seg a sex, 9h às 18h", multiline: true },
 ];
 
+/** Formatação dos dados do negócio enquanto digita. */
+const BIZ_MASK: Partial<Record<(typeof FIELDS)[number]["key"], (v: string) => string>> = {
+  whatsapp: maskPhone,
+  phone: maskPhone,
+  email: maskEmail,
+  instagram: maskInstagram,
+};
+
 function BusinessTab() {
   const { doc, update } = useEditor();
   const b = doc.business;
@@ -133,12 +142,15 @@ function BusinessTab() {
                   value={b[f.key]}
                   maxLength={f.key === "email" ? 254 : f.key === "address" ? 200 : 120}
                   placeholder={f.placeholder}
-                  onChange={(e) =>
+                  inputMode={f.type === "tel" ? "tel" : f.type === "email" ? "email" : undefined}
+                  autoCapitalize={f.type === "email" || f.key === "instagram" ? "none" : undefined}
+                  onChange={(e) => {
+                    const value = BIZ_MASK[f.key]?.(e.target.value) ?? e.target.value;
                     update((d) => {
-                      d.business[f.key] = e.target.value;
+                      d.business[f.key] = value;
                       if (f.key !== "name") d.business.confirmed = false;
-                    }, `biz-${f.key}`)
-                  }
+                    }, `biz-${f.key}`);
+                  }}
                   className={`${inputClass} mt-1`}
                 />
               )}
@@ -199,7 +211,7 @@ function TeamTab() {
             }}
             className="flex gap-2"
           >
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@exemplo.com" aria-label="E-mail para convidar" className={inputClass} />
+            <input type="email" required value={email} onChange={(e) => setEmail(maskEmail(e.target.value))} autoCapitalize="none" spellCheck={false} placeholder="email@exemplo.com" aria-label="E-mail para convidar" className={inputClass} />
             <Button type="submit" tone="primary" disabled={busy}>
               Convidar
             </Button>

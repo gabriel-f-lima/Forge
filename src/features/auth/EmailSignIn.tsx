@@ -1,5 +1,6 @@
 "use client";
 
+import { maskCode, maskEmail } from "@/lib/utils/masks";
 import { useActionState, useState } from "react";
 import { emailSignIn } from "@/auth/actions";
 import { Button } from "@/components/ui/Button";
@@ -34,6 +35,7 @@ function EmailForm({ next, onRestart }: { next: string; onRestart: () => void })
           <input
             id="codigo"
             name="code"
+            onInput={(e) => (e.currentTarget.value = maskCode(e.currentTarget.value))}
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="[0-9 ]*"
@@ -64,6 +66,9 @@ function EmailForm({ next, onRestart }: { next: string; onRestart: () => void })
             name="email"
             type="email"
             autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            onInput={(e) => (e.currentTarget.value = maskEmail(e.currentTarget.value))}
             required
             maxLength={254}
             defaultValue={state.email}

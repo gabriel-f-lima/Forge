@@ -15,8 +15,14 @@ export function maskDocument(value: string): string {
     .replace(/\/(\w{4})(\d{1,2})$/, "/$1-$2");
 }
 
-/** (11) 91234-5678 ou (11) 1234-5678. */
+/** CPF 000.000.000-00 (só números). */
+export function maskCpf(value: string): string {
+  return maskDocument(digits(value, 11));
+}
+
+/** (11) 91234-5678 ou (11) 1234-5678. Números que começam com 0 (0800, 0300) ficam como digitados. */
 export function maskPhone(value: string): string {
+  if (/^\s*0/.test(value)) return value.replace(/[^\d ]/g, "").slice(0, 15);
   let d = value.replace(/\D/g, "");
   if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
   d = d.slice(0, 11);
@@ -36,4 +42,30 @@ export function maskCep(value: string): string {
 /** Número do endereço: algarismos, letras, "/" e "-" (ex.: 123, 45A, S/N). */
 export function maskNumber(value: string): string {
   return value.toUpperCase().replace(/[^0-9A-Z/ -]/g, "").slice(0, 10);
+}
+
+/** E-mail sem espaços e em minúsculas. */
+export function maskEmail(value: string): string {
+  return value.replace(/\s/g, "").toLowerCase().slice(0, 254);
+}
+
+/** Código numérico (e-mail, 2 fatores): só algarismos. */
+export function maskCode(value: string, max = 10): string {
+  return digits(value, max);
+}
+
+/** Chave PIX aleatória (UUID): minúsculas e hifens no lugar certo. */
+export function maskUuid(value: string): string {
+  const h = value.toLowerCase().replace(/[^0-9a-f]/g, "").slice(0, 32);
+  return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].filter(Boolean).join("-");
+}
+
+/** Perfil do Instagram: sem @, sem espaços, só os caracteres que o Instagram aceita. */
+export function maskInstagram(value: string): string {
+  return value.replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
+}
+
+/** Endereço de link: sem espaços. */
+export function maskUrl(value: string): string {
+  return value.replace(/\s/g, "").slice(0, 300);
 }

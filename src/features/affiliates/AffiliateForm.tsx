@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { maskCpf, maskEmail, maskPhone, maskUrl, maskUuid } from "@/lib/utils/masks";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 import { registerAffiliateAction, updateAffiliateAction } from "./actions";
@@ -69,6 +70,9 @@ function Chips<T extends string>({ value, options, onChange, label }: { value: T
     </div>
   );
 }
+
+/** Formatação da chave PIX enquanto digita, conforme o tipo escolhido. */
+const PIX_MASK: Record<PixType, (v: string) => string> = { cpf: maskCpf, phone: maskPhone, email: maskEmail, random: maskUuid };
 
 export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register" | "edit"; defaults?: Defaults; onDone?: () => void }) {
   const router = useRouter();
@@ -141,7 +145,7 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
         </p>
         <label className={labelCls}>
           Nome completo do titular
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" placeholder="João da Silva Santos" aria-invalid={!!show("name")} className={field} />
+          <input value={name} onChange={(e) => setName(e.target.value.replace(/\s{2,}/g, " ").trimStart())} maxLength={120} autoComplete="name" placeholder="João da Silva Santos" aria-invalid={!!show("name")} className={field} />
           {show("name") && <span className="text-[0.75rem] text-danger">{problems.name}</span>}
         </label>
       </fieldset>
@@ -149,12 +153,12 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
       <div className="grid gap-4 md:grid-cols-2">
         <label className={labelCls}>
           Telefone (avisos de pagamento)
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="(19) 99999-0000" aria-invalid={!!show("phone")} className={field} />
+          <input value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} maxLength={15} inputMode="tel" autoComplete="tel" placeholder="(19) 99999-0000" aria-invalid={!!show("phone")} className={field} />
           {show("phone") && <span className="text-[0.75rem] text-danger">{problems.phone}</span>}
         </label>
         <label className={labelCls}>
           E-mail (comprovantes)
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" placeholder="voce@exemplo.com" aria-invalid={!!show("email")} className={field} />
+          <input value={email} onChange={(e) => setEmail(maskEmail(e.target.value))} type="email" autoCapitalize="none" spellCheck={false} autoComplete="email" placeholder="voce@exemplo.com" aria-invalid={!!show("email")} className={field} />
           {show("email") && <span className="text-[0.75rem] text-danger">{problems.email}</span>}
         </label>
       </div>
@@ -164,7 +168,13 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
         <Chips label="Tipo de chave PIX" value={pixType} options={PIX_TYPES} onChange={(v) => { setPixType(v); setPix(""); }} />
         <label className={labelCls}>
           Chave PIX
-          <input value={pix} onChange={(e) => setPix(e.target.value)} maxLength={120} placeholder={pixInfo.placeholder} aria-invalid={!!show("pix")} className={field} />
+          <input
+            value={pix}
+            onChange={(e) => setPix(PIX_MASK[pixType](e.target.value))}
+            inputMode={pixType === "cpf" ? "numeric" : pixType === "phone" ? "tel" : pixType === "email" ? "email" : "text"}
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={120} placeholder={pixInfo.placeholder} aria-invalid={!!show("pix")} className={field} />
           {show("pix") && <span className="text-[0.75rem] text-danger">{problems.pix}</span>}
         </label>
       </div>
@@ -174,7 +184,7 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
         <Chips label="Rede social" value={network} options={SOCIAL_NETWORKS} onChange={setNetwork} />
         <label className={labelCls}>
           Link do seu perfil
-          <input value={social} onChange={(e) => setSocial(e.target.value)} inputMode="url" placeholder={net.example} aria-invalid={!!show("social")} className={field} />
+          <input value={social} onChange={(e) => setSocial(maskUrl(e.target.value))} inputMode="url" autoCapitalize="none" spellCheck={false} placeholder={net.example} aria-invalid={!!show("social")} className={field} />
           {show("social") && <span className="text-[0.75rem] text-danger">{problems.social}</span>}
         </label>
       </div>

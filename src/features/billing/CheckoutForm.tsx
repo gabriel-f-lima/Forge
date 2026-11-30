@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { legalRoutes } from "@/config/legal";
 import { cn } from "@/lib/utils/cn";
-import { maskCep, maskDocument, maskNumber, maskPhone } from "./masks";
+import { maskCep, maskDocument, maskNumber, maskPhone } from "@/lib/utils/masks";
 
 const METHODS = [
   { id: "card", title: "Cartão de crédito", text: "Renova sozinho todo mês. Você digita o cartão na página segura do Asaas.", tag: "Mais prático" },

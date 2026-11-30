@@ -1,5 +1,6 @@
 "use client";
 
+import { maskCode } from "@/lib/utils/masks";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { sendReauthCodeAction, verifyReauthCodeAction } from "@/auth/reauth-actions";
@@ -53,7 +54,7 @@ export function EditPayout({ defaults }: { defaults: { name: string; phone: stri
             Código enviado ao seu e-mail
             <input
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => setCode(maskCode(e.target.value))}
               inputMode="numeric"
               autoComplete="one-time-code"
               className="h-11 w-40 border border-ink-600 bg-void px-3 font-mono text-ink-50 outline-none focus:border-signal"
