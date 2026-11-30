@@ -1,5 +1,5 @@
 import { handleAsaasEvent } from "@/features/billing/webhook";
-import { serviceClient } from "@/lib/supabase/service";
+import { billingDb } from "@/lib/supabase/billing";
 
 /** Comparação em tempo constante (não vaza quanto do token bateu). */
 function same(a: string, b: string): boolean {
@@ -26,13 +26,13 @@ export async function POST(request: Request) {
   } catch {
     return new Response("Inválido", { status: 400 });
   }
-  const svc = serviceClient();
-  if (!svc) {
-    console.error("[asaas] webhook sem SUPABASE_SECRET_KEY");
+  const bill = billingDb();
+  if (!bill) {
+    console.error("[asaas] webhook sem BILLING_DB_SECRET (ou sem SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY)");
     return new Response("Indisponível", { status: 503 });
   }
   try {
-    await handleAsaasEvent(svc, event);
+    await handleAsaasEvent(bill, event);
     return Response.json({ ok: true });
   } catch (e) {
     console.error("[asaas] webhook", e instanceof Error ? e.message.slice(0, 300) : e);

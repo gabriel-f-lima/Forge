@@ -54,7 +54,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql` e `20261206000000_billing.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql` e `20261207000000_billing_secret.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -180,7 +180,9 @@ Cartão de crédito (renova sozinho) e Pix (o Asaas manda uma cobrança por mês
 Asaas: a FORGE nunca recebe dados de cartão. Cada pagamento confirmado libera 1 mês; o acesso vale até o fim exato do
 período pago (o banco confere a cada minuto). Os sites publicados ficam mais 7 dias no ar depois disso.
 
-1. **Banco:** rode `supabase/migrations/20261206000000_billing.sql` (depois da `20261205`). Usa o pg_cron.
+1. **Banco:** rode `supabase/migrations/20261206000000_billing.sql` e `20261207000000_billing_secret.sql` (depois da
+   `20261205`). Usa o pg_cron. Em seguida, gere o segredo do servidor de pagamentos no SQL Editor:
+   `select public.billing_new_secret();` e guarde o valor (`fbs_…`) para o passo 3.
 2. **No Asaas** (comece pelo sandbox, `sandbox.asaas.com`):
    - Integrações → Chaves de API: gere a chave.
    - Integrações → Webhooks: URL `https://forgebuild.com.br/api/webhooks/asaas`, versão v3, envio sequencial, um
@@ -188,8 +190,10 @@ período pago (o banco confere a cada minuto). Os sites publicados ficam mais 7 
      `PAYMENT_RECEIVED`, `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `SUBSCRIPTION_CREATED`,
      `SUBSCRIPTION_DELETED` e `SUBSCRIPTION_INACTIVATED`.
 3. **Secrets do Worker** (nunca no código; o terminal pede o valor):
-   `npx wrangler secret put ASAAS_API_KEY`, `npx wrangler secret put ASAAS_WEBHOOK_TOKEN` e
-   `npx wrangler secret put SUPABASE_SECRET_KEY` (chave secreta do Supabase, usada só pelo webhook e pelo pedido).
+   `npx wrangler secret put ASAAS_API_KEY --name forge`, `npx wrangler secret put ASAAS_WEBHOOK_TOKEN --name forge` e
+   `npx wrangler secret put BILLING_DB_SECRET --name forge` (o valor gerado no passo 1). O site **não** usa a chave
+   secreta do Supabase: o servidor fala com o banco pela chave publishable e o segredo só abre as funções de pagamento.
+   Para trocar o segredo, rode `billing_new_secret()` de novo e atualize o secret.
    O ambiente sai da própria chave: `$aact_hmlg_…` vai para o sandbox e `$aact_prod_…` cobra de verdade.
 4. **Forge com desconto no 1º pagamento:** depois do 1º pagamento, o servidor muda a assinatura para R$ 399,90. No
    cartão, o Asaas só deixa mudar o valor com a tokenização de cartão ativa na conta (peça ao suporte do Asaas). Se

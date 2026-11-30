@@ -130,5 +130,24 @@ ok(/permission denied/.test(await err(as(db, null, "select public.billing_my_sta
 for (let i = 0; i < 9; i++) await order(B, "essencial", "pix", 1900, 1900);
 ok(/rate_limited/.test(await err(order(B, "essencial", "pix", 1900, 1900))), "no máximo 10 pedidos por hora");
 
+// ── porta do servidor (billing_server): só com o segredo ──
+const srv = (who, secret, action, args) => as(db, who, "select public.billing_server($1, $2, $3::jsonb) r", [secret, action, JSON.stringify(args)]).then((r) => r[0].r);
+ok(/billing_forbidden/.test(await err(srv(null, "fbs_qualquer_0123456789abcdef0123456789abcdef", "customer", { user: A.id }))), "sem segredo configurado, ninguém entra");
+ok(/permission denied/.test(await err(as(db, A, "select public.billing_new_secret()"))), "navegador não gera o segredo");
+const secret = (await db.query("select public.billing_new_secret() s")).rows[0].s;
+ok(/^fbs_[0-9a-f]{64}$/.test(secret), "segredo gerado pelo banco (64 caracteres aleatórios)");
+ok(!(await db.query("select hash from billing_private.secret")).rows[0].hash.includes(secret.slice(4, 20)), "banco guarda só o hash do segredo");
+ok(/permission denied/.test(await err(as(db, A, "select * from billing_private.secret"))), "hash do segredo não é legível pelo navegador");
+ok(/billing_forbidden/.test(await err(srv(null, secret.slice(0, -1) + "0", "customer", { user: A.id }))), "segredo errado é recusado");
+ok(/billing_forbidden/.test(await err(srv(null, null, "customer", { user: A.id }))), "sem segredo é recusado");
+ok((await srv(null, secret, "customer", { user: A.id })) === "cus_ana", "com o segredo, o servidor lê o cliente (chave publishable)");
+ok((await srv(A, secret, "order_subscription", { user: B.id, order: o3 })) === null, "porta respeita o dono do pedido");
+ok(/billing_unknown_action/.test(await err(srv(null, secret, "drop_everything", {}))), "ação desconhecida é recusada");
+const r2 = await srv(null, secret, "resolve", { subscription: "sub_card_ana", customer: null, value: 0 });
+ok(r2?.id === o2, "resolver pedido pela porta do servidor");
+const old = secret;
+await db.query("select public.billing_new_secret()");
+ok(/billing_forbidden/.test(await err(srv(null, old, "customer", { user: A.id }))), "gerar de novo troca o segredo (o antigo para na hora)");
+
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

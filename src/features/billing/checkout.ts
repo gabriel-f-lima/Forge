@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { AsaasError, asaasConfigured, createCardCheckout, createCustomer, createPixSubscription, firstInvoiceUrl } from "@/integrations/asaas";
-import { serviceClient } from "@/lib/supabase/service";
+import { billingDb } from "@/lib/supabase/billing";
 import { getProduct, normalizeDocument } from "./products";
 
 export type Method = "card" | "pix";
@@ -43,6 +43,7 @@ const db = <T>(step: string, res: DbResult<T>): T => {
 };
 /** Qual problema do banco: chave errada, sem permissão (chave publishable) ou funções que não existem. */
 function dbCode(e: DbError): string {
+  if (/billing_forbidden/.test(e.message)) return "BANCO_SEGREDO";
   if (/invalid api key|jwt|unauthorized|no api key|legacy api keys/i.test(e.message)) return "BANCO_CHAVE";
   if (e.code === "42501" || /permission denied/i.test(e.message)) return "BANCO_PERMISSAO";
   if (e.code === "PGRST202" || /could not find the function|schema cache/i.test(e.message)) return "BANCO_FUNCOES";
@@ -55,10 +56,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Nada é liberado aqui: só o aviso de pagamento confirmado (webhook) libera o acesso.
  */
 export async function startCheckout(input: { userId: string; email: string; product: string; method: string; name: string; document: string }) {
-  const svc = serviceClient();
-  if (!svc || !asaasConfigured()) {
+  const bill = billingDb();
+  if (!bill || !asaasConfigured()) {
     // só os nomes, nunca os valores
-    const missing = ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "ASAAS_API_KEY"].filter((k) => !process.env[k]?.trim());
+    const missing = ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "BILLING_DB_SECRET", "ASAAS_API_KEY"].filter((k) => !process.env[k]?.trim());
     console.error("[pagamento] faltam variáveis no Worker:", missing.join(", "));
     return fail("not_configured");
   }
@@ -66,7 +67,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
   if (!product) return fail("invalid_product");
   if (input.method !== "card" && input.method !== "pix") return fail("invalid_method");
   try {
-    let customer = db("billing_customer", await svc.rpc("billing_customer", { p_user: input.userId })) as string | null;
+    let customer = db("customer", await bill<string | null>("customer", { user: input.userId })) as string | null;
     // nome e CPF/CNPJ só na primeira compra (cadastro do cliente no Asaas)
     if (!customer) {
       const name = input.name.trim().replace(/\s+/g, " ");
@@ -74,27 +75,27 @@ export async function startCheckout(input: { userId: string; email: string; prod
       const document = normalizeDocument(input.document);
       if (!document) return fail("invalid_document");
       customer = await createCustomer({ name, cpfCnpj: document, email: input.email, userId: input.userId });
-      db("billing_set_customer", await svc.rpc("billing_set_customer", { p_user: input.userId, p_customer: customer }));
+      db("set_customer", await bill("set_customer", { user: input.userId, customer }));
     }
 
-    const created = await svc.rpc("billing_order_create", {
-      p_user: input.userId,
-      p_product: product.id,
-      p_method: input.method,
-      p_first: product.firstCents,
-      p_monthly: product.monthlyCents,
+    const created = await bill<string>("order_create", {
+      user: input.userId,
+      product: product.id,
+      method: input.method,
+      first: product.firstCents,
+      monthly: product.monthlyCents,
     });
     if (created.error) {
       if (/already_active/.test(created.error.message ?? "")) return fail("already_active");
       if (/rate_limited/.test(created.error.message ?? "")) return fail("rate_limited");
-      throw dbError("billing_order_create", created);
+      throw dbError("order_create", created);
     }
     const order = created.data as string;
     const base = siteConfig.url.replace(/\/$/, "");
 
     if (input.method === "pix") {
       const subscription = await createPixSubscription({ customer, cents: product.firstCents, description: product.name, reference: order });
-      db("billing_order_link", await svc.rpc("billing_order_link", { p_order: order, p_checkout: null, p_subscription: subscription }));
+      db("order_link", await bill("order_link", { order, checkout: null, subscription }));
       // a 1ª cobrança pode levar um instante para aparecer
       let url = await firstInvoiceUrl(subscription);
       if (!url) {
@@ -113,7 +114,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
       reference: order,
       urls: { success: `${base}/conta?pagamento=ok`, cancel: back, expired: back },
     });
-    db("billing_order_link", await svc.rpc("billing_order_link", { p_order: order, p_checkout: checkout.id, p_subscription: null }));
+    db("order_link", await bill("order_link", { order, checkout: checkout.id, subscription: null }));
     if (!checkout.link) console.error("[pagamento] checkout sem link", checkout.id);
     return checkout.link ? { ok: true as const, url: checkout.link } : broken("CHECKOUT");
   } catch (e) {
