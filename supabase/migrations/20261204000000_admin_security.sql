@@ -13,6 +13,15 @@
 
 -- Está na lista de admins E a sessão passou pelo TOTP há no máximo 12 horas
 -- (sessão roubada ou esquecida aberta não fica com poder de admin para sempre).
+-- avisa com clareza se a ordem das migrações não foi seguida
+do $$
+begin
+  if to_regclass('public.affiliates') is null then
+    raise exception 'Rode antes a migração 20261203000000_affiliates.sql e depois esta de novo.';
+  end if;
+end;
+$$;
+
 create or replace function public.is_verified_admin()
 returns boolean
 language sql

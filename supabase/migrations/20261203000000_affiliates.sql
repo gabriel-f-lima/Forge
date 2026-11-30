@@ -20,6 +20,15 @@
 
 -- ── Tabelas ───────────────────────────────────────────────────────────────
 
+-- avisa com clareza se a ordem das migrações não foi seguida
+do $$
+begin
+  if to_regclass('public.sites') is null or to_regprocedure('public.hit_rate_limit(text, integer, integer)') is null then
+    raise exception 'Rode antes a migração 20261202000000_sites.sql (e as anteriores) e depois esta de novo.';
+  end if;
+end;
+$$;
+
 create table if not exists public.affiliates (
   user_id uuid primary key references auth.users (id) on delete cascade,
   code text not null unique check (code ~ '^[a-z0-9][a-z0-9-]{1,22}[a-z0-9]$' and code !~ '--'),

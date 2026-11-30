@@ -9,6 +9,15 @@
 -- ar sozinhos: o site público só aparece se estiver dentro do limite do dono.
 -- Hospedagem não gera comissão de afiliado (a tabela de pagamentos só aceita os planos).
 
+-- avisa com clareza se a ordem das migrações não foi seguida
+do $$
+begin
+  if to_regprocedure('public.is_verified_admin()') is null or to_regclass('public.payments') is null then
+    raise exception 'Rode antes as migrações 20261203000000_affiliates.sql e 20261204000000_admin_security.sql, nessa ordem, e depois esta de novo.';
+  end if;
+end;
+$$;
+
 create table if not exists public.hosting_subscriptions (
   user_id uuid primary key references auth.users (id) on delete cascade,
   package text not null check (package in ('essencial', 'crescimento', 'negocios')),
