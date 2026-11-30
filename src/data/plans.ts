@@ -3,8 +3,8 @@ import type { PlanDefinition } from "@/types/forge";
 /**
  * Dois planos, as mesmas três ferramentas: muda a IA por trás delas, o alcance
  * da prospecção e os limites. Preço `null` exibe "Em breve".
- * Forge em condição de lançamento (últimas vagas): ao encerrar, troque para
- * `{ monthly: 399.9, currency: "BRL" }` e desligue `scarcity`.
+ * Forge com desconto só no 1º pagamento (últimas vagas); do 2º mês em diante, R$ 399,90.
+ * Ao encerrar a promoção, apague `first` e `note` e desligue `scarcity`.
  */
 export const plans: PlanDefinition[] = [
   {
@@ -32,7 +32,7 @@ export const plans: PlanDefinition[] = [
     id: "forge",
     name: "Forge",
     tagline: "A IA mais avançada da FORGE e o maior alcance, para construir e vender em escala.",
-    price: { monthly: 299.9, was: 399.9, note: "Valor de lançamento para as últimas vagas. Depois, o Forge volta a R$ 399,90/mês.", currency: "BRL" },
+    price: { monthly: 399.9, first: 299.9, note: "Desconto de lançamento só no 1º pagamento, enquanto durarem as últimas vagas.", currency: "BRL" },
     access: "pro",
     ai: "Forge 5.0 Ultra",
     tools: [

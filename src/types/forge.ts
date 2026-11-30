@@ -107,8 +107,11 @@ export interface PlanDefinition {
   id: "builder" | "forge";
   name: string;
   tagline: string;
-  /** null = preço ainda não definido. `was` = preço anterior (riscado); `note` = condição do preço. */
-  price: { monthly: number; was?: number; note?: string; currency: "BRL" } | null;
+  /**
+   * null = preço ainda não definido. `monthly` = valor mensal cheio; `was` = preço anterior (riscado);
+   * `first` = valor só do 1º pagamento (promoção); `note` = condição da promoção.
+   */
+  price: { monthly: number; was?: number; first?: number; note?: string; currency: "BRL" } | null;
   access: AccessLevel;
   /** Nome da IA que move as ferramentas do plano. */
   ai: string;

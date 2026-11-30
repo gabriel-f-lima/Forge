@@ -19,6 +19,11 @@ export default function PurchasesPage() {
         <Link href={routes.plans}>Planos</Link>. O preço cobrado é sempre o exibido no momento da contratação. A hospedagem é
         contratada à parte dos planos Builder e Forge.
       </p>
+      <p>
+        <strong>Desconto no primeiro pagamento:</strong> quando a página de Planos anunciar um valor de entrada (por exemplo,
+        Forge por R$ 299,90 no 1º pagamento), o desconto vale só para a primeira cobrança. A partir da segunda, a assinatura
+        é cobrada pelo valor mensal cheio informado junto da oferta (no Forge, R$ 399,90/mês).
+      </p>
 
       <h2>2. Pagamento e renovação</h2>
       <ul>
