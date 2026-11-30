@@ -33,8 +33,12 @@ class DbError extends Error {
     super(message);
   }
 }
-const db = <T>(res: { data: T; error: { message: string; code?: string } | null }): T => {
-  if (res.error) throw new DbError(res.error.message, res.error.code ?? "");
+type DbResult<T> = { data: T; error: { message?: string; code?: string } | null; status?: number };
+/** Erro do Supabase com etapa, status HTTP e corpo completo (o portão da API às vezes responde sem `message`). */
+const dbError = (step: string, res: DbResult<unknown>) =>
+  new DbError(`${step} · HTTP ${res.status ?? "?"} · ${res.error?.message || JSON.stringify(res.error)}`, res.error?.code ?? "");
+const db = <T>(step: string, res: DbResult<T>): T => {
+  if (res.error) throw dbError(step, res);
   return res.data;
 };
 /** Qual problema do banco: chave errada, sem permissão (chave publishable) ou funções que não existem. */
@@ -62,7 +66,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
   if (!product) return fail("invalid_product");
   if (input.method !== "card" && input.method !== "pix") return fail("invalid_method");
   try {
-    let customer = db(await svc.rpc("billing_customer", { p_user: input.userId })) as string | null;
+    let customer = db("billing_customer", await svc.rpc("billing_customer", { p_user: input.userId })) as string | null;
     // nome e CPF/CNPJ só na primeira compra (cadastro do cliente no Asaas)
     if (!customer) {
       const name = input.name.trim().replace(/\s+/g, " ");
@@ -70,7 +74,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
       const document = normalizeDocument(input.document);
       if (!document) return fail("invalid_document");
       customer = await createCustomer({ name, cpfCnpj: document, email: input.email, userId: input.userId });
-      db(await svc.rpc("billing_set_customer", { p_user: input.userId, p_customer: customer }));
+      db("billing_set_customer", await svc.rpc("billing_set_customer", { p_user: input.userId, p_customer: customer }));
     }
 
     const created = await svc.rpc("billing_order_create", {
@@ -81,16 +85,16 @@ export async function startCheckout(input: { userId: string; email: string; prod
       p_monthly: product.monthlyCents,
     });
     if (created.error) {
-      if (/already_active/.test(created.error.message)) return fail("already_active");
-      if (/rate_limited/.test(created.error.message)) return fail("rate_limited");
-      throw new DbError(created.error.message, created.error.code ?? "");
+      if (/already_active/.test(created.error.message ?? "")) return fail("already_active");
+      if (/rate_limited/.test(created.error.message ?? "")) return fail("rate_limited");
+      throw dbError("billing_order_create", created);
     }
     const order = created.data as string;
     const base = siteConfig.url.replace(/\/$/, "");
 
     if (input.method === "pix") {
       const subscription = await createPixSubscription({ customer, cents: product.firstCents, description: product.name, reference: order });
-      db(await svc.rpc("billing_order_link", { p_order: order, p_checkout: null, p_subscription: subscription }));
+      db("billing_order_link", await svc.rpc("billing_order_link", { p_order: order, p_checkout: null, p_subscription: subscription }));
       // a 1ª cobrança pode levar um instante para aparecer
       let url = await firstInvoiceUrl(subscription);
       if (!url) {
@@ -109,7 +113,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
       reference: order,
       urls: { success: `${base}/conta?pagamento=ok`, cancel: back, expired: back },
     });
-    db(await svc.rpc("billing_order_link", { p_order: order, p_checkout: checkout.id, p_subscription: null }));
+    db("billing_order_link", await svc.rpc("billing_order_link", { p_order: order, p_checkout: checkout.id, p_subscription: null }));
     if (!checkout.link) console.error("[pagamento] checkout sem link", checkout.id);
     return checkout.link ? { ok: true as const, url: checkout.link } : broken("CHECKOUT");
   } catch (e) {

@@ -8,8 +8,8 @@ const str = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length <
 const cents = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v * 100) : null);
 
 async function rpc<T>(svc: Service, fn: string, args: Obj): Promise<T> {
-  const { data, error } = await svc.rpc(fn, args);
-  if (error) throw new Error(`${fn}: ${error.message}`);
+  const { data, error, status } = await svc.rpc(fn, args);
+  if (error) throw new Error(`${fn} · HTTP ${status} · ${error.message || JSON.stringify(error)}`);
   return data as T;
 }
 
