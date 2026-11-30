@@ -1,6 +1,7 @@
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
 import { brl, formatPhone, PIX_TYPES, SOCIAL_NETWORKS, TIERS, type SocialNetwork } from "./config";
+import { AffiliateMaterials } from "./AffiliateMaterials";
 import { CopyButton } from "./CopyButton";
 import { EditPayout } from "./EditPayout";
 
@@ -120,6 +121,8 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
         </div>
         <p className="mt-2 text-[0.8125rem] text-ink-400">Quem criar a conta por esse link fica no seu tópico. Cada mensalidade paga gera comissão para você.</p>
       </section>
+
+      <AffiliateMaterials link={link} />
 
       <section aria-labelledby="ganho" className="grid gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
         <div className="bg-ink-950 p-5">

@@ -4,6 +4,7 @@ import { PixelArrow } from "@/components/ui/PixelArrow";
 import { Reveal, RevealWords } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { areaMetadata } from "@/config/metadata";
+import { AffiliateBanner } from "@/features/affiliates/AffiliateBanner";
 import { recommendedKnowledge } from "@/features/plans/knowledge";
 import { hostingIncludes, hostingPackages, scarcity } from "@/data/plans";
 import { PlanCard } from "@/features/plans/PlanCard";
@@ -71,6 +72,9 @@ export default async function PlansPage() {
         <p className="label-sys mt-6 text-center text-ink-500">
           Valores anunciados na abertura da plataforma · recursos podem mudar até o lançamento
         </p>
+        <div className="mx-auto mt-16 max-w-5xl">
+          <AffiliateBanner variant="compact" />
+        </div>
       </section>
 
       <section id="hospedagem" aria-labelledby="hospedagem-titulo" className="scroll-mt-24 border-t border-ink-700">

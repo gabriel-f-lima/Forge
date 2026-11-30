@@ -1,4 +1,5 @@
 import { MatrixDivider } from "@/components/matrix/MatrixDivider";
+import { AffiliateBanner } from "@/features/affiliates/AffiliateBanner";
 import { BuildSelector } from "@/features/home/BuildSelector";
 import { Ecosystem } from "@/features/home/Ecosystem";
 import { FinalCta } from "@/features/home/FinalCta";
@@ -29,6 +30,7 @@ export default async function HomePage() {
       <Ecosystem modules={modules} />
       <MatrixDivider seed={11} index="→" label="Prova" />
       <RealProjects projects={projects} />
+      <AffiliateBanner />
       <FinalCta />
     </>
   );

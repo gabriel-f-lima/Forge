@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { getArea } from "@/config/areas";
 import { routes } from "@/config/site";
 import { plans } from "@/data/plans";
+import { AffiliateBanner } from "@/features/affiliates/AffiliateBanner";
 import { brl } from "@/features/affiliates/config";
 import { getSitesOverview } from "@/features/sites/overview/data";
 import { SiteCard } from "@/features/sites/overview/SiteCard";
@@ -113,6 +114,8 @@ export async function Dashboard() {
           </div>
         )}
       </section>
+
+      {!affiliate && <AffiliateBanner variant="compact" />}
 
       <div className="grid gap-8 lg:grid-cols-12">
         <section aria-labelledby="recentes" className="lg:col-span-7">
