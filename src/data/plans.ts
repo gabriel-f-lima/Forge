@@ -11,7 +11,7 @@ export const plans: PlanDefinition[] = [
     id: "builder",
     name: "Builder",
     tagline: "Para colocar o primeiro projeto de pé com as ferramentas certas.",
-    price: { monthly: 249.9, was: 299, currency: "BRL" },
+    price: { monthly: 249.9, currency: "BRL" },
     access: "builder",
     ai: "Forge 4.5 High",
     tools: [

@@ -2,7 +2,7 @@ import { Corners } from "@/components/matrix/Corners";
 import { Button } from "@/components/ui/Button";
 import { routes } from "@/config/site";
 import { scarcity } from "@/data/plans";
-import { formatPlanFirst, formatPlanPrice, formatPlanWas } from "@/domain/plans";
+import { formatPlanFirst, formatPlanPrice } from "@/domain/plans";
 import { cn } from "@/lib/utils/cn";
 import { ForgePlanField } from "./ForgePlanField";
 import type { PlanDefinition } from "@/types/forge";
@@ -13,7 +13,6 @@ import type { PlanDefinition } from "@/types/forge";
  */
 export function PlanCard({ plan }: { plan: PlanDefinition }) {
   const top = !!plan.highlight;
-  const was = formatPlanWas(plan);
   const first = formatPlanFirst(plan);
 
   return (
@@ -89,17 +88,10 @@ export function PlanCard({ plan }: { plan: PlanDefinition }) {
                 </p>
               </>
             ) : (
-              <>
-                {was && (
-                  <p className="mt-2 text-[0.875rem] text-ink-500">
-                    de <s>{was}</s> por
-                  </p>
-                )}
-                <p className={cn("font-display mt-1 text-ink-50", top ? "text-4xl" : "text-3xl")}>
-                  {formatPlanPrice(plan)}
-                  {plan.price && <span className="text-base text-ink-400">/mês</span>}
-                </p>
-              </>
+              <p className={cn("font-display mt-1 text-ink-50", top ? "text-4xl" : "text-3xl")}>
+                {formatPlanPrice(plan)}
+                {plan.price && <span className="text-base text-ink-400">/mês</span>}
+              </p>
             )}
             {plan.price?.note && <p className="mt-2 text-[0.8125rem] leading-relaxed text-warn">{plan.price.note}</p>}
           </div>

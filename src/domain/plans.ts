@@ -10,8 +10,3 @@ export function formatPlanPrice(plan: PlanDefinition): string {
 export function formatPlanFirst(plan: PlanDefinition): string | null {
   return plan.price?.first ? brl(plan.price.first) : null;
 }
-
-/** Preço anterior (riscado), quando houver. */
-export function formatPlanWas(plan: PlanDefinition): string | null {
-  return plan.price?.was ? brl(plan.price.was) : null;
-}
