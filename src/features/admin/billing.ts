@@ -23,6 +23,14 @@ export interface BillingHealth {
 }
 
 const len = (name: string) => process.env[name]?.trim().length ?? 0;
+const chars = (n: number) => `${n} ${n === 1 ? "caractere" : "caracteres"}`;
+
+/** Formato da chave do Asaas sem revelar nada: só o prefixo público e o tamanho. */
+function keyShape(): string {
+  const k = process.env.ASAAS_API_KEY?.trim() ?? "";
+  const kind = k.startsWith("$aact_prod_") ? "começa com $aact_prod_ (produção)" : k.startsWith("$aact_hmlg_") ? "começa com $aact_hmlg_ (sandbox)" : "não começa com $aact_ (formato não reconhecido: confira se colou a chave inteira, com o $)";
+  return `${kind}, ${chars(k.length)}`;
+}
 
 /** Confere cada peça dos pagamentos, sem mostrar nenhum valor secreto. Só no painel admin. */
 export async function getBillingHealth(): Promise<BillingHealth> {
@@ -41,7 +49,10 @@ export async function getBillingHealth(): Promise<BillingHealth> {
       checks.push({
         label: "Chave do Asaas (ASAAS_API_KEY)",
         ok: false,
-        detail: status === 401 || status === 403 ? `Recusada pelo Asaas (${env}). Gere outra chave e cadastre de novo.` : `Asaas não respondeu (${status || "sem conexão"}).`,
+        detail:
+          status === 0
+            ? `Asaas não respondeu (sem conexão). Chave ${keyShape()}.`
+            : `Recusada pelo Asaas (${env}, HTTP ${status}: ${(e instanceof Error ? e.message : "").slice(0, 120)}). Chave ${keyShape()}.`,
       });
     }
   }
@@ -51,16 +62,16 @@ export async function getBillingHealth(): Promise<BillingHealth> {
   checks.push({
     label: "Token do webhook (ASAAS_WEBHOOK_TOKEN)",
     ok: token >= 32,
-    detail: token >= 32 ? "Cadastrado." : token ? "Curto demais: precisa de 32 caracteres ou mais (o mesmo do webhook no Asaas)." : "Não cadastrado no Worker.",
+    detail: token >= 32 ? `Cadastrado (${chars(token)}).` : token ? `Curto demais: tem ${chars(token)}, precisa de 32 ou mais (o mesmo token do webhook no Asaas).` : "Não cadastrado no Worker.",
   });
 
   // segredo do servidor e conexão com o banco
   const secret = len("BILLING_DB_SECRET");
   let connected = false;
   if (secret < 32) {
-    checks.push({ label: "Segredo dos pagamentos (BILLING_DB_SECRET)", ok: false, detail: secret ? "Curto demais: use 32 caracteres ou mais." : "Não cadastrado no Worker." });
+    checks.push({ label: "Segredo dos pagamentos (BILLING_DB_SECRET)", ok: false, detail: secret ? `Curto demais: tem ${chars(secret)}, use 32 ou mais.` : "Não cadastrado no Worker." });
   } else {
-    checks.push({ label: "Segredo dos pagamentos (BILLING_DB_SECRET)", ok: true, detail: "Cadastrado." });
+    checks.push({ label: "Segredo dos pagamentos (BILLING_DB_SECRET)", ok: true, detail: `Cadastrado (${chars(secret)}).` });
     const bill = billingDb();
     const ping = bill ? await bill<string>("ping", {}) : null;
     connected = ping?.data === "ok";

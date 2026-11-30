@@ -140,7 +140,7 @@ export default async function AdminPage() {
               <table className="w-full min-w-[44rem] text-left text-sm">
                 <thead>
                   <tr className="label-sys text-[0.625rem] text-ink-500">
-                    {["E-mail", "Entrada", "Cadastro", "Último acesso", "Plano", "Situação"].map((h) => (
+                    {["E-mail", "Entrada", "Cadastro", "Último acesso", "Plano", "Conta"].map((h) => (
                       <th key={h} className="px-5 py-3 font-normal">
                         {h}
                       </th>
@@ -156,7 +156,7 @@ export default async function AdminPage() {
                       <td className="px-5 py-3 font-mono text-[0.8125rem] text-ink-300">{when(u.last_sign_in_at)}</td>
                       <td className="px-5 py-3 text-ink-300">{planName(u.plan)}</td>
                       <td className="px-5 py-3">
-                        {u.deletion_pending ? <span className="text-danger">Exclusão pendente</span> : <span className="text-ink-300">Ativa</span>}
+                        {u.deletion_pending ? <span className="text-danger">Exclusão pendente</span> : <span className="text-ink-300">Normal</span>}
                       </td>
                     </tr>
                   ))}
