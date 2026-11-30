@@ -69,6 +69,12 @@ export async function pingAsaas(): Promise<void> {
   await call("GET", "/customers?limit=1");
 }
 
+/** Quantas chaves Pix ativas a conta tem (sem chave, a fatura não oferece Pix). */
+export async function activePixKeys(): Promise<number> {
+  const list = await call<{ data?: { status?: string }[] }>("GET", "/pix/addressKeys?limit=20");
+  return (list.data ?? []).filter((k) => k.status === "ACTIVE").length;
+}
+
 /** Data de hoje em São Paulo (AAAA-MM-DD), para o vencimento da 1ª cobrança. */
 export function todaySaoPaulo(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());

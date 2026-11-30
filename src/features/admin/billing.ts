@@ -1,4 +1,4 @@
-import { asaasConfigured, asaasEnvironment, AsaasError, pingAsaas } from "@/integrations/asaas";
+import { activePixKeys, asaasConfigured, asaasEnvironment, AsaasError, pingAsaas } from "@/integrations/asaas";
 import { billingDb } from "@/lib/supabase/billing";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,6 +44,17 @@ export async function getBillingHealth(): Promise<BillingHealth> {
     try {
       await pingAsaas();
       checks.push({ label: "Chave do Asaas (ASAAS_API_KEY)", ok: true, detail: env === "production" ? "Aceita · PRODUÇÃO (cobra de verdade)" : "Aceita · sandbox (testes)" });
+      // sem chave Pix na conta, a fatura do Asaas não oferece Pix (só boleto)
+      try {
+        const keys = await activePixKeys();
+        checks.push({
+          label: "Chave Pix na conta do Asaas",
+          ok: keys > 0,
+          detail: keys > 0 ? `${keys} ${keys === 1 ? "chave ativa" : "chaves ativas"}.` : "Nenhuma chave ativa: a fatura não oferece Pix. No Asaas, menu Pix → cadastre uma chave (no sandbox, a aleatória serve).",
+        });
+      } catch {
+        checks.push({ label: "Chave Pix na conta do Asaas", ok: false, detail: "Não foi possível conferir. Veja no Asaas, menu Pix, se há uma chave ativa." });
+      }
     } catch (e) {
       const status = e instanceof AsaasError ? e.status : 0;
       checks.push({
