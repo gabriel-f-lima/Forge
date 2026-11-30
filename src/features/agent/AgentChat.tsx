@@ -367,7 +367,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
                 <>
                   {" "}
                   <Link href="/planos" className="text-signal underline underline-offset-2">
-                    No Forge são 120 por dia, com raciocínio profundo.
+                    No Forge são 75 por dia, com raciocínio profundo.
                   </Link>
                 </>
               )}

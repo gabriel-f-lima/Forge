@@ -180,7 +180,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 | Peça | Onde | O quê |
 | --- | --- | --- |
-| Banco | `supabase/migrations/20261212000000_agent.sql` | Conversas e mensagens em tabelas fechadas; funções conferem dono, plano e limites (Builder 50/dia, Forge 120, admin 300; 6 por minuto; 100 conversas; 200 mensagens por conversa). A resposta só é gravada se houver pergunta esperando; falha da IA tira a pergunta, mas não devolve o limite. Conversas paradas há 180 dias somem (pg_cron). Testes em `supabase/tests/agent.test.mjs` |
+| Banco | `supabase/migrations/20261212000000_agent.sql` | Conversas e mensagens em tabelas fechadas; funções conferem dono, plano e limites (Builder 25/dia, Forge 75, admin 75; 6 por minuto; 100 conversas; 200 mensagens por conversa). A resposta só é gravada se houver pergunta esperando; falha da IA tira a pergunta, mas não devolve o limite. Conversas paradas há 180 dias somem (pg_cron). Testes em `supabase/tests/agent.test.mjs` |
 | Instruções | `features/agent/prompt.ts`, `server.ts` | Parte fixa (o que o agente faz, mapa da FORGE, guias publicados da Biblioteca, regras) em cache na Anthropic; contexto da pessoa separado: primeiro nome do perfil (nunca o e-mail), plano e sites. Histórico das últimas 24 mensagens, cortado em 80 mil caracteres |
 | IA | `features/agent/chat.ts`, `integrations/anthropic.ts` | Haiku 5.5 nos dois planos, em streaming; muda o `effort`: Builder `low`, Forge e admin `high`. Recusa e resposta cortada são tratadas; ferramenta com até 3 rodadas por mensagem |
 | Ferramenta | `features/agent/tools.ts` | `recomendar_stack` (esquema estrito) roda o motor do Stack Builder e devolve o resumo com o link do resultado completo |

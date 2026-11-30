@@ -4,7 +4,7 @@
 --
 -- Conversas e mensagens ficam em tabelas fechadas (RLS ligado, sem acesso direto do
 -- navegador). Tudo passa por funções que conferem o dono, o plano e os limites:
---   · por dia (horário de Brasília): Builder 50 mensagens, Forge 120, admin 300;
+--   · por dia (horário de Brasília): Builder 25 mensagens, Forge 75, admin 75;
 --   · no máximo 6 mensagens por minuto;
 --   · até 100 conversas por pessoa (a mais antiga sai quando passa) e 200 mensagens por conversa;
 --   · conversas paradas há 180 dias são apagadas sozinhas.
@@ -52,9 +52,9 @@ security definer
 set search_path = ''
 as $$
   select case
-    when public.is_verified_admin() then 300
-    when exists (select 1 from public.subscriptions where user_id = auth.uid() and status = 'active' and plan = 'forge') then 120
-    when exists (select 1 from public.subscriptions where user_id = auth.uid() and status = 'active' and plan = 'builder') then 50
+    when public.is_verified_admin() then 75
+    when exists (select 1 from public.subscriptions where user_id = auth.uid() and status = 'active' and plan = 'forge') then 75
+    when exists (select 1 from public.subscriptions where user_id = auth.uid() and status = 'active' and plan = 'builder') then 25
     else 0
   end;
 $$;

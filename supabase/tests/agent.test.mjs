@@ -35,7 +35,7 @@ ok(/permission denied/.test(await err(as(db, null, "select public.agent_usage()"
 // ── plano ──
 ok((await usage(C)).limit === 0, "sem plano: limite 0");
 ok(/plan_required/.test(await err(start(C, null, "Oi"))), "sem plano: não conversa");
-ok((await usage(A)).limit === 50 && (await usage(B)).limit === 120 && (await usage(D)).limit === 300, "limites: Builder 50, Forge 120, admin 300");
+ok((await usage(A)).limit === 25 && (await usage(B)).limit === 75 && (await usage(D)).limit === 75, "limites: Builder 25, Forge 75, admin 75");
 
 // ── rodada completa ──
 const r1 = await start(A, null, "  Quero   abrir uma loja\n de bolos  ");
@@ -103,9 +103,9 @@ ok(burst?.i === 6 && /rate_limited/.test(burst.r), "7ª mensagem no mesmo minuto
 
 // ── limite diário ──
 await resetBurst();
-await db.query("update public.rate_limits set hits = 50 where user_id = $1 and bucket like 'agent:%'", [A.id]);
-ok(/limit_agent_daily/.test(await err(start(A, cid, "Mais uma"))), "Builder: passou de 50 no dia, bloqueia");
-ok((await usage(A)).used === 50, "uso mostra 50 de 50");
+await db.query("update public.rate_limits set hits = 25 where user_id = $1 and bucket like 'agent:%'", [A.id]);
+ok(/limit_agent_daily/.test(await err(start(A, cid, "Mais uma"))), "Builder: passou de 25 no dia, bloqueia");
+ok((await usage(A)).used === 25, "uso mostra 25 de 25");
 
 // ── limites de tamanho ──
 await db.query("insert into public.agent_messages (conversation_id, role, content) select $1, case when g % 2 = 1 then 'user' else 'assistant' end, 'm' from generate_series(1, 200 - 6) g", [cid]);
