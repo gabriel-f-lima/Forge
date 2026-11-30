@@ -6,6 +6,18 @@ Plataforma para quem quer usar inteligência artificial, automações e ferramen
 serviços e projetos reais. Esta é a **etapa 1**: identidade, design system, navegação, arquitetura, Home e o
 sistema visual de quadrados.
 
+## E-mails da FORGE (contato@ e privacidade@)
+
+Os endereços aparecem nos termos e na política de privacidade, então precisam receber mensagens. Sem o app ou a caixa de correio
+própria, o caminho mais simples é o **Cloudflare Email Routing** (grátis), que encaminha para a sua caixa pessoal:
+
+1. Cloudflare → o domínio `forgebuild.com.br` → **Email** → **Email Routing** → **Enable** (ele cria os registros MX e TXT sozinho).
+2. Em **Destination addresses**, adicione a sua caixa e confirme o link que chega nela.
+3. Em **Routes**, crie `contato@forgebuild.com.br` e `privacidade@forgebuild.com.br`, cada um com a ação **Send to** apontando para a sua caixa.
+4. Teste: mande um e-mail de outra conta para cada endereço e confira se chegou.
+
+Para responder **como** contato@ (e não com a sua caixa), é preciso uma caixa de envio (Google Workspace ou similar); o Email Routing só recebe.
+
 ## Rodando
 
 ```bash

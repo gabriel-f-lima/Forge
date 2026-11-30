@@ -36,7 +36,7 @@ export function PlatformTopbar() {
       <div className="flex shrink-0 items-center gap-4">
         <p className="label-sys flex items-center gap-2 text-ink-500">
           <StatusDot status="building" />
-          <span className="hidden sm:inline">Plataforma em construção</span>
+          <span className="hidden sm:inline">Beta</span>
           <span className="sm:hidden">Beta</span>
         </p>
         <Link href={routes.account} className="label-sys border border-ink-600 px-2.5 py-1.5 text-ink-200 hover:text-ink-50 lg:hidden">
