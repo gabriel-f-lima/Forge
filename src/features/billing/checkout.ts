@@ -1,7 +1,7 @@
 import { siteConfig } from "@/config/site";
-import { AsaasError, asaasConfigured, createCardCheckout, createCustomer, createPixSubscription, firstInvoiceUrl } from "@/integrations/asaas";
+import { AsaasError, asaasConfigured, createCardCheckout, createCustomer, createPixSubscription, firstInvoiceUrl, updateCustomerPhone } from "@/integrations/asaas";
 import { billingDb } from "@/lib/supabase/billing";
-import { getProduct, normalizeDocument } from "./products";
+import { getProduct, normalizeBrPhone, normalizeDocument } from "./products";
 
 export type Method = "card" | "pix";
 
@@ -11,6 +11,7 @@ const ERRORS: Record<string, string> = {
   invalid_method: "Escolha cartão de crédito ou Pix.",
   invalid_name: "Informe o nome completo (ou a razão social).",
   invalid_document: "CPF ou CNPJ inválido. Confira os números.",
+  invalid_phone: "Informe o celular com DDD (o Asaas pede o celular para pagar no cartão).",
   already_active: "Você já tem este plano ativo com renovação. Para trocar, escolha outro plano ou pacote.",
   rate_limited: "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.",
   payment_failed: "Não foi possível abrir a página de pagamento agora. Tente de novo em instantes.",
@@ -54,7 +55,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Cria o pedido e devolve o endereço da página de pagamento do Asaas.
  * Nada é liberado aqui: só o aviso de pagamento confirmado (webhook) libera o acesso.
  */
-export async function startCheckout(input: { userId: string; email: string; product: string; method: string; name: string; document: string }) {
+export async function startCheckout(input: { userId: string; email: string; product: string; method: string; name: string; document: string; phone: string }) {
   const bill = billingDb();
   if (!bill || !asaasConfigured()) {
     // só os nomes, nunca os valores
@@ -65,15 +66,20 @@ export async function startCheckout(input: { userId: string; email: string; prod
   const product = getProduct(input.product);
   if (!product) return fail("invalid_product");
   if (input.method !== "card" && input.method !== "pix") return fail("invalid_method");
+  // o checkout de cartão do Asaas exige o telefone do cliente; no Pix é opcional
+  const phone = input.phone.trim() ? normalizeBrPhone(input.phone) : null;
+  if (input.phone.trim() && !phone) return fail("invalid_phone");
+  if (input.method === "card" && !phone) return fail("invalid_phone");
   try {
     let customer = db("customer", await bill<string | null>("customer", { user: input.userId })) as string | null;
     // nome e CPF/CNPJ só na primeira compra (cadastro do cliente no Asaas)
+    const createdNow = !customer;
     if (!customer) {
       const name = input.name.trim().replace(/\s+/g, " ");
       if (name.length < 5 || name.length > 100 || !name.includes(" ")) return fail("invalid_name");
       const document = normalizeDocument(input.document);
       if (!document) return fail("invalid_document");
-      customer = await createCustomer({ name, cpfCnpj: document, email: input.email, userId: input.userId });
+      customer = await createCustomer({ name, cpfCnpj: document, email: input.email, userId: input.userId, phone });
       db("set_customer", await bill("set_customer", { user: input.userId, customer }));
     }
 
@@ -105,6 +111,8 @@ export async function startCheckout(input: { userId: string; email: string; prod
       return url ? { ok: true as const, url } : broken("FATURA");
     }
 
+    // cliente já existia (talvez sem telefone): atualiza antes do checkout de cartão
+    if (phone && !createdNow) await updateCustomerPhone(customer, phone);
     const back = `${base}/assinar?produto=${product.id}&voltou=1`;
     const checkout = await createCardCheckout({
       customer,

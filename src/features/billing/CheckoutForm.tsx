@@ -23,7 +23,14 @@ export function CheckoutForm({ product, defaultName, askDocument }: { product: s
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ product, method, name: form.get("name") ?? "", document: form.get("document") ?? "", terms: form.get("terms") === "on" }),
+        body: JSON.stringify({
+          product,
+          method,
+          name: form.get("name") ?? "",
+          document: form.get("document") ?? "",
+          phone: form.get("phone") ?? "",
+          terms: form.get("terms") === "on",
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (res.ok && data.url) {
@@ -77,6 +84,23 @@ export function CheckoutForm({ product, defaultName, askDocument }: { product: s
           </div>
           <p className="-mt-3 text-[0.75rem] text-ink-500">O CPF ou CNPJ vai só para o Asaas emitir a cobrança. A FORGE não guarda esse número.</p>
         </>
+      )}
+
+      {method === "card" && (
+        <label className="grid gap-1.5 sm:max-w-xs">
+          <span className="text-[0.8125rem] text-ink-300">Celular com DDD</span>
+          <input
+            name="phone"
+            required
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={20}
+            placeholder="(11) 91234-5678"
+            className="border border-ink-700 bg-ink-950 px-3 py-2.5 text-ink-50 outline-none focus:border-signal"
+          />
+          <span className="text-[0.75rem] text-ink-500">O Asaas pede o celular para pagamento no cartão.</span>
+        </label>
       )}
 
       <label className="flex items-start gap-3 text-[0.875rem] text-ink-200">

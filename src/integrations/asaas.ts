@@ -82,14 +82,20 @@ export function todaySaoPaulo(): string {
 
 const reais = (cents: number) => Math.round(cents) / 100;
 
-export async function createCustomer(input: { name: string; cpfCnpj: string; email: string; userId: string }): Promise<string> {
+export async function createCustomer(input: { name: string; cpfCnpj: string; email: string; userId: string; phone?: string | null }): Promise<string> {
   const c = await call<{ id: string }>("POST", "/customers", {
     name: input.name,
     cpfCnpj: input.cpfCnpj,
     email: input.email,
     externalReference: input.userId,
+    ...(input.phone ? { phone: input.phone, mobilePhone: input.phone } : {}),
   });
   return c.id;
+}
+
+/** Celular do cliente (o checkout de cartão do Asaas exige). Só manda o que muda. */
+export async function updateCustomerPhone(customer: string, phone: string): Promise<void> {
+  await call("PUT", `/customers/${encodeURIComponent(customer)}`, { phone, mobilePhone: phone });
 }
 
 /** Pix: assinatura mensal; o Asaas gera e avisa a cobrança de cada mês. */

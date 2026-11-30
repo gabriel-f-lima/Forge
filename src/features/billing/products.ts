@@ -49,6 +49,15 @@ export function validCnpj(value: string): boolean {
   return dv(12) === Number(v[12]) && dv(13) === Number(v[13]);
 }
 
+/** Celular/telefone com DDD (10 ou 11 dígitos, sem o 55), ou null. */
+export function normalizeBrPhone(value: string): string | null {
+  let d = value.replace(/\D/g, "");
+  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
+  if (d.length !== 10 && d.length !== 11) return null;
+  if (/^0/.test(d) || /^(\d)\1+$/.test(d)) return null;
+  return d;
+}
+
 /** CPF ou CNPJ só com números/letras, ou null se inválido. */
 export function normalizeDocument(value: string): string | null {
   const v = value.toUpperCase().replace(/[^0-9A-Z]/g, "");
