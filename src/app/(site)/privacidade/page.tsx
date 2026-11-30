@@ -37,7 +37,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Dados de pagamento:</strong> os dados do cartão são informados diretamente ao processador de pagamentos
-          (Asaas). A FORGE não recebe nem armazena o número do cartão.
+          (Asaas). A FORGE não recebe nem armazena o número do cartão. CPF ou CNPJ, celular e endereço do titular, pedidos
+          na contratação, vão direto para o Asaas (que exige esses dados para emitir a cobrança) e não ficam guardados na
+          FORGE.
         </li>
         <li>
           <strong>Dados técnicos:</strong> endereço IP, data e hora de acesso, navegador e registros de segurança, gerados
@@ -107,6 +109,10 @@ export default function PrivacyPage() {
         <li><strong>Cloudflare</strong> — hospedagem, entrega do site e proteção contra ataques.</li>
         <li><strong>Resend</strong> — envio dos e-mails com códigos de acesso.</li>
         <li><strong>Asaas</strong> — processamento de pagamentos e assinaturas.</li>
+        <li>
+          <strong>ViaCEP</strong> — consulta de endereço pelo CEP no pagamento com cartão. Recebe só o CEP, sem dados da sua
+          conta.
+        </li>
         <li><strong>Google</strong> — somente se você escolher entrar com sua conta Google.</li>
         <li>
           <strong>TomTom</strong> — busca de estabelecimentos na prospecção. Recebe só o local e o tipo pesquisados, sem dados

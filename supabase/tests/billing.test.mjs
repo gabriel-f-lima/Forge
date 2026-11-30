@@ -168,5 +168,15 @@ const status = (await as(db, ADM2FA, "select public.billing_admin_status() s"))[
 ok(status.secret_set_at && status.last_event_type === "PAYMENT_CONFIRMED" && Number(status.events_total) === 2 && status.last_payment_at, "painel mostra conexão, último aviso do Asaas e último pagamento");
 ok(/forbidden/.test(await err(as(db, A, "select public.billing_admin_status()"))), "status dos pagamentos só para admin");
 
+// ── cartão: cadastro do cliente completo (celular e endereço no Asaas) ──
+let full = await srv(null, SERVER_SECRET, "customer_full", { user: A.id });
+ok(full?.id === "cus_ana" && full.card_ready === false, "cliente começa sem cadastro completo para cartão");
+ok((await as(db, A, "select public.billing_my_status() s"))[0].s.card_ready === false, "conta sabe que ainda precisa pedir celular e endereço");
+await srv(null, SERVER_SECRET, "card_ready", { user: A.id });
+full = await srv(null, SERVER_SECRET, "customer_full", { user: A.id });
+ok(full.card_ready === true && (await as(db, A, "select public.billing_my_status() s"))[0].s.card_ready === true, "depois de completar, não pede de novo");
+ok((await srv(null, SERVER_SECRET, "customer_full", { user: J.id })) === null, "sem cliente no Asaas: nada");
+ok(/billing_forbidden/.test(await err(srv(null, "segredo-errado-0123456789abcdefghijklmnop", "card_ready", { user: A.id }))), "marcar cadastro completo exige o segredo");
+
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

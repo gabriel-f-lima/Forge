@@ -26,7 +26,9 @@ export default async function CheckoutPage({ searchParams }: Props) {
   const promo = product.firstCents !== product.monthlyCents;
   const supabase = await createClient();
   const { data: status } = supabase ? await supabase.rpc("billing_my_status") : { data: null };
-  const askDocument = !(status as { has_customer?: boolean } | null)?.has_customer;
+  const billing = status as { has_customer?: boolean; card_ready?: boolean } | null;
+  const askDocument = !billing?.has_customer;
+  const cardReady = billing?.card_ready === true;
 
   return (
     <div className="px-(--gutter) py-8 md:py-12 lg:py-14">
@@ -66,7 +68,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
         </section>
 
         <div className="mt-8">
-          <CheckoutForm product={product.id} defaultName={session.user.name.includes(" ") ? session.user.name : ""} askDocument={askDocument} />
+          <CheckoutForm product={product.id} defaultName={session.user.name.includes(" ") ? session.user.name : ""} askDocument={askDocument} cardReady={cardReady} />
         </div>
       </div>
     </div>

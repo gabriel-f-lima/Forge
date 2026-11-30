@@ -1,5 +1,15 @@
 import { siteConfig } from "@/config/site";
-import { AsaasError, asaasConfigured, createCardCheckout, createCustomer, createPixSubscription, firstInvoiceUrl, updateCustomerPhone } from "@/integrations/asaas";
+import {
+  AsaasError,
+  asaasConfigured,
+  type CardHolderData,
+  createCardCheckout,
+  createCustomer,
+  createPixSubscription,
+  firstInvoiceUrl,
+  updateCustomerForCard,
+} from "@/integrations/asaas";
+import { lookupCep } from "@/integrations/viacep";
 import { billingDb } from "@/lib/supabase/billing";
 import { getProduct, normalizeBrPhone, normalizeDocument } from "./products";
 
@@ -11,7 +21,11 @@ const ERRORS: Record<string, string> = {
   invalid_method: "Escolha cartão de crédito ou Pix.",
   invalid_name: "Informe o nome completo (ou a razão social).",
   invalid_document: "CPF ou CNPJ inválido. Confira os números.",
-  invalid_phone: "Informe o celular com DDD (o Asaas pede o celular para pagar no cartão).",
+  invalid_phone: "Informe o celular com DDD (o Asaas pede para pagar no cartão).",
+  invalid_cep: "CEP não encontrado. Confira os 8 números.",
+  invalid_number: "Informe o número do endereço (ou S/N).",
+  needs_street: "Informe a rua e o bairro do endereço.",
+  address_refused: "O Asaas não aceitou o endereço ou o celular. Confira os dados, informe a rua e o bairro e tente de novo.",
   already_active: "Você já tem este plano ativo com renovação. Para trocar, escolha outro plano ou pacote.",
   rate_limited: "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.",
   payment_failed: "Não foi possível abrir a página de pagamento agora. Tente de novo em instantes.",
@@ -55,7 +69,45 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Cria o pedido e devolve o endereço da página de pagamento do Asaas.
  * Nada é liberado aqui: só o aviso de pagamento confirmado (webhook) libera o acesso.
  */
-export async function startCheckout(input: { userId: string; email: string; product: string; method: string; name: string; document: string; phone: string }) {
+export interface CheckoutInput {
+  userId: string;
+  email: string;
+  product: string;
+  method: string;
+  name: string;
+  document: string;
+  /** Só no cartão, na 1ª vez: o checkout de cartão do Asaas exige celular e endereço no cadastro. */
+  phone: string;
+  cep: string;
+  number: string;
+  complement: string;
+  street: string;
+  district: string;
+}
+
+const clean = (v: string, max: number) => v.trim().replace(/\s+/g, " ").slice(0, max);
+
+/** Celular e endereço para o cadastro do cliente no Asaas. Rua e bairro vêm do CEP (ou da pessoa). */
+async function cardHolder(input: CheckoutInput): Promise<{ ok: true; data: CardHolderData } | { ok: false; code: keyof typeof ERRORS }> {
+  const phone = normalizeBrPhone(input.phone);
+  if (!phone) return { ok: false, code: "invalid_phone" };
+  const cep = input.cep.replace(/\D/g, "");
+  if (cep.length !== 8) return { ok: false, code: "invalid_cep" };
+  const number = clean(input.number, 10);
+  if (!number || !/^[0-9A-Za-z/ -]+$/.test(number)) return { ok: false, code: "invalid_number" };
+  const found = await lookupCep(cep);
+  if (found.status === "not_found") return { ok: false, code: "invalid_cep" };
+  const street = clean(input.street, 120) || (found.status === "ok" ? found.street : "");
+  const district = clean(input.district, 80) || (found.status === "ok" ? found.district : "");
+  // CEP geral da cidade (sem rua): a pessoa informa rua e bairro
+  if (found.status === "ok" && (!street || !district)) return { ok: false, code: "needs_street" };
+  return {
+    ok: true,
+    data: { phone, postalCode: cep, addressNumber: number, complement: clean(input.complement, 60) || undefined, address: street || undefined, province: district || undefined },
+  };
+}
+
+export async function startCheckout(input: CheckoutInput) {
   const bill = billingDb();
   if (!bill || !asaasConfigured()) {
     // só os nomes, nunca os valores
@@ -66,21 +118,26 @@ export async function startCheckout(input: { userId: string; email: string; prod
   const product = getProduct(input.product);
   if (!product) return fail("invalid_product");
   if (input.method !== "card" && input.method !== "pix") return fail("invalid_method");
-  // o checkout de cartão do Asaas exige o telefone do cliente; no Pix é opcional
-  const phone = input.phone.trim() ? normalizeBrPhone(input.phone) : null;
-  if (input.phone.trim() && !phone) return fail("invalid_phone");
-  if (input.method === "card" && !phone) return fail("invalid_phone");
   try {
-    let customer = db("customer", await bill<string | null>("customer", { user: input.userId })) as string | null;
+    const info = db("customer_full", await bill<{ id: string; card_ready: boolean } | null>("customer_full", { user: input.userId }));
+    let customer = info?.id ?? null;
+    // cartão pela 1ª vez: celular e endereço (depois disso, não pede de novo)
+    let holder: CardHolderData | null = null;
+    if (input.method === "card" && !info?.card_ready) {
+      const h = await cardHolder(input);
+      if (!h.ok) return fail(h.code);
+      holder = h.data;
+    }
     // nome e CPF/CNPJ só na primeira compra (cadastro do cliente no Asaas)
-    const createdNow = !customer;
     if (!customer) {
-      const name = input.name.trim().replace(/\s+/g, " ");
+      const name = clean(input.name, 200);
       if (name.length < 5 || name.length > 100 || !name.includes(" ")) return fail("invalid_name");
       const document = normalizeDocument(input.document);
       if (!document) return fail("invalid_document");
-      customer = await createCustomer({ name, cpfCnpj: document, email: input.email, userId: input.userId, phone });
+      customer = await createCustomer({ name, cpfCnpj: document, email: input.email, userId: input.userId, card: holder });
       db("set_customer", await bill("set_customer", { user: input.userId, customer }));
+    } else if (holder) {
+      await updateCustomerForCard(customer, holder);
     }
 
     const created = await bill<string>("order_create", {
@@ -111,8 +168,6 @@ export async function startCheckout(input: { userId: string; email: string; prod
       return url ? { ok: true as const, url } : broken("FATURA");
     }
 
-    // cliente já existia (talvez sem telefone): atualiza antes do checkout de cartão
-    if (phone && !createdNow) await updateCustomerPhone(customer, phone);
     const back = `${base}/assinar?produto=${product.id}&voltou=1`;
     const checkout = await createCardCheckout({
       customer,
@@ -122,6 +177,8 @@ export async function startCheckout(input: { userId: string; email: string; prod
       urls: { success: `${base}/conta?pagamento=ok`, cancel: back, expired: back },
     });
     db("order_link", await bill("order_link", { order, checkout: checkout.id, subscription: null }));
+    // o Asaas aceitou o cadastro: nas próximas compras no cartão, não pede de novo
+    if (holder) db("card_ready", await bill("card_ready", { user: input.userId }));
     if (!checkout.link) console.error("[pagamento] checkout sem link", checkout.id);
     return checkout.link ? { ok: true as const, url: checkout.link } : broken("CHECKOUT");
   } catch (e) {
@@ -131,6 +188,9 @@ export async function startCheckout(input: { userId: string; email: string; prod
     if (e instanceof AsaasError) {
       if (e.status === 401 || e.status === 403) return broken("ASAAS_CHAVE");
       if (e.status === 0) return broken("ASAAS_FORA");
+      // recusa por cadastro (celular/endereço) no cartão: a pessoa confere e informa rua e bairro
+      if (e.status === 400 && input.method === "card" && /address|endere|postal|cep|province|bairro|phone|telefone|n[uú]mero|number/i.test(e.message))
+        return { ok: false as const, code: "needs_street", error: ERRORS.address_refused };
       if (e.status >= 400 && e.status < 500) return broken("ASAAS_RECUSOU");
       return broken("ASAAS");
     }

@@ -82,20 +82,40 @@ export function todaySaoPaulo(): string {
 
 const reais = (cents: number) => Math.round(cents) / 100;
 
-export async function createCustomer(input: { name: string; cpfCnpj: string; email: string; userId: string; phone?: string | null }): Promise<string> {
+/** Dados que o checkout de cartão do Asaas exige no cadastro do cliente. */
+export interface CardHolderData {
+  phone: string;
+  postalCode: string;
+  addressNumber: string;
+  complement?: string;
+  address?: string;
+  province?: string;
+}
+
+const cardFields = (d: CardHolderData) => ({
+  phone: d.phone,
+  mobilePhone: d.phone,
+  postalCode: d.postalCode,
+  addressNumber: d.addressNumber,
+  ...(d.complement ? { complement: d.complement } : {}),
+  ...(d.address ? { address: d.address } : {}),
+  ...(d.province ? { province: d.province } : {}),
+});
+
+export async function createCustomer(input: { name: string; cpfCnpj: string; email: string; userId: string; card?: CardHolderData | null }): Promise<string> {
   const c = await call<{ id: string }>("POST", "/customers", {
     name: input.name,
     cpfCnpj: input.cpfCnpj,
     email: input.email,
     externalReference: input.userId,
-    ...(input.phone ? { phone: input.phone, mobilePhone: input.phone } : {}),
+    ...(input.card ? cardFields(input.card) : {}),
   });
   return c.id;
 }
 
-/** Celular do cliente (o checkout de cartão do Asaas exige). Só manda o que muda. */
-export async function updateCustomerPhone(customer: string, phone: string): Promise<void> {
-  await call("PUT", `/customers/${encodeURIComponent(customer)}`, { phone, mobilePhone: phone });
+/** Completa o cadastro para o cartão (celular e endereço). Só manda o que muda. */
+export async function updateCustomerForCard(customer: string, data: CardHolderData): Promise<void> {
+  await call("PUT", `/customers/${encodeURIComponent(customer)}`, cardFields(data));
 }
 
 /** Pix: assinatura mensal; o Asaas gera e avisa a cobrança de cada mês. */

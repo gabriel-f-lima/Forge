@@ -25,6 +25,11 @@ export async function POST(request: Request) {
     name: text(body.name),
     document: text(body.document),
     phone: text(body.phone),
+    cep: text(body.cep),
+    number: text(body.number),
+    complement: text(body.complement),
+    street: text(body.street),
+    district: text(body.district),
   });
   return res.ok ? json(200, { url: res.url }) : json(400, { error: res.error, code: res.code });
 }
