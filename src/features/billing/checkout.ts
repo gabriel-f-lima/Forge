@@ -1,5 +1,5 @@
 import { siteConfig } from "@/config/site";
-import { asaasConfigured, createCardCheckout, createCustomer, createPixSubscription, firstInvoiceUrl } from "@/integrations/asaas";
+import { AsaasError, asaasConfigured, createCardCheckout, createCustomer, createPixSubscription, firstInvoiceUrl } from "@/integrations/asaas";
 import { serviceClient } from "@/lib/supabase/service";
 import { getProduct, normalizeDocument } from "./products";
 
@@ -17,6 +17,15 @@ const ERRORS: Record<string, string> = {
 };
 
 const fail = (code: keyof typeof ERRORS) => ({ ok: false as const, code, error: ERRORS[code] });
+
+/** Falha técnica com um código curto na tela (sem detalhes internos), para o suporte saber a etapa. */
+const broken = (code: string) => ({ ok: false as const, code, error: `${ERRORS.payment_failed} (código ${code})` });
+
+class DbError extends Error {}
+const db = <T>(res: { data: T; error: { message: string } | null }): T => {
+  if (res.error) throw new DbError(res.error.message);
+  return res.data;
+};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -35,9 +44,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
   if (!product) return fail("invalid_product");
   if (input.method !== "card" && input.method !== "pix") return fail("invalid_method");
   try {
-    const known = await svc.rpc("billing_customer", { p_user: input.userId });
-    if (known.error) throw known.error;
-    let customer = known.data as string | null;
+    let customer = db(await svc.rpc("billing_customer", { p_user: input.userId })) as string | null;
     // nome e CPF/CNPJ só na primeira compra (cadastro do cliente no Asaas)
     if (!customer) {
       const name = input.name.trim().replace(/\s+/g, " ");
@@ -45,8 +52,7 @@ export async function startCheckout(input: { userId: string; email: string; prod
       const document = normalizeDocument(input.document);
       if (!document) return fail("invalid_document");
       customer = await createCustomer({ name, cpfCnpj: document, email: input.email, userId: input.userId });
-      const saved = await svc.rpc("billing_set_customer", { p_user: input.userId, p_customer: customer });
-      if (saved.error) throw saved.error;
+      db(await svc.rpc("billing_set_customer", { p_user: input.userId, p_customer: customer }));
     }
 
     const created = await svc.rpc("billing_order_create", {
@@ -59,22 +65,22 @@ export async function startCheckout(input: { userId: string; email: string; prod
     if (created.error) {
       if (/already_active/.test(created.error.message)) return fail("already_active");
       if (/rate_limited/.test(created.error.message)) return fail("rate_limited");
-      throw created.error;
+      throw new DbError(created.error.message);
     }
     const order = created.data as string;
     const base = siteConfig.url.replace(/\/$/, "");
 
     if (input.method === "pix") {
       const subscription = await createPixSubscription({ customer, cents: product.firstCents, description: product.name, reference: order });
-      const linked = await svc.rpc("billing_order_link", { p_order: order, p_checkout: null, p_subscription: subscription });
-      if (linked.error) throw linked.error;
+      db(await svc.rpc("billing_order_link", { p_order: order, p_checkout: null, p_subscription: subscription }));
       // a 1ª cobrança pode levar um instante para aparecer
       let url = await firstInvoiceUrl(subscription);
       if (!url) {
         await sleep(1500);
         url = await firstInvoiceUrl(subscription);
       }
-      return url ? { ok: true as const, url } : fail("payment_failed");
+      if (!url) console.error("[pagamento] assinatura Pix sem fatura", subscription);
+      return url ? { ok: true as const, url } : broken("FATURA");
     }
 
     const back = `${base}/assinar?produto=${product.id}&voltou=1`;
@@ -85,12 +91,20 @@ export async function startCheckout(input: { userId: string; email: string; prod
       reference: order,
       urls: { success: `${base}/conta?pagamento=ok`, cancel: back, expired: back },
     });
-    const linked = await svc.rpc("billing_order_link", { p_order: order, p_checkout: checkout.id, p_subscription: null });
-    if (linked.error) throw linked.error;
-    return checkout.link ? { ok: true as const, url: checkout.link } : fail("payment_failed");
+    db(await svc.rpc("billing_order_link", { p_order: order, p_checkout: checkout.id, p_subscription: null }));
+    if (!checkout.link) console.error("[pagamento] checkout sem link", checkout.id);
+    return checkout.link ? { ok: true as const, url: checkout.link } : broken("CHECKOUT");
   } catch (e) {
-    const detail = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : String(e);
-    console.error("[pagamento] checkout", detail.slice(0, 300));
-    return fail("payment_failed");
+    const detail = e instanceof Error ? e.message : String(e);
+    console.error("[pagamento] checkout", e instanceof DbError ? "banco:" : "", detail.slice(0, 300));
+    if (e instanceof DbError) return broken("BANCO");
+    if (e instanceof AsaasError) {
+      if (e.status === 401 || e.status === 403) return broken("ASAAS_CHAVE");
+      if (e.status === 0) return broken("ASAAS_FORA");
+      // recusa de validação do Asaas (ex.: dado do cliente, chave Pix): a explicação dele ajuda a pessoa
+      if (e.status >= 400 && e.status < 500) return { ok: false as const, code: "ASAAS_RECUSOU", error: `O Asaas recusou: ${e.message.slice(0, 200)}` };
+      return broken("ASAAS");
+    }
+    return broken("INTERNO");
   }
 }
