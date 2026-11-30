@@ -10,6 +10,8 @@ const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
 export function SignupsChart({ data }: { data: { day: string; count: number }[] }) {
   const max = Math.max(1, ...data.map((d) => d.count));
   const total = data.reduce((sum, d) => sum + d.count, 0);
+  // na tabela, só os dias com cadastro (os zeros já aparecem no gráfico)
+  const withSignups = data.filter((d) => d.count > 0);
 
   return (
     <figure className="border border-ink-700 bg-ink-950 p-5 md:p-6">
@@ -55,23 +57,30 @@ export function SignupsChart({ data }: { data: { day: string; count: number }[] 
       )}
 
       <details className="mt-5 text-[0.8125rem] text-ink-300">
-        <summary className="cursor-pointer text-ink-400 hover:text-ink-100">Ver em tabela</summary>
-        <table className="mt-3 w-full max-w-xs">
-          <thead>
-            <tr className="text-left text-ink-500">
-              <th className="py-1 font-normal">Dia</th>
-              <th className="py-1 text-right font-normal">Cadastros</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((d) => (
-              <tr key={d.day} className="border-t border-ink-800">
-                <td className="py-1 font-mono">{shortDay(d.day)}</td>
-                <td className="py-1 text-right font-mono">{d.count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <summary className="cursor-pointer text-ink-400 hover:text-ink-100">Ver dias com cadastro</summary>
+        {withSignups.length === 0 ? (
+          <p className="mt-3 text-ink-500">Nenhum cadastro nos últimos 30 dias.</p>
+        ) : (
+          <>
+            <table className="mt-3 w-full max-w-xs">
+              <thead>
+                <tr className="text-left text-ink-500">
+                  <th className="py-1 font-normal">Dia</th>
+                  <th className="py-1 text-right font-normal">Cadastros</th>
+                </tr>
+              </thead>
+              <tbody>
+                {withSignups.map((d) => (
+                  <tr key={d.day} className="border-t border-ink-800">
+                    <td className="py-1 font-mono">{shortDay(d.day)}</td>
+                    <td className="py-1 text-right font-mono">{d.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {withSignups.length < data.length && <p className="mt-2 text-ink-500">Nos outros {data.length - withSignups.length} dias do período, nenhum cadastro.</p>}
+          </>
+        )}
       </details>
     </figure>
   );
