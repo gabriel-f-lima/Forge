@@ -19,7 +19,8 @@ const ERRORS: Record<string, string> = {
   business_not_confirmed: "Antes de publicar, confirme os dados do estabelecimento com o responsável.",
   invalid_slug: "Endereço inválido: use letras minúsculas, números e hífens (3 a 48 caracteres).",
   slug_taken: "Esse endereço já está em uso. Escolha outro.",
-  limit_published: "Você atingiu o limite de sites publicados do seu plano.",
+  limit_published: "Todas as vagas de sites no ar já estão ocupadas. Tire um site do ar ou contrate um pacote de hospedagem maior.",
+  hosting_required: "Para pôr sites no ar, contrate um pacote de hospedagem (o plano Forge já inclui 2 sites no ar).",
   invalid_email: "Informe um e-mail válido (que não seja o seu).",
   limit_members: "Este site já tem o máximo de colaboradores do plano.",
   ai_not_configured: "A geração com IA ainda não está disponível.",
@@ -44,10 +45,19 @@ export async function sitesContext(): Promise<{ supabase: Supabase; userId: stri
   return supabase ? { supabase, userId: session.user.id } : null;
 }
 
-/** Endereço público das imagens (bucket só de leitura). */
-export function imageBase(): string {
+/** Origem das imagens no armazenamento (bucket público só de leitura). */
+export function storageImageBase(): string {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
   return url ? `${url}/storage/v1/object/public/site-images/` : "";
+}
+
+/**
+ * Endereço das imagens nos sites e no editor: passam pelo nosso domínio (/img/),
+ * que guarda cada foto no cache da Cloudflare. Visitas repetidas e robôs não geram
+ * tráfego no Supabase.
+ */
+export function imageBase(): string {
+  return storageImageBase() ? "/img/" : "";
 }
 
 export const BUCKET = "site-images";

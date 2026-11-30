@@ -110,8 +110,9 @@ export default function TermsPage() {
           estes termos ou receba denúncia procedente.
         </li>
         <li>
-          Colaboradores convidados podem editar o site; só o dono publica, apaga e convida. Os limites de sites, imagens e
-          publicações dependem do plano.
+          Colaboradores convidados podem editar o site; só o dono publica, apaga e convida. Os limites de sites e imagens
+          dependem do plano, e a quantidade de sites no ar depende do plano e do pacote de hospedagem (veja os{" "}
+          <Link href={legalRoutes.purchases}>Termos de compra</Link>, inclusive a regra de uso justo).
         </li>
       </ul>
 

@@ -14,7 +14,9 @@ import {
   removeMemberAction,
   restoreVersionAction,
   saveVersionAction,
+  hostingStatusAction,
   unpublishAction,
+  type HostingStatus,
   type SiteMembers,
   type SiteVersion,
 } from "../actions";
@@ -356,25 +358,110 @@ export function SettingsDialog() {
 
 // ── Publicar ─────────────────────────────────────────────────────────────
 
+const PACKAGE_LABEL = { essencial: "Essencial", crescimento: "Crescimento", negocios: "Negócios" } as const;
+const DOCS = {
+  vercel: "https://vercel.com/docs/cli/deploy",
+  cloudflare: "https://developers.cloudflare.com/pages/get-started/direct-upload/",
+};
+type Host = "forge" | "vercel" | "cloudflare";
+
+function DownloadZip() {
+  const { doc, imageBase, notify, openDialog } = useEditor();
+  const [busy, setBusy] = useState(false);
+  if (!doc.business.confirmed) {
+    return (
+      <Note tone="warn">
+        Antes de baixar, confirme os dados do negócio com o responsável.{" "}
+        <button type="button" className="text-signal underline underline-offset-2" onClick={() => openDialog("settings", { tab: "business" })}>
+          Confirmar
+        </button>
+      </Note>
+    );
+  }
+  return (
+    <Button
+      tone="primary"
+      icon="download"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const { buildSiteZip } = await import("./exportSite");
+          const blob = await buildSiteZip(doc, imageBase);
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `${slugify(doc.business.name) || "site"}.zip`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
+        } catch {
+          notify("Não foi possível montar o arquivo. Tente de novo.", "error");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? "Montando o arquivo…" : "Baixar o site (.zip)"}
+    </Button>
+  );
+}
+
+function SelfHost({ host }: { host: "vercel" | "cloudflare" }) {
+  const steps: React.ReactNode[] =
+    host === "vercel"
+      ? [
+          "Baixe o site e descompacte a pasta.",
+          <>
+            Dentro da pasta, rode no terminal: <code className="bg-ink-900 px-1.5 py-0.5 font-mono text-[0.75rem]">npx vercel deploy --prod</code>
+          </>,
+          "Domínio próprio e atualizações ficam no painel da Vercel.",
+        ]
+      : ["Baixe o site (.zip).", "No painel da Cloudflare: Workers & Pages → Criar → Pages → Envio direto (Direct Upload), e envie o .zip.", "Domínio próprio e atualizações ficam no painel da Cloudflare."];
+  return (
+    <Field>
+      <p className="text-[0.8125rem] leading-relaxed text-ink-300">
+        Você hospeda por conta própria: grátis nos planos básicos deles, mas a configuração, o domínio e o suporte ficam com você. Para
+        atualizar, baixe de novo e publique outra vez.
+      </p>
+      <ol className="mt-4 grid gap-2.5 text-[0.8125rem] text-ink-100">
+        {steps.map((step, i) => (
+          <li key={i} className="flex gap-3">
+            <span className="grid size-5 shrink-0 place-items-center rounded-full border border-ink-600 text-[0.6875rem] text-ink-300">{i + 1}</span>
+            <span className="min-w-0 break-words">{step}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <DownloadZip />
+        <a href={DOCS[host]} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[0.8125rem] text-signal underline underline-offset-2">
+          Documentação {host === "vercel" ? "da Vercel" : "da Cloudflare"}
+          <Icon name="external" size={13} />
+        </a>
+      </div>
+    </Field>
+  );
+}
+
 export function PublishDialog() {
   const { site, patchSite, doc, flush, notify, openDialog, closeDialog } = useEditor();
+  const [host, setHost] = useState<Host>("forge");
   const [slug, setSlug] = useState(site.slug ?? slugify(doc.business.name));
   const [busy, setBusy] = useState(false);
+  const [hosting, setHosting] = useState<HostingStatus | null>(null);
+  const owner = site.role === "owner";
   const live = !!site.publishedAt && !!site.slug;
   const drafts = doc.sections.flatMap((s) => (s.hidden ? [] : [...walk(s)])).filter((n) => n.kind === "text" && n.draft).length;
   const contact = !!(doc.business.whatsapp || doc.business.phone);
   const emptyImages = doc.sections.flatMap((s) => (s.hidden ? [] : [...walk(s)])).filter((n) => n.kind === "image" && !n.src).length;
 
-  if (site.role !== "owner") {
-    return (
-      <Dialog title="Publicar" onClose={closeDialog}>
-        <Field>
-          <Note>Só o dono do site pode publicar. Suas alterações ficam no rascunho.</Note>
-        </Field>
-      </Dialog>
-    );
-  }
+  useEffect(() => {
+    if (!owner) return;
+    void (async () => {
+      const res = await hostingStatusAction();
+      if (res.ok) setHosting(res.hosting);
+    })();
+  }, [owner]);
 
+  const noSlots = !!hosting && (hosting.maxPublished === 0 || (!live && hosting.publishedTotal >= hosting.maxPublished));
   const check = (ok: boolean, warn: boolean, text: string, action?: { label: string; run: () => void }) => (
     <li className="flex items-start gap-2.5 text-[0.8125rem]">
       <Icon name={ok ? "check" : "alert"} size={16} className={cn("mt-0.5", ok ? "text-signal" : warn ? "text-warn" : "text-danger")} />
@@ -392,74 +479,146 @@ export function PublishDialog() {
     </li>
   );
 
+  const OPTIONS: { id: Host; title: string; text: string }[] = [
+    { id: "forge", title: "FORGE", text: "Cuidamos de tudo para você" },
+    { id: "vercel", title: "Vercel", text: "Hospede por conta própria" },
+    { id: "cloudflare", title: "Cloudflare Pages", text: "Hospede por conta própria" },
+  ];
+
   return (
     <Dialog
-      title={live ? "Publicar alterações" : "Publicar o site"}
+      title="Publicar o site"
       onClose={closeDialog}
+      width="max-w-2xl"
       footer={
-        <>
-          {live && (
+        host === "forge" && owner ? (
+          <>
+            {live && (
+              <Button
+                tone="danger"
+                disabled={busy}
+                onClick={async () => {
+                  if (!window.confirm("Tirar o site do ar? O endereço para de funcionar até publicar de novo.")) return;
+                  setBusy(true);
+                  const res = await unpublishAction(site.id);
+                  setBusy(false);
+                  if (!res.ok) return notify(res.error, "error");
+                  patchSite({ publishedAt: null });
+                  setHosting((h) => (h ? { ...h, publishedTotal: Math.max(0, h.publishedTotal - 1) } : h));
+                  notify("Site fora do ar.");
+                }}
+              >
+                Tirar do ar
+              </Button>
+            )}
             <Button
-              tone="danger"
-              disabled={busy}
+              tone="primary"
+              icon="globe"
+              disabled={busy || !doc.business.confirmed || slug.length < 3 || noSlots}
               onClick={async () => {
-                if (!window.confirm("Tirar o site do ar? O endereço para de funcionar até publicar de novo.")) return;
                 setBusy(true);
-                const res = await unpublishAction(site.id);
+                if (!(await flush())) {
+                  setBusy(false);
+                  return notify("Aguarde salvar as alterações e tente de novo.", "error");
+                }
+                const res = await publishAction(site.id, slug);
                 setBusy(false);
                 if (!res.ok) return notify(res.error, "error");
-                patchSite({ publishedAt: null });
-                notify("Site fora do ar.");
+                if (!live) setHosting((h) => (h ? { ...h, publishedTotal: h.publishedTotal + 1 } : h));
+                patchSite({ slug: res.slug, publishedNumber: res.number, publishedAt: new Date().toISOString() });
+                notify(`Site publicado em /sites/${res.slug}.`);
               }}
             >
-              Tirar do ar
+              {busy ? "Publicando…" : live ? "Publicar alterações" : "Publicar"}
             </Button>
-          )}
-          <Button
-            tone="primary"
-            icon="globe"
-            disabled={busy || !doc.business.confirmed || slug.length < 3}
-            onClick={async () => {
-              setBusy(true);
-              if (!(await flush())) {
-                setBusy(false);
-                return notify("Aguarde salvar as alterações e tente de novo.", "error");
-              }
-              const res = await publishAction(site.id, slug);
-              setBusy(false);
-              if (!res.ok) return notify(res.error, "error");
-              patchSite({ slug: res.slug, publishedNumber: res.number, publishedAt: new Date().toISOString() });
-              notify(`Site publicado em /sites/${res.slug}.`);
-            }}
-          >
-            {busy ? "Publicando…" : live ? "Publicar alterações" : "Publicar"}
-          </Button>
-        </>
+          </>
+        ) : undefined
       }
     >
-      {live && (
-        <Field label="No ar agora">
-          <a href={`/sites/${site.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 break-all text-[0.875rem] text-signal underline underline-offset-2">
-            forgebuild.com.br/sites/{site.slug}
-            <Icon name="external" size={14} />
-          </a>
-          <p className="mt-1 text-[0.6875rem] text-ink-500">Versão {site.publishedNumber}. O público só vê as mudanças depois de publicar de novo.</p>
+      <fieldset className="grid gap-2 border-b border-ink-800 p-4 sm:grid-cols-3">
+        <legend className="sr-only">Onde hospedar</legend>
+        {OPTIONS.map((o) => (
+          <label
+            key={o.id}
+            className={cn(
+              "relative cursor-pointer border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
+              host === o.id ? "border-signal bg-signal-ghost/30" : "border-ink-700 hover:border-ink-500",
+            )}
+          >
+            <input type="radio" name="host" value={o.id} checked={host === o.id} onChange={() => setHost(o.id)} className="sr-only" />
+            {o.id === "forge" && <span className="absolute -top-2 right-2 bg-signal px-1.5 py-0.5 text-[0.625rem] font-semibold text-void">Recomendado</span>}
+            <span className="block text-[0.875rem] font-semibold text-ink-50">{o.title}</span>
+            <span className="mt-0.5 block text-[0.75rem] text-ink-400">{o.text}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      {host !== "forge" ? (
+        <SelfHost host={host} />
+      ) : !owner ? (
+        <Field>
+          <Note>Só o dono do site pode publicar na FORGE. Suas alterações ficam no rascunho.</Note>
         </Field>
+      ) : (
+        <>
+          <Field label="Na FORGE, cuidamos de tudo para você">
+            <ul className="grid gap-2 text-[0.8125rem] text-ink-200 sm:grid-cols-2">
+              {["Hospedagem e HTTPS incluídos", "Atualização com um clique", "Fotos em cache e proteção contra robôs", "Sem limite de visitas (uso justo)"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Icon name="check" size={15} className="text-signal" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+            {hosting && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-ink-700 bg-ink-900 px-3 py-2.5 text-[0.8125rem]">
+                <span className="text-ink-200">
+                  Sites no ar: <strong className="text-ink-50">{hosting.publishedTotal}</strong> de <strong className="text-ink-50">{hosting.maxPublished}</strong>
+                  <span className="text-ink-500">
+                    {" "}
+                    · {[hosting.includedPublished && `${hosting.includedPublished} do plano Forge`, hosting.hostingPackage && `pacote ${PACKAGE_LABEL[hosting.hostingPackage]}`].filter(Boolean).join(" + ") || "sem pacote de hospedagem"}
+                  </span>
+                </span>
+                <a href="/planos#hospedagem" target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-2">
+                  {hosting.maxPublished === 0 ? "Ver pacotes" : "Mais vagas"}
+                </a>
+              </div>
+            )}
+            {noSlots && (
+              <div className="mt-3">
+                <Note tone="warn">
+                  {hosting?.maxPublished === 0
+                    ? "Sua conta ainda não tem sites no ar incluídos. Contrate um pacote de hospedagem (o plano Forge já inclui 2) ou hospede por conta própria na Vercel ou na Cloudflare."
+                    : "Todas as vagas estão ocupadas. Tire outro site do ar, contrate um pacote maior ou hospede por conta própria."}
+                </Note>
+              </div>
+            )}
+          </Field>
+          {live && (
+            <Field label="No ar agora" className="border-t border-ink-800">
+              <a href={`/sites/${site.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 break-all text-[0.875rem] text-signal underline underline-offset-2">
+                forgebuild.com.br/sites/{site.slug}
+                <Icon name="external" size={14} />
+              </a>
+              <p className="mt-1 text-[0.6875rem] text-ink-500">Versão {site.publishedNumber}. O público só vê as mudanças depois de publicar de novo.</p>
+            </Field>
+          )}
+          <Field label="Antes de publicar" className="border-t border-ink-800">
+            <ul className="grid gap-2.5">
+              {check(doc.business.confirmed, false, doc.business.confirmed ? "Dados confirmados com o responsável." : "Dados do negócio ainda não confirmados com o responsável.", doc.business.confirmed ? undefined : { label: "Confirmar", run: () => openDialog("settings", { tab: "business" }) })}
+              {check(contact, true, contact ? "WhatsApp ou telefone informado." : "Sem WhatsApp ou telefone: os botões levam à seção de contato.")}
+              {check(!drafts, true, drafts ? `${drafts} texto(s) de exemplo ficam de fora do site publicado.` : "Sem textos de exemplo.")}
+              {check(!emptyImages, true, emptyImages ? `${emptyImages} espaço(s) de foto vazio(s) não aparecem.` : "Todas as fotos preenchidas.")}
+            </ul>
+          </Field>
+          <Field label="Endereço do site" className="border-t border-ink-800">
+            <div className="flex items-center border border-ink-700 bg-ink-950 focus-within:border-signal">
+              <span className="shrink-0 pl-3 text-[0.8125rem] text-ink-500">forgebuild.com.br/sites/</span>
+              <input aria-label="Endereço" value={slug} maxLength={48} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[0.875rem] text-ink-50 outline-none" />
+            </div>
+          </Field>
+        </>
       )}
-      <Field label="Antes de publicar" className={cn(live && "border-t border-ink-800")}>
-        <ul className="grid gap-2.5">
-          {check(doc.business.confirmed, false, doc.business.confirmed ? "Dados confirmados com o responsável." : "Dados do negócio ainda não confirmados com o responsável.", doc.business.confirmed ? undefined : { label: "Confirmar", run: () => openDialog("settings", { tab: "business" }) })}
-          {check(contact, true, contact ? "WhatsApp ou telefone informado." : "Sem WhatsApp ou telefone: os botões levam à seção de contato.")}
-          {check(!drafts, true, drafts ? `${drafts} texto(s) de exemplo ficam de fora do site publicado.` : "Sem textos de exemplo.")}
-          {check(!emptyImages, true, emptyImages ? `${emptyImages} espaço(s) de foto vazio(s) não aparecem.` : "Todas as fotos preenchidas.")}
-        </ul>
-      </Field>
-      <Field label="Endereço do site" className="border-t border-ink-800">
-        <div className="flex items-center border border-ink-700 bg-ink-950 focus-within:border-signal">
-          <span className="shrink-0 pl-3 text-[0.8125rem] text-ink-500">forgebuild.com.br/sites/</span>
-          <input aria-label="Endereço" value={slug} maxLength={48} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[0.875rem] text-ink-50 outline-none" />
-        </div>
-      </Field>
     </Dialog>
   );
 }

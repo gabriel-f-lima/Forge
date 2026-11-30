@@ -15,8 +15,9 @@ export default function PurchasesPage() {
     <LegalPage title="Termos de compra e reembolso" current={legalRoutes.purchases}>
       <h2>1. Planos</h2>
       <p>
-        Os planos, seus recursos, limites de uso e preços estão na página <Link href={routes.plans}>Planos</Link>. O preço
-        cobrado é sempre o exibido no momento da contratação.
+        Os planos, os pacotes de hospedagem de sites, seus recursos, limites de uso e preços estão na página{" "}
+        <Link href={routes.plans}>Planos</Link>. O preço cobrado é sempre o exibido no momento da contratação. A hospedagem é
+        contratada à parte dos planos Builder e Forge.
       </p>
 
       <h2>2. Pagamento e renovação</h2>
@@ -82,13 +83,31 @@ export default function PurchasesPage() {
         suspensão do recurso, conforme os <Link href={legalRoutes.terms}>Termos de uso</Link>.
       </p>
 
-      <h2>8. Exclusão da conta</h2>
+      <h2>8. Hospedagem de sites e uso justo</h2>
+      <ul>
+        <li>
+          Cada site no ar fica em <code>forgebuild.com.br/sites/endereço</code>. O plano Builder não inclui sites no ar; o plano
+          Forge inclui 2. Para ter mais sites no ar, contrate um pacote de hospedagem (1, 3 ou 10 sites).
+        </li>
+        <li>
+          Se a hospedagem for cancelada ou deixar de ser paga, os sites que passarem do limite saem do ar (os mais novos
+          primeiro). Os sites continuam salvos na sua conta e voltam ao ar quando houver vaga.
+        </li>
+        <li>
+          Não há limite fixo de visitas. A hospedagem é para sites de negócios com tráfego normal (uso justo): se um site tiver
+          tráfego muito acima do comum, ou for alvo de abuso ou de robôs, podemos limitar o acesso para proteger a plataforma e
+          entraremos em contato para combinar a melhor opção.
+        </li>
+        <li>Também é possível baixar o site e hospedar por conta própria; nesse caso, a hospedagem e o suporte ficam com você.</li>
+      </ul>
+
+      <h2>9. Exclusão da conta</h2>
       <p>
         Para excluir a conta, é preciso cancelar antes a assinatura ativa — assim nenhuma cobrança continua depois da
         exclusão.
       </p>
 
-      <h2>9. Contato</h2>
+      <h2>10. Contato</h2>
       <p>
         Dúvidas sobre cobranças, cancelamento ou reembolso: <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a>.
       </p>

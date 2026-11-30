@@ -180,3 +180,27 @@ export async function generateImageAction(id: unknown, role: unknown, prompt: un
     return fail(e);
   }
 }
+
+export interface HostingStatus {
+  maxPublished: number;
+  publishedTotal: number;
+  includedPublished: number;
+  hostingPackage: "essencial" | "crescimento" | "negocios" | null;
+}
+
+/** Vagas de sites no ar da conta (plano + pacote de hospedagem). */
+export async function hostingStatusAction(): Promise<Result<{ hosting: HostingStatus }>> {
+  const ctx = await sitesContext();
+  if (!ctx) return SESSION;
+  const { data, error } = await ctx.supabase.rpc("site_limits");
+  if (error || !data) return fail(error?.message);
+  return {
+    ok: true,
+    hosting: {
+      maxPublished: Number(data.max_published ?? 0),
+      publishedTotal: Number(data.published_total ?? 0),
+      includedPublished: Number(data.included_published ?? 0),
+      hostingPackage: data.hosting_package ?? null,
+    },
+  };
+}

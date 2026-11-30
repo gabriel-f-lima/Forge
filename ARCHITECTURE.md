@@ -128,11 +128,15 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Servidor | `features/sites/actions.ts`, `app/api/sites/[id]/{doc,images,generate}` | Ações com sessão; rotas de salvar (até 300 KB), upload (até 2 MB) e geração (progresso em linhas JSON), todas com checagem de origem |
 | IA | `features/sites/ai.ts`, `integrations/anthropic.ts`, `integrations/openai-images.ts` | Duas etapas com Haiku 5.5 e JSON Schema (diretor de arte → redator; só nome + nicho + notas), validadas de novo no servidor; erros do SDK viram códigos com mensagem própria; GPT Image 2.5 Flare com tamanho/qualidade por papel |
 | Banco | `20261202000000_sites.sql` | Tabelas fechadas; tudo por funções que conferem dono/editor, plano, cotas e frequência; storage só aceita caminho reservado |
-| Público | `app/sites/[slug]` | Só a versão publicada; rodapé com "Denunciar"; tirar do ar é feito por SQL (o painel só lê) |
+| Público | `app/sites/[slug]` | Só a versão publicada e só se o site couber nas vagas do dono; rodapé com "Denunciar"; tirar do ar é feito por SQL (o painel só lê) |
+| Hospedagem | `20261205000000_hosting.sql` | `published_allowance` (plano + pacote), `site_within_allowance` (os mais antigos têm prioridade); `hosting_subscriptions` só é escrita pelo servidor de pagamentos |
+| Fotos | `app/img/[...path]` | Busca no Storage e guarda no cache da Cloudflare (7 dias, imutável); só caminhos de fotos de sites (`IMAGE_PATH`), sem proxy aberto |
+| Exportar | `features/sites/editor/exportSite.ts` | No navegador: HTML estático (`renderToStaticMarkup`), CSS da página, só as fontes usadas e as fotos, num .zip sem compressão |
+| Projetos e Painel | `features/sites/overview/*`, `features/sites/projects/SitesPanel.tsx`, `features/platform/Dashboard.tsx` | `getSitesOverview` (uma leitura por pedido); cartões com miniatura da abertura em 1280 px reduzida (`ScaledFrame`, inerte e fora do fluxo) |
 
 - **Imagens:** o navegador reduz (2048 px) e recodifica (remove GPS/EXIF); o servidor confere tipo pelos bytes e
   dimensões; o banco reserva o caminho e conta a cota. Imagens de IA: contador por site que nunca diminui.
-- **Testes:** `npm run test:db` (52 testes SQL de sites e 58 de afiliados em PGlite com auth/storage do Supabase) e `npm run test:unit`
+- **Testes:** `npm run test:db` (53 testes SQL de sites, 69 de afiliados e 24 de hospedagem em PGlite com auth/storage do Supabase) e `npm run test:unit`
   (validador contra documentos maliciosos).
 
 ## Afiliados

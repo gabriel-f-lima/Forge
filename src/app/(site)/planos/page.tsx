@@ -5,8 +5,9 @@ import { Reveal, RevealWords } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { areaMetadata } from "@/config/metadata";
 import { recommendedKnowledge } from "@/features/plans/knowledge";
-import { scarcity } from "@/data/plans";
+import { hostingIncludes, hostingPackages, scarcity } from "@/data/plans";
 import { PlanCard } from "@/features/plans/PlanCard";
+import { cn } from "@/lib/utils/cn";
 import { getLibraryEntries } from "@/services/library.service";
 import { getPlans } from "@/services/plans.service";
 
@@ -70,6 +71,51 @@ export default async function PlansPage() {
         <p className="label-sys mt-6 text-center text-ink-500">
           Valores anunciados na abertura da plataforma · recursos podem mudar até o lançamento
         </p>
+      </section>
+
+      <section id="hospedagem" aria-labelledby="hospedagem-titulo" className="scroll-mt-24 border-t border-ink-700">
+        <div className="container-forge py-16 md:py-24">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <SectionLabel>Hospedagem de sites</SectionLabel>
+              <h2 id="hospedagem-titulo" className="font-display mt-6 text-display-lg">
+                <span className="block text-ink-50">Os sites dos seus clientes no ar.</span>
+                <span className="block text-ink-400">A gente cuida do resto.</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 lg:col-span-5">
+              Contratada à parte dos planos. O Forge já inclui 2 sites no ar; para mais, escolha um pacote. Prefere hospedar por conta
+              própria? Exporte o site para a Vercel ou a Cloudflare direto do editor.
+            </p>
+          </div>
+
+          <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
+            {hostingPackages.map((p) => (
+              <li key={p.id} className={cn("relative flex flex-col bg-void p-6 md:p-7", "highlight" in p && p.highlight && "bg-ink-950")}>
+                {"highlight" in p && p.highlight && <span className="label-sys absolute top-0 right-0 bg-signal px-2.5 py-1 text-[0.5625rem] font-semibold text-void">Mais escolhido</span>}
+                <p className="label-sys text-[0.625rem] text-ink-400">{p.name}</p>
+                <p className="font-display mt-4 text-5xl text-ink-50">
+                  {p.sites} <span className="text-2xl text-ink-400">{p.sites === 1 ? "site no ar" : "sites no ar"}</span>
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-300">{p.tagline}</p>
+                <p className="mt-8 text-ink-50">
+                  <span className="font-display text-3xl">R$ {p.price}</span>
+                  <span className="text-sm text-ink-400"> /mês</span>
+                </p>
+                <p className="mt-1 text-[0.75rem] text-ink-500">R$ {(p.price / p.sites).toFixed(2).replace(".", ",")} por site</p>
+                <span className="label-sys mt-6 border border-ink-600 px-4 py-3 text-center text-[0.625rem] text-ink-400">Contratação em breve</span>
+              </li>
+            ))}
+          </ul>
+          <ul className="mx-auto mt-6 flex max-w-5xl flex-wrap justify-center gap-x-6 gap-y-2">
+            {hostingIncludes.map((item) => (
+              <li key={item} className="flex items-center gap-2 text-sm text-ink-300">
+                <i aria-hidden="true" className="block size-1.5 bg-signal" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section aria-labelledby="ferramentas" className="border-t border-ink-700">

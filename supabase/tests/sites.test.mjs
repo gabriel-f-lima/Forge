@@ -61,7 +61,9 @@ ok(/forbidden/.test(await err(as(db, B, "select public.invite_site_member($1, 'z
 const members = (await as(db, B, "select public.list_site_members($1) m", [s1]))[0].m;
 ok(members.owner === A.email && members.members.length === 1 && members.invites.length === 0, "editor vê membros mas não os convites pendentes");
 
-// ── publicação ──
+// ── publicação (Builder publica só com pacote de hospedagem) ──
+ok(/hosting_required/.test(await err(as(db, A, "select public.publish_site($1, 'doce-encanto')", [s1]))), "Builder sem pacote de hospedagem não publica");
+await db.query("insert into public.hosting_subscriptions (user_id, package, status) values ($1, 'crescimento', 'active')", [A.id]);
 ok(/business_not_confirmed/.test(await err(as(db, A, "select public.publish_site($1, 'doce-encanto')", [s1]))), "não publica sem confirmar os dados com o dono");
 await as(db, A, "select public.save_site_doc($1, $2::jsonb, 3)", [s1, doc("Doce Encanto", true)]);
 ok(/invalid_slug/.test(await err(as(db, A, "select public.publish_site($1, 'admin')", [s1]))), "endereço reservado é recusado");

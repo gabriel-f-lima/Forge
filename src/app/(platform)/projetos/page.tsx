@@ -4,10 +4,13 @@ import { SitesPanel } from "@/features/sites/projects/SitesPanel";
 
 export const metadata = areaMetadata("projetos");
 
-export default function Page() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Page({ searchParams }: Props) {
+  const filtro = (await searchParams).filtro;
   return (
     <AreaScreen areaId="projetos" compact>
-      <SitesPanel />
+      <SitesPanel filter={typeof filtro === "string" ? filtro : undefined} />
     </AreaScreen>
   );
 }

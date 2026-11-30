@@ -48,6 +48,7 @@ export default function AffiliateTermsPage() {
         </li>
         <li>A porcentagem fica registrada em cada pagamento. Subir ou descer de degrau não altera comissões já registradas.</li>
         <li>Valores em centavos, arredondados para baixo.</li>
+        <li>Pacotes de hospedagem de sites e outros serviços avulsos não geram comissão: só as mensalidades dos planos Builder e Forge.</li>
       </ul>
 
       <h2>4. Carência, reembolsos e contestações</h2>

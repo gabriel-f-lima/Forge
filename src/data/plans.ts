@@ -19,7 +19,8 @@ export const plans: PlanDefinition[] = [
     ],
     features: [
       "100 requisições de prospecção por mês",
-      "Editor visual de sites: 2 sites por dia, 5 imagens de IA por site, até 5 publicados",
+      "Editor visual de sites com IA: 2 sites por dia, 5 imagens de IA por site",
+      "Sites no ar com um pacote de hospedagem (ou exporte para a Vercel ou a Cloudflare)",
       "Busca por tipo de estabelecimento, com telefone e site quando disponíveis",
       "Biblioteca completa: guias, conceitos e playgrounds",
       "Stack Builder e catálogo de ferramentas",
@@ -40,13 +41,32 @@ export const plans: PlanDefinition[] = [
     features: [
       "Tudo do Builder",
       "300 requisições de prospecção por mês",
-      "Editor visual de sites: 3 sites por dia, 6 imagens de IA por site, até 20 publicados",
+      "Editor visual de sites com IA: 3 sites por dia, 6 imagens de IA por site",
+      "2 sites no ar inclusos na hospedagem da FORGE",
       "Busca por tipo de estabelecimento com alcance ampliado",
       "Limites de uso maiores nas IAs",
       "Acesso antecipado a novos recursos",
     ],
     highlight: true,
   },
+];
+
+/**
+ * Hospedagem de sites, contratada à parte dos planos (o Forge já inclui 2 sites no ar).
+ * Não gera comissão de afiliado. Sem limite fixo de visitas: uso justo (Termos de compra).
+ */
+export const hostingPackages = [
+  { id: "essencial", name: "Essencial", sites: 1, price: 19, tagline: "Para o primeiro cliente no ar." },
+  { id: "crescimento", name: "Crescimento", sites: 3, price: 39, tagline: "Para quem já atende alguns clientes.", highlight: true },
+  { id: "negocios", name: "Negócios", sites: 10, price: 99, tagline: "Para uma carteira de clientes." },
+] as const;
+
+export const hostingIncludes = [
+  "Endereço forgebuild.com.br/sites/seu-site",
+  "HTTPS e segurança inclusos",
+  "Fotos em cache e proteção contra robôs",
+  "Atualização com um clique no editor",
+  "Sem limite de visitas (uso justo)",
 ];
 
 /**

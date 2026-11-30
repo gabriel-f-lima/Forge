@@ -30,8 +30,9 @@ animação — o motor de quadrados é próprio.
 | `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
 | `/guias` | Redireciona para a Biblioteca filtrada em guias (sem página duplicada) |
 | `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Builder e Forge |
-| `/ferramentas`, `/laboratorios`, `/stack-builder`, `/agente`, `/projetos` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
-| `/painel` | Perfil/dashboard: estado vazio + atalhos. Exige login |
+| `/ferramentas`, `/laboratorios`, `/stack-builder`, `/agente` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
+| `/projetos` | Sites da conta com miniatura, status (rascunho, no ar, fora do ar por falta de vaga), filtros, uso do plano e criação de site. Exige login |
+| `/painel` | Uso da conta (prospecção, sites do dia, sites no ar, afiliado), sites recentes, próximos passos e atalhos. Exige login |
 | `/entrar` | Login sem senha: Google ou código por e-mail |
 | `/termos`, `/privacidade`, `/compras` | Termos de uso, política de privacidade (LGPD) e termos de compra e reembolso. Dados do responsável em `src/config/legal.ts` |
 | `/admin` | Panorama para administradores (exige o código do app autenticador): usuários, cadastros por dia, formas de entrada, assinaturas, exclusões pendentes, últimos cadastros, conteúdo, resumo dos afiliados e sites no ar (só leitura). Para quem não é admin, responde 404 |
@@ -52,7 +53,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql` e `20261204000000_admin_security.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql` e `20261205000000_hosting.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -123,8 +124,18 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   Teste local das regras: `npm run test:db` (Postgres real em memória, sem tocar no Supabase).
 - **Da prospecção ao site:** "Começar a produzir" cria o site só com o **nome** do estabelecimento. Telefone, endereço,
   horários e preços são combinados com o dono; a publicação só libera com a confirmação marcada.
-- **Limites (no banco):** Builder 2 sites/dia, 5 imagens de IA por site, 5 publicados; Forge 3/dia, 6 imagens, 20
-  publicados. Salvamentos, envios, convites e publicações têm limite por minuto/hora/dia contra robôs.
+- **Limites (no banco):** Builder 2 sites/dia e 5 imagens de IA por site; Forge 3/dia e 6 imagens. Salvamentos,
+  envios, convites e publicações têm limite por minuto/hora/dia contra robôs.
+- **Hospedagem (plano separado):** sites no ar = incluídos no plano (Builder 0, Forge 2) + pacote de hospedagem
+  (Essencial 1 site R$ 19, Crescimento 3 sites R$ 39, Negócios 10 sites R$ 99). O servidor de pagamentos grava o
+  pacote em `public.hosting_subscriptions` (só com a chave service_role; o app não escreve nessa tabela). Pagamento
+  pendente mantém no ar; cancelado tira os sites mais novos que passarem do limite (sem apagar nada; voltam ao
+  reativar). Sem limite de visitas, com uso justo nos termos de compra. Hospedagem não gera comissão de afiliado.
+- **Publicar:** o diálogo oferece a FORGE (recomendada) ou hospedar por conta própria na Vercel ou na Cloudflare
+  Pages: o botão "Baixar o site (.zip)" monta, no navegador, uma página estática (HTML, CSS, fontes e fotos, sem
+  scripts) com um LEIA-ME de como subir.
+- **Fotos em cache:** os sites mostram as fotos por `/img/<caminho>`, que busca no Storage uma vez e guarda no
+  cache da Cloudflare por 7 dias. Só aceita caminhos de fotos de sites (não é um proxy aberto).
 - **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos, Haiku 5.5; a conta da Anthropic
   precisa de créditos) e `"CHAVE" | npx wrangler secret put OPENAI_API_KEY` (imagens, GPT Image 2.5 Flare). Sem as
   chaves, o site começa com o modelo padrão do nicho e os botões de IA avisam que não está disponível. Tamanho e qualidade das imagens são fixos no servidor (abertura 1536×1024 medium,

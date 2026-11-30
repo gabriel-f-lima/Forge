@@ -174,15 +174,11 @@ export const areas: AreaDefinition[] = [
     href: "/painel",
     scope: "platform",
     module: "build",
-    status: "building",
+    status: "available",
     access: "member",
     glyph: "dashboard",
-    summary: "Seu perfil, seu progresso e seu espaço de construção.",
-    planned: [
-      "Visão geral dos seus projetos",
-      "Progresso em guias e trilhas",
-      "Configurações de perfil e plano",
-    ],
+    summary: "Seu uso, seus sites e os próximos passos para fechar clientes.",
+    planned: [],
   },
 ];
 

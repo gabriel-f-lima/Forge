@@ -402,7 +402,7 @@ function Hero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts
 function CoverHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts; first: boolean }) {
   const img = p.images[0];
   return (
-    <div className="relative isolate flex min-h-[clamp(540px,86vh,860px)] items-end overflow-hidden" style={{ background: v("text") }}>
+    <div className="relative isolate flex min-h-[var(--hero-h,clamp(540px,86vh,860px))] items-end overflow-hidden" style={{ background: v("text") }}>
       {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill className="-z-20" label="Escolher imagem de fundo" /> : null}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 32%, rgba(0,0,0,0.78) 100%)" }} />
       <div className={cn(WRAP, "pointer-events-none")} style={{ paddingTop: "140px", paddingBottom: padding(section.padding) }}>
