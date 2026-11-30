@@ -16,7 +16,7 @@ const ERRORS: Record<string, string> = {
   payment_failed: "Não foi possível abrir a página de pagamento agora. Tente de novo em instantes.",
 };
 
-const fail = (code: keyof typeof ERRORS) => ({ ok: false as const, error: ERRORS[code] });
+const fail = (code: keyof typeof ERRORS) => ({ ok: false as const, code, error: ERRORS[code] });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -25,7 +25,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 export async function startCheckout(input: { userId: string; email: string; product: string; method: string; name: string; document: string }) {
   const svc = serviceClient();
-  if (!svc || !asaasConfigured()) return fail("not_configured");
+  if (!svc || !asaasConfigured()) {
+    // só os nomes, nunca os valores
+    const missing = ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "ASAAS_API_KEY"].filter((k) => !process.env[k]?.trim());
+    console.error("[pagamento] faltam variáveis no Worker:", missing.join(", "));
+    return fail("not_configured");
+  }
   const product = getProduct(input.product);
   if (!product) return fail("invalid_product");
   if (input.method !== "card" && input.method !== "pix") return fail("invalid_method");
@@ -84,7 +89,8 @@ export async function startCheckout(input: { userId: string; email: string; prod
     if (linked.error) throw linked.error;
     return checkout.link ? { ok: true as const, url: checkout.link } : fail("payment_failed");
   } catch (e) {
-    console.error("[pagamento] checkout", e instanceof Error ? e.message.slice(0, 300) : e);
+    const detail = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : String(e);
+    console.error("[pagamento] checkout", detail.slice(0, 300));
     return fail("payment_failed");
   }
 }

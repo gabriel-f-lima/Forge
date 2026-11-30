@@ -25,5 +25,5 @@ export async function POST(request: Request) {
     name: text(body.name),
     document: text(body.document),
   });
-  return res.ok ? json(200, { url: res.url }) : json(400, { error: res.error });
+  return res.ok ? json(200, { url: res.url }) : json(400, { error: res.error, code: res.code });
 }
