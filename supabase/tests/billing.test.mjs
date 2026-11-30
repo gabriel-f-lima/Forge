@@ -127,8 +127,14 @@ ok(st.plan.plan === "forge" && st.hosting.package === "crescimento" && Array.isA
 ok(/permission denied/.test(await err(as(db, null, "select public.billing_my_status()"))), "visitante não lê status de pagamento");
 
 // ── limite de pedidos ──
-for (let i = 0; i < 9; i++) await order(B, "essencial", "pix", 1900, 1900);
-ok(/rate_limited/.test(await err(order(B, "essencial", "pix", 1900, 1900))), "no máximo 10 pedidos por hora");
+for (let i = 0; i < 12; i++) await order(B, "essencial", "pix", 1900, 1900);
+ok(true, "tentativas que não chegaram ao Asaas não esgotam o limite (12 sem cobrança aberta)");
+await db.query("update public.billing_orders set asaas_subscription_id = 'sub_lim_' || id where user_id = $1 and asaas_subscription_id is null", [B.id]);
+ok(/rate_limited/.test(await err(order(B, "essencial", "pix", 1900, 1900))), "no máximo 10 pedidos com cobrança aberta por hora");
+await db.query("delete from public.billing_orders where user_id = $1 and asaas_subscription_id like 'sub_lim_%'", [B.id]);
+const already = Number((await db.query("select count(*) n from public.billing_orders where user_id = $1 and created_at > now() - interval '1 hour'", [B.id])).rows[0].n);
+for (let i = 0; i < 40 - already; i++) await order(B, "essencial", "pix", 1900, 1900);
+ok(/rate_limited/.test(await err(order(B, "essencial", "pix", 1900, 1900))), "no máximo 40 tentativas por hora (contra robôs)");
 
 // ── porta do servidor (billing_server): só com o segredo ──
 const srv = (who, secret, action, args) => as(db, who, "select public.billing_server($1, $2, $3::jsonb) r", [secret, action, JSON.stringify(args)]).then((r) => r[0].r);
