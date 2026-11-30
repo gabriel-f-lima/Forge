@@ -48,7 +48,7 @@ export function MfaGate({ gate }: { gate: Exclude<AdminGate, { state: "ok" }> })
   const [step, setStep] = useState<"email" | "emailCode" | "qrStart" | "qr">(
     gate.state === "enroll" && !gate.recentLogin ? "email" : "qrStart",
   );
-  const [qr, setQr] = useState<{ qr: string; secret: string } | null>(null);
+  const [qr, setQr] = useState<{ qr: string | null; secret: string } | null>(null);
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, next?: () => void) =>
     start(async () => {
@@ -116,14 +116,16 @@ export function MfaGate({ gate }: { gate: Exclude<AdminGate, { state: "ok" }> })
         qr && (
           <div className="mt-4 grid gap-5">
             <ol className="grid gap-1 text-[0.875rem] leading-relaxed text-ink-300">
-              <li>1. No app, toque em adicionar conta e escaneie o código.</li>
+              <li>1. No app, toque em adicionar conta e {qr.qr ? "escaneie o código" : "escolha digitar a chave"}.</li>
               <li>2. Digite abaixo os 6 números que aparecerem.</li>
             </ol>
             <div className="flex flex-wrap items-start gap-5">
-              {/* eslint-disable-next-line @next/next/no-img-element -- QR em SVG gerado pelo Supabase (data URI) */}
-              <img src={qr.qr} alt="QR code para o app autenticador" width={176} height={176} className="bg-white p-2" />
+              {qr.qr && (
+                // eslint-disable-next-line @next/next/no-img-element -- QR em SVG gerado pelo Supabase (data URI)
+                <img src={qr.qr} alt="QR code para o app autenticador" width={176} height={176} className="bg-white p-2" />
+              )}
               <div className="grid min-w-0 gap-2 text-[0.8125rem] text-ink-400">
-                <span>Sem câmera? Digite esta chave no app:</span>
+                <span>{qr.qr ? "Sem câmera? Digite esta chave no app:" : "Digite esta chave no app (tipo: baseada em tempo):"}</span>
                 <code className="break-all font-mono text-[0.875rem] text-ink-100">{qr.secret}</code>
                 <CopyButton value={qr.secret} label="Copiar chave" className="justify-self-start" />
                 <span className="text-warn">Não compartilhe esta chave nem tire print dela.</span>
