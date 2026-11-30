@@ -55,6 +55,7 @@ export function stableInstructions(guides: Guide[], plans: PlanInfo[] = []): str
 - [Projetos](/projetos): cria sites com IA a partir do nome e do nicho do negócio, edita clicando na página, publica e convida colaboradores.
 - [Prospecção](/prospeccao): encontra empresas perto de um endereço (por nicho), mostra quem não tem site e começa o site do cliente na hora.
 - [Stack Builder](/stack-builder): seis perguntas e sai a stack, o diagrama da arquitetura, os custos e o roteiro.
+- [Ferramentas](/ferramentas): catálogo curado (IA, código, sites sem programar, banco, hospedagem, pagamentos, automação, WhatsApp, divulgação no Google) com custo, nível, kit por tipo de projeto e comparação lado a lado. Link para comparar: /ferramentas?comparar=id1,id2 (ids como asaas, stripe, mercado-pago, n8n, make, zapier, cloudflare, vercel, claude-code, cursor, copilot, lovable, v0).
 - [Biblioteca](/biblioteca): guias práticos. Publicados:
 ${guides.map((g) => `  - [${g.title}](${g.href})`).join("\n")}
 - [Painel](/painel): uso do dia, sites e próximos passos.

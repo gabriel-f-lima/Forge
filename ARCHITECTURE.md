@@ -176,6 +176,14 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Motor | `features/stack/engine.ts` | `recommend()` determinístico e explicável; `parseAnswers()` saneia qualquer entrada (link adulterado vira o padrão); resumo em Markdown, prompt para IA e link com as respostas. Testes em `__tests__/engine.test.ts` (inclui checar que os guias citados existem) |
 | Tela | `features/stack/StackBuilder.tsx`, `ArchitectureDiagram.tsx` | Atualiza na hora; o endereço guarda as respostas; diagrama em 3 colunas com setas numeradas e legenda (lista no celular) |
 
+## Ferramentas
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Catálogo | `features/tools/catalog.ts` | Ferramentas com categoria, custo, nível, tipos de projeto, "bom no Brasil", melhor para, atenção, links e guias; kits por projeto e comparativos prontos. Quem está no Stack Builder (`stack`) usa o mesmo preço e os mesmos links de lá |
+| Filtros | `features/tools/query.ts` | Lê e grava os filtros no endereço (valores inválidos ignorados; até 3 na comparação), busca sem acento, contagem por categoria. Testes em `__tests__/tools.test.ts` (inclui guias existentes e links em https) |
+| Tela | `features/tools/ToolsCatalog.tsx` | Kit por projeto, comparativos, filtros (recolhidos no celular), cartões com "Perguntar ao Agente" e comparação lado a lado sem rolagem lateral; bandeja de comparação acompanha a rolagem. Só os títulos dos guias citados vão ao navegador |
+
 ## Agente FORGE
 
 | Peça | Onde | O quê |
@@ -207,6 +215,12 @@ O elemento central da identidade. Três camadas:
   `MatrixDivider`, `MatrixMeter`, `Corners`.
 
 Presets em `lib/matrix/presets.ts` (`hero`, `stage`, `field`, `signature`, `still`) mantêm a linguagem consistente.
+
+## Produção
+
+- `app/robots.ts`: libera as páginas públicas e os sites publicados; bloqueia API, login, editor, admin e áreas logadas.
+- `app/sitemap.ts`: páginas públicas e guias publicados da Biblioteca.
+- `app/error.tsx` e `app/global-error.tsx`: erro inesperado mostra mensagem simples, "Tentar de novo" e o código (digest), sem detalhes técnicos.
 
 ## Barra de rolagem
 

@@ -42,15 +42,11 @@ export const areas: AreaDefinition[] = [
     href: "/ferramentas",
     scope: "platform",
     module: "stack",
-    status: "building",
+    status: "available",
     access: "builder",
     glyph: "tool",
-    summary: "Catálogo curado de ferramentas de IA, automação e desenvolvimento.",
-    planned: [
-      "Catálogo com filtros por categoria, custo e nível",
-      "Comparativos diretos entre ferramentas",
-      "Indicações por tipo de projeto",
-    ],
+    summary: "Ferramentas de IA, código, automação, pagamentos e divulgação escolhidas a dedo: o que cada uma faz, quanto custa, kit por tipo de projeto e comparação lado a lado.",
+    planned: [],
   },
   {
     id: "laboratorios",
