@@ -107,8 +107,8 @@ export interface PlanDefinition {
   id: "builder" | "forge";
   name: string;
   tagline: string;
-  /** null = preço ainda não definido. */
-  price: { monthly: number; currency: "BRL" } | null;
+  /** null = preço ainda não definido. `was` = preço anterior (riscado); `note` = condição do preço. */
+  price: { monthly: number; was?: number; note?: string; currency: "BRL" } | null;
   access: AccessLevel;
   /** Nome da IA que move as ferramentas do plano. */
   ai: string;
