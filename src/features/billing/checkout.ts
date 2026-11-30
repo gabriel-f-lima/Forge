@@ -18,12 +18,11 @@ const ERRORS: Record<string, string> = {
 
 const fail = (code: keyof typeof ERRORS) => ({ ok: false as const, code, error: ERRORS[code] });
 
-/** Falha técnica com um código curto na tela (sem detalhes internos), para o suporte saber a etapa. */
-const broken = (code: string, reason?: string) => ({
-  ok: false as const,
-  code,
-  error: `${ERRORS.payment_failed} (código ${code}${reason ? `: ${reason.replace(/\s+/g, " ").slice(0, 160)}` : ""})`,
-});
+/**
+ * Falha técnica: o cliente vê só a mensagem amigável; a etapa (código) vai na resposta e o
+ * detalhe fica no log do servidor. O diagnóstico completo está no quadro de pagamentos do /admin.
+ */
+const broken = (code: string) => ({ ok: false as const, code, error: ERRORS.payment_failed });
 
 class DbError extends Error {
   constructor(
@@ -120,12 +119,11 @@ export async function startCheckout(input: { userId: string; email: string; prod
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e);
     console.error("[pagamento] checkout", e instanceof DbError ? "banco:" : "", detail.slice(0, 300));
-    if (e instanceof DbError) return broken(dbCode(e), e.message);
+    if (e instanceof DbError) return broken(dbCode(e));
     if (e instanceof AsaasError) {
       if (e.status === 401 || e.status === 403) return broken("ASAAS_CHAVE");
       if (e.status === 0) return broken("ASAAS_FORA");
-      // recusa de validação do Asaas (ex.: dado do cliente, chave Pix): a explicação dele ajuda a pessoa
-      if (e.status >= 400 && e.status < 500) return { ok: false as const, code: "ASAAS_RECUSOU", error: `O Asaas recusou: ${e.message.slice(0, 200)}` };
+      if (e.status >= 400 && e.status < 500) return broken("ASAAS_RECUSOU");
       return broken("ASAAS");
     }
     return broken("INTERNO");
