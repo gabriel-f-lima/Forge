@@ -15,6 +15,15 @@
 -- Só o servidor (chave service_role, guardada como secret do Worker) chama estas funções.
 -- Planos (com a liberação manual sem data de fim) continuam funcionando como antes.
 
+-- depende da hospedagem (hosting_subscriptions): avisa com clareza se a ordem não foi seguida
+do $$
+begin
+  if to_regclass('public.hosting_subscriptions') is null then
+    raise exception 'Rode antes a migração 20261205000000_hosting.sql e depois esta de novo.';
+  end if;
+end;
+$$;
+
 create table if not exists public.billing_customers (
   user_id uuid primary key references auth.users (id) on delete cascade,
   asaas_customer_id text not null unique check (char_length(asaas_customer_id) <= 100),
