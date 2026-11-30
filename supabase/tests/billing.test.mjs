@@ -184,5 +184,20 @@ ok(full.card_ready === true && (await as(db, A, "select public.billing_my_status
 ok((await srv(null, SERVER_SECRET, "customer_full", { user: J.id })) === null, "sem cliente no Asaas: nada");
 ok(/billing_forbidden/.test(await err(srv(null, "segredo-errado-0123456789abcdefghijklmnop", "card_ready", { user: A.id }))), "marcar cadastro completo exige o segredo");
 
+// ── conta mostra os valores; limpeza de pedidos abandonados ──
+const myOrders = (await as(db, A, "select public.billing_my_status() s"))[0].s.orders;
+ok(myOrders.every((o) => typeof o.monthly_cents === "number" && typeof o.first_cents === "number"), "conta recebe o valor do 1º pagamento e da renovação");
+const J1 = await order(J, "essencial", "pix", 1900, 1900); // tentativa que não abriu cobrança
+const J2 = await order(J, "crescimento", "card", 3900, 3900); // checkout aberto e nunca pago
+await svc("select public.billing_order_link($1, 'chk_abandonado', null)", [J2]);
+const J3 = await order(J, "negocios", "pix", 9900, 9900); // Pix aberto (o webhook cuida)
+await svc("select public.billing_order_link($1, null, 'sub_pix_abandonado')", [J3]);
+await db.query("update public.billing_orders set created_at = now() - interval '3 days' where id = any($1::uuid[])", [[J1, J2, J3]]);
+await db.query("select public.billing_expire()");
+const left = Object.fromEntries((await db.query("select id, status from public.billing_orders where id = any($1::uuid[])", [[J1, J2, J3]])).rows.map((r) => [r.id, r.status]));
+ok(!left[J1], "tentativa que não abriu cobrança some depois de 1 dia");
+ok(left[J2] === "canceled", "checkout de cartão nunca pago é encerrado depois de 2 dias");
+ok(left[J3] === "pending", "Pix aberto continua pendente (o webhook cancela quando a 1ª cobrança vence)");
+
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

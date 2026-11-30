@@ -73,6 +73,20 @@ export async function handleAsaasEvent(bill: BillingDb, event: unknown) {
     return;
   }
 
+  // 1ª cobrança venceu sem pagamento (ex.: Pix aberto e esquecido): encerra a assinatura no Asaas,
+  // para não mandar cobrança todo mês. Só pedidos nunca pagos; quem já pagou antes não é afetado.
+  if (type === "PAYMENT_OVERDUE" && payment) {
+    const subscription = str(payment.subscription);
+    if (!subscription) return;
+    // sem cliente: só acha pela assinatura (nunca liga a outro pedido)
+    const order = await rpc<{ id: string; status: string } | null>(bill, "resolve", { subscription, customer: null, value: 0 });
+    if (order?.status === "pending") {
+      await stopRenewal(subscription);
+      await rpc(bill, "subscription_ended", { subscription });
+    }
+    return;
+  }
+
   if ((type === "PAYMENT_REFUNDED" || type === "PAYMENT_CHARGEBACK_REQUESTED") && payment) {
     const id = str(payment.id);
     if (!id) return;

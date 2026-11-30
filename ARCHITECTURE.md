@@ -136,7 +136,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 - **Imagens:** o navegador reduz (2048 px) e recodifica (remove GPS/EXIF); o servidor confere tipo pelos bytes e
   dimensões; o banco reserva o caminho e conta a cota. Imagens de IA: contador por site que nunca diminui.
-- **Testes:** `npm run test:db` (53 testes SQL de sites, 69 de afiliados, 24 de hospedagem e 73 de pagamentos em PGlite com auth/storage do Supabase) e `npm run test:unit`
+- **Testes:** `npm run test:db` (53 testes SQL de sites, 69 de afiliados, 24 de hospedagem e 77 de pagamentos em PGlite com auth/storage do Supabase) e `npm run test:unit`
   (validador contra documentos maliciosos).
 
 ## Afiliados

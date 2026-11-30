@@ -54,7 +54,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql` e `20261210000000_billing_rate_limit.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql` e `20261211000000_billing_status_prices.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -181,8 +181,8 @@ Asaas: a FORGE nunca recebe dados de cartão. Cada pagamento confirmado libera 1
 período pago (o banco confere a cada minuto). Os sites publicados ficam mais 7 dias no ar depois disso.
 
 1. **Banco:** rode `supabase/migrations/20261206000000_billing.sql`, `20261207000000_billing_secret.sql`,
-   `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql` e `20261210000000_billing_rate_limit.sql`
-   (depois da `20261205`). Usa o pg_cron.
+   `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql` e
+   `20261211000000_billing_status_prices.sql` (depois da `20261205`). Usa o pg_cron.
    O checkout de cartão do Asaas exige celular e endereço no cadastro do cliente: na 1ª compra no cartão o site pede
    celular, CEP e número (rua e bairro vêm do CEP pelo ViaCEP; CEP geral da cidade pede rua e bairro) e manda ao Asaas.
    No Pix, a conta do Asaas precisa de uma chave Pix cadastrada (o quadro do /admin confere).
