@@ -56,6 +56,10 @@ export default function PrivacyPage() {
           fotos enviadas são reduzidas no seu navegador e perdem os metadados (como a localização) antes do envio.
         </li>
         <li>
+          <strong>Agente FORGE:</strong> as mensagens que você envia e as respostas, salvas na sua conta para você continuar
+          a conversa, e a quantidade de mensagens do dia (para o limite do plano). Não cole senhas, chaves ou dados de cartão.
+        </li>
+        <li>
           <strong>Colaboração:</strong> se você convidar alguém para editar um site, guardamos o e-mail convidado. Quem tem
           acesso ao site vê os e-mails do dono e dos colaboradores.
         </li>
@@ -119,8 +123,9 @@ export default function PrivacyPage() {
           da sua conta.
         </li>
         <li>
-          <strong>Anthropic</strong> — textos gerados com IA nos sites. Recebe só o nome e o tipo do estabelecimento e as notas
-          de estilo que você escrever, sem dados da sua conta.
+          <strong>Anthropic</strong> — textos gerados com IA nos sites e respostas do Agente FORGE. Nos sites, recebe só o nome e
+          o tipo do estabelecimento e as notas de estilo que você escrever. No Agente, recebe as mensagens da conversa, o
+          primeiro nome do seu perfil (se houver), o plano e os nomes e tipos dos seus sites; nunca o seu e-mail.
         </li>
         <li>
           <strong>OpenAI</strong> — imagens geradas com IA nos sites. Recebe só a descrição da imagem, sem dados da sua conta.
@@ -142,6 +147,10 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Dados da conta:</strong> enquanto a conta existir.</li>
         <li><strong>Sites e imagens:</strong> até você apagar o site, a imagem ou a conta.</li>
+        <li>
+          <strong>Conversas com o Agente FORGE:</strong> até você apagar a conversa ou a conta; conversas sem uso há 180 dias
+          são apagadas automaticamente. Cada conta guarda até 100 conversas (as mais antigas saem primeiro).
+        </li>
         <li>
           <strong>Exclusão da conta:</strong> ao pedir a exclusão, a conta é desativada imediatamente e apagada de forma
           definitiva após 15 dias. Se você entrar novamente nesse período, a exclusão é cancelada.

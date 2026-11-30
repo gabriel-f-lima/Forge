@@ -5,8 +5,16 @@ import Anthropic from "@anthropic-ai/sdk";
  * (saída estruturada) e erros traduzidos em códigos que a tela sabe explicar.
  */
 export const SITE_MODEL = "claude-haiku-5-5";
+/** Agente FORGE: mesmo modelo nos dois planos; muda o quanto ele pensa (effort). */
+export const AGENT_MODEL = "claude-haiku-5-5";
 const key = () => process.env.ANTHROPIC_API_KEY?.trim() || null;
 export const anthropicConfigured = () => Boolean(key());
+
+/** Cliente do SDK (null sem chave). ANTHROPIC_BASE_URL só existe nos testes (servidor falso local). */
+export function anthropicClient(timeout = 120_000): Anthropic | null {
+  const apiKey = key();
+  return apiKey ? new Anthropic({ apiKey, baseURL: process.env.ANTHROPIC_BASE_URL?.trim() || undefined, timeout, maxRetries: 1 }) : null;
+}
 
 export type AiErrorCode =
   | "ai_not_configured"
@@ -28,7 +36,7 @@ export class AiError extends Error {
 }
 
 /** Traduz erros do SDK em códigos (o detalhe vai para o log do servidor, sem a chave). */
-function toAiError(e: unknown): AiError {
+export function toAiError(e: unknown): AiError {
   if (e instanceof AiError) return e;
   const log = (code: AiErrorCode) => {
     const status = e instanceof Anthropic.APIError ? e.status : undefined;
@@ -53,9 +61,8 @@ export async function claudeJson(input: {
   effort: "low" | "medium";
   maxTokens?: number;
 }): Promise<unknown> {
-  const apiKey = key();
-  if (!apiKey) throw new AiError("ai_not_configured");
-  const client = new Anthropic({ apiKey, baseURL: process.env.ANTHROPIC_BASE_URL?.trim() || undefined, timeout: 120_000, maxRetries: 1 });
+  const client = anthropicClient();
+  if (!client) throw new AiError("ai_not_configured");
   let response: Anthropic.Message;
   try {
     response = await client.messages.create({

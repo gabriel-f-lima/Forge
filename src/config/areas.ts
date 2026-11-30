@@ -106,15 +106,11 @@ export const areas: AreaDefinition[] = [
     href: "/agente",
     scope: "platform",
     module: "agent",
-    status: "building",
+    status: "available",
     access: "builder",
     glyph: "agent",
-    summary: "Seu copiloto para planejar, construir e destravar projetos com contexto.",
-    planned: [
-      "Conversa com o contexto do seu projeto",
-      "Geração de planos, escopos e checklists",
-      "Recomendações de guias, ferramentas e stacks",
-    ],
+    summary: "Seu copiloto com IA: planeja projetos, escreve propostas, escolhe a stack e destrava erros, conhecendo a FORGE e os seus sites.",
+    planned: [],
   },
   {
     id: "projetos",

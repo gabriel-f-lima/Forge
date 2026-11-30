@@ -30,7 +30,8 @@ animação — o motor de quadrados é próprio.
 | `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
 | `/guias` | Redireciona para a Biblioteca filtrada em guias (sem página duplicada) |
 | `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Builder e Forge |
-| `/ferramentas`, `/laboratorios`, `/agente` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
+| `/agente` | Agente FORGE: chat com IA (Haiku 5.5) que conhece a FORGE e os sites da pessoa; planeja, escreve propostas, recomenda stack (com o motor do Stack Builder) e destrava erros. Conversas salvas, atalhos prontos e limite por dia (Builder 50, respostas rápidas; Forge 120, raciocínio profundo) |
+| `/ferramentas`, `/laboratorios` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exigem login; as de plano mostram o requisito |
 | `/stack-builder` | Seis perguntas (objetivo, recursos, escala, experiência, orçamento, mercado) → stack por camada com o porquê e alternativas, diagrama da arquitetura, custos mensais e únicos (referência nov/2026), complexidade, prazo, roteiro com guias da Biblioteca, e copiar prompt/resumo/link. Tudo no navegador, sem custo de IA; o link guarda as respostas. Planos Builder e Forge |
 | `/projetos` | Sites da conta com miniatura, status (rascunho, no ar, fora do ar por falta de vaga), filtros, uso do plano e criação de site. Exige login |
 | `/painel` | Uso da conta (prospecção, sites do dia, sites no ar, afiliado), sites recentes, próximos passos e atalhos. Exige login |
@@ -55,7 +56,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql` e `20261211000000_billing_status_prices.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql` e `20261212000000_agent.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -138,7 +139,7 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   scripts) com um LEIA-ME de como subir.
 - **Fotos em cache:** os sites mostram as fotos por `/img/<caminho>`, que busca no Storage uma vez e guarda no
   cache da Cloudflare por 7 dias. Só aceita caminhos de fotos de sites (não é um proxy aberto).
-- **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos, Haiku 5.5; a conta da Anthropic
+- **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos dos sites e o Agente FORGE, Haiku 5.5; a conta da Anthropic
   precisa de créditos) e `"CHAVE" | npx wrangler secret put OPENAI_API_KEY` (imagens, GPT Image 2.5 Flare). Sem as
   chaves, o site começa com o modelo padrão do nicho e os botões de IA avisam que não está disponível. Tamanho e qualidade das imagens são fixos no servidor (abertura 1536×1024 medium,
   conteúdo 1024 medium, miniaturas 1024 low).

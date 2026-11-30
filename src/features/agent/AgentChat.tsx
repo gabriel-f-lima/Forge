@@ -1,0 +1,488 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { CopyButton } from "@/features/affiliates/CopyButton";
+import { cn } from "@/lib/utils/cn";
+import { deleteConversationAction, loadConversationAction, renameConversationAction } from "./actions";
+import { Markdown } from "./Markdown";
+import type { AgentConversationItem, AgentMessage } from "./types";
+
+const MAX_CHARS = 8000;
+
+/** Pontos de partida: preenchem a caixa; o que está entre colchetes a pessoa troca. */
+const STARTERS = [
+  { title: "Planejar um projeto", text: "Quero criar [descreva a ideia]. Monte um plano em etapas com o escopo do MVP, a stack, o custo mensal e um checklist para lançar." },
+  { title: "Proposta para cliente", text: "Monte uma proposta de site para [nome do negócio], um(a) [nicho] em [cidade]. Inclua escopo, prazo, preço sugerido e próximos passos." },
+  { title: "Mensagem de prospecção", text: "Escreva uma mensagem curta de WhatsApp para oferecer um site a [tipo de negócio] que ainda não tem site. Tom amigável, sem parecer spam." },
+  { title: "Escolher a stack", text: "Qual stack e quanto custa por mês para um [SaaS, app ou automação] com [recursos: login, pagamentos, IA...], começando com até 100 usuários?" },
+  { title: "Destravar um erro", text: "Estou com este erro: [cole o erro]. O que ele significa e como resolvo, passo a passo?" },
+  { title: "Melhorar um prompt", text: "Melhore este prompt para eu usar com IA e explique o que mudou: [cole o prompt]" },
+];
+
+const dayFmt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
+const dayKey = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);
+function when(iso: string) {
+  const d = new Date(iso);
+  const today = dayKey(new Date());
+  if (dayKey(d) === today) return "hoje";
+  if (dayKey(new Date(d.getTime() + 86_400_000)) === today) return "ontem";
+  return dayFmt.format(d);
+}
+
+interface Props {
+  initialConversations: AgentConversationItem[];
+  initialConversation: { id: string; title: string; messages: AgentMessage[] } | null;
+  initialUsage: { used: number; limit: number };
+  effort: "low" | "high";
+  canUpgrade: boolean;
+}
+
+export function AgentChat({ initialConversations, initialConversation, initialUsage, effort, canUpgrade }: Props) {
+  const [conversations, setConversations] = useState(initialConversations);
+  const [activeId, setActiveId] = useState<string | null>(initialConversation?.id ?? null);
+  const [messages, setMessages] = useState<AgentMessage[]>(initialConversation?.messages ?? []);
+  const [usage, setUsage] = useState(initialUsage);
+  const [input, setInput] = useState("");
+  const [streaming, setStreaming] = useState<{ text: string; tool: boolean } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [showList, setShowList] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const buffer = useRef("");
+  const frame = useRef<number | null>(null);
+  const stick = useRef(true);
+
+  const active = conversations.find((c) => c.id === activeId) ?? null;
+  const busy = streaming !== null;
+  const exhausted = usage.limit > 0 && usage.used >= usage.limit;
+
+  // endereço com a conversa aberta (dá para voltar a ela pelo histórico do navegador)
+  useEffect(() => {
+    const url = activeId ? `?c=${activeId}` : window.location.pathname;
+    window.history.replaceState(null, "", url);
+  }, [activeId]);
+
+  // acompanha a resposta chegando, a menos que a pessoa tenha subido a conversa
+  useEffect(() => {
+    const el = scroller.current;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
+  }, [messages, streaming]);
+
+  // caixa cresce com o texto (até um limite)
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+  }, [input]);
+
+  function upsert(item: AgentConversationItem) {
+    setConversations((list) => [item, ...list.filter((c) => c.id !== item.id)]);
+  }
+
+  function fill(text: string) {
+    setInput(text);
+    requestAnimationFrame(() => {
+      const el = box.current;
+      if (!el) return;
+      el.focus();
+      const start = text.indexOf("[");
+      const end = text.indexOf("]", start);
+      if (start >= 0 && end > start) el.setSelectionRange(start, end + 1);
+    });
+  }
+
+  async function open(id: string) {
+    if (busy || id === activeId) return setShowList(false);
+    setLoading(true);
+    setError(null);
+    const res = await loadConversationAction(id);
+    setLoading(false);
+    setShowList(false);
+    if (!res.ok) {
+      setError(res.error);
+      setConversations((list) => list.filter((c) => c.id !== id));
+      return;
+    }
+    stick.current = true;
+    setActiveId(id);
+    setMessages(res.data.messages);
+  }
+
+  function startNew() {
+    if (busy) return;
+    setActiveId(null);
+    setMessages([]);
+    setError(null);
+    setShowList(false);
+    requestAnimationFrame(() => box.current?.focus());
+  }
+
+  async function remove(id: string) {
+    if (busy || !window.confirm("Apagar esta conversa? Não dá para desfazer.")) return;
+    const res = await deleteConversationAction(id);
+    if (!res.ok) return setError(res.error);
+    setConversations((list) => list.filter((c) => c.id !== id));
+    if (id === activeId) startNew();
+  }
+
+  async function rename(id: string, title: string) {
+    setRenaming(null);
+    const clean = title.replace(/\s+/g, " ").trim().slice(0, 80);
+    const current = conversations.find((c) => c.id === id);
+    if (!clean || !current || clean === current.title) return;
+    const res = await renameConversationAction(id, clean);
+    if (!res.ok) return setError(res.error);
+    setConversations((list) => list.map((c) => (c.id === id ? { ...c, title: clean } : c)));
+  }
+
+  async function send(raw: string) {
+    const content = raw.trim();
+    if (!content || busy || content.length > MAX_CHARS) return;
+    const tempId = `u-${Date.now()}`;
+    const wasNew = activeId === null;
+    let conversationId = activeId;
+    let finished = false;
+
+    const fail = (message: string, removed = false) => {
+      finished = true;
+      setMessages((m) => m.filter((x) => x.id !== tempId));
+      setStreaming(null);
+      setInput(content); // devolve o texto para a caixa
+      setError(message);
+      if (removed && wasNew && conversationId) {
+        const gone = conversationId;
+        setConversations((list) => list.filter((c) => c.id !== gone));
+        setActiveId(null);
+      }
+    };
+
+    setError(null);
+    setInput("");
+    stick.current = true;
+    buffer.current = "";
+    setMessages((m) => [...m, { id: tempId, role: "user", content }]);
+    setStreaming({ text: "", tool: false });
+
+    let res: Response;
+    try {
+      res = await fetch("/api/agente", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId, message: content }) });
+    } catch {
+      return fail("Sem conexão. Confira a internet e tente de novo.");
+    }
+    if (!res.ok || !res.body) {
+      const data = await res.json().catch(() => null);
+      return fail(typeof data?.error === "string" ? data.error : "Não foi possível enviar agora. Tente de novo.");
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = "";
+    const handle = (event: Record<string, unknown>) => {
+      if (event.start && typeof event.start === "object") {
+        const s = event.start as { id: string; title: string };
+        conversationId = s.id;
+        setActiveId(s.id);
+        upsert({ id: s.id, title: s.title || "Nova conversa", updated_at: new Date().toISOString() });
+        if (event.usage) setUsage(event.usage as { used: number; limit: number });
+      } else if (typeof event.delta === "string") {
+        buffer.current += event.delta;
+        if (frame.current === null) {
+          frame.current = requestAnimationFrame(() => {
+            frame.current = null;
+            const text = buffer.current;
+            setStreaming((s) => (s ? { ...s, text } : s));
+          });
+        }
+      } else if (typeof event.tool === "string") {
+        setStreaming((s) => (s ? { ...s, tool: true } : s));
+      } else if (event.done) {
+        finished = true;
+        if (frame.current !== null) cancelAnimationFrame(frame.current);
+        frame.current = null;
+        const text = typeof event.text === "string" ? event.text : buffer.current;
+        setMessages((m) => [...m, { id: `a-${Date.now()}`, role: "assistant", content: text }]);
+        setStreaming(null);
+      } else if (typeof event.error === "string") {
+        fail(event.error, event.removed === true);
+      }
+    };
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        pending += decoder.decode(value, { stream: true });
+        const lines = pending.split("\n");
+        pending = lines.pop() ?? "";
+        for (const line of lines) if (line.trim()) handle(JSON.parse(line));
+      }
+      if (pending.trim()) handle(JSON.parse(pending));
+    } catch {
+      /* conexão caiu no meio: tratado abaixo */
+    }
+    if (!finished) {
+      // a resposta pode ter sido salva mesmo assim: recarrega a conversa
+      setStreaming(null);
+      if (conversationId) {
+        const again = await loadConversationAction(conversationId);
+        if (again.ok) {
+          setMessages(again.data.messages);
+          if (again.data.messages.at(-1)?.role !== "assistant") setError("A conexão caiu antes da resposta terminar. Envie de novo em instantes.");
+          return;
+        }
+      }
+      fail("A conexão caiu. Tente de novo.");
+    }
+  }
+
+  const list = (
+    <nav aria-label="Conversas" className="grid content-start gap-2">
+      <button
+        type="button"
+        onClick={startNew}
+        disabled={busy}
+        className="flex h-10 items-center justify-center gap-2 border border-signal/60 bg-signal-ghost/30 text-[0.8125rem] font-semibold text-signal transition-colors hover:bg-signal-ghost/60 disabled:opacity-50"
+      >
+        <span aria-hidden="true">+</span> Nova conversa
+      </button>
+      {conversations.length === 0 ? (
+        <p className="px-1 py-3 text-[0.8125rem] text-ink-500">Suas conversas aparecem aqui.</p>
+      ) : (
+        <ul className="grid max-h-[60dvh] gap-px overflow-y-auto lg:max-h-[min(72dvh,780px)]">
+          {conversations.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => open(c.id)}
+                disabled={busy && c.id !== activeId}
+                aria-current={c.id === activeId ? "true" : undefined}
+                className={cn(
+                  "flex w-full items-baseline justify-between gap-3 px-3 py-2.5 text-left transition-colors disabled:opacity-50",
+                  c.id === activeId ? "bg-ink-800 text-ink-50" : "text-ink-300 hover:bg-ink-900 hover:text-ink-100",
+                )}
+              >
+                <span className="min-w-0 truncate text-[0.8125rem]">{c.title}</span>
+                <span suppressHydrationWarning className="shrink-0 font-mono text-[0.625rem] text-ink-500">
+                  {when(c.updated_at)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
+  );
+
+  return (
+    <div className="mt-8 grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)]">
+      <aside className={cn("lg:block", showList ? "block" : "hidden")}>{list}</aside>
+
+      <section aria-label="Conversa com o Agente FORGE" className="flex h-[min(82dvh,880px)] min-h-[520px] min-w-0 flex-col border border-ink-700 bg-ink-950/60 lg:h-[max(540px,calc(100dvh-20rem))] lg:max-h-[960px]">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink-800 px-4 py-3">
+          <button type="button" onClick={() => setShowList((v) => !v)} aria-expanded={showList} className="border border-ink-600 px-2.5 py-1 text-[0.75rem] text-ink-200 hover:border-ink-400 lg:hidden">
+            Conversas ({conversations.length})
+          </button>
+          <div className="min-w-0 flex-1">
+            {renaming && active ? (
+              <input
+                autoFocus
+                defaultValue={active.title}
+                maxLength={80}
+                aria-label="Nome da conversa"
+                onBlur={(e) => rename(active.id, e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                  if (e.key === "Escape") setRenaming(null);
+                }}
+                className="w-full border border-ink-600 bg-ink-950 px-2 py-1 text-[0.875rem] text-ink-50 outline-none focus:border-signal"
+              />
+            ) : (
+              <p className="truncate text-[0.875rem] font-semibold text-ink-50">{active?.title ?? "Nova conversa"}</p>
+            )}
+          </div>
+          {active && !renaming && (
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setRenaming(active.id)} disabled={busy} className="text-[0.75rem] text-ink-400 hover:text-ink-100 disabled:opacity-50">
+                Renomear
+              </button>
+              <button type="button" onClick={() => remove(active.id)} disabled={busy} className="text-[0.75rem] text-ink-400 hover:text-danger disabled:opacity-50">
+                Apagar
+              </button>
+            </div>
+          )}
+          <Usage used={usage.used} limit={usage.limit} effort={effort} />
+        </header>
+
+        <div
+          ref={scroller}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+          }}
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6"
+          aria-live="polite"
+          aria-busy={busy}
+        >
+          {loading ? (
+            <div className="grid gap-3" aria-label="Carregando conversa">
+              {[70, 45, 85].map((w) => (
+                <div key={w} className="h-4 animate-pulse bg-ink-800" style={{ width: `${w}%` }} />
+              ))}
+            </div>
+          ) : messages.length === 0 && !busy ? (
+            <Welcome effort={effort} onPick={fill} />
+          ) : (
+            <ol className="grid gap-6">
+              {messages.map((m) => (
+                <li key={m.id}>{m.role === "user" ? <UserBubble text={m.content} /> : <AssistantBubble text={m.content} />}</li>
+              ))}
+              {streaming && (
+                <li>
+                  <AssistantBubble text={streaming.text} live tool={streaming.tool} effort={effort} />
+                </li>
+              )}
+            </ol>
+          )}
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(input);
+          }}
+          className="border-t border-ink-800 p-3 md:p-4"
+        >
+          {error && (
+            <p role="alert" className="mb-3 border border-danger/40 bg-danger/10 px-3 py-2 text-[0.8125rem] text-ink-100">
+              {error}
+            </p>
+          )}
+          {exhausted ? (
+            <p className="border border-ink-700 px-3 py-3 text-[0.8125rem] text-ink-300">
+              Você usou as {usage.limit} mensagens de hoje. Amanhã libera de novo.
+              {canUpgrade && (
+                <>
+                  {" "}
+                  <Link href="/planos" className="text-signal underline underline-offset-2">
+                    No Forge são 120 por dia, com raciocínio profundo.
+                  </Link>
+                </>
+              )}
+            </p>
+          ) : (
+            <div className="flex items-end gap-2">
+              <label className="sr-only" htmlFor="agente-mensagem">
+                Mensagem para o Agente FORGE
+              </label>
+              <textarea
+                id="agente-mensagem"
+                ref={box}
+                rows={1}
+                value={input}
+                maxLength={MAX_CHARS}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    send(input);
+                  }
+                }}
+                placeholder="Pergunte, peça um plano, cole um erro…"
+                className="max-h-[220px] min-h-11 w-full min-w-0 resize-none border border-ink-700 bg-ink-950 px-3 py-2.5 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
+              />
+              <button
+                type="submit"
+                disabled={busy || !input.trim()}
+                className="h-11 shrink-0 bg-signal px-4 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-signal-bright disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {busy ? "Respondendo…" : "Enviar"}
+              </button>
+            </div>
+          )}
+          <p className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[0.6875rem] text-ink-500">
+            <span>Não cole senhas nem chaves de API. Enter envia; Shift+Enter quebra a linha.</span>
+            {input.length > MAX_CHARS - 1000 && <span className={input.length >= MAX_CHARS ? "text-danger" : ""}>{input.length.toLocaleString("pt-BR")} / 8.000</span>}
+          </p>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+function Usage({ used, limit, effort }: { used: number; limit: number; effort: "low" | "high" }) {
+  const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  return (
+    <div className="flex items-center gap-3" title={effort === "high" ? "Modo profundo: o Agente pensa mais antes de responder" : "Modo rápido: respostas diretas"}>
+      <span className={cn("label-sys text-[0.5625rem]", effort === "high" ? "text-signal" : "text-ink-400")}>{effort === "high" ? "Modo profundo" : "Modo rápido"}</span>
+      <span className="grid gap-1">
+        <span className="font-mono text-[0.6875rem] text-ink-300">
+          {used}/{limit} hoje
+        </span>
+        <span aria-hidden="true" className="block h-0.5 w-16 bg-ink-800">
+          <span className={cn("block h-full", pct >= 90 ? "bg-warn" : "bg-signal")} style={{ width: `${pct}%` }} />
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function Welcome({ effort, onPick }: { effort: "low" | "high"; onPick: (text: string) => void }) {
+  return (
+    <div className="mx-auto grid max-w-2xl gap-6 py-4">
+      <div>
+        <p className="text-[1.0625rem] font-semibold text-ink-50">Como posso ajudar no seu projeto hoje?</p>
+        <p className="mt-2 text-[0.875rem] leading-relaxed text-ink-400">
+          O Agente conhece a FORGE e os seus sites. Ele planeja, escreve propostas, escolhe ferramentas (com o Stack Builder) e ajuda a destravar erros.
+          {effort === "high" ? " No seu plano ele pensa mais antes de responder." : " No seu plano as respostas são rápidas e diretas."}
+        </p>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {STARTERS.map((s) => (
+          <li key={s.title}>
+            <button
+              type="button"
+              onClick={() => onPick(s.text)}
+              className="grid h-full w-full gap-1 border border-ink-700 px-3 py-2.5 text-left transition-colors hover:border-signal/60 hover:bg-signal-ghost/20"
+            >
+              <span className="text-[0.8125rem] font-semibold text-ink-50">{s.title}</span>
+              <span className="line-clamp-2 text-[0.75rem] text-ink-500">{s.text}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function UserBubble({ text }: { text: string }) {
+  return (
+    <div className="ml-auto w-fit max-w-[88%] border border-ink-700 bg-ink-900 px-4 py-3 text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap text-ink-100">
+      {text}
+    </div>
+  );
+}
+
+function AssistantBubble({ text, live = false, tool = false, effort }: { text: string; live?: boolean; tool?: boolean; effort?: "low" | "high" }) {
+  return (
+    <div className="grid min-w-0 gap-2">
+      <p className="label-sys flex items-center gap-2 text-[0.5625rem] text-signal">
+        <i aria-hidden="true" className={cn("block size-1.5 bg-signal", live && "animate-pulse")} />
+        Agente FORGE
+      </p>
+      {tool && live && <p className="w-fit border border-ink-700 px-2.5 py-1 text-[0.75rem] text-ink-300">Montando a stack no Stack Builder…</p>}
+      {text ? (
+        <Markdown text={text} />
+      ) : (
+        live && <p className="text-[0.875rem] text-ink-500">{effort === "high" ? "Pensando…" : "Escrevendo…"}</p>
+      )}
+      {!live && text && (
+        <div>
+          <CopyButton value={text} label="Copiar resposta" className="px-2 py-0.5 text-[0.6875rem]" />
+        </div>
+      )}
+    </div>
+  );
+}

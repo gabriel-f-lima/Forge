@@ -176,6 +176,17 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Motor | `features/stack/engine.ts` | `recommend()` determinístico e explicável; `parseAnswers()` saneia qualquer entrada (link adulterado vira o padrão); resumo em Markdown, prompt para IA e link com as respostas. Testes em `__tests__/engine.test.ts` (inclui checar que os guias citados existem) |
 | Tela | `features/stack/StackBuilder.tsx`, `ArchitectureDiagram.tsx` | Atualiza na hora; o endereço guarda as respostas; diagrama em 3 colunas com setas numeradas e legenda (lista no celular) |
 
+## Agente FORGE
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Banco | `supabase/migrations/20261212000000_agent.sql` | Conversas e mensagens em tabelas fechadas; funções conferem dono, plano e limites (Builder 50/dia, Forge 120, admin 300; 6 por minuto; 100 conversas; 200 mensagens por conversa). A resposta só é gravada se houver pergunta esperando; falha da IA tira a pergunta, mas não devolve o limite. Conversas paradas há 180 dias somem (pg_cron). Testes em `supabase/tests/agent.test.mjs` |
+| Instruções | `features/agent/prompt.ts`, `server.ts` | Parte fixa (o que o agente faz, mapa da FORGE, guias publicados da Biblioteca, regras) em cache na Anthropic; contexto da pessoa separado: primeiro nome do perfil (nunca o e-mail), plano e sites. Histórico das últimas 24 mensagens, cortado em 80 mil caracteres |
+| IA | `features/agent/chat.ts`, `integrations/anthropic.ts` | Haiku 5.5 nos dois planos, em streaming; muda o `effort`: Builder `low`, Forge e admin `high`. Recusa e resposta cortada são tratadas; ferramenta com até 3 rodadas por mensagem |
+| Ferramenta | `features/agent/tools.ts` | `recomendar_stack` (esquema estrito) roda o motor do Stack Builder e devolve o resumo com o link do resultado completo |
+| Rota | `app/api/agente/route.ts` | Mesma origem + sessão; responde em linhas JSON (`start`, `delta`, `tool`, `done`, `error`). Se a pessoa sair da página, a resposta continua e é salva |
+| Tela | `features/agent/AgentChat.tsx`, `Markdown.tsx`, `markdown.ts` | Lista de conversas, atalhos, uso do dia, renomear e apagar. O Markdown da IA vira elementos React (nunca HTML); links só internos ou `https`. Testes em `__tests__/agent.test.ts` |
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:
