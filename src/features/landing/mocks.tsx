@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils/cn";
+import { SelectedTitle } from "./SelectedTitle";
 
 const Dot = ({ on = true }: { on?: boolean }) => <span aria-hidden="true" className={cn("inline-block size-1.5 rounded-full", on ? "bg-signal" : "bg-ink-500")} />;
 
@@ -116,8 +117,7 @@ export function StepBuild() {
 export function StepEdit({ preview }: { preview: ReactNode }) {
   return (
     <div className="relative h-full overflow-hidden rounded-2xl border border-white/8 bg-white">
-      {preview}
-      <div aria-hidden="true" className="pointer-events-none absolute top-[30%] left-[18%] h-[22%] w-[64%] rounded-md outline-2 outline-offset-2 outline-signal" />
+      <SelectedTitle>{preview}</SelectedTitle>
       <div className="absolute right-3 bottom-3 grid w-44 gap-2 rounded-xl bg-void/95 p-3 ring-1 ring-white/10">
         <p className="text-[0.6875rem] font-semibold text-ink-50">Texto · Título</p>
         <div className="flex items-center gap-2 text-[0.625rem] text-ink-400">
