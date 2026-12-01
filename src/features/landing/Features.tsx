@@ -6,15 +6,16 @@ import { hostingPackages } from "@/data/plans";
 import { CATALOG } from "@/features/tools/catalog";
 import { cn } from "@/lib/utils/cn";
 import { showcaseSites } from "./showcase";
-import { ArrowUpRight, SectionHead } from "./ui";
+import { SlideArrow } from "@/components/ui/PixelArrow";
+import { SectionHead } from "./ui";
 
 function Tile({ href, tag, title, text, className, children }: { href: string; tag: string; title: string; text: string; className?: string; children: ReactNode }) {
   return (
     <Link href={href} className={cn("card-glass group relative flex flex-col overflow-hidden rounded-[28px] p-6 transition-colors hover:border-white/15 md:p-8", className)}>
       <div className="flex items-start justify-between gap-4">
         <p className="eyebrow text-signal">{tag}</p>
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-ink-300 transition-all duration-500 ease-(--ease-forge) group-hover:rotate-45 group-hover:border-signal group-hover:text-signal">
-          <ArrowUpRight />
+        <span className="grid h-9 shrink-0 place-items-center px-1 text-ink-500 transition-colors group-hover:text-signal">
+          <SlideArrow className="[&_svg]:size-[15px]" />
         </span>
       </div>
       <h3 className="font-headline mt-6 text-[clamp(1.6rem,2.3vw,2.125rem)] text-ink-50">{title}</h3>

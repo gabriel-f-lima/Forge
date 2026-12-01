@@ -18,7 +18,7 @@ export function CancelRenewal({ orderId, until }: { orderId: string; until: stri
           setBusy(false);
           setMsg(res.ok ? "Renovação cancelada." : res.error);
         }}
-        className="rounded-full border border-white/12 px-3.5 py-1.5 text-[0.8125rem] text-ink-100 transition-colors hover:border-danger/60 hover:text-danger disabled:opacity-50"
+        className="btn-forge btn-danger h-9 px-4 text-[0.8125rem] font-medium [--cut:7px]"
       >
         {busy ? "Cancelando…" : "Cancelar renovação"}
       </button>

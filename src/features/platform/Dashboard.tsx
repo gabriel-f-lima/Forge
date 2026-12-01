@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSession } from "@/auth";
 import { AreaIcon } from "@/components/ui/AreaIcon";
 import { Button } from "@/components/ui/Button";
+import { SlideArrow } from "@/components/ui/PixelArrow";
 import { getArea } from "@/config/areas";
 import { routes } from "@/config/site";
 import { plans } from "@/data/plans";
@@ -116,7 +117,7 @@ export async function Dashboard() {
               Ver conversas
             </Link>
           </div>
-          <form action="/agente" method="get" className="relative mt-4 flex items-center gap-2 rounded-full border border-white/15 bg-void/60 p-1.5 pl-5 backdrop-blur-md transition-colors focus-within:border-signal/60">
+          <form action="/agente" method="get" className="relative mt-4 flex items-center gap-2 rounded-2xl border border-white/15 bg-void/60 p-1.5 pl-5 backdrop-blur-md transition-colors focus-within:border-signal/60">
             <label className="sr-only" htmlFor="painel-pergunta">
               Pergunta para o Agente FORGE
             </label>
@@ -126,20 +127,21 @@ export async function Dashboard() {
               required
               maxLength={2000}
               autoComplete="off"
-              placeholder="Ex.: monte uma proposta de site para uma pizzaria do bairro"
+              placeholder="Ex.: proposta de site para uma pizzaria"
               className="h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink-50 outline-none placeholder:text-ink-500"
             />
             <button
               type="submit"
-              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-signal px-5 text-[0.875rem] font-semibold text-void transition-colors hover:bg-signal-bright"
+              className="btn-forge h-11 shrink-0 gap-2.5 px-5 text-[0.875rem] [--cut:8px]"
             >
               Perguntar
+              <SlideArrow />
             </button>
           </form>
           <ul className="relative mt-3 flex flex-wrap gap-2">
             {PROMPTS.map((q) => (
               <li key={q}>
-                <Link href={agentHref(q)} className="inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-[0.8125rem] text-ink-200 transition-colors hover:border-signal/50 hover:text-ink-50">
+                <Link href={agentHref(q)} className="inline-flex min-h-8 items-center rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[0.8125rem] leading-snug text-ink-200 transition-colors hover:border-signal/50 hover:text-ink-50">
                   {q}
                 </Link>
               </li>
@@ -258,8 +260,9 @@ export async function Dashboard() {
                       <p className={cn("text-[0.9375rem]", s.done ? "text-ink-500 line-through decoration-ink-600" : "text-ink-50")}>{s.label}</p>
                       {current && <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-400">{s.text}</p>}
                       {current && (
-                        <Link href={s.href} className="mt-3 inline-flex h-8 items-center rounded-full bg-signal px-3.5 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-signal-bright">
+                        <Link href={s.href} className="btn-forge mt-3 h-8 gap-2 px-3.5 text-[0.8125rem] [--cut:6px]">
                           {s.cta}
+                          <SlideArrow />
                         </Link>
                       )}
                     </div>

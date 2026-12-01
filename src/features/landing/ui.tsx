@@ -1,29 +1,13 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
-
-/** Seta diagonal das chamadas (traço limpo). */
-export function ArrowUpRight({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className={cn("size-4", className)}>
-      <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 type Tone = "primary" | "glass" | "dark";
 
-const TONES: Record<Tone, { pill: string; dot: string }> = {
-  primary: {
-    pill: "bg-signal text-void shadow-[0_0_0_1px_rgb(45_255_133/0.35),0_18px_60px_-18px_rgb(45_255_133/0.65)] hover:bg-signal-bright",
-    dot: "bg-void text-signal",
-  },
-  glass: { pill: "border border-white/12 bg-white/[0.04] text-ink-50 backdrop-blur-md hover:border-white/25 hover:bg-white/[0.07]", dot: "bg-white/10 text-ink-50" },
-  dark: { pill: "bg-void text-ink-50 hover:bg-ink-900", dot: "bg-signal text-void" },
-};
+const TONE_VARIANT = { primary: "primary", glass: "secondary", dark: "dark" } as const;
 
-/** Chamada em pílula com o círculo da seta (gira no hover). */
-export function PillLink({
+/** Chamada principal do site: o botão FORGE (placa chanfrada + seta de pixels). */
+export function CtaLink({
   href,
   children,
   tone = "primary",
@@ -38,30 +22,10 @@ export function PillLink({
   className?: string;
   arrow?: boolean;
 }) {
-  const t = TONES[tone];
-  const sizes = {
-    sm: { pill: "h-10 gap-3 pl-4 pr-1 text-[0.8125rem]", dot: "size-8" },
-    md: { pill: "h-13 gap-4 pl-6 pr-1.5 text-[0.9375rem]", dot: "size-10" },
-    lg: { pill: "h-15 gap-5 pl-7 pr-2 text-base", dot: "size-11" },
-  }[size];
   return (
-    <Link
-      href={href}
-      className={cn(
-        "group inline-flex items-center justify-between rounded-full font-semibold tracking-tight transition-[background-color,border-color,box-shadow] duration-300",
-        sizes.pill,
-        !arrow && "pr-6",
-        t.pill,
-        className,
-      )}
-    >
-      <span>{children}</span>
-      {arrow && (
-        <span className={cn("grid shrink-0 place-items-center rounded-full transition-transform duration-500 ease-(--ease-forge) group-hover:rotate-45", sizes.dot, t.dot)}>
-          <ArrowUpRight />
-        </span>
-      )}
-    </Link>
+    <Button href={href} variant={TONE_VARIANT[tone]} size={size} arrow={arrow} className={className}>
+      {children}
+    </Button>
   );
 }
 

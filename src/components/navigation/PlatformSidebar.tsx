@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AreaIcon } from "@/components/ui/AreaIcon";
+import { PixelArrow } from "@/components/ui/PixelArrow";
 import { Logo } from "@/components/ui/Logo";
 import { getArea } from "@/config/areas";
 import { platformNav } from "@/config/navigation";
@@ -24,12 +25,10 @@ export function PlatformSidebar() {
       <div className="relative px-3 pt-2">
         <Link
           href={`${routes.projects}#novo-site`}
-          className="group flex h-11 items-center justify-between rounded-full bg-signal pr-1.5 pl-4 text-[0.875rem] font-semibold text-void shadow-[0_0_0_1px_rgb(45_255_133/0.35),0_14px_40px_-16px_rgb(45_255_133/0.7)] transition-colors hover:bg-signal-bright"
+          className="btn-forge h-11 w-full justify-between px-4 text-[0.875rem] [--cut:9px]"
         >
           Novo site
-          <span className="grid size-8 place-items-center rounded-full bg-void text-signal transition-transform duration-500 ease-(--ease-forge) group-hover:rotate-90">
-            <AreaIcon name="novo" size={16} />
-          </span>
+          <PixelArrow shape="plus" className="size-[10px]" />
         </Link>
       </div>
 

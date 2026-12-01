@@ -3,7 +3,7 @@ import { Logo } from "@/components/ui/Logo";
 import { areas } from "@/config/areas";
 import { legal, legalRoutes } from "@/config/legal";
 import { routes, siteConfig } from "@/config/site";
-import { PillLink } from "@/features/landing/ui";
+import { CtaLink } from "@/features/landing/ui";
 
 /** Rodapé do site público: chamada, colunas por assunto e a marca grande no fim. */
 export function SiteFooter() {
@@ -42,9 +42,9 @@ export function SiteFooter() {
               Ache o cliente, crie o site com IA e feche a venda. Tudo num lugar só.
             </p>
             <div className="mt-8">
-              <PillLink href={routes.getStarted} size="md">
+              <CtaLink href={routes.getStarted} size="md">
                 Começar agora
-              </PillLink>
+              </CtaLink>
             </div>
           </div>
           <nav aria-label="Rodapé" className="grid grid-cols-2 gap-10 sm:grid-cols-3">

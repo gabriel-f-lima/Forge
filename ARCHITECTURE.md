@@ -180,7 +180,8 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 | Peça | Onde | O quê |
 | --- | --- | --- |
-| Base visual | `app/globals.css` (seção "Site público"), `features/landing/ui.tsx` | Títulos `font-headline` (Archivo, largura normal), rótulos `eyebrow`, brilho verde (`bg-glow`), linhas (`bg-lines`), grão (`.grain`), cartões `.card-glass`, faixas (`.marquee`), botões em pílula com círculo da seta (`PillLink`) e moldura de navegador. Movimento reduzido para tudo |
+| Base visual | `app/globals.css` (seção "Site público"), `features/landing/ui.tsx` | Títulos `font-headline` (Archivo, largura normal), rótulos `eyebrow`, brilho verde (`bg-glow`), linhas (`bg-lines`), grão (`.grain`), cartões `.card-glass`, faixas (`.marquee`), chamadas `CtaLink` e moldura de navegador. Movimento reduzido para tudo |
+| Botão FORGE | `app/globals.css` (`.btn-forge`), `components/ui/Button.tsx`, `components/ui/PixelArrow.tsx` | Desenho próprio: placa com dois cantos chanfrados (metal forjado), seta de pixels (`SlideArrow`, a linguagem do logo) e brilho de metal quente no hover. Variações `btn-line`, `btn-dark`, `btn-danger`; tamanho por altura/padding e `--cut`. Usado no site, na plataforma e nas telas de exemplo |
 | Cabeçalho e rodapé | `components/navigation/SiteHeader.tsx`, `SiteFooter.tsx` | Cabeçalho flutuante de vidro escuro com menu em tela cheia no celular (Esc fecha, página não rola); rodapé com colunas e a marca grande |
 | Sites de exemplo | `features/landing/showcase.ts`, `public/landing/sites/` | 8 negócios fictícios montados com `composeSite` (o mesmo motor dos clientes), com fotos geradas pelo mesmo modelo de imagens (webp otimizado, ~1,9 MB no total); `topOf()` corta as miniaturas. A galeria usa `LoadNear` para baixar as fotos antes de os cartões entrarem na tela |
 | Prévia do site | `features/landing/AutoScrollSite.tsx` | Site de 1280px encolhido para a moldura; opcionalmente rola sozinho. `SiteView` com `preview`: sem links reais, sem h1 e sem ids repetidos |
@@ -243,7 +244,9 @@ continua escondendo a barra nos trilhos do celular.
 Não é o desktop encolhido:
 - Página inicial: cartões flutuantes ao redor do site no desktop; no celular, dois cartões em camadas abaixo da
   moldura. Abas da plataforma viram grade 2×2; telas de três colunas mostram só o essencial; nada rola de lado.
-- Plataforma: sidebar no desktop, tab bar inferior + folha "Mais" no mobile.
+- Plataforma: menu lateral por tarefa no desktop (Seu espaço, Clientes, Aprender e construir; `config/navigation.ts`),
+  barra flutuante de vidro + folha "Mais" por grupos no celular. Ícones de traço em `components/ui/AreaIcon.tsx`;
+  peças comuns das telas (cartão de uso, títulos, rótulo) em `features/platform/ui.tsx`.
 
 ## Biblioteca
 

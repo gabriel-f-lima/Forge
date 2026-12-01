@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { LinkPending } from "./LinkPending";
+import { SlideArrow } from "./PixelArrow";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "dark" | "danger" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 interface BaseProps {
@@ -17,64 +18,42 @@ interface BaseProps {
 type ButtonAsLink = BaseProps & { href: string } & Omit<ComponentProps<typeof Link>, "href" | "className" | "children">;
 type ButtonAsButton = BaseProps & { href?: undefined } & Omit<ComponentProps<"button">, "className" | "children">;
 
-const sizes: Record<Size, { base: string; pad: string; arrow: string; dot: string }> = {
-  sm: { base: "h-9 text-[0.8125rem] gap-2.5", pad: "px-4", arrow: "pl-4 pr-1", dot: "size-7" },
-  md: { base: "h-11 text-sm gap-3", pad: "px-5", arrow: "pl-5 pr-1.5", dot: "size-8" },
-  lg: { base: "h-14 text-[0.9375rem] gap-4", pad: "px-7", arrow: "pl-7 pr-2", dot: "size-10" },
+/** Tamanhos do botão FORGE (altura, respiro, texto e o tamanho do chanfro). */
+export const BUTTON_SIZES: Record<Size, string> = {
+  sm: "h-9 gap-2.5 px-4 text-[0.8125rem] [--cut:7px]",
+  md: "h-11 gap-3 px-5 text-sm [--cut:9px]",
+  lg: "h-14 gap-3.5 px-7 text-[0.9375rem] [--cut:12px]",
 };
 
-const variants: Record<Variant, { pill: string; dot: string }> = {
-  primary: {
-    pill: "bg-signal text-void font-semibold hover:bg-signal-bright shadow-[0_0_0_1px_rgb(45_255_133/0.35),0_14px_44px_-16px_rgb(45_255_133/0.6)]",
-    dot: "bg-void text-signal",
-  },
-  secondary: {
-    pill: "border border-white/12 bg-white/[0.04] text-ink-50 backdrop-blur-sm hover:border-white/25 hover:bg-white/[0.07]",
-    dot: "bg-white/10 text-ink-50",
-  },
-  ghost: { pill: "text-ink-200 hover:text-ink-50", dot: "text-current" },
+const VARIANTS: Record<Variant, string> = {
+  primary: "btn-forge",
+  secondary: "btn-forge btn-line",
+  dark: "btn-forge btn-dark",
+  danger: "btn-forge btn-danger",
+  ghost: "group inline-flex items-center whitespace-nowrap text-ink-200 transition-colors hover:text-ink-50",
 };
 
-function Inner({ variant, size, arrow, children }: { variant: Variant; size: Size; arrow: boolean; children: ReactNode }) {
-  return (
-    <>
-      <span className="relative">{children}</span>
-      {arrow && (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "relative grid shrink-0 place-items-center rounded-full transition-transform duration-500 ease-(--ease-forge) group-hover:rotate-45",
-            variant !== "ghost" && sizes[size].dot,
-            variants[variant].dot,
-          )}
-        >
-          <svg viewBox="0 0 16 16" fill="none" className="size-4">
-            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      )}
-    </>
-  );
+/** Classes do botão FORGE para elementos que não usam o componente (ex.: <button> de formulário). */
+export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
+  return cn(VARIANTS[variant], variant === "ghost" ? "gap-2.5 text-sm" : BUTTON_SIZES[size], className);
 }
 
-/** Botão da FORGE: pílula com o círculo da seta (gira no hover), como no site. */
+/** Botão da FORGE: placa de cantos chanfrados, seta de pixels e brilho de metal quente no hover. */
 export function Button(props: ButtonAsLink | ButtonAsButton) {
   const { variant = "primary", size = "md", arrow = false, className, children } = props;
-  const classes = cn(
-    "group relative inline-flex select-none items-center justify-center overflow-hidden whitespace-nowrap rounded-full tracking-tight transition-[background-color,border-color,color,box-shadow] duration-300 disabled:cursor-not-allowed disabled:opacity-50",
-    sizes[size].base,
-    variant === "ghost" ? "px-0" : arrow ? sizes[size].arrow : sizes[size].pad,
-    variants[variant].pill,
-    className,
+  const classes = buttonClass(variant, size, className);
+  const inner = (
+    <>
+      <span>{children}</span>
+      {arrow && <SlideArrow className={size === "lg" ? "[&_svg]:size-[15px]" : undefined} />}
+    </>
   );
 
   if (props.href !== undefined) {
     const { href, variant: _v, size: _s, arrow: _a, className: _c, children: _ch, ...rest } = props;
     return (
       <Link href={href} className={classes} {...rest}>
-        <Inner variant={variant} size={size} arrow={arrow}>
-          {children}
-        </Inner>
+        {inner}
         <LinkPending />
       </Link>
     );
@@ -83,9 +62,7 @@ export function Button(props: ButtonAsLink | ButtonAsButton) {
   const { variant: _v, size: _s, arrow: _a, className: _c, children: _ch, href: _h, type = "button", ...rest } = props;
   return (
     <button type={type} className={classes} {...rest}>
-      <Inner variant={variant} size={size} arrow={arrow}>
-        {children}
-      </Inner>
+      {inner}
     </button>
   );
 }

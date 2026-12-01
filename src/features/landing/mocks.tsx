@@ -194,7 +194,7 @@ export function ProspectMock() {
         <span className="-mt-2 h-1 bg-white/10">
           <span className="block h-full w-1/3 bg-signal" />
         </span>
-        <p className="bg-signal py-2 text-center text-[0.75rem] font-semibold text-void">Buscar empresas</p>
+        <p className="btn-forge flex w-full py-2 text-[0.75rem] [--cut:5px]">Buscar empresas</p>
         <p className="text-[0.625rem] leading-relaxed text-ink-500">Usou 2 requisições · 98 restantes no mês</p>
       </Panel>
       <MapMock className="min-h-56" />
@@ -214,7 +214,7 @@ export function ProspectMock() {
             </div>
             {i === 0 && (
               <div className="flex gap-1.5">
-                <span className="flex-1 bg-signal py-1.5 text-center text-[0.625rem] font-semibold text-void">Começar a produzir</span>
+                <span className="btn-forge flex-1 py-1.5 text-[0.625rem] [--cut:4px]">Começar a produzir</span>
                 <span className="border border-white/10 px-2 py-1.5 text-[0.625rem] text-ink-200">Ligar</span>
               </div>
             )}
@@ -244,7 +244,7 @@ export function EditorMock({ preview }: { preview: ReactNode }) {
           ))}
         </span>
         <span className="hidden text-[0.6875rem] text-ink-300 md:inline">✦ Gerar com IA</span>
-        <span className="ml-auto bg-signal px-3 py-1.5 text-[0.6875rem] font-semibold text-void sm:ml-0">Publicar</span>
+        <span className="btn-forge ml-auto px-3 py-1.5 text-[0.6875rem] [--cut:5px] sm:ml-0">Publicar</span>
       </div>
       <div className="grid min-h-0 md:grid-cols-[170px_1fr_200px]">
         <Panel className="hidden content-start gap-0.5 border-r p-2.5 md:grid">
@@ -331,7 +331,7 @@ export function AgentMock() {
         </div>
         <div className="flex items-center gap-2 border-t border-white/8 p-3">
           <span className="flex-1 border border-white/10 px-3 py-2 text-[0.6875rem] text-ink-500">Pergunte, peça um plano, cole um erro…</span>
-          <span className="bg-signal px-3 py-2 text-[0.6875rem] font-semibold text-void">Enviar</span>
+          <span className="btn-forge px-3 py-2 text-[0.6875rem] [--cut:5px]">Enviar</span>
         </div>
       </div>
     </div>
@@ -357,7 +357,7 @@ export function DashboardMock({ sites }: { sites: { name: string; label: string;
           <span className="block text-[1.125rem] font-semibold tracking-tight text-ink-50">Olá, Ana.</span>
           <span className="block text-[0.6875rem] text-ink-400">Plano Forge · próximo passo: confirmar os dados com o dono.</span>
         </span>
-        <span className="hidden bg-signal px-3 py-2 text-[0.6875rem] font-semibold text-void sm:block">Abrir projetos</span>
+        <span className="btn-forge hidden px-3 py-2 text-[0.6875rem] [--cut:5px] sm:inline-flex">Abrir projetos</span>
       </div>
       <div className="grid grid-cols-3 gap-px border border-white/8 bg-white/8">
         {stats.map((s) => (
@@ -403,7 +403,7 @@ export function DashboardMock({ sites }: { sites: { name: string; label: string;
         <Label>Pergunte ao Agente FORGE</Label>
         <div className="flex gap-2">
           <span className="flex-1 truncate border border-white/10 bg-void px-3 py-2 text-[0.6875rem] text-ink-400">Ex.: monte uma proposta de site para uma pizzaria do bairro</span>
-          <span className="bg-signal px-3 py-2 text-[0.6875rem] font-semibold text-void">Perguntar</span>
+          <span className="btn-forge px-3 py-2 text-[0.6875rem] [--cut:5px]">Perguntar</span>
         </div>
       </div>
     </div>

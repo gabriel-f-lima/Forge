@@ -119,7 +119,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
             type="button"
             onClick={() => setShowFilters((v) => !v)}
             aria-expanded={showFilters}
-            className="rounded-full border border-white/12 px-3.5 py-1.5 text-[0.8125rem] text-ink-100 hover:border-white/25"
+            className="btn-forge btn-line h-9 px-4 text-[0.8125rem] font-medium [--cut:7px]"
           >
             Filtros{active ? ` (${active})` : ""}
           </button>

@@ -413,14 +413,14 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                           href={`https://wa.me/${wa}?text=${encodeURIComponent(waText(lead.name))}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-11 items-center justify-center rounded-full border border-white/12 px-4 text-sm text-ink-50 transition-colors hover:border-signal/60 hover:text-signal"
+                          className="btn-forge btn-line h-11 px-4 text-sm font-medium [--cut:9px]"
                         >
                           Enviar no WhatsApp
                         </a>
                       ) : tel ? (
                         <a
                           href={`tel:+${tel}`}
-                          className="inline-flex h-11 items-center justify-center rounded-full border border-white/12 px-4 text-sm text-ink-50 transition-colors hover:border-signal/60 hover:text-signal"
+                          className="btn-forge btn-line h-11 px-4 text-sm font-medium [--cut:9px]"
                         >
                           Ligar
                         </a>

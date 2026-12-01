@@ -270,7 +270,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
         type="button"
         onClick={startNew}
         disabled={busy}
-        className="flex h-11 items-center justify-center gap-2 rounded-full bg-signal text-[0.875rem] font-semibold text-void shadow-[0_12px_36px_-16px_rgb(45_255_133/0.7)] transition-colors hover:bg-signal-bright disabled:opacity-50"
+        className="btn-forge h-11 gap-2 text-[0.875rem] [--cut:9px]"
       >
         <span aria-hidden="true">+</span> Nova conversa
       </button>
@@ -319,7 +319,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
         )}
       >
         <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/[0.06] px-5 py-3.5">
-          <button type="button" onClick={() => setShowList((v) => !v)} aria-expanded={showList} className="rounded-full border border-white/12 px-3 py-1 text-[0.75rem] text-ink-200 hover:border-white/25 lg:hidden">
+          <button type="button" onClick={() => setShowList((v) => !v)} aria-expanded={showList} className="btn-forge btn-line h-8 px-3 text-[0.75rem] font-medium [--cut:6px] lg:hidden">
             Conversas ({conversations.length})
           </button>
           <div className="min-w-0 flex-1">
@@ -428,12 +428,12 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
                   }
                 }}
                 placeholder="Pergunte, peça um plano, cole um erro…"
-                className="max-h-[40dvh] min-h-11 w-full min-w-0 resize-none rounded-[22px] border border-white/12 bg-void/60 px-4 py-2.5 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
+                className="max-h-[40dvh] min-h-11 w-full min-w-0 resize-none rounded-2xl border border-white/12 bg-void/60 px-4 py-2.5 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
               />
               <button
                 type="submit"
                 disabled={busy || !input.trim()}
-                className="h-11 shrink-0 rounded-full bg-signal px-5 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-signal-bright disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-forge h-11 shrink-0 px-5 text-[0.8125rem] [--cut:8px]"
               >
                 {busy ? "Respondendo…" : "Enviar"}
               </button>

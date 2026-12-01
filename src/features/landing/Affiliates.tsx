@@ -2,7 +2,7 @@ import Link from "next/link";
 import { routes } from "@/config/site";
 import { TIERS } from "@/features/affiliates/config";
 import { cn } from "@/lib/utils/cn";
-import { Eyebrow, PillLink } from "./ui";
+import { Eyebrow, CtaLink } from "./ui";
 
 /** Programa de afiliados: comissão recorrente por faixa (mesmos números dos termos; sem promessa de renda). */
 export function Affiliates() {
@@ -20,9 +20,9 @@ export function Affiliates() {
             PIX nos dias 1 e 15.
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <PillLink href={routes.affiliates} size="lg">
+            <CtaLink href={routes.affiliates} size="lg">
               Quero ser afiliado
-            </PillLink>
+            </CtaLink>
             <Link href={routes.affiliatePanel} className="text-[0.875rem] text-ink-300 underline decoration-ink-600 underline-offset-4 hover:text-ink-50">
               Já sou afiliado: ver meu painel
             </Link>

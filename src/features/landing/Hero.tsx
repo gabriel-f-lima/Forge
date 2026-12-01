@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils/cn";
 import { AutoScrollSite } from "./AutoScrollSite";
 import { LoadNear } from "./LoadNear";
 import { heroSite, SHOWCASE_IMAGES } from "./showcase";
-import { BrowserFrame, PillLink } from "./ui";
+import { BrowserFrame, CtaLink } from "./ui";
 
 function Check({ className }: { className?: string }) {
   return (
@@ -49,7 +49,7 @@ function ProspectCard({ className, compact = false }: { className?: string; comp
           </li>
         ))}
       </ul>
-      <p className="mt-2.5 rounded-full bg-signal py-2 text-center text-[0.6875rem] font-semibold text-void">Começar a produzir</p>
+      <p className="btn-forge mt-2.5 flex w-full py-2 text-[0.6875rem] [--cut:5px]">Começar a produzir</p>
     </div>
   );
 }
@@ -133,12 +133,12 @@ export function Hero() {
         </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <PillLink href={routes.getStarted} size="lg">
+          <CtaLink href={routes.getStarted} size="lg">
             Começar agora
-          </PillLink>
-          <PillLink href="#como-funciona" tone="glass" size="lg">
+          </CtaLink>
+          <CtaLink href="#como-funciona" tone="glass" size="lg">
             Ver como funciona
-          </PillLink>
+          </CtaLink>
         </div>
         <p className="mt-6 text-[0.8125rem] text-ink-400">Pix ou cartão · 7 dias para desistir · Sem fidelidade</p>
       </div>

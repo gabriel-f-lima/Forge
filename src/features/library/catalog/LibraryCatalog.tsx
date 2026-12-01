@@ -164,7 +164,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
               <button
                 type="button"
                 onClick={() => setSheet(true)}
-                className="flex h-9 items-center gap-2 rounded-full border border-white/12 px-3.5 text-[0.8125rem] text-ink-100 lg:hidden"
+                className="btn-forge btn-line h-9 gap-2 px-3.5 text-[0.8125rem] font-medium [--cut:7px] lg:hidden"
               >
                 Filtros
                 {filters > 0 && <span className="bg-signal px-1.5 text-void">{filters}</span>}
@@ -204,7 +204,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
                   {query.favorites && !favorites.values.length ? "Você ainda não favoritou nenhum conteúdo." : "Tente outros termos ou remova alguns filtros."}
                 </p>
               </div>
-              <button type="button" onClick={clearAll} className="h-9 rounded-full border border-white/12 px-4 text-[0.8125rem] text-ink-100 hover:border-signal/60 hover:text-signal">
+              <button type="button" onClick={clearAll} className="btn-forge btn-line h-9 px-4 text-[0.8125rem] font-medium [--cut:7px]">
                 Limpar filtros
               </button>
             </div>

@@ -27,7 +27,7 @@ export function NewSiteForm() {
         <label htmlFor="novo-site-nome" className="text-[0.8125rem] text-ink-300">
           Nome do estabelecimento
         </label>
-        <div className="mt-2 flex items-center gap-2 rounded-full border border-white/15 bg-void/60 p-1.5 pl-5 backdrop-blur-md transition-colors focus-within:border-signal/60">
+        <div className="mt-2 flex items-center gap-2 rounded-2xl border border-white/15 bg-void/60 p-1.5 pl-5 backdrop-blur-md transition-colors focus-within:border-signal/60">
           <input
             id="novo-site-nome"
             name="name"
@@ -40,7 +40,7 @@ export function NewSiteForm() {
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-11 shrink-0 items-center rounded-full bg-signal px-5 text-[0.875rem] font-semibold text-void transition-colors hover:bg-signal-bright disabled:opacity-60"
+            className="btn-forge h-11 shrink-0 px-5 text-[0.875rem] [--cut:8px]"
           >
             {pending ? "Criando…" : "Criar site"}
           </button>

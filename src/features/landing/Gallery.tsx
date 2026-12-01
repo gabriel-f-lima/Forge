@@ -3,7 +3,7 @@ import { SiteView } from "@/features/sites/SiteView";
 import { AutoScrollSite } from "./AutoScrollSite";
 import { LoadNear } from "./LoadNear";
 import { type ShowcaseSite, showcaseSites, topOf, SHOWCASE_IMAGES } from "./showcase";
-import { PillLink, SectionHead } from "./ui";
+import { CtaLink, SectionHead } from "./ui";
 
 function SiteCard({ site }: { site: ShowcaseSite }) {
   return (
@@ -64,7 +64,7 @@ export function Gallery() {
         <Row sites={showcaseSites.slice(half)} reverse speed="80s" />
       </LoadNear>
       <div className="mt-12 grid justify-items-center gap-4 px-(--gutter) text-center">
-        <PillLink href={routes.getStarted}>Criar o primeiro site</PillLink>
+        <CtaLink href={routes.getStarted}>Criar o primeiro site</CtaLink>
         <p className="text-[0.8125rem] text-ink-400">Exemplos com negócios fictícios, montados pelo criador de sites da FORGE.</p>
       </div>
     </section>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CopyButton } from "@/features/affiliates/CopyButton";
 import { agentHref } from "@/features/agent/link";
 import { siteConfig } from "@/config/site";
+import { PixelArrow } from "@/components/ui/PixelArrow";
 import { cn } from "@/lib/utils/cn";
 import { DeleteSiteButton } from "../projects/SiteForms";
 import { SiteView } from "../SiteView";
@@ -51,7 +52,7 @@ export function SiteCard({ site, imageBase, compact = false, agent = false }: { 
         </div>
         {!compact && (
           <div className="mt-auto flex flex-wrap items-center gap-2">
-            <Link href={`/editor/${site.id}`} className="inline-flex h-9 items-center rounded-full bg-signal px-4 text-[0.8125rem] font-semibold text-void hover:bg-signal-bright">
+            <Link href={`/editor/${site.id}`} className="btn-forge h-9 px-4 text-[0.8125rem] [--cut:7px]">
               Abrir editor
             </Link>
             {agent && (
@@ -59,15 +60,15 @@ export function SiteCard({ site, imageBase, compact = false, agent = false }: { 
                 href={agentHref(
                   `Me ajude com o site "${site.name}" (${nicheInfo(site.niche).label}) que fiz na FORGE: revise os textos, escreva uma proposta para o dono do negócio com preço sugerido e a mensagem para mandar o link.`,
                 )}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-signal/40 bg-signal/[0.06] px-3.5 text-[0.8125rem] text-signal hover:bg-signal/[0.12]"
+                className="btn-forge btn-line h-9 px-3.5 text-[0.8125rem] font-medium text-signal [--cut:7px]"
               >
                 Pedir ao Agente
               </Link>
             )}
             {site.live && url && (
               <>
-                <a href={`/sites/${site.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-full border border-white/12 px-3.5 text-[0.8125rem] text-ink-100 hover:border-white/25">
-                  Ver site ↗
+                <a href={`/sites/${site.slug}`} target="_blank" rel="noopener noreferrer" className="btn-forge btn-line h-9 gap-2 px-3.5 text-[0.8125rem] font-medium [--cut:7px]">
+                  Ver site <PixelArrow diagonal className="size-2.5" />
                 </a>
                 <CopyButton value={url} label="Copiar link" className="h-9" />
               </>

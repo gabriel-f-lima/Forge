@@ -4,7 +4,7 @@ import { hostingPackages, plans, scarcity } from "@/data/plans";
 import { formatPlanFirst, formatPlanPrice } from "@/domain/plans";
 import { cn } from "@/lib/utils/cn";
 import type { PlanDefinition } from "@/types/forge";
-import { Eyebrow, PillLink } from "./ui";
+import { Eyebrow, CtaLink } from "./ui";
 
 function Check({ dark }: { dark: boolean }) {
   return (
@@ -63,9 +63,9 @@ function Plan({ plan }: { plan: PlanDefinition }) {
       </div>
 
       <div className="relative mt-8">
-        <PillLink href={`${routes.checkout}?produto=${plan.id}`} tone={dark ? "primary" : "dark"} size="lg" className="w-full">
+        <CtaLink href={`${routes.checkout}?produto=${plan.id}`} tone={dark ? "primary" : "dark"} size="lg" className="w-full">
           {dark ? `Quero o ${plan.name}` : `Começar com o ${plan.name}`}
-        </PillLink>
+        </CtaLink>
       </div>
 
       <div className={cn("relative mt-8 grid gap-2 rounded-2xl p-4", dark ? "bg-white/[0.04]" : "bg-void/[0.04]")}>

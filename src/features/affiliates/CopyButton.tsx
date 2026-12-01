@@ -18,8 +18,8 @@ export function CopyButton({ value, label = "Copiar", className }: { value: stri
         }
       }}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full border px-3.5 py-1.5 text-[0.75rem] transition-colors",
-        copied ? "border-signal/60 text-signal" : "border-white/12 text-ink-100 hover:border-white/25",
+        "btn-forge btn-line h-8 shrink-0 px-3.5 text-[0.75rem] font-medium [--cut:6px]",
+        copied && "text-signal",
         className,
       )}
     >

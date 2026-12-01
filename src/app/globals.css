@@ -730,3 +730,152 @@
     animation: none;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   Botão FORGE: placa com dois cantos chanfrados (como uma peça de metal
+   forjado), seta feita de pixels (a mesma linguagem do logo) e, no hover,
+   um brilho de metal quente que atravessa a placa.
+   Uso: "btn-forge" (verde) + "btn-line" (contorno), "btn-dark" ou
+   "btn-danger". Tamanho pelo utilitário de altura/padding e --cut.
+   ══════════════════════════════════════════════════════════════════ */
+@layer components {
+  .btn-forge {
+    --cut: 9px;
+    --plate: var(--color-signal);
+    --plate-hover: #5cffa0;
+    --edge: var(--color-signal);
+    --heat: rgb(255 255 255 / 0.6);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-void);
+    filter: drop-shadow(0 10px 22px rgb(45 255 133 / 0.28));
+    transition:
+      color 0.3s,
+      filter 0.3s,
+      transform 0.15s;
+  }
+  .btn-forge::before,
+  .btn-forge::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    transition:
+      background-color 0.3s,
+      background-position 0.8s var(--ease-forge);
+  }
+  /* borda (a placa de fora) */
+  .btn-forge::before {
+    inset: 0;
+    background: var(--edge);
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  /* placa de dentro + brilho de metal quente */
+  .btn-forge::after {
+    inset: 1px;
+    background-color: var(--plate);
+    background-image: linear-gradient(105deg, transparent 40%, var(--heat) 50%, transparent 60%);
+    background-size: 280% 100%;
+    background-position: 135% 0;
+    background-repeat: no-repeat;
+    clip-path: polygon(
+      calc(var(--cut) - 0.4px) 0,
+      100% 0,
+      100% calc(100% - var(--cut) + 0.4px),
+      calc(100% - var(--cut) + 0.4px) 100%,
+      0 100%,
+      0 calc(var(--cut) - 0.4px)
+    );
+  }
+  .btn-forge:hover::after {
+    background-color: var(--plate-hover);
+    background-position: -35% 0;
+  }
+  .btn-forge:hover {
+    filter: drop-shadow(0 12px 28px rgb(45 255 133 / 0.42));
+  }
+  .btn-forge:active {
+    transform: translateY(1px);
+  }
+  .btn-forge:focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+  .btn-forge:disabled,
+  .btn-forge[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .btn-forge .link-pending {
+    inset-inline: var(--cut);
+    bottom: 2px;
+  }
+
+  /* contorno: placa quase transparente com borda clara */
+  .btn-forge.btn-line {
+    --plate: rgb(12 15 13 / 0.92);
+    --plate-hover: rgb(20 25 22 / 0.95);
+    --edge: rgb(255 255 255 / 0.16);
+    --heat: rgb(45 255 133 / 0.22);
+    color: var(--color-ink-50);
+    filter: none;
+  }
+  .btn-forge.btn-line:hover {
+    --edge: rgb(255 255 255 / 0.34);
+    filter: none;
+  }
+  /* escuro: para fundos verdes ou claros */
+  .btn-forge.btn-dark {
+    --plate: var(--color-void);
+    --plate-hover: #0d110f;
+    --edge: var(--color-void);
+    --heat: rgb(45 255 133 / 0.35);
+    color: var(--color-ink-50);
+    filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.35));
+  }
+  /* perigo: excluir, cancelar de vez */
+  .btn-forge.btn-danger {
+    --plate: rgb(255 92 92 / 0.06);
+    --plate-hover: rgb(255 92 92 / 0.12);
+    --edge: rgb(255 92 92 / 0.45);
+    --heat: rgb(255 92 92 / 0.25);
+    color: var(--color-danger);
+    filter: none;
+  }
+
+  /* seta de pixels: a de cima sai pela direita, a de baixo entra pela esquerda */
+  .btn-arrow {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+  }
+  .btn-arrow > :first-child,
+  .btn-arrow > :last-child {
+    transition: transform 0.5s var(--ease-forge);
+  }
+  .btn-arrow > :last-child {
+    position: absolute;
+    inset: 0;
+    transform: translateX(-140%);
+  }
+  :is(.btn-forge, .group):hover .btn-arrow > :first-child {
+    transform: translateX(140%);
+  }
+  :is(.btn-forge, .group):hover .btn-arrow > :last-child {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-forge::after,
+  .btn-arrow > * {
+    transition: none !important;
+  }
+}

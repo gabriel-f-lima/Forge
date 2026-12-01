@@ -1,5 +1,5 @@
 import { routes } from "@/config/site";
-import { PillLink } from "./ui";
+import { CtaLink } from "./ui";
 
 /** Chamada final: a frase da venda e o botão. */
 export function FinalCta() {
@@ -19,12 +19,12 @@ export function FinalCta() {
           Encontre ele hoje, mostre o site pronto amanhã. Comece em poucos minutos, com 7 dias para desistir.
         </p>
         <div className="relative mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <PillLink href={routes.getStarted} size="lg">
+          <CtaLink href={routes.getStarted} size="lg">
             Começar agora
-          </PillLink>
-          <PillLink href={routes.plans} tone="glass" size="lg">
+          </CtaLink>
+          <CtaLink href={routes.plans} tone="glass" size="lg">
             Ver planos
-          </PillLink>
+          </CtaLink>
         </div>
       </div>
     </section>

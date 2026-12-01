@@ -255,7 +255,7 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
             <div className="flex flex-col gap-2 bg-ink-950 p-4">
               <p className="text-[0.9375rem] text-ink-50">Agente FORGE</p>
               <p className="text-[0.8125rem] leading-relaxed text-ink-400">Continue no Agente: ele monta o plano da primeira semana com esta stack.</p>
-              <Link href={agentLink} className="mt-auto self-start rounded-full border border-signal/40 bg-signal/[0.06] px-3.5 py-1.5 text-[0.75rem] text-signal transition-colors hover:bg-signal/[0.12]">
+              <Link href={agentLink} className="btn-forge btn-line mt-auto h-8 self-start px-3.5 text-[0.75rem] font-medium text-signal [--cut:6px]">
                 Levar para o Agente
               </Link>
             </div>

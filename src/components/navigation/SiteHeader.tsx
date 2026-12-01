@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { routes } from "@/config/site";
-import { ArrowUpRight, PillLink } from "@/features/landing/ui";
+import { PixelArrow } from "@/components/ui/PixelArrow";
+import { CtaLink } from "@/features/landing/ui";
 import { cn } from "@/lib/utils/cn";
 
 /** Links do cabeçalho público: o caminho da venda primeiro, depois o resto. */
@@ -87,9 +88,9 @@ export function SiteHeader() {
               Entrar
             </Link>
             <span className="hidden sm:block">
-              <PillLink href={routes.getStarted} size="sm">
+              <CtaLink href={routes.getStarted} size="sm">
                 Começar
-              </PillLink>
+              </CtaLink>
             </span>
             <button
               type="button"
@@ -131,16 +132,16 @@ export function SiteHeader() {
               >
                 <Link href={item.href} onClick={() => setOpen(false)} className="font-headline flex items-center justify-between border-b border-white/8 py-4 text-[2rem] text-ink-50">
                   {item.label}
-                  <ArrowUpRight className="size-5 text-ink-500" />
+                  <PixelArrow className="size-[15px] text-ink-500" />
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
         <div className="relative z-10 mt-auto grid gap-3">
-          <PillLink href={routes.getStarted} size="lg" className="w-full">
+          <CtaLink href={routes.getStarted} size="lg" className="w-full">
             Começar agora
-          </PillLink>
+          </CtaLink>
           <Link href={routes.signIn} className="rounded-full border border-white/12 py-4 text-center text-[0.9375rem] text-ink-100">
             Já tenho conta · Entrar
           </Link>
