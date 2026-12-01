@@ -481,103 +481,6 @@
 }
 }
 
-/* ══════════════════════════════════════════════════════════════════
-   Sequência de inicialização (hero) — CSS puro, sem timers em JS
-   ══════════════════════════════════════════════════════════════════ */
-
-@keyframes boot-in {
-  from {
-    opacity: 0;
-    transform: translate3d(-6px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes boot-fill {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes boot-out {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-@keyframes cell-on {
-  to {
-    background-color: var(--color-signal);
-    box-shadow: 0 0 6px rgb(45 255 133 / 0.6);
-  }
-}
-@keyframes step-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes bar-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.boot-line {
-  opacity: 0;
-  animation: boot-in 0.45s var(--ease-forge) forwards;
-  animation-delay: var(--delay, 0s);
-}
-.boot-dots {
-  clip-path: inset(0 100% 0 0);
-  animation: boot-fill 0.5s steps(14, end) forwards;
-  animation-delay: var(--delay, 0s);
-}
-.boot-result {
-  opacity: 0;
-  animation: boot-in 0.3s var(--ease-forge) forwards;
-  animation-delay: calc(var(--delay, 0s) + 0.5s);
-}
-.boot-pending {
-  animation: boot-out 0.01s forwards;
-  animation-delay: var(--done, 2s);
-}
-.boot-ready {
-  opacity: 0;
-  animation: boot-in 0.4s var(--ease-forge) forwards;
-  animation-delay: var(--done, 2s);
-}
-.boot-cell {
-  background-color: var(--color-ink-600);
-  animation: cell-on 0.3s forwards;
-  animation-delay: var(--delay, 0s);
-}
-.step-in {
-  opacity: 0;
-  animation: step-in 0.55s var(--ease-forge) forwards;
-  animation-delay: var(--delay, 0s);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .boot-line,
-  .boot-dots,
-  .boot-result,
-  .boot-pending,
-  .boot-ready,
-  .boot-cell,
-  .step-in {
-    animation-delay: 0s !important;
-  }
-}
-
 /* Pacote de dados percorrendo os conectores dos diagramas */
 @keyframes flow-x {
   from {
@@ -695,4 +598,134 @@
 }
 .site-edit [data-hidden] {
   opacity: 0.4;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Site público (landing): títulos grandes, brilho verde, textura e
+   cartões arredondados. Mesmas cores da FORGE (preto + verde-sinal).
+   ══════════════════════════════════════════════════════════════════ */
+
+@utility font-headline {
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+/* rótulo de seção: caixa alta bem espaçada */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+/* brilho verde vindo do alto */
+@utility bg-glow {
+  background-image:
+    radial-gradient(55% 45% at 50% 0%, rgb(45 255 133 / 0.17), transparent 72%),
+    radial-gradient(35% 35% at 85% 8%, rgb(12 90 50 / 0.55), transparent 70%),
+    radial-gradient(30% 30% at 10% 20%, rgb(12 90 50 / 0.35), transparent 70%);
+}
+
+/* linhas verticais finas (grade de 6 colunas) */
+@utility bg-lines {
+  background-image: linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+}
+@utility bg-lines-dark {
+  background-image: linear-gradient(90deg, rgb(3 4 3 / 0.06) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+}
+
+/* texto com degradê branco → verde */
+@utility text-gradient-signal {
+  background-image: linear-gradient(180deg, #f4f7f5 10%, #9dffc6 60%, #2dff85 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@layer components {
+  /* textura de grão sobre fundos com brilho */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* cartão de vidro escuro com brilho na borda de cima */
+  .card-glass {
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background: linear-gradient(180deg, #131815, #080a09);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 30px 80px -40px rgb(0 0 0 / 0.9);
+  }
+
+  /* faixa que rola sozinha (logos, sites) */
+  .marquee {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--marquee-speed, 45s) linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee-track[data-reverse] {
+    animation-direction: reverse;
+  }
+
+  /* cartões que flutuam devagar na abertura */
+  .float-slow {
+    animation: float-y 7s ease-in-out infinite;
+  }
+  .float-slow[data-delay="1"] {
+    animation-delay: -2.3s;
+  }
+  .float-slow[data-delay="2"] {
+    animation-delay: -4.6s;
+  }
+
+  /* site da vitrine rolando sozinho dentro da moldura */
+  .site-scroll {
+    animation: site-scroll var(--scroll-time, 22s) ease-in-out infinite alternate;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes float-y {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes site-scroll {
+  0%,
+  12% {
+    transform: translateY(0);
+  }
+  88%,
+  100% {
+    transform: translateY(var(--scroll-to, -60%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .float-slow,
+  .site-scroll {
+    animation: none;
+  }
 }

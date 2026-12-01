@@ -53,56 +53,6 @@ export interface ModuleDefinition {
   connects: ModuleId[];
 }
 
-export type BuildTypeId = "saas" | "app" | "site" | "automation" | "agent" | "tool" | "business" | "other";
-
-export interface BuildStep {
-  module: ModuleId;
-  title: string;
-  detail: string;
-}
-
-export interface BuildPathDefinition {
-  id: BuildTypeId;
-  label: string;
-  glyph: GlyphId;
-  headline: string;
-  steps: BuildStep[];
-  stack: string[];
-  complexity: 1 | 2 | 3 | 4 | 5;
-}
-
-export type PipelineStageId =
-  | "ideia"
-  | "planejamento"
-  | "stack"
-  | "desenvolvimento"
-  | "integracoes"
-  | "ia"
-  | "deploy"
-  | "produto";
-
-export interface PipelineStage {
-  id: PipelineStageId;
-  name: string;
-  description: string;
-  module: ModuleId;
-  resources: string[];
-}
-
-export type ProjectStatus = "published" | "documenting" | "open-slot";
-
-export interface ShowcaseProject {
-  id: string;
-  name: string;
-  tagline: string;
-  status: ProjectStatus;
-  category: string;
-  /** Tópicos que o case documenta. */
-  covers: string[];
-  href?: string;
-  featured?: boolean;
-}
-
 export interface PlanDefinition {
   id: "builder" | "forge";
   name: string;

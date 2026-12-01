@@ -1,8 +1,5 @@
 import type { AreaId, ModuleId } from "@/types/forge";
 
-/** Itens do cabeçalho público (desktop). O menu mobile mostra todas as áreas. */
-export const primaryNav: AreaId[] = ["explorar", "biblioteca", "ferramentas", "laboratorios", "agente", "planos"];
-
 /** Agrupamento da sidebar da plataforma, por módulo. */
 export const platformNav: { label: string; module: ModuleId | null; items: AreaId[] }[] = [
   { label: "Espaço", module: "build", items: ["painel", "projetos"] },

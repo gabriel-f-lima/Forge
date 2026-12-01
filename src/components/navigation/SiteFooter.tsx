@@ -1,91 +1,84 @@
 import Link from "next/link";
-import { legalRoutes } from "@/config/legal";
 import { Logo } from "@/components/ui/Logo";
-import { StatusDot } from "@/components/ui/StatusDot";
 import { areas } from "@/config/areas";
+import { legal, legalRoutes } from "@/config/legal";
 import { routes, siteConfig } from "@/config/site";
-import { modules } from "@/data/modules";
-import { pad } from "@/lib/utils/format";
+import { PillLink } from "@/features/landing/ui";
 
+/** Rodapé do site público: chamada, colunas por assunto e a marca grande no fim. */
 export function SiteFooter() {
-  const platform = areas.filter((a) => a.scope === "platform");
-  const site = areas.filter((a) => a.scope === "site");
+  const platform = areas.filter((a) => a.scope === "platform" && a.status === "available");
+  const columns: { title: string; links: { href: string; label: string }[] }[] = [
+    {
+      title: "Produto",
+      links: [
+        { href: "/#como-funciona", label: "Como funciona" },
+        { href: "/#plataforma", label: "Plataforma" },
+        { href: "/#sites", label: "Sites de exemplo" },
+        { href: routes.plans, label: "Planos" },
+        { href: routes.explore, label: "Explorar" },
+      ],
+    },
+    { title: "Plataforma", links: platform.map((a) => ({ href: a.href, label: a.title })) },
+    {
+      title: "FORGE",
+      links: [
+        { href: routes.affiliates, label: "Programa de afiliados" },
+        { href: legalRoutes.terms, label: "Termos de uso" },
+        { href: legalRoutes.privacy, label: "Privacidade" },
+        { href: legalRoutes.purchases, label: "Compras e reembolso" },
+        { href: `mailto:${legal.contactEmail}`, label: legal.contactEmail },
+      ],
+    },
+  ];
 
   return (
-    <footer className="relative border-t border-ink-700 bg-void">
-      <div className="container-forge grid grid-cols-1 gap-12 py-16 md:grid-cols-12 md:gap-8 md:py-20">
-        <div className="md:col-span-5 lg:col-span-4">
-          <Logo />
-          <p className="mt-6 max-w-xs text-sm leading-relaxed text-ink-300">{siteConfig.tagline}</p>
-          <p className="label-sys mt-8 flex items-center gap-2.5 text-ink-400">
-            <StatusDot /> Sistema operacional · v{siteConfig.version}
-          </p>
+    <footer className="relative overflow-hidden border-t border-white/[0.06] bg-void px-(--gutter) pt-20 md:pt-28">
+      <div className="mx-auto max-w-7xl">
+        <div className="grid gap-14 lg:grid-cols-[1fr_1.6fr]">
+          <div>
+            <Logo />
+            <p className="mt-6 max-w-sm text-[1.0625rem] leading-relaxed text-ink-300">
+              Ache o cliente, crie o site com IA e feche a venda. Tudo num lugar só.
+            </p>
+            <div className="mt-8">
+              <PillLink href={routes.getStarted} size="md">
+                Começar agora
+              </PillLink>
+            </div>
+          </div>
+          <nav aria-label="Rodapé" className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+            {columns.map((c) => (
+              <div key={c.title}>
+                <p className="eyebrow mb-5 text-ink-400">{c.title}</p>
+                <ul className="grid gap-3">
+                  {c.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="text-[0.9375rem] break-words text-ink-200 transition-colors hover:text-signal">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
 
-        <nav aria-label="Rodapé" className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7 lg:col-span-8">
-          <div>
-            <p className="label-sys mb-4 text-ink-500">Plataforma</p>
-            <ul className="space-y-2.5">
-              {platform.map((a) => (
-                <li key={a.id}>
-                  <Link href={a.href} className="group flex items-baseline gap-2 text-sm text-ink-200 transition-colors hover:text-ink-50">
-                    <span className="font-mono text-[0.625rem] text-ink-500 group-hover:text-signal">{pad(a.index)}</span>
-                    {a.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="label-sys mb-4 text-ink-500">FORGE</p>
-            <ul className="space-y-2.5">
-              {site.map((a) => (
-                <li key={a.id}>
-                  <Link href={a.href} className="group flex items-baseline gap-2 text-sm text-ink-200 transition-colors hover:text-ink-50">
-                    <span className="font-mono text-[0.625rem] text-ink-500 group-hover:text-signal">{pad(a.index)}</span>
-                    {a.title}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href={routes.affiliates} className="group flex items-baseline gap-2 text-sm text-ink-200 transition-colors hover:text-ink-50">
-                  <span className="font-mono text-[0.625rem] text-ink-500 group-hover:text-signal">%</span>
-                  Afiliados
-                </Link>
-              </li>
-              <li>
-                <Link href={routes.system} className="group flex items-baseline gap-2 text-sm text-ink-200 transition-colors hover:text-ink-50">
-                  <span className="font-mono text-[0.625rem] text-ink-500 group-hover:text-signal">DS</span>
-                  Design system
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="label-sys mb-4 text-ink-500">Módulos</p>
-            <ul className="space-y-2.5">
-              {modules.map((m) => (
-                <li key={m.id} className="flex items-baseline gap-2 font-mono text-[0.75rem] tracking-[0.08em] text-ink-300">
-                  <span className="text-[0.625rem] text-ink-500">{m.code}</span>
-                  {m.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
-      </div>
-
-      <div className="border-t border-ink-700">
-        <div className="container-forge label-sys flex flex-col gap-2 py-5 text-ink-500 sm:flex-row sm:items-center sm:justify-between">
-          <span>© 2026 FORGE · Construído para construir.</span>
-          <span className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href={legalRoutes.terms} className="hover:text-ink-50">Termos</Link>
-            <Link href={legalRoutes.privacy} className="hover:text-ink-50">Privacidade</Link>
-            <Link href={legalRoutes.purchases} className="hover:text-ink-50">Compras e reembolso</Link>
-            <Link href={legalRoutes.affiliates} className="hover:text-ink-50">Afiliados</Link>
+        <div className="mt-16 flex flex-col gap-3 border-t border-white/[0.06] py-6 text-[0.8125rem] text-ink-400 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            © {new Date().getFullYear()} {siteConfig.name} · {legal.company}
+            {legal.document ? ` · ${legal.document}` : ""}
+            {legal.address ? ` · ${legal.address}` : ""}
           </span>
+          <span>Feito no Brasil, para quem constrói.</span>
         </div>
       </div>
+
+      {/* marca grande cortada no fim da página */}
+      <p aria-hidden="true" className="font-headline pointer-events-none -mb-[0.2em] text-center text-[24vw] leading-none text-white/[0.035] select-none">
+        FORGE
+      </p>
     </footer>
   );
 }

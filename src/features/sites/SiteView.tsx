@@ -40,6 +40,14 @@ interface Ctx {
   edit: EditHooks | null;
   /** Conteúdo sobre foto (abertura com foto de fundo): texto claro. */
   onImage?: boolean;
+  /** Vitrine (página inicial): sem links reais, sem h1 e sem ids que se repetem. */
+  preview?: boolean;
+}
+
+/** Atributos de link; na vitrine o <a> fica sem destino (não é link nem recebe foco). */
+function linkAttrs(ctx: Ctx, href: string, external = false) {
+  if (ctx.preview) return {};
+  return { href, ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}) };
 }
 
 const v = (t: ColorToken) => `var(--s-${t})`;
@@ -203,8 +211,7 @@ function ButtonView({ node, ctx }: { node: ButtonNode; ctx: Ctx }) {
   return (
     <a
       {...mark(ctx, node.id)}
-      href={href}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...linkAttrs(ctx, href, external)}
       className="s-btn inline-flex items-center justify-center gap-2 font-semibold transition-[transform,opacity] hover:-translate-y-px hover:opacity-90"
       style={{ ...style, padding: pad, borderRadius: BUTTON_RADIUS[ctx.theme.buttons], fontSize: node.size === "lg" ? 17 : node.size === "sm" ? 14 : 15, fontFamily: "var(--s-font-b)" }}
     >
@@ -326,7 +333,7 @@ function BusinessInfo({ ctx, layout = "list", className }: { ctx: Ctx; layout?: 
               {!r.value ? (
                 <em>a confirmar com o dono</em>
               ) : r.href && !ctx.edit ? (
-                <a href={r.href} {...(r.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="s-link">
+                <a {...linkAttrs(ctx, r.href, r.external)} className="s-link">
                   {r.value}
                 </a>
               ) : (
@@ -728,12 +735,12 @@ function Footer({ section, ctx, p, nav }: { section: Section; ctx: Ctx; p: Parts
             Navegue
           </p>
           {nav.map((l) => (
-            <a key={l.href} href={l.href} className="s-link" style={{ color: v("muted") }}>
+            <a key={l.href} {...linkAttrs(ctx, l.href)} className="s-link" style={{ color: v("muted") }}>
               {l.label}
             </a>
           ))}
           {b.instagram && (
-            <a href={`https://instagram.com/${b.instagram}`} target="_blank" rel="noopener noreferrer" className="s-link" style={{ color: v("muted") }}>
+            <a {...linkAttrs(ctx, `https://instagram.com/${b.instagram}`, true)} className="s-link" style={{ color: v("muted") }}>
               @{b.instagram}
             </a>
           )}
@@ -746,7 +753,7 @@ function Footer({ section, ctx, p, nav }: { section: Section; ctx: Ctx; p: Parts
       {brand}
       <Content nodes={p.leaves} ctx={ctx} className="gap-1" />
       {b.instagram && (
-        <a href={`https://instagram.com/${b.instagram}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[15px]" style={{ color: v("muted") }}>
+        <a {...linkAttrs(ctx, `https://instagram.com/${b.instagram}`, true)} className="inline-flex items-center gap-2 text-[15px]" style={{ color: v("muted") }}>
           <Icon name="instagram" size={17} />@{b.instagram}
         </a>
       )}
@@ -788,19 +795,18 @@ function SiteHeader({ ctx, nav, overlay }: { ctx: Ctx; nav: NavLink[]; overlay: 
       style={overlay ? { color: "#ffffff" } : { background: `color-mix(in srgb, ${v("bg")} 90%, transparent)`, backdropFilter: "blur(12px)", borderColor: `color-mix(in srgb, ${v("text")} 10%, transparent)`, color: v("text") }}
     >
       <div className={cn(WRAP, "flex h-[68px] items-center gap-6")}>
-        <a href="#topo" className="min-w-0 truncate text-[19px]" style={{ fontFamily: "var(--s-font-h)", fontWeight: font.bold, letterSpacing: font.tracking }}>
+        <a {...linkAttrs(ctx, "#topo")} className="min-w-0 truncate text-[19px]" style={{ fontFamily: "var(--s-font-h)", fontWeight: font.bold, letterSpacing: font.tracking }}>
           {b.name}
         </a>
         <nav aria-label="Seções" className="ml-auto hidden items-center gap-7 text-[15px] @3xl:flex">
           {nav.map((l) => (
-            <a key={l.href} href={l.href} className="s-link opacity-85 hover:opacity-100">
+            <a key={l.href} {...linkAttrs(ctx, l.href)} className="s-link opacity-85 hover:opacity-100">
               {l.label}
             </a>
           ))}
         </nav>
         <a
-          href={cta.href}
-          {...(cta.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          {...linkAttrs(ctx, cta.href, cta.external)}
           className="ml-auto inline-flex shrink-0 items-center gap-2 px-4 py-2 text-[14px] font-semibold @3xl:ml-0"
           style={overlay ? { background: "#ffffff", color: "#111111", borderRadius: BUTTON_RADIUS[ctx.theme.buttons] } : { background: v("primary"), color: v("onPrimary"), borderRadius: BUTTON_RADIUS[ctx.theme.buttons] }}
         >
@@ -870,19 +876,19 @@ function SectionView({ section, ctx, first, contactAnchor, nav }: { section: Sec
   const band = section.type === "cta" && section.variant === "card" ? "bg" : section.bg;
   return (
     <section
-      id={`s-${section.id}`}
+      id={ctx.preview ? undefined : `s-${section.id}`}
       {...(ctx.edit ? { "data-section": section.id, ...(ctx.edit.selectedId === section.id ? { "data-selected": "" } : {}) } : {})}
       data-hidden={section.hidden || undefined}
       className="relative scroll-mt-20"
       style={{ background: v(band), ...(bleed ? {} : { paddingBlock: padding(section.padding) }) }}
     >
-      {contactAnchor && <span id="contato" className="absolute -top-20" aria-hidden="true" />}
+      {contactAnchor && !ctx.preview && <span id="contato" className="absolute -top-20" aria-hidden="true" />}
       {bleed ? body : <div className={WRAP}>{body}</div>}
     </section>
   );
 }
 
-export function SiteView({ doc, imageBase, edit = null }: { doc: SiteDoc; imageBase: string; edit?: EditHooks | null }) {
+export function SiteView({ doc, imageBase, edit = null, preview = false }: { doc: SiteDoc; imageBase: string; edit?: EditHooks | null; preview?: boolean }) {
   const c = doc.theme.colors;
   const style = {
     "--s-bg": c.bg,
@@ -899,24 +905,22 @@ export function SiteView({ doc, imageBase, edit = null }: { doc: SiteDoc; imageB
     color: c.text,
     fontFamily: "var(--s-font-b)",
   } as CSSProperties;
-  const ctx: Ctx = { business: doc.business, theme: doc.theme, imageBase, edit };
+  const ctx: Ctx = { business: doc.business, theme: doc.theme, imageBase, edit, preview };
   const visible = doc.sections.filter((s) => edit || (!s.hidden && hasContent(s)));
   const contactIndex = doc.sections.findIndex((s) => s.type === "contact" && visible.includes(s));
   const nav = navLinks(doc, !!edit);
   const overlay = visible[0]?.type === "hero" && visible[0].variant === "cover";
   const wa = brPhone(doc.business.whatsapp);
   return (
-    <div id="topo" className={cn("site-view @container relative min-h-full antialiased", siteFontVariables, edit && "site-edit")} style={style}>
+    <div id={preview ? undefined : "topo"} className={cn("site-view @container relative min-h-full antialiased", siteFontVariables, edit && "site-edit")} style={style}>
       {doc.business.name && <SiteHeader ctx={ctx} nav={nav} overlay={overlay} />}
       {doc.sections.map((s, i) => (
-        <SectionView key={s.id} section={s} ctx={ctx} first={s === visible[0] || i === 0} contactAnchor={i === contactIndex} nav={nav} />
+        <SectionView key={s.id} section={s} ctx={ctx} first={!preview && (s === visible[0] || i === 0)} contactAnchor={i === contactIndex} nav={nav} />
       ))}
       {wa && (
         <div className="pointer-events-none sticky bottom-5 z-30 -mt-16 flex h-16 justify-end px-5">
           <a
-            href={`https://wa.me/${wa}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...linkAttrs(ctx, `https://wa.me/${wa}`, true)}
             aria-label="Conversar no WhatsApp"
             className="pointer-events-auto grid size-14 place-items-center rounded-full text-white shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)] transition-transform hover:scale-105"
             style={{ background: "#25d366" }}

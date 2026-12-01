@@ -35,7 +35,7 @@ animação — o motor de quadrados é próprio.
 
 | Rota | Estado |
 | --- | --- |
-| `/` | Home completa: hero com inicialização, seletor "O que você quer construir?", pipeline guiado por scroll, ecossistema, projetos reais e CTA final |
+| `/` | Página de vendas: abertura com o produto funcionando (site real rolando + cartões de prospecção, IA, site no ar e Agente), tecnologias, "a virada", como funciona em 4 passos, plataforma por dentro (abas), galeria de sites montados pelo criador real, recursos, planos e hospedagem, afiliados, perguntas frequentes e chamada final |
 | `/explorar` | Diretório de todas as áreas, filtrável por módulo |
 | `/planos` | Dois planos (Builder e Forge) com as mesmas ferramentas — IA de prompt, IA construtora de sites e prospecção — e IA/alcance diferentes; seção "Não vendemos curso" com conhecimento recomendado por ferramenta |
 | `/biblioteca` | Biblioteca: catálogo com busca, filtros facetados, ordenação e favoritos |

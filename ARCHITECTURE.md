@@ -176,6 +176,16 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Motor | `features/stack/engine.ts` | `recommend()` determinístico e explicável; `parseAnswers()` saneia qualquer entrada (link adulterado vira o padrão); resumo em Markdown, prompt para IA e link com as respostas. Testes em `__tests__/engine.test.ts` (inclui checar que os guias citados existem) |
 | Tela | `features/stack/StackBuilder.tsx`, `ArchitectureDiagram.tsx` | Atualiza na hora; o endereço guarda as respostas; diagrama em 3 colunas com setas numeradas e legenda (lista no celular) |
 
+## Página inicial (landing)
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Base visual | `app/globals.css` (seção "Site público"), `features/landing/ui.tsx` | Títulos `font-headline` (Archivo, largura normal), rótulos `eyebrow`, brilho verde (`bg-glow`), linhas (`bg-lines`), grão (`.grain`), cartões `.card-glass`, faixas (`.marquee`), botões em pílula com círculo da seta (`PillLink`) e moldura de navegador. Movimento reduzido para tudo |
+| Cabeçalho e rodapé | `components/navigation/SiteHeader.tsx`, `SiteFooter.tsx` | Cabeçalho flutuante de vidro escuro com menu em tela cheia no celular (Esc fecha, página não rola); rodapé com colunas e a marca grande |
+| Sites de exemplo | `features/landing/showcase.ts` | 8 negócios fictícios montados com `composeSite` (o mesmo motor dos clientes); `topOf()` corta as miniaturas |
+| Prévia do site | `features/landing/AutoScrollSite.tsx` | Site de 1280px encolhido para a moldura; opcionalmente rola sozinho. `SiteView` com `preview`: sem links reais, sem h1 e sem ids repetidos |
+| Seções | `features/landing/*.tsx` | `Hero`, `TechStrip`, `Turn`, `HowItWorks`, `Platform` (+ `PlatformTabs` e `mocks.tsx`, telas fiéis às reais), `Gallery`, `Features`, `Pricing` (dados de `data/plans.ts`), `Affiliates` (faixas de `TIERS`), `Faq` (fiel aos termos de compra) e `FinalCta` |
+
 ## Ferramentas
 
 | Peça | Onde | O quê |
@@ -231,11 +241,8 @@ continua escondendo a barra nos trilhos do celular.
 ## Responsividade
 
 Não é o desktop encolhido:
-- Hero: no desktop a construção ocupa a direita; no tablet aparece abaixo do texto; no celular, onde não há
-  espaço, só a malha ambiente — a região é medida no DOM em tempo real.
-- Seletor de projetos: grade no desktop, trilho horizontal com snap no mobile.
-- Pipeline: lista lateral de etapas no desktop, stepper horizontal no mobile.
-- Ecossistema: hover no desktop, acordeão por toque no mobile.
+- Página inicial: cartões flutuantes ao redor do site no desktop; no celular, dois cartões em camadas abaixo da
+  moldura. Abas da plataforma viram grade 2×2; telas de três colunas mostram só o essencial; nada rola de lado.
 - Plataforma: sidebar no desktop, tab bar inferior + folha "Mais" no mobile.
 
 ## Biblioteca

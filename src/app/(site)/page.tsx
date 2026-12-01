@@ -1,36 +1,29 @@
-import { MatrixDivider } from "@/components/matrix/MatrixDivider";
-import { AffiliateBanner } from "@/features/affiliates/AffiliateBanner";
-import { BuildSelector } from "@/features/home/BuildSelector";
-import { Ecosystem } from "@/features/home/Ecosystem";
-import { FinalCta } from "@/features/home/FinalCta";
-import { Hero } from "@/features/home/Hero";
-import { IdeaToProduct } from "@/features/home/IdeaToProduct";
-import { RealProjects } from "@/features/home/RealProjects";
-import { getBootSequence, getComposedBuildPaths, getModules, getPipelineStages } from "@/services/content.service";
-import { getShowcaseProjects } from "@/services/projects.service";
+import { Affiliates } from "@/features/landing/Affiliates";
+import { Faq } from "@/features/landing/Faq";
+import { Features } from "@/features/landing/Features";
+import { FinalCta } from "@/features/landing/FinalCta";
+import { Gallery } from "@/features/landing/Gallery";
+import { Hero } from "@/features/landing/Hero";
+import { HowItWorks } from "@/features/landing/HowItWorks";
+import { Platform } from "@/features/landing/Platform";
+import { Pricing } from "@/features/landing/Pricing";
+import { TechStrip } from "@/features/landing/TechStrip";
+import { Turn } from "@/features/landing/Turn";
 
-export default async function HomePage() {
-  const [boot, paths, stages, modules, projects] = await Promise.all([
-    getBootSequence(),
-    getComposedBuildPaths(),
-    getPipelineStages(),
-    getModules(),
-    getShowcaseProjects(),
-  ]);
-
-  const moduleRefs = modules.map(({ id, name, code }) => ({ id, name, code }));
-
+/** Página inicial: o caminho da venda (achar, criar, publicar, fechar) e o produto de verdade. */
+export default function HomePage() {
   return (
     <>
-      <Hero bootLines={boot} modules={moduleRefs} />
-      <BuildSelector paths={paths} />
-      <MatrixDivider seed={3} index="→" label="Construção" />
-      <IdeaToProduct stages={stages} modules={moduleRefs} />
-      <MatrixDivider seed={7} index="→" label="Sistema" />
-      <Ecosystem modules={modules} />
-      <MatrixDivider seed={11} index="→" label="Prova" />
-      <RealProjects projects={projects} />
-      <AffiliateBanner />
+      <Hero />
+      <TechStrip />
+      <Turn />
+      <HowItWorks />
+      <Platform />
+      <Gallery />
+      <Features />
+      <Pricing />
+      <Affiliates />
+      <Faq />
       <FinalCta />
     </>
   );

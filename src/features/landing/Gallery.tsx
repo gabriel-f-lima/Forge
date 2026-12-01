@@ -1,0 +1,71 @@
+import { routes } from "@/config/site";
+import { SiteView } from "@/features/sites/SiteView";
+import { AutoScrollSite } from "./AutoScrollSite";
+import { type ShowcaseSite, showcaseSites, topOf } from "./showcase";
+import { PillLink, SectionHead } from "./ui";
+
+function SiteCard({ site }: { site: ShowcaseSite }) {
+  return (
+    <figure className="w-[300px] shrink-0 md:w-[440px]">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink-950 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.9)] transition-transform duration-500 ease-(--ease-forge) hover:-translate-y-1">
+        <div className="flex items-center gap-1.5 border-b border-white/8 bg-ink-900 px-3 py-2">
+          <i className="block size-2 rounded-full bg-white/15" />
+          <i className="block size-2 rounded-full bg-white/15" />
+          <i className="block size-2 rounded-full bg-white/15" />
+          <span className="ml-2 truncate font-mono text-[0.625rem] text-ink-400">/sites/{site.slug}</span>
+        </div>
+        <AutoScrollSite className="aspect-[16/10]">
+          <SiteView doc={topOf(site.doc)} imageBase="" preview />
+        </AutoScrollSite>
+      </div>
+      <figcaption className="mt-3 flex items-center justify-between px-1 text-[0.8125rem]">
+        <span className="font-medium text-ink-100">{site.name}</span>
+        <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[0.6875rem] text-ink-400">{site.label}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Row({ sites, reverse = false, speed }: { sites: ShowcaseSite[]; reverse?: boolean; speed: string }) {
+  return (
+    <div className="marquee overflow-hidden">
+      <div className="marquee-track gap-5 pr-5" data-reverse={reverse ? "" : undefined} style={{ ["--marquee-speed" as string]: speed }}>
+        {[...sites, ...sites].map((s, i) => (
+          <div key={`${s.id}-${i}`} aria-hidden={i >= sites.length ? true : undefined}>
+            <SiteCard site={s} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Galeria: sites montados pelo mesmo motor que monta os sites dos clientes. */
+export function Gallery() {
+  const half = Math.ceil(showcaseSites.length / 2);
+  return (
+    <section id="sites" aria-labelledby="sites-titulo" className="relative scroll-mt-24 overflow-hidden py-24 md:py-32">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/3 -z-10 h-2/3 bg-[radial-gradient(45%_50%_at_50%_50%,rgb(12_90_50/0.4),transparent)]" />
+      <div className="px-(--gutter)">
+        <SectionHead
+          id="sites-titulo"
+          eyebrow="Sites feitos na FORGE"
+          title={
+            <>
+              Um site com a cara de cada negócio. <span className="text-ink-400">Em cerca de 1 minuto.</span>
+            </>
+          }
+          text="A IA escolhe paleta, fontes e seções pelo tipo de negócio e escreve os textos com o nome do cliente. Você ajusta o que quiser antes de publicar."
+        />
+      </div>
+      <div className="mt-14 grid gap-6 md:mt-20">
+        <Row sites={showcaseSites.slice(0, half)} speed="70s" />
+        <Row sites={showcaseSites.slice(half)} reverse speed="80s" />
+      </div>
+      <div className="mt-12 grid justify-items-center gap-4 px-(--gutter) text-center">
+        <PillLink href={routes.getStarted}>Criar o primeiro site</PillLink>
+        <p className="text-[0.8125rem] text-ink-400">Exemplos com negócios fictícios, montados pelo criador de sites da FORGE.</p>
+      </div>
+    </section>
+  );
+}
