@@ -23,6 +23,8 @@ function draw(type: SectionType, layout: string) {
       return (<>{img(6, 6, 22, 28)}{head(34, 12, 26)}{line(34, 21, 22)}{btn(34, 27)}</>);
     case "hero:cover":
       return (<>{img(0, 0, 64, 40)}<rect x={0} y={20} width={64} height={20} fill="#000" opacity={0.35} />{line(6, 22, 10, 1.6, 0.9)}{line(6, 26, 30, 3.4, 1)}{btn(6, 32)}</>);
+    case "hero:immersive":
+      return (<>{img(0, 0, 64, 40)}<rect x={0} y={0} width={64} height={40} fill="#000" opacity={0.3} /><rect x={14} y={3} width={36} height={4} rx={2} fill="#fff" opacity={0.35} />{line(10, 13, 44, 4.4, 1)}{line(20, 20, 24, 1.6, 0.8)}{btn(26, 24)}<rect x={8} y={31} width={48} height={6} rx={3} fill="#fff" opacity={0.3} /></>);
     case "hero:center":
       return (<>{head(12, 5, 40, true)}{btn(26, 15)}{img(8, 22, 48, 14)}</>);
     case "about:split":

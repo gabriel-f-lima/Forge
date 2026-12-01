@@ -3,7 +3,8 @@ import { routes } from "@/config/site";
 import { SiteView } from "@/features/sites/SiteView";
 import { cn } from "@/lib/utils/cn";
 import { AutoScrollSite } from "./AutoScrollSite";
-import { heroSite } from "./showcase";
+import { LoadNear } from "./LoadNear";
+import { heroSite, SHOWCASE_IMAGES } from "./showcase";
 import { BrowserFrame, PillLink } from "./ui";
 
 function Check({ className }: { className?: string }) {
@@ -146,9 +147,11 @@ export function Hero() {
       <div className="relative mx-auto mt-16 max-w-6xl md:mt-24">
         <div aria-hidden="true" className="absolute inset-x-[12%] top-[8%] -z-10 h-[75%] rounded-full bg-signal/25 blur-[110px]" />
         <BrowserFrame url={`forgebuild.com.br/sites/${heroSite.slug}`} className="relative mx-auto w-full max-w-4xl">
-          <AutoScrollSite auto time={26} className="aspect-[16/10] bg-white">
-            <SiteView doc={heroSite.doc} imageBase="" preview />
-          </AutoScrollSite>
+          <LoadNear>
+            <AutoScrollSite auto time={26} className="aspect-[16/10] bg-white">
+              <SiteView doc={heroSite.doc} imageBase={SHOWCASE_IMAGES} preview />
+            </AutoScrollSite>
+          </LoadNear>
         </BrowserFrame>
 
         <div className="float-slow absolute top-[12%] -left-1 z-10 hidden w-64 md:block xl:-left-6" data-delay="0">
@@ -160,7 +163,7 @@ export function Hero() {
         <div className="float-slow absolute -right-1 bottom-[14%] z-10 hidden w-60 md:block xl:right-2" data-delay="2">
           <LiveCard />
         </div>
-        <div className="float-slow absolute bottom-[3%] left-[6%] z-10 hidden w-72 lg:block" data-delay="1">
+        <div className="float-slow absolute -bottom-9 left-[3%] z-10 hidden w-72 lg:block" data-delay="1">
           <AgentCard />
         </div>
 

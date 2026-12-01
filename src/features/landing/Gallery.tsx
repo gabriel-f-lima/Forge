@@ -1,7 +1,8 @@
 import { routes } from "@/config/site";
 import { SiteView } from "@/features/sites/SiteView";
 import { AutoScrollSite } from "./AutoScrollSite";
-import { type ShowcaseSite, showcaseSites, topOf } from "./showcase";
+import { LoadNear } from "./LoadNear";
+import { type ShowcaseSite, showcaseSites, topOf, SHOWCASE_IMAGES } from "./showcase";
 import { PillLink, SectionHead } from "./ui";
 
 function SiteCard({ site }: { site: ShowcaseSite }) {
@@ -15,7 +16,7 @@ function SiteCard({ site }: { site: ShowcaseSite }) {
           <span className="ml-2 truncate font-mono text-[0.625rem] text-ink-400">/sites/{site.slug}</span>
         </div>
         <AutoScrollSite className="aspect-[16/10]">
-          <SiteView doc={topOf(site.doc)} imageBase="" preview />
+          <SiteView doc={topOf(site.doc)} imageBase={SHOWCASE_IMAGES} preview />
         </AutoScrollSite>
       </div>
       <figcaption className="mt-3 flex items-center justify-between px-1 text-[0.8125rem]">
@@ -58,10 +59,10 @@ export function Gallery() {
           text="A IA escolhe paleta, fontes e seções pelo tipo de negócio e escreve os textos com o nome do cliente. Você ajusta o que quiser antes de publicar."
         />
       </div>
-      <div className="mt-14 grid gap-6 md:mt-20">
+      <LoadNear className="mt-14 grid gap-6 md:mt-20">
         <Row sites={showcaseSites.slice(0, half)} speed="70s" />
         <Row sites={showcaseSites.slice(half)} reverse speed="80s" />
-      </div>
+      </LoadNear>
       <div className="mt-12 grid justify-items-center gap-4 px-(--gutter) text-center">
         <PillLink href={routes.getStarted}>Criar o primeiro site</PillLink>
         <p className="text-[0.8125rem] text-ink-400">Exemplos com negócios fictícios, montados pelo criador de sites da FORGE.</p>

@@ -2,13 +2,13 @@ import { SiteView } from "@/features/sites/SiteView";
 import { AutoScrollSite } from "./AutoScrollSite";
 import { AgentMock, DashboardMock, EditorMock, ProspectMock } from "./mocks";
 import { type PlatformPanel, PlatformTabs } from "./PlatformTabs";
-import { showcaseSites, topOf } from "./showcase";
+import { showcaseSites, topOf, SHOWCASE_IMAGES } from "./showcase";
 import { BrowserFrame, SectionHead } from "./ui";
 
 const site = (id: string) => showcaseSites.find((s) => s.id === id)!;
 const thumb = (id: string) => (
   <AutoScrollSite fill>
-    <SiteView doc={topOf(site(id).doc)} imageBase="" preview />
+    <SiteView doc={topOf(site(id).doc)} imageBase={SHOWCASE_IMAGES} preview />
   </AutoScrollSite>
 );
 const framed = (url: string, body: React.ReactNode) => (
@@ -37,7 +37,7 @@ export function Platform() {
         <EditorMock
           preview={
             <AutoScrollSite auto time={30} fill>
-              <SiteView doc={site("confeitaria").doc} imageBase="" preview />
+              <SiteView doc={site("confeitaria").doc} imageBase={SHOWCASE_IMAGES} preview />
             </AutoScrollSite>
           }
         />,

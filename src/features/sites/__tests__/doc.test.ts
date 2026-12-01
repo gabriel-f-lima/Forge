@@ -42,6 +42,8 @@ ok(d.theme.fontHeading === "fraunces" && d.theme.radius === "md" && d.theme.butt
 const legacy = parseSiteDoc({ v: 1, theme: { fontHeading: "elegant", fontBody: "sans" }, sections: [{ id: "hero02", type: "hero", variant: "b", nodes: [] }, { id: "abou02", type: "about", variant: "a", nodes: [] }, { id: "menu02", type: "menu", variant: "zz", nodes: [] }] })!;
 ok(legacy.theme.fontHeading === "playfair" && legacy.theme.fontBody === "inter", "fontes das versões anteriores são convertidas");
 ok(legacy.sections[0].variant === "split-left" && legacy.sections[1].variant === "split-right" && legacy.sections[2].variant === "list", "layouts antigos (a/b) são convertidos; desconhecido vira o padrão");
+const imersiva = parseSiteDoc({ v: 1, sections: [{ id: "hero03", type: "hero", variant: "immersive", nodes: [] }, { id: "abou03", type: "about", variant: "immersive", nodes: [] }] })!;
+ok(imersiva.sections[0].variant === "immersive" && imersiva.sections[1].variant !== "immersive", "abertura imersiva é aceita só na abertura");
 ok(d.business.name === "<script>alert(1)</script>", "nome fica como texto (o React escapa ao exibir)");
 ok(d.business.phone === "(19) 99999-0000" && d.business.email === "" && d.business.instagram === "badhandle..", "telefone, e-mail e Instagram limpos");
 ok(d.business.confirmed === false, "confirmação só vale com true de verdade");

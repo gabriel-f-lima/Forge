@@ -84,6 +84,7 @@ export const LAYOUTS = {
     { id: "split-left", label: "Foto e texto" },
     { id: "cover", label: "Foto de fundo" },
     { id: "center", label: "Centralizada" },
+    { id: "immersive", label: "Imersiva" },
   ],
   about: [
     { id: "split", label: "Foto à esquerda" },

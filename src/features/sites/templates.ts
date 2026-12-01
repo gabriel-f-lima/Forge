@@ -123,19 +123,19 @@ const plan = (palette: string, fontHeading: FontId, fontBody: FontId, buttons: B
 
 const PLANS: Record<NicheGroup, SitePlan> = {
   Comida: plan("terra", "fraunces", "dmsans", "pill", "md", [
-    ["hero", "split"], ["about", "overlap"], ["menu", "list"], ["gallery", "mosaic"], ["features", "lines"], ["testimonials", "cards"], ["contact", "split"], ["cta", "band"], ["footer", "columns"],
+    ["hero", "immersive"], ["about", "overlap"], ["menu", "list"], ["gallery", "mosaic"], ["features", "lines"], ["testimonials", "cards"], ["contact", "split"], ["cta", "band"], ["footer", "columns"],
   ]),
   Beleza: plan("rosa", "playfair", "manrope", "pill", "lg", [
     ["hero", "split-left"], ["features", "cards"], ["about", "split-right"], ["menu", "center"], ["gallery", "strip"], ["testimonials", "quote"], ["contact", "card"], ["cta", "card"], ["footer", "simple"],
   ]),
   "Moda e casa": plan("areia", "cormorant", "inter", "square", "none", [
-    ["hero", "center"], ["gallery", "strip"], ["about", "split"], ["features", "split"], ["menu", "cards"], ["testimonials", "cards"], ["contact", "split"], ["cta", "split"], ["footer", "columns"],
+    ["hero", "immersive"], ["gallery", "strip"], ["about", "split"], ["features", "split"], ["menu", "cards"], ["testimonials", "cards"], ["contact", "split"], ["cta", "split"], ["footer", "columns"],
   ]),
   "Eventos e serviços": plan("oceano", "bricolage", "dmsans", "rounded", "md", [
-    ["hero", "split"], ["features", "cards"], ["about", "split-right"], ["menu", "cards"], ["gallery", "grid"], ["testimonials", "cards"], ["contact", "center"], ["cta", "band"], ["footer", "columns"],
+    ["hero", "immersive"], ["features", "cards"], ["about", "split-right"], ["menu", "cards"], ["gallery", "grid"], ["testimonials", "cards"], ["contact", "center"], ["cta", "band"], ["footer", "columns"],
   ]),
   Geral: plan("oliva", "outfit", "inter", "rounded", "md", [
-    ["hero", "split"], ["about", "split"], ["features", "cards"], ["menu", "list"], ["gallery", "grid"], ["testimonials", "cards"], ["contact", "split"], ["cta", "band"], ["footer", "simple"],
+    ["hero", "immersive"], ["about", "split"], ["features", "cards"], ["menu", "list"], ["gallery", "grid"], ["testimonials", "cards"], ["contact", "split"], ["cta", "band"], ["footer", "simple"],
   ]),
 };
 
@@ -263,7 +263,7 @@ export function defaultContent(name: string, niche: string | null): SiteContent 
 // ── layouts: alinhamento e cores de cada um ──────────────────────────────
 
 const CENTERED: Partial<Record<SectionType, string[]>> = {
-  hero: ["center"],
+  hero: ["center", "immersive"],
   about: ["quote"],
   features: ["cards", "lines"],
   menu: ["cards", "center"],
@@ -307,7 +307,7 @@ function heroSection(c: SiteContent, layout: string): Section["nodes"] {
   const big = layout === "cover" || layout === "center";
   return [
     text("eyebrow", c.hero.eyebrow),
-    text("title", c.hero.title, { size: big ? "4xl" : 64 }),
+    text("title", c.hero.title, { size: layout === "immersive" ? 96 : big ? "4xl" : 64 }),
     text("subtitle", c.hero.subtitle),
     button(c.hero.button || "Falar pelo WhatsApp", { size: "lg" }),
     image("hero", c.images.hero, { alt: c.alts.hero, ratio: "4:3" }),

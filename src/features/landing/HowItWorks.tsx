@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { SiteView } from "@/features/sites/SiteView";
 import { AutoScrollSite } from "./AutoScrollSite";
 import { StepBuild, StepEdit, StepFind, StepPublish } from "./mocks";
-import { showcaseSites, topOf } from "./showcase";
+import { showcaseSites, topOf, SHOWCASE_IMAGES } from "./showcase";
 import { SectionHead } from "./ui";
 
 function Step({ n, tag, title, text, children }: { n: string; tag: string; title: string; text: string; children: ReactNode }) {
@@ -50,7 +50,7 @@ export function HowItWorks() {
             <StepEdit
               preview={
                 <AutoScrollSite className="h-full">
-                  <SiteView doc={topOf(doces.doc, 3)} imageBase="" preview />
+                  <SiteView doc={topOf(doces.doc, 3)} imageBase={SHOWCASE_IMAGES} preview />
                 </AutoScrollSite>
               }
             />

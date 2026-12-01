@@ -421,6 +421,73 @@ function CoverHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: 
   );
 }
 
+/** Barra de vidro da abertura imersiva: horário, endereço e o botão de contato (dados que o dono confirma). */
+function InfoBar({ ctx }: { ctx: Ctx }) {
+  const b = ctx.business;
+  const wa = brPhone(b.whatsapp);
+  const tel = brPhone(b.phone);
+  const cells = [
+    { label: "Horário", value: b.hours.split("\n")[0] },
+    { label: "Onde", value: b.address.split("\n")[0] },
+  ].filter((c) => c.value || ctx.edit);
+  if (!cells.length) return null;
+  const cta = wa ? { href: `https://wa.me/${wa}`, label: "Chamar no WhatsApp", external: true } : tel ? { href: `tel:+${tel}`, label: "Ligar agora", external: false } : null;
+  return (
+    <div
+      className="mx-auto grid w-full max-w-[880px] gap-px overflow-hidden text-left text-white @2xl:flex @2xl:items-stretch"
+      style={{ background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.24)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderRadius: "calc(var(--s-radius) * 1.6 + 10px)" }}
+    >
+      {cells.map((c) => (
+        <div key={c.label} className="min-w-0 flex-1 px-6 py-4">
+          <p className="text-[11px] font-semibold tracking-[0.18em] uppercase opacity-70">{c.label}</p>
+          <p className="mt-1 truncate text-[15px] font-medium">{c.value || <em className="opacity-70">a confirmar com o dono</em>}</p>
+        </div>
+      ))}
+      {cta && (
+        <div className="flex items-center p-2">
+          <a
+            {...linkAttrs(ctx, cta.href, cta.external)}
+            className="inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap"
+            style={{ background: "#ffffff", color: "#111111", borderRadius: BUTTON_RADIUS[ctx.theme.buttons] }}
+          >
+            {wa && <Icon name="whatsapp" size={17} />}
+            {cta.label}
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Abertura imersiva: foto em tela cheia, título grande no centro e a barra de vidro com os
+ * dados do negócio. Sem foto, um fundo escuro a partir da cor de destaque (texto sempre claro).
+ */
+function ImmersiveHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts; first: boolean }) {
+  const img = p.images[0];
+  return (
+    <div
+      className="relative isolate flex min-h-[var(--hero-h,clamp(620px,100vh,940px))] flex-col overflow-hidden"
+      style={{ background: `linear-gradient(140deg, color-mix(in srgb, ${v("primary")} 55%, #0a0a0a), #0a0a0a 70%)` }}
+    >
+      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill className="-z-20" label="Escolher imagem de fundo" /> : null}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.12) 30%, rgba(0,0,0,0.2) 55%, rgba(0,0,0,0.78) 100%)" }}
+      />
+      <div className={cn(WRAP, "pointer-events-none flex flex-1 flex-col justify-center")} style={{ paddingTop: "150px", paddingBottom: "36px" }}>
+        <div className="pointer-events-auto mx-auto max-w-[62rem]">
+          <Content nodes={p.leaves} ctx={{ ...ctx, onImage: true }} h1={first} className="gap-6" />
+        </div>
+      </div>
+      <div className={cn(WRAP, "pointer-events-auto")} style={{ paddingBottom: padding(section.padding) === "0px" ? "32px" : "clamp(24px, 4cqi, 48px)" }}>
+        <InfoBar ctx={ctx} />
+      </div>
+    </div>
+  );
+}
+
 function About({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
   const img = p.images[0];
   const header = <Content nodes={p.leaves} ctx={ctx} className="gap-5" />;
@@ -782,7 +849,7 @@ function navLinks(doc: SiteDoc, edit: boolean): NavLink[] {
   return out.slice(0, 4);
 }
 
-function SiteHeader({ ctx, nav, overlay }: { ctx: Ctx; nav: NavLink[]; overlay: boolean }) {
+function SiteHeader({ ctx, nav, overlay, glass = false }: { ctx: Ctx; nav: NavLink[]; overlay: boolean; glass?: boolean }) {
   const b = ctx.business;
   const wa = brPhone(b.whatsapp);
   const tel = brPhone(b.phone);
@@ -794,7 +861,14 @@ function SiteHeader({ ctx, nav, overlay }: { ctx: Ctx; nav: NavLink[]; overlay: 
       className={cn("z-30 w-full", overlay ? "absolute inset-x-0 top-0" : "sticky top-0 border-b")}
       style={overlay ? { color: "#ffffff" } : { background: `color-mix(in srgb, ${v("bg")} 90%, transparent)`, backdropFilter: "blur(12px)", borderColor: `color-mix(in srgb, ${v("text")} 10%, transparent)`, color: v("text") }}
     >
-      <div className={cn(WRAP, "flex h-[68px] items-center gap-6")}>
+      <div
+        className={cn(WRAP, "flex h-[68px] items-center gap-6", glass && "mt-4 h-[62px] max-w-[1120px]")}
+        style={
+          glass
+            ? { background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.22)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", borderRadius: "999px", width: "calc(100% - 32px)", paddingInline: "10px 8px" }
+            : undefined
+        }
+      >
         <a {...linkAttrs(ctx, "#topo")} className="min-w-0 truncate text-[19px]" style={{ fontFamily: "var(--s-font-h)", fontWeight: font.bold, letterSpacing: font.tracking }}>
           {b.name}
         </a>
@@ -846,7 +920,14 @@ function SectionView({ section, ctx, first, contactAnchor, nav }: { section: Sec
   let body: ReactNode;
   switch (section.type) {
     case "hero":
-      body = section.variant === "cover" ? <CoverHero section={section} ctx={ctx} p={p} first={first} /> : <Hero section={section} ctx={ctx} p={p} first={first} />;
+      body =
+        section.variant === "cover" ? (
+          <CoverHero section={section} ctx={ctx} p={p} first={first} />
+        ) : section.variant === "immersive" ? (
+          <ImmersiveHero section={section} ctx={ctx} p={p} first={first} />
+        ) : (
+          <Hero section={section} ctx={ctx} p={p} first={first} />
+        );
       break;
     case "about":
       body = <About section={section} ctx={ctx} p={p} />;
@@ -909,11 +990,12 @@ export function SiteView({ doc, imageBase, edit = null, preview = false }: { doc
   const visible = doc.sections.filter((s) => edit || (!s.hidden && hasContent(s)));
   const contactIndex = doc.sections.findIndex((s) => s.type === "contact" && visible.includes(s));
   const nav = navLinks(doc, !!edit);
-  const overlay = visible[0]?.type === "hero" && visible[0].variant === "cover";
+  const heroVariant = visible[0]?.type === "hero" ? visible[0].variant : null;
+  const overlay = heroVariant === "cover" || heroVariant === "immersive";
   const wa = brPhone(doc.business.whatsapp);
   return (
     <div id={preview ? undefined : "topo"} className={cn("site-view @container relative min-h-full antialiased", siteFontVariables, edit && "site-edit")} style={style}>
-      {doc.business.name && <SiteHeader ctx={ctx} nav={nav} overlay={overlay} />}
+      {doc.business.name && <SiteHeader ctx={ctx} nav={nav} overlay={overlay} glass={heroVariant === "immersive"} />}
       {doc.sections.map((s, i) => (
         <SectionView key={s.id} section={s} ctx={ctx} first={!preview && (s === visible[0] || i === 0)} contactAnchor={i === contactIndex} nav={nav} />
       ))}
