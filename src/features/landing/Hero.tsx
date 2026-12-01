@@ -17,9 +17,9 @@ function Check({ className }: { className?: string }) {
 /** Cartão de prospecção: empresas perto, quem não tem site em destaque. */
 function ProspectCard({ className, compact = false }: { className?: string; compact?: boolean }) {
   const rows = [
-    { name: "Pastel do Zé", dist: "350 m", site: false, on: true },
-    { name: "Cantina Bella Nonna", dist: "900 m", site: false },
-    { name: "Sabor da Terra", dist: "1,4 km", site: true },
+    { name: "Lume Pizzaria", dist: "350 m", site: false, on: true },
+    { name: "Osteria Fiori", dist: "900 m", site: false },
+    { name: "Bistrô Alecrim", dist: "1,4 km", site: true },
   ];
   return (
     <div className={cn("card-glass rounded-2xl p-3.5 text-left", className)}>

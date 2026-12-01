@@ -5,6 +5,7 @@ import { libraryDocs } from "@/content/library";
 import { hostingPackages } from "@/data/plans";
 import { CATALOG } from "@/features/tools/catalog";
 import { cn } from "@/lib/utils/cn";
+import { showcaseSites } from "./showcase";
 import { ArrowUpRight, SectionHead } from "./ui";
 
 function Tile({ href, tag, title, text, className, children }: { href: string; tag: string; title: string; text: string; className?: string; children: ReactNode }) {
@@ -34,7 +35,7 @@ function AgentVisual() {
         <div className="grid gap-2 rounded-2xl rounded-tl-md bg-white/[0.04] px-4 py-3 text-[0.8125rem] leading-relaxed text-ink-200">
           <p>
             Ofereça em duas partes: <strong className="text-ink-50">criação do site</strong> (pagamento único) e{" "}
-            <strong className="text-ink-50">hospedagem com ajustes</strong> (mensal). Li o site da Navalha Barbearia: dá para incluir agendamento pelo WhatsApp.
+            <strong className="text-ink-50">hospedagem com ajustes</strong> (mensal). Li o site da Ofício Barbearia: dá para destacar o agendamento pelo WhatsApp.
           </p>
           <p className="flex flex-wrap gap-1.5 pt-1">
             {["Proposta pronta", "Mensagem de abordagem", "Roteiro de ligação"].map((c) => (
@@ -101,7 +102,7 @@ function ToolsVisual() {
 }
 
 function HostingVisual() {
-  const sites = ["pastel-do-ze", "navalha-barbearia", "doce-encanto"];
+  const sites = showcaseSites.slice(0, 3).map((s) => s.slug);
   return (
     <div className="grid gap-2">
       {sites.map((s) => (

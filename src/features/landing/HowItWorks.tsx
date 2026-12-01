@@ -24,7 +24,7 @@ function Step({ n, tag, title, text, children }: { n: string; tag: string; title
 
 /** Como funciona: os 4 passos reais, cada um com a tela que a pessoa vai ver. */
 export function HowItWorks() {
-  const doces = showcaseSites.find((s) => s.id === "doces")!;
+  const doces = showcaseSites.find((s) => s.id === "confeitaria")!;
   return (
     <section id="como-funciona" aria-labelledby="como-funciona-titulo" className="relative scroll-mt-24 px-(--gutter) py-24 md:py-32">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[600px] bg-[radial-gradient(50%_60%_at_50%_0%,rgb(12_90_50/0.35),transparent)]" />

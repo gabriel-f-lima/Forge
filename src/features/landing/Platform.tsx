@@ -37,7 +37,7 @@ export function Platform() {
         <EditorMock
           preview={
             <AutoScrollSite auto time={30} fill>
-              <SiteView doc={site("doces").doc} imageBase="" preview />
+              <SiteView doc={site("confeitaria").doc} imageBase="" preview />
             </AutoScrollSite>
           }
         />,
@@ -59,7 +59,7 @@ export function Platform() {
         "forgebuild.com.br/painel",
         <DashboardMock
           sites={[
-            { name: site("pastel").name, label: site("pastel").label, node: thumb("pastel") },
+            { name: site("pizzaria").name, label: site("pizzaria").label, node: thumb("pizzaria") },
             { name: site("barbearia").name, label: site("barbearia").label, node: thumb("barbearia") },
           ]}
         />,

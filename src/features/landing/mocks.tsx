@@ -23,8 +23,8 @@ function Chip({ children, on = false }: { children: ReactNode; on?: boolean }) {
 // ── mapa da prospecção ───────────────────────────────────────────────────
 
 const PINS = [
-  { x: 22, y: 34, on: true, label: "Pastel do Zé" },
-  { x: 47, y: 58, on: true, label: "Cantina Bella Nonna" },
+  { x: 22, y: 34, on: true, label: "Lume Pizzaria" },
+  { x: 47, y: 58, on: true, label: "Osteria Fiori" },
   { x: 66, y: 30, on: false },
   { x: 78, y: 62, on: true },
   { x: 33, y: 76, on: false },
@@ -103,7 +103,7 @@ export function StepBuild() {
         </div>
       ))}
       <div className="mt-1 flex items-center gap-2">
-        {["#e0761c", "#ffd27a", "#fff3d9", "#1f1a12"].map((c) => (
+        {["#a8532c", "#e2b48c", "#faf5ee", "#2e2018"].map((c) => (
           <span key={c} className="size-4 rounded-full ring-1 ring-white/15" style={{ background: c }} />
         ))}
         <span className="ml-auto text-[0.6875rem] text-ink-400">cerca de 1 minuto</span>
@@ -169,11 +169,11 @@ export function StepPublish() {
 // ── telas da plataforma (vitrine com abas) ───────────────────────────────
 
 const LEADS = [
-  { name: "Pastel do Zé", meta: "Restaurante · 350 m", phone: true, site: false },
-  { name: "Cantina Bella Nonna", meta: "Restaurante · 900 m", phone: true, site: false },
-  { name: "Sabor da Terra", meta: "Restaurante · 1,4 km", phone: true, site: true },
-  { name: "Cozinha da Vó Lena", meta: "Restaurante · 1,9 km", phone: true, site: false },
-  { name: "Empório Sul", meta: "Restaurante · 2,3 km", phone: false, site: false },
+  { name: "Lume Pizzaria", meta: "Pizzaria · 350 m", phone: true, site: false },
+  { name: "Osteria Fiori", meta: "Restaurante · 900 m", phone: true, site: false },
+  { name: "Bistrô Alecrim", meta: "Restaurante · 1,4 km", phone: true, site: true },
+  { name: "Casa Sálvia", meta: "Restaurante · 1,9 km", phone: true, site: false },
+  { name: "Mercado Origem", meta: "Empório · 2,3 km", phone: false, site: false },
 ];
 
 function Panel({ children, className }: { children: ReactNode; className?: string }) {
@@ -231,7 +231,7 @@ export function EditorMock({ preview }: { preview: ReactNode }) {
     <div className="grid h-full grid-rows-[auto_1fr]">
       <div className="flex items-center gap-3 border-b border-white/8 bg-ink-950 px-4 py-2.5">
         <span className="min-w-0">
-          <span className="block truncate text-[0.75rem] font-semibold text-ink-50">Doce Encanto</span>
+          <span className="block truncate text-[0.75rem] font-semibold text-ink-50">Maison Clara</span>
           <span className="flex items-center gap-1.5 text-[0.5625rem] text-ink-500">
             <Dot /> Salvo
           </span>
@@ -285,7 +285,7 @@ export function EditorMock({ preview }: { preview: ReactNode }) {
 }
 
 export function AgentMock() {
-  const convs = ["Proposta Pastel do Zé", "Roteiro de abordagem", "Preço de hospedagem", "Stack para meu SaaS"];
+  const convs = ["Proposta Lume Pizzaria", "Roteiro de abordagem", "Preço de hospedagem", "Stack para meu SaaS"];
   return (
     <div className="grid h-full md:grid-cols-[200px_1fr]">
       <Panel className="hidden content-start gap-1 border-r p-3 md:grid">
@@ -299,15 +299,15 @@ export function AgentMock() {
       <div className="grid min-h-0 grid-rows-[1fr_auto] bg-ink-950/60">
         <div className="grid content-start gap-4 overflow-hidden p-4 md:p-6">
           <p className="ml-auto max-w-[80%] border border-white/10 bg-ink-900 px-3.5 py-2.5 text-[0.75rem] text-ink-100">
-            Monte uma proposta de site para o Pastel do Zé, com preço e mensagem para mandar no WhatsApp.
+            Monte uma proposta de site para a Lume Pizzaria, com preço e mensagem para mandar no WhatsApp.
           </p>
           <div className="grid gap-2.5">
             <p className="flex items-center gap-2 font-mono text-[0.5625rem] tracking-[0.14em] text-signal uppercase">
               <Dot /> Agente FORGE
             </p>
-            <p className="text-[0.875rem] font-semibold text-ink-50">Proposta · Pastel do Zé</p>
+            <p className="text-[0.875rem] font-semibold text-ink-50">Proposta · Lume Pizzaria</p>
             <ul className="grid gap-1.5 text-[0.75rem] text-ink-200">
-              {["Site completo com cardápio e WhatsApp", "Endereço próprio e hospedagem", "Ajustes de texto e fotos por 30 dias"].map((t) => (
+              {["Site completo com cardápio e reservas pelo WhatsApp", "Endereço próprio e hospedagem", "Ajustes de texto e fotos por 30 dias"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <span className="grid size-3.5 place-items-center border border-signal">
                     <span className="size-1.5 bg-signal" />
