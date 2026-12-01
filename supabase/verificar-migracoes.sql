@@ -24,6 +24,7 @@ from (values
   (15, '20261210000000_billing_rate_limit.sql',    exists (select 1 from pg_proc where proname = 'billing_order_create' and prosrc like '%>= 40%')),
   (16, '20261211000000_billing_status_prices.sql', exists (select 1 from pg_proc where proname = 'billing_my_status' and prosrc like '%first_cents%')),
   (17, '20261212000000_agent.sql',                 to_regclass('public.agent_conversations') is not null),
-  (18, '20261213000000_affiliate_profit.sql',      to_regclass('public.affiliate_costs') is not null)
+  (18, '20261213000000_affiliate_profit.sql',      to_regclass('public.affiliate_costs') is not null),
+  (19, '20261214000000_labs.sql',                  to_regclass('public.lab_runs') is not null)
 ) as m(ordem, arquivo, aplicada)
 order by ordem;

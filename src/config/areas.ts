@@ -56,15 +56,11 @@ export const areas: AreaDefinition[] = [
     href: "/laboratorios",
     scope: "platform",
     module: "lab",
-    status: "building",
+    status: "available",
     access: "builder",
     glyph: "lab",
-    summary: "Ambientes para experimentar APIs, modelos e tecnologias antes de levar para produção.",
-    planned: [
-      "Experimentos guiados com APIs reais",
-      "Playgrounds de prompts e modelos",
-      "Receitas de integração testadas",
-    ],
+    summary: "Experimente com IA de verdade antes de levar para produção: desafios com correção automática, playground de prompts e receitas de integração testadas.",
+    planned: [],
   },
   {
     id: "stack-builder",

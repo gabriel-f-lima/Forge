@@ -70,7 +70,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql` e `20261213000000_affiliate_profit.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql` e `20261214000000_labs.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -162,6 +162,15 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
 - **Moderação:** o painel admin lista os sites no ar, só para consulta (link "Denunciar" no rodapé de todo site
   publicado). Para tirar um site do ar, no SQL Editor:
   `update public.sites set published_version_id = null, published_at = null where slug = 'endereco-do-site';`
+
+## Laboratórios
+
+Em `/laboratorios` (planos Builder e Forge): experimentos guiados com correção automática, playground de prompts e
+receitas de integração. Usa a mesma chave `ANTHROPIC_API_KEY` do Agente (Claude Haiku 5.5).
+
+- **Banco:** rode `supabase/migrations/20261214000000_labs.sql`. Cota por dia: Builder 40 chamadas, Forge e admin 120;
+  se a IA falhar, a chamada volta para a cota. Rodadas somem depois de 60 dias (precisa do pg_cron).
+- **Custo:** cada chamada usa poucas centenas de tokens; no uso máximo, menos de US$ 1 por assinante por mês.
 
 ## Admin com 2 fatores
 

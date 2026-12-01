@@ -18,7 +18,7 @@ export const legal: {
   dpo: null,
   contactEmail: "contato@forgebuild.com.br",
   privacyEmail: "privacidade@forgebuild.com.br",
-  updatedAt: "30 de novembro de 2026",
+  updatedAt: "1 de dezembro de 2026",
 };
 
 export const legalRoutes = {

@@ -60,6 +60,11 @@ export default function PrivacyPage() {
           a conversa, e a quantidade de mensagens do dia (para o limite do plano). Não cole senhas, chaves ou dados de cartão.
         </li>
         <li>
+          <strong>Laboratórios:</strong> as instruções e mensagens que você testa, as respostas da IA, o resultado da correção,
+          os experimentos concluídos e a quantidade de chamadas do dia (para o limite do plano). Não cole dados pessoais de
+          clientes, senhas ou chaves.
+        </li>
+        <li>
           <strong>Colaboração:</strong> se você convidar alguém para editar um site, guardamos o e-mail convidado. Quem tem
           acesso ao site vê os e-mails do dono e dos colaboradores.
         </li>
@@ -126,7 +131,8 @@ export default function PrivacyPage() {
           <strong>Anthropic</strong> — textos gerados com IA nos sites e respostas do Agente FORGE. Nos sites, recebe só o nome e
           o tipo do estabelecimento e as notas de estilo que você escrever. No Agente, recebe as mensagens da conversa, o
           primeiro nome do seu perfil (se houver), o plano, os nomes e tipos dos seus sites e, quando o Agente precisa para
-          responder, os textos de um site seu; nunca o seu e-mail nem os contatos do estabelecimento.
+          responder, os textos de um site seu; nunca o seu e-mail nem os contatos do estabelecimento. Nos Laboratórios, recebe
+          só as instruções e mensagens que você escrever para testar (e as mensagens de exemplo dos experimentos).
         </li>
         <li>
           <strong>OpenAI</strong> — imagens geradas com IA nos sites. Recebe só a descrição da imagem, sem dados da sua conta.
@@ -151,6 +157,10 @@ export default function PrivacyPage() {
         <li>
           <strong>Conversas com o Agente FORGE:</strong> até você apagar a conversa ou a conta; conversas sem uso há 180 dias
           são apagadas automaticamente. Cada conta guarda até 100 conversas (as mais antigas saem primeiro).
+        </li>
+        <li>
+          <strong>Testes dos Laboratórios:</strong> apagados automaticamente 60 dias depois; o registro dos experimentos
+          concluídos fica até você apagar a conta.
         </li>
         <li>
           <strong>Exclusão da conta:</strong> ao pedir a exclusão, a conta é desativada imediatamente e apagada de forma

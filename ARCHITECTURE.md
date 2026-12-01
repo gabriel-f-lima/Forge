@@ -208,6 +208,16 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Rota | `app/api/agente/route.ts` | Mesma origem + sessão; responde em linhas JSON (`start`, `delta`, `tool`, `done`, `error`). Se a pessoa sair da página, a resposta continua e é salva |
 | Tela | `features/agent/AgentChat.tsx`, `Markdown.tsx`, `markdown.ts` | Lista de conversas (sem rolagem: "Mostrar mais"), atalhos, uso do dia, renomear e apagar. A tela inicial cresce com o conteúdo; só a conversa tem rolagem própria. Código e tabelas quebram linha (sem rolagem lateral). O Markdown da IA vira elementos React (nunca HTML); links só internos ou `https`. Testes em `__tests__/agent.test.ts` |
 
+## Laboratórios
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Banco | `20261214000000_labs.sql` | `lab_runs` (rodadas, 60 dias) e `lab_progress` (experimentos concluídos). `lab_start` confere o plano e desconta N chamadas da cota do dia (Builder 40, Forge e admin 120); `lab_finish` fecha a rodada e, se a IA falhou, devolve as chamadas uma vez |
+| Rota | `app/api/laboratorios/rodar/route.ts`, `features/labs/server.ts` | Claude Haiku 5.5 em paralelo (uma chamada por amostra, ou A e B). Playground: modo profundo só no Forge/admin; experimentos sempre no rápido |
+| Experimentos | `features/labs/experiments.ts` | 7 desafios com amostras fixas e correção no servidor (funções puras, testadas). `mustKeep` impede “passar” apagando o segredo do desafio |
+| Playground | `features/labs/Playground.tsx`, `code.ts` | Instrução + mensagem, A/B, tokens, tempo, custo na própria chave e código pronto (TypeScript e cURL, chave por variável de ambiente) |
+| Receitas | `features/labs/recipes.ts` | 6 receitas. As funções (`whatsappLink`, `safeEqual`, `validateContact`) rodam nos testes exatamente como aparecem; os SQL de RLS rodam no Postgres de teste |
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:
