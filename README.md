@@ -65,7 +65,8 @@ protegidas levam ao login, que avisa que ainda está indisponível.
 1. **Variáveis** — copie `.env.example` para `.env.local` e preencha `SUPABASE_URL` e
    `SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys). Use só a chave publishable/anon;
    **nunca** a secret/service_role. Na Cloudflare, cadastre as duas como variáveis do Worker.
-2. **Banco** — rode no SQL Editor, nesta ordem, os arquivos de `supabase/migrations/`:
+2. **Banco** — para saber o que já foi aplicado, rode `supabase/verificar-migracoes.sql` no SQL Editor (só lê; lista
+   cada arquivo com "sim" ou "FALTA") e rode só os que faltam, na ordem. A ordem completa, arquivos de `supabase/migrations/`:
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
