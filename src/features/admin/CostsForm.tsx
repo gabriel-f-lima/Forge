@@ -1,0 +1,188 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { buttonClass } from "@/components/ui/Button";
+import { plans } from "@/data/plans";
+import { brl } from "@/features/affiliates/config";
+import { cn } from "@/lib/utils/cn";
+import type { AffiliateCosts } from "./affiliates";
+import { saveAffiliateCostsAction } from "./cost-actions";
+
+/** "150", "150,50", "1.234,56" → centavos (ou null). */
+function toCents(v: string): number | null {
+  const t = v.trim().replace(/\s|R\$/g, "").replace(/\./g, "").replace(",", ".");
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(t)) return null;
+  return Math.round(Number(t) * 100);
+}
+const toInput = (cents: number) => (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const field =
+  "h-10 w-full min-w-0 rounded-xl border border-white/12 bg-void/60 px-3 text-[0.875rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal/70";
+
+/**
+ * Custos que entram no lucro (base da comissão dos afiliados): quanto cada plano custa por
+ * assinante (IA de texto e imagens) e os custos fixos do mês, divididos entre quem pagou.
+ */
+export function CostsForm({ costs }: { costs: AffiliateCosts }) {
+  const [builder, setBuilder] = useState(toInput(costs.plan_costs.builder));
+  const [forge, setForge] = useState(toInput(costs.plan_costs.forge));
+  const [items, setItems] = useState(costs.fixed_items.map((i) => ({ name: i.name, value: toInput(i.cents) })));
+  const [pending, start] = useTransition();
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const b = toCents(builder);
+  const f = toCents(forge);
+  const parsed = items.map((i) => ({ name: i.name.trim(), cents: toCents(i.value) }));
+  const valid = b !== null && f !== null && parsed.every((i) => i.name && i.cents !== null);
+  const fixedTotal = parsed.reduce((s, i) => s + (i.cents ?? 0), 0);
+  const scenarios = [...new Set([Math.max(costs.payers_31d, 1), 10, 30, 100])].sort((x, y) => x - y);
+  const price = (id: "builder" | "forge") => Math.round((plans.find((p) => p.id === id)?.price?.monthly ?? 0) * 100);
+
+  const save = () => {
+    if (!valid) return setMsg({ ok: false, text: "Confira os valores: use números como 150 ou 150,50 e dê nome a cada custo." });
+    setMsg(null);
+    start(async () => {
+      const r = await saveAffiliateCostsAction({ builder: b, forge: f }, parsed.map((i) => ({ name: i.name, cents: i.cents ?? 0 })));
+      setMsg(r.ok ? { ok: true, text: "Custos salvos. Valem para os próximos pagamentos; comissões já registradas não mudam." } : { ok: false, text: r.error });
+    });
+  };
+
+  return (
+    <section aria-labelledby="custos-comissao" className="mt-12 rounded-[24px] border border-white/[0.08] bg-ink-950 p-5 md:p-6">
+      <h2 id="custos-comissao" className="text-[1.125rem] font-semibold tracking-tight text-ink-50">
+        Custos usados no cálculo da comissão
+      </h2>
+      <p className="mt-2 max-w-3xl text-[0.875rem] leading-relaxed text-ink-400">
+        Comissão = porcentagem do afiliado × <strong className="text-ink-200">lucro</strong> de cada mensalidade. Lucro = valor líquido (já sem a
+        taxa do Asaas) − custo do plano − parte dos custos fixos, que são divididos entre os clientes que pagaram nos últimos 31 dias. Lucro
+        negativo vira comissão zero.
+      </p>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="grid content-start gap-4">
+          <p className="text-[0.8125rem] font-medium text-ink-200">Custo de cada plano por assinante (mês)</p>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
+              Builder (R$)
+              <input value={builder} onChange={(e) => setBuilder(e.target.value)} inputMode="decimal" className={cn(field, b === null && "border-danger/60")} />
+            </label>
+            <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
+              Forge (R$)
+              <input value={forge} onChange={(e) => setForge(e.target.value)} inputMode="decimal" className={cn(field, f === null && "border-danger/60")} />
+            </label>
+          </div>
+          <p className="text-[0.75rem] leading-relaxed text-ink-500">
+            Estimativa no uso máximo do plano: Agente (Claude Haiku), textos e fotos dos sites (OpenAI). Builder ≈ US$ 5,5 e Forge ≈ US$ 14 por mês
+            com US$ 1 = R$ 5,50.
+          </p>
+
+          <p className="mt-2 text-[0.8125rem] font-medium text-ink-200">Custos fixos do mês</p>
+          <ul className="grid gap-2">
+            {items.map((it, i) => (
+              <li key={i} className="grid grid-cols-[minmax(0,1fr)_7.5rem_auto] items-center gap-2">
+                <label className="sr-only" htmlFor={`custo-nome-${i}`}>
+                  Nome do custo {i + 1}
+                </label>
+                <input
+                  id={`custo-nome-${i}`}
+                  value={it.name}
+                  maxLength={60}
+                  onChange={(e) => setItems((l) => l.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                  className={cn(field, !it.name.trim() && "border-danger/60")}
+                />
+                <label className="sr-only" htmlFor={`custo-valor-${i}`}>
+                  Valor do custo {i + 1} em reais
+                </label>
+                <input
+                  id={`custo-valor-${i}`}
+                  value={it.value}
+                  inputMode="decimal"
+                  onChange={(e) => setItems((l) => l.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))}
+                  className={cn(field, "text-right", toCents(it.value) === null && "border-danger/60")}
+                />
+                <button
+                  type="button"
+                  onClick={() => setItems((l) => l.filter((_, j) => j !== i))}
+                  aria-label={`Remover ${it.name || "custo"}`}
+                  className="grid size-10 place-items-center rounded-xl text-ink-500 transition-colors hover:bg-danger/10 hover:text-danger"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={items.length >= 20}
+              onClick={() => setItems((l) => [...l, { name: "", value: "0,00" }])}
+              className={buttonClass("secondary", "sm")}
+            >
+              Adicionar custo
+            </button>
+            <p className="text-[0.875rem] text-ink-300">
+              Total fixo: <strong className="font-mono text-ink-50">{brl(fixedTotal)}</strong>/mês
+            </p>
+          </div>
+        </div>
+
+        <div className="grid content-start gap-3">
+          <p className="text-[0.8125rem] font-medium text-ink-200">Quanto sobra por cliente (antes da taxa do Asaas)</p>
+          <div className="overflow-hidden rounded-2xl border border-white/[0.08]">
+            <table className="w-full text-[0.8125rem]">
+              <thead>
+                <tr className="bg-white/[0.03] text-left text-ink-500">
+                  <th className="px-3 py-2 font-normal">Clientes pagantes</th>
+                  <th className="px-3 py-2 text-right font-normal">Builder</th>
+                  <th className="px-3 py-2 text-right font-normal">Forge</th>
+                </tr>
+              </thead>
+              <tbody>
+                {scenarios.map((n) => {
+                  const share = Math.ceil(fixedTotal / n);
+                  const pb = Math.max(0, price("builder") - (b ?? 0) - share);
+                  const pf = Math.max(0, price("forge") - (f ?? 0) - share);
+                  return (
+                    <tr key={n} className="border-t border-white/[0.06]">
+                      <td className="px-3 py-2 text-ink-200">
+                        {n} {n === Math.max(costs.payers_31d, 1) && <span className="text-[0.6875rem] text-signal">· hoje</span>}
+                        <span className="block text-[0.6875rem] text-ink-500">fixo {brl(share)} por cliente</span>
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono text-ink-100">
+                        {brl(pb)}
+                        <span className="block text-[0.6875rem] text-ink-500">30%: {brl(Math.floor(pb * 0.3))}</span>
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono text-ink-100">
+                        {brl(pf)}
+                        <span className="block text-[0.6875rem] text-ink-500">30%: {brl(Math.floor(pf * 0.3))}</span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[0.75rem] leading-relaxed text-ink-500">
+            Preço cheio dos planos (Builder {brl(price("builder"))}, Forge {brl(price("forge"))}). No pagamento real ainda sai a taxa do Asaas e,
+            no 1º mês do Forge, vale o preço de lançamento.
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-white/[0.06] pt-5">
+        <button type="button" onClick={save} disabled={pending} className={buttonClass("primary", "md")}>
+          {pending ? "Salvando…" : "Salvar custos"}
+        </button>
+        {msg && (
+          <p role={msg.ok ? "status" : "alert"} className={cn("text-[0.875rem]", msg.ok ? "text-signal" : "text-danger")}>
+            {msg.text}
+          </p>
+        )}
+        <p className="ml-auto text-[0.75rem] text-ink-500">
+          {costs.payers_31d === 1 ? "1 cliente pagou" : `${costs.payers_31d} clientes pagaram`} nos últimos 31 dias
+          {costs.updated_by ? ` · alterado por ${costs.updated_by}` : ""}
+        </p>
+      </div>
+    </section>
+  );
+}

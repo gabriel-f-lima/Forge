@@ -39,8 +39,18 @@ export default function AffiliateTermsPage() {
       <h2>3. Comissões</h2>
       <ul>
         <li>
-          A comissão é calculada sobre o <strong>valor líquido</strong> de cada mensalidade efetivamente recebida (já descontadas as
-          taxas do meio de pagamento) dos planos Builder e Forge, enquanto a assinatura do indicado estiver ativa.
+          A comissão é calculada sobre o <strong>lucro</strong> de cada mensalidade efetivamente recebida dos planos Builder e Forge,
+          enquanto a assinatura do indicado estiver ativa.
+        </li>
+        <li>
+          Lucro da mensalidade = valor líquido recebido (já descontadas as taxas do meio de pagamento) − custo de operação do plano
+          (inteligência artificial e geração de imagens usadas por assinante) − parte dos custos fixos mensais da plataforma (banco de
+          dados, servidores, mapas e ferramentas), dividida igualmente entre os clientes que pagaram um plano nos 31 dias anteriores ao
+          pagamento.
+        </li>
+        <li>
+          Os custos usados ficam registrados junto de cada comissão. Se o lucro de uma mensalidade for zero ou negativo, a comissão dela
+          é zero. Mudanças nos custos valem só para pagamentos futuros.
         </li>
         <li>
           Porcentagem: <strong>30%</strong>; <strong>40%</strong> a partir de 3 assinaturas ativas no seu link;{" "}

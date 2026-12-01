@@ -44,7 +44,21 @@ export interface AdminAffiliateDetail {
   created_at: string;
   account_email: string | null;
   summary: AffiliateSummary;
-  commissions: { kind: "commission" | "reversal"; rate: number; base_cents: number; amount_cents: number; plan: string; paid_at: string; available_at: string; paid: boolean; in_hold: boolean }[];
+  commissions: {
+    kind: "commission" | "reversal";
+    rate: number;
+    /** lucro usado no cálculo (líquido − custo do plano − parte dos custos fixos) */
+    base_cents: number;
+    net_cents: number;
+    plan_cost_cents: number;
+    fixed_share_cents: number;
+    amount_cents: number;
+    plan: string;
+    paid_at: string;
+    available_at: string;
+    paid: boolean;
+    in_hold: boolean;
+  }[];
   payouts: { id: string; period: string; amount_cents: number; paid_at: string; pix_key: string; pix_type: string }[];
   events: { action: string; detail: Record<string, unknown>; created_at: string }[];
 }
@@ -78,4 +92,21 @@ export const statusLabel: Record<Status, string> = { active: "Ativo", suspended:
 /** Link do WhatsApp com mensagem pronta (telefone já vem como 55DDDNÚMERO). */
 export function whatsappLink(phone: string, text: string) {
   return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+}
+
+/** Custos usados no cálculo do lucro (base da comissão). Valores em centavos. */
+export interface AffiliateCosts {
+  plan_costs: { builder: number; forge: number };
+  fixed_items: { name: string; cents: number }[];
+  fixed_total: number;
+  payers_31d: number;
+  fixed_share_now: number;
+  updated_at: string;
+  updated_by: string | null;
+}
+
+export async function getAffiliateCosts(): Promise<AffiliateCosts | null> {
+  const supabase = await createClient();
+  const res = await supabase?.rpc("admin_affiliate_costs");
+  return res && !res.error ? (res.data as AffiliateCosts) : null;
 }

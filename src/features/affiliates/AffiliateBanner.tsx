@@ -16,11 +16,11 @@ export function AffiliateBanner({ variant = "section" }: { variant?: "section" |
         <div className="min-w-0">
           <SectionLabel>Programa de afiliados</SectionLabel>
           <h2 id="afiliados-destaque" className="font-display mt-4 text-3xl text-ink-50 md:text-4xl">
-            Indique a FORGE e ganhe até {top}% de cada mensalidade.
+            Indique a FORGE e ganhe até {top}% do lucro de cada mensalidade.
           </h2>
           <p className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-300">
-            Você ganha uma comissão recorrente enquanto a assinatura do seu indicado estiver ativa: 30% no início, 40% com 3 indicados
-            ativos e {top}% com 10. Nós te damos o link, os materiais prontos para divulgar e o painel para acompanhar tudo.
+            Você ganha uma comissão recorrente sobre o lucro de cada mensalidade enquanto a assinatura do seu indicado estiver ativa: 30%
+            no início, 40% com 3 indicados ativos e {top}% com 10. Nós te damos o link, os materiais prontos para divulgar e o painel para acompanhar tudo.
           </p>
           <ul className="mt-5 grid gap-2 text-[0.875rem] text-ink-200 sm:grid-cols-2">
             <li>Link próprio e cadastro em poucos minutos</li>

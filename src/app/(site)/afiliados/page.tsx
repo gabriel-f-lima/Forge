@@ -40,8 +40,8 @@ export default function AffiliatesPage() {
           </div>
           <Reveal className="lg:col-span-4" delay={200}>
             <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 md:text-lg">
-              Indique a FORGE com o seu link e receba parte de cada mensalidade das assinaturas que vierem de você, por PIX, duas
-              vezes por mês.
+              Indique a FORGE com o seu link e receba parte do lucro de cada mensalidade das assinaturas que vierem de você, por
+              PIX, duas vezes por mês.
             </p>
             <Button href={signInPath(PANEL)} arrow className="mt-6">
               Quero ser afiliado
@@ -68,8 +68,13 @@ export default function AffiliatesPage() {
           ))}
         </ol>
         <p className="mt-4 max-w-3xl text-[0.875rem] leading-relaxed text-ink-400">
-          A porcentagem vale sobre o valor líquido de cada mensalidade recebida (já sem as taxas do meio de pagamento) dos planos
-          Builder e Forge. O degrau considera as assinaturas ativas no momento de cada pagamento.
+          A porcentagem vale sobre o lucro de cada mensalidade recebida dos planos Builder e Forge: o valor líquido (já sem as taxas do
+          meio de pagamento) menos o custo de operação do plano e a parte dos custos fixos da plataforma. O degrau considera as
+          assinaturas ativas no momento de cada pagamento. Detalhes nos{" "}
+          <Link href="/afiliados/termos" className="text-signal underline underline-offset-2">
+            termos do programa
+          </Link>
+          .
         </p>
       </section>
 

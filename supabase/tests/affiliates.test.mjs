@@ -79,6 +79,8 @@ ok((await as(db, R[1], "select public.attribute_account('nao-existe') r"))[0].r 
 for (const u of R.slice(1)) await as(db, u, "select public.attribute_account('joao')");
 
 // ── pagamentos e comissões em degraus ──
+// (custos zerados: lucro = líquido; o cálculo com custos é testado no fim)
+await db.query(`update public.affiliate_costs set plan_costs = '{"builder": 0, "forge": 0}', fixed_items = '[]'`);
 const pay = async (u, id, net, plan = "builder", daysAgo = 25) => {
   await db.query("insert into public.subscriptions (user_id, plan, status) values ($1, $2, 'active') on conflict (user_id) do update set status = 'active'", [u.id, plan]);
   await db.query("insert into public.payments (id, user_id, plan, gross_cents, net_cents, status, paid_at) values ($1, $2, $3, $4, $4, 'received', now() - make_interval(days => $5))", [id, u.id, plan, net, daysAgo]);
@@ -198,6 +200,43 @@ ok(sAfter.due_cents === dueBefore, "reembolso na carência não desconta do repa
 const e = sAfter.earnings;
 const total = (await db.query("select sum(amount_cents)::int s from public.affiliate_commissions where affiliate_id = $1", [A.id])).rows[0].s;
 ok(e.today === 0 && e.week === 0 && e.month === total && e.total === total, "ganhos por período contam pela data do pagamento; estorno anula no mesmo período");
+
+// ── comissão sobre o lucro: líquido − custo do plano − parte dos custos fixos ──
+const costs = (await as(db, D, "select public.admin_set_affiliate_costs($1, $2) c", [
+  { builder: 3000, forge: 8000 },
+  [{ name: "Supabase Pro", cents: 15000 }, { name: "Claude", cents: 11000 }, { name: "Cloudflare Workers", cents: 3000 }, { name: "TomTom", cents: 15000 }],
+]))[0].c;
+ok(costs.fixed_total === 44000 && costs.plan_costs.builder === 3000 && costs.plan_costs.forge === 8000, "admin grava os custos (R$ 440 fixos, R$ 30 Builder, R$ 80 Forge)");
+ok((await db.query("select count(*)::int n from public.affiliate_events where action = 'costs_updated' and actor = $1", [D.id])).rows[0].n === 1, "mudança de custos fica registrada com quem mudou");
+const oldC1 = (await db.query("select amount_cents from public.affiliate_commissions where payment_id = 'pay_1' and kind = 'commission'")).rows[0].amount_cents;
+ok(oldC1 === 999, "mudar os custos não altera comissões já registradas");
+ok(/forbidden/.test(await err(as(db, A, "select public.admin_set_affiliate_costs($1, $2)", [{ builder: 0, forge: 0 }, []]))), "só admin muda os custos");
+ok(/mfa_required/.test(await err(as(db, D1, "select public.admin_set_affiliate_costs($1, $2)", [{ builder: 0, forge: 0 }, []]))), "mudar os custos exige os 2 fatores");
+ok(/invalid_costs/.test(await err(as(db, D, "select public.admin_set_affiliate_costs($1, $2)", [{ builder: -1, forge: 0 }, []]))), "custo negativo é recusado");
+ok(/invalid_costs/.test(await err(as(db, D, "select public.admin_set_affiliate_costs($1, $2)", [{ builder: 0, forge: 0 }, [{ name: "", cents: 10 }]]))), "custo fixo sem nome é recusado");
+ok(/permission denied/.test(await err(as(db, A, "select * from public.affiliate_costs"))), "tabela de custos não é legível direto");
+
+const payNow = async (u, id, net, plan) => {
+  await db.query("insert into public.subscriptions (user_id, plan, status) values ($1, $2, 'active') on conflict (user_id) do update set status = 'active', plan = $2", [u.id, plan]);
+  await db.query("insert into public.payments (id, user_id, plan, gross_cents, net_cents, status, paid_at) values ($1, $2, $3, $4, $4, 'received', now())", [id, u.id, plan, net]);
+  return (await db.query("select rate, base_cents, amount_cents, net_cents, plan_cost_cents, fixed_share_cents from public.affiliate_commissions where payment_id = $1 and kind = 'commission'", [id])).rows[0];
+};
+const payers = async () => (await db.query("select count(distinct user_id)::int n from public.payments where status = 'received' and paid_at > now() - interval '31 days'")).rows[0].n;
+const cp = await payNow(R[10], "pay_profit", 24791, "builder");
+const share = Math.ceil(44000 / (await payers()));
+const profit = 24791 - 3000 - share;
+ok(cp.net_cents === 24791 && cp.plan_cost_cents === 3000 && cp.fixed_share_cents === share, `grava líquido, custo do plano e parte dos custos fixos (R$ 440 ÷ ${await payers()} clientes = ${share} centavos)`);
+ok(cp.base_cents === profit && cp.amount_cents === Math.floor((profit * cp.rate) / 100), `comissão = ${cp.rate}% do lucro (${profit} centavos), arredondada para baixo`);
+await as(db, D, "select public.admin_set_affiliate_costs($1, $2)", [{ builder: 3000, forge: 50000 }, [{ name: "Supabase Pro", cents: 15000 }]]);
+const cz = await payNow(R[11], "pay_loss", 29791, "forge");
+ok(cz.base_cents === 0 && cz.amount_cents === 0, "lucro negativo vira comissão zero (o afiliado nunca fica devendo por um pagamento)");
+await db.query("update public.payments set status = 'refunded' where id = 'pay_profit'");
+const rp = (await db.query("select amount_cents, base_cents, fixed_share_cents from public.affiliate_commissions where payment_id = 'pay_profit' and kind = 'reversal'")).rows[0];
+ok(rp && rp.amount_cents === -cp.amount_cents && rp.base_cents === cp.base_cents && rp.fixed_share_cents === cp.fixed_share_cents, "estorno devolve exatamente a comissão sobre o lucro");
+const detailC = (await as(db, D, "select public.admin_affiliate_detail($1) d", [A.id]))[0].d.commissions.find((c) => c.kind === "commission" && c.base_cents === profit);
+ok(detailC && detailC.net_cents === 24791 && detailC.plan_cost_cents === 3000 && detailC.fixed_share_cents === share, "admin vê líquido, custos e lucro de cada comissão");
+const view = (await as(db, D, "select public.admin_affiliate_costs() c"))[0].c;
+ok(view.fixed_total === 15000 && view.plan_costs.forge === 50000 && view.payers_31d >= 1, "admin vê os custos atuais e quantos clientes pagaram no mês");
 
 // ── acesso direto bloqueado ──
 ok(/permission denied/.test(await err(as(db, A, "select * from public.affiliates"))), "tabela de afiliados não é legível direto");

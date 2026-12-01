@@ -147,6 +147,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Atribuição | `features/affiliates/referral.ts` | No login (`destinationAfterSignIn`): `attribute_account` liga a conta ao afiliado se ela for nova, ainda `dono` e não for o próprio afiliado; apaga o cookie |
 | Cadastro e painel | `features/affiliates/*`, `app/(platform)/afiliados/painel` | Formulário com validação dos dois lados, confirmações obrigatórias e revisão antes de enviar; painel só com números |
 | Banco | `20261203000000_affiliates.sql` | `account_origins`, `payments`, `affiliate_commissions` (gatilho no pagamento), `affiliate_payouts` (cópia do nome e PIX usados), `affiliate_events` (auditoria). Tudo fechado; acesso só por funções |
+| Lucro (base da comissão) | `20261213000000_affiliate_profit.sql`, `features/admin/CostsForm.tsx` | `affiliate_profit()` = líquido − custo do plano − custos fixos ÷ clientes que pagaram nos últimos 31 dias (mínimo zero). Custos em `affiliate_costs`, editados pelo admin (`admin_set_affiliate_costs`, 2 fatores, auditado). Cada comissão grava líquido, custos e lucro |
 | Admin | `app/(platform)/admin/afiliados`, `admin_affiliates()`, `admin_mark_payout()` | Lista por repasse (atual ou previsão do próximo), detalhes e a única ação: pago / não pago. O "pago" leva o valor que estava na tela; se mudou (estorno, nova comissão), o banco recusa. Só no dia do repasse ou depois; desfazer em até 7 dias; tudo auditado |
 
 - **Dinheiro em centavos inteiros**, comissão arredondada para baixo. "Ganhos" por período contam pela data do

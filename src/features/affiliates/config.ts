@@ -1,7 +1,7 @@
 /** Programa de afiliados: regras compartilhadas (navegador e servidor). O banco valida de novo. */
 
 /** Versão dos termos (igual a affiliate_terms_version() no banco). */
-export const AFFILIATE_TERMS_VERSION = "2026-11-29";
+export const AFFILIATE_TERMS_VERSION = "2026-12-01";
 
 export const REF_COOKIE = "forge_ref";
 export const REF_COOKIE_DAYS = 30;

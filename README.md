@@ -69,7 +69,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql` e `20261212000000_agent.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql` e `20261213000000_affiliate_profit.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -182,8 +182,11 @@ Apresentação em `/afiliados`, termos em `/afiliados/termos` e painel em `/afil
 
 - **Banco:** rode `supabase/migrations/20261203000000_affiliates.sql`. Toda conta passa a ter uma origem: `dono`
   (direta, padrão) ou o tópico do afiliado cujo link criou a conta (só contas novas, até 2 h depois de criadas).
-- **Comissão:** 30%, 40% a partir de 3 assinaturas ativas, 50% a partir de 10, sobre o valor líquido de cada
-  mensalidade recebida. A taxa fica gravada em cada comissão. 7 dias de carência; reembolso ou contestação geram
+- **Comissão:** 30%, 40% a partir de 3 assinaturas ativas, 50% a partir de 10, sobre o **lucro** de cada mensalidade
+  recebida (`20261213000000_affiliate_profit.sql`): valor líquido (já sem a taxa do Asaas) − custo do plano por
+  assinante − parte dos custos fixos do mês, dividida entre os clientes que pagaram nos últimos 31 dias. Lucro
+  negativo vira comissão zero. Os custos ficam em `affiliate_costs` e o admin edita em `/admin/afiliados` (2 fatores,
+  com registro); cada comissão grava o líquido, os custos e o lucro usados. A taxa fica gravada em cada comissão. 7 dias de carência; reembolso ou contestação geram
   estorno (descontado do próximo repasse se já tiver sido pago). Repasses nos dias 1 e 15.
 - **Pagamentos recebidos:** o webhook do Asaas registra cada mensalidade de plano (`record_payment`); hospedagem não gera comissão.
 - **Segurança:** troca de nome, PIX ou contatos exige código no e-mail (login de até 10 minutos) e fica registrada;

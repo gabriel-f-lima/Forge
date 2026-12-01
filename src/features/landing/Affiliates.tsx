@@ -13,7 +13,7 @@ export function Affiliates() {
         <div className="relative z-10">
           <Eyebrow>Programa de afiliados</Eyebrow>
           <h2 id="afiliados-titulo" className="font-headline mt-6 text-[clamp(2.2rem,4.6vw,4rem)] text-ink-50">
-            Indique a FORGE e ganhe até <span className="text-gradient-signal">{top}%</span> de cada mensalidade.
+            Indique a FORGE e ganhe até <span className="text-gradient-signal">{top}%</span> do lucro de cada mensalidade.
           </h2>
           <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-ink-300">
             Comissão recorrente enquanto a assinatura do seu indicado estiver ativa. Link próprio, materiais prontos para divulgar e repasse por

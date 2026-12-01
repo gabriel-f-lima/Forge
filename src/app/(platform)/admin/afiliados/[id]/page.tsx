@@ -102,7 +102,7 @@ export default async function AdminAffiliatePage({ params }: Props) {
                 <table className="w-full min-w-[40rem] text-left text-[0.8125rem]">
                   <thead>
                     <tr className="label-sys text-[0.5625rem] text-ink-500">
-                      {["Pagamento", "Plano", "Tipo", "Mensalidade líquida", "Taxa", "Comissão", "Situação"].map((h) => (
+                      {["Pagamento", "Plano", "Tipo", "Líquido", "Custos", "Lucro", "Taxa", "Comissão", "Situação"].map((h) => (
                         <th key={h} className="py-2 pr-3 font-normal">
                           {h}
                         </th>
@@ -115,7 +115,11 @@ export default async function AdminAffiliatePage({ params }: Props) {
                         <td className="py-2 pr-3 font-mono text-ink-300">{at(c.paid_at)}</td>
                         <td className="py-2 pr-3 text-ink-200">{planName(c.plan)}</td>
                         <td className={cn("py-2 pr-3", c.kind === "reversal" ? "text-danger" : "text-ink-200")}>{c.kind === "reversal" ? "Estorno" : "Comissão"}</td>
-                        <td className="py-2 pr-3 font-mono text-ink-300">{brl(c.base_cents)}</td>
+                        <td className="py-2 pr-3 font-mono text-ink-300">{brl(c.net_cents)}</td>
+                        <td className="py-2 pr-3 font-mono text-ink-500" title={`Plano ${brl(c.plan_cost_cents)} + fixos ${brl(c.fixed_share_cents)}`}>
+                          {brl(c.plan_cost_cents + c.fixed_share_cents)}
+                        </td>
+                        <td className="py-2 pr-3 font-mono text-ink-200">{brl(c.base_cents)}</td>
                         <td className="py-2 pr-3 font-mono text-ink-300">{c.rate}%</td>
                         <td className={cn("py-2 pr-3 font-mono", c.amount_cents < 0 ? "text-danger" : "text-signal")}>{brl(c.amount_cents)}</td>
                         <td className="py-2 pr-3 text-ink-400">

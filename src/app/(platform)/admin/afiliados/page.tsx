@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminFrame } from "@/features/admin/AdminFrame";
-import { getAdminAffiliates, payable, statusLabel, whatsappLink, type AdminAffiliateRow } from "@/features/admin/affiliates";
+import { getAdminAffiliates, getAffiliateCosts, payable, statusLabel, whatsappLink, type AdminAffiliateRow } from "@/features/admin/affiliates";
+import { CostsForm } from "@/features/admin/CostsForm";
 import { guardAdmin } from "@/features/admin/mfa";
 import { MfaGate } from "@/features/admin/MfaGate";
 import { PayoutButton } from "@/features/admin/PayoutButton";
@@ -140,7 +141,7 @@ export default async function AdminAffiliatesPage({ searchParams }: Props) {
     );
   }
   const raw = (await searchParams).periodo;
-  const data = await getAdminAffiliates(typeof raw === "string" ? raw : null);
+  const [data, costs] = await Promise.all([getAdminAffiliates(typeof raw === "string" ? raw : null), getAffiliateCosts()]);
 
   if (!data) {
     return (
@@ -198,6 +199,14 @@ export default async function AdminAffiliatesPage({ searchParams }: Props) {
             <AffiliateRow key={a.user_id} a={a} period={data.period} future={future} />
           ))}
         </ul>
+      )}
+
+      {costs ? (
+        <CostsForm costs={costs} />
+      ) : (
+        <p role="alert" className="mt-12 rounded-2xl border border-warn/40 bg-warn/5 px-4 py-3 text-sm text-ink-100">
+          Custos da comissão indisponíveis: aplique no Supabase o SQL <code>20261213000000_affiliate_profit.sql</code>.
+        </p>
       )}
     </AdminFrame>
   );

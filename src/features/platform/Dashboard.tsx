@@ -167,7 +167,7 @@ export async function Dashboard() {
             </div>
             <p className="font-headline text-[2.5rem] text-signal">até {top}%</p>
             <p className="mt-auto text-[0.8125rem] leading-snug text-ink-300">
-              de cada mensalidade de quem assinar pelo seu link. <span className="text-signal group-hover:underline">Conhecer</span>
+              do lucro de cada mensalidade de quem assinar pelo seu link. <span className="text-signal group-hover:underline">Conhecer</span>
             </p>
           </Link>
         )}
