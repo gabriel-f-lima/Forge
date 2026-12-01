@@ -879,3 +879,21 @@
     transition: none !important;
   }
 }
+
+/* Painel com rolagem própria (laterais do Stack Builder e de Ferramentas): a rolagem não
+   passa para a página, e a barra é fina, arredondada e afastada dos cantos arredondados. */
+@utility scroll-panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    margin-block: 22px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-width: 2px;
+    border-radius: 9999px;
+  }
+}

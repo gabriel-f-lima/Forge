@@ -124,7 +124,14 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
             Filtros{active ? ` (${active})` : ""}
           </button>
         </div>
-        <aside aria-label="Filtros" className={cn("min-w-0 content-start gap-6 lg:grid", showFilters ? "grid" : "hidden")}>
+        {/* no computador, os filtros ficam fixos ao lado e rolam sozinhos (sem mexer na lista) */}
+        <aside
+          aria-label="Filtros"
+          className={cn(
+            "min-w-0 content-start gap-6 lg:sticky lg:top-[calc(var(--header-h)_+_1.5rem)] lg:grid lg:max-h-[calc(100dvh_-_var(--header-h)_-_3rem)] lg:self-start lg:scroll-panel lg:pr-3",
+            showFilters ? "grid" : "hidden",
+          )}
+        >
           <label className="grid gap-1.5">
             <span className="label-sys text-[0.5625rem] text-ink-400">Buscar</span>
             <input

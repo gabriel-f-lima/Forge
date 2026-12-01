@@ -116,7 +116,7 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
       {/* no computador, as perguntas ficam fixas ao lado e rolam sozinhas (sem mexer na página) */}
       <aside
         aria-label="Perguntas"
-        className="grid h-fit gap-7 rounded-[22px] border border-white/[0.08] bg-ink-950 p-5 lg:sticky lg:top-[calc(var(--header-h)_+_1.5rem)] lg:max-h-[calc(100dvh_-_var(--header-h)_-_3rem)] lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-gutter:stable]"
+        className="grid h-fit gap-7 rounded-[22px] border border-white/[0.08] bg-ink-950 p-5 lg:sticky lg:top-[calc(var(--header-h)_+_1.5rem)] lg:max-h-[calc(100dvh_-_var(--header-h)_-_3rem)] lg:scroll-panel"
       >
         <Options
           legend="O que você vai construir"
