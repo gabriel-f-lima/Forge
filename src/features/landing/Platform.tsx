@@ -36,8 +36,8 @@ export function Platform() {
         "forgebuild.com.br/editor",
         <EditorMock
           preview={
-            <AutoScrollSite auto time={30} fill>
-              <SiteView doc={site("confeitaria").doc} imageBase={SHOWCASE_IMAGES} preview />
+            <AutoScrollSite fill>
+              <SiteView doc={topOf(site("confeitaria").doc, 3)} imageBase={SHOWCASE_IMAGES} preview />
             </AutoScrollSite>
           }
         />,

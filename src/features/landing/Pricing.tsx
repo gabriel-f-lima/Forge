@@ -132,7 +132,7 @@ export function Pricing() {
           </ul>
         </div>
 
-        <ul className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3 text-[0.875rem] text-ink-600">
+        <ul className="mx-auto mt-10 grid w-fit gap-y-3 text-[0.875rem] text-ink-600 sm:flex sm:w-auto sm:flex-wrap sm:justify-center sm:gap-x-8">
           {["Pix ou cartão, pelo Asaas", "7 dias para desistir com 100% de volta", "Sem fidelidade: cancele a renovação quando quiser", "A FORGE nunca vê os dados do seu cartão"].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-signal-deep" />

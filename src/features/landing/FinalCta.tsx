@@ -18,11 +18,11 @@ export function FinalCta() {
         <p className="relative mx-auto mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-ink-300 md:text-lg">
           Encontre ele hoje, mostre o site pronto amanhã. Comece em poucos minutos, com 7 dias para desistir.
         </p>
-        <div className="relative mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <CtaLink href={routes.getStarted} size="lg">
+        <div className="relative mx-auto mt-10 flex max-w-sm flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:items-center sm:justify-center">
+          <CtaLink href={routes.getStarted} size="lg" className="w-full sm:w-auto">
             Começar agora
           </CtaLink>
-          <CtaLink href={routes.plans} tone="glass" size="lg">
+          <CtaLink href={routes.plans} tone="glass" size="lg" className="w-full sm:w-auto">
             Ver planos
           </CtaLink>
         </div>

@@ -189,38 +189,42 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
         </Section>
 
         <Section id="custos" title="Custos estimados por mês">
-          <div className="overflow-x-auto rounded-[22px] border border-white/[0.08] bg-ink-950">
-            <table className="w-full min-w-[30rem] text-[0.8125rem]">
+          {/* no celular, "como cobra" vai para baixo do nome: a tabela cabe sem rolar de lado */}
+          <div className="overflow-hidden rounded-[22px] border border-white/[0.08] bg-ink-950">
+            <table className="w-full text-[0.8125rem]">
               <thead>
                 <tr className="text-left text-ink-500">
-                  <th className="px-4 py-2.5 font-normal">Ferramenta</th>
-                  <th className="px-4 py-2.5 font-normal">Como cobra</th>
-                  <th className="px-4 py-2.5 text-right font-normal">Por mês</th>
+                  <th className="px-3 py-2.5 font-normal sm:px-4">Ferramenta</th>
+                  <th className="hidden px-4 py-2.5 font-normal sm:table-cell">Como cobra</th>
+                  <th className="px-3 py-2.5 text-right font-normal sm:px-4">Por mês</th>
                 </tr>
               </thead>
               <tbody>
                 {result.costs.map((c) => (
                   <tr key={c.tool} className="border-t border-ink-800">
-                    <td className="px-4 py-2.5 text-ink-100">{TOOLS[c.tool].name}</td>
-                    <td className="px-4 py-2.5 text-ink-400">{c.note}</td>
-                    <td className="px-4 py-2.5 text-right font-mono whitespace-nowrap text-ink-100">{range(c.min, c.max)}</td>
+                    <td className="px-3 py-2.5 align-top text-ink-100 sm:px-4">
+                      {TOOLS[c.tool].name}
+                      <span className="mt-0.5 block text-[0.75rem] text-ink-400 sm:hidden">{c.note}</span>
+                    </td>
+                    <td className="hidden px-4 py-2.5 text-ink-400 sm:table-cell">{c.note}</td>
+                    <td className="px-3 py-2.5 text-right align-top font-mono whitespace-nowrap text-ink-100 sm:px-4">{range(c.min, c.max)}</td>
                   </tr>
                 ))}
                 <tr className="border-t border-ink-600">
-                  <td className="px-4 py-3 font-semibold text-ink-50" colSpan={2}>
-                    Total por mês
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold whitespace-nowrap text-ink-50">{range(result.monthly.min, result.monthly.max)}</td>
+                  <td className="px-3 py-3 font-semibold text-ink-50 sm:px-4">Total por mês</td>
+                  <td className="hidden sm:table-cell" />
+                  <td className="px-3 py-3 text-right font-mono font-semibold whitespace-nowrap text-ink-50 sm:px-4">{range(result.monthly.min, result.monthly.max)}</td>
                 </tr>
                 {result.oneTime.map((o) => (
                   <tr key={o.label} className="border-t border-ink-800">
-                    <td className="px-4 py-2.5 text-ink-100" colSpan={2}>
+                    <td className="px-3 py-2.5 text-ink-100 sm:px-4">
                       <a href={o.link} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-signal">
                         {o.label}
                       </a>
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono whitespace-nowrap text-ink-100">
-                      {brl(o.brl)} <span className="font-sans text-ink-500">{o.period}</span>
+                    <td className="hidden sm:table-cell" />
+                    <td className="px-3 py-2.5 text-right font-mono text-ink-100 sm:px-4">
+                      <span className="whitespace-nowrap">{brl(o.brl)}</span> <span className="block font-sans text-ink-500 sm:inline">{o.period}</span>
                     </td>
                   </tr>
                 ))}

@@ -68,7 +68,7 @@ export async function Dashboard() {
   const top = TIERS[TIERS.length - 1].rate;
 
   return (
-    <div className="grid gap-6 md:gap-8">
+    <div className="grid grid-cols-1 gap-6 md:gap-8">
       {/* saudação */}
       <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>

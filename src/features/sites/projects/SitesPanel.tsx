@@ -34,7 +34,7 @@ export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
   const base = imageBase();
 
   return (
-    <div className="mt-10 grid gap-8 md:mt-12">
+    <div className="mt-10 grid grid-cols-1 gap-8 md:mt-12">
       {canCreate && (
         <section aria-label="Uso da conta" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
           <StatCard icon="novo" label="Sites criados hoje" value={l.sitesToday} max={l.sitesPerDay} hint="renova à meia-noite" />

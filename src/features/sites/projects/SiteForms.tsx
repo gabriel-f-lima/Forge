@@ -12,7 +12,7 @@ export function NewSiteForm() {
   const [niche, setNiche] = useState("");
   return (
     <form
-      className="mt-4 grid gap-5"
+      className="mt-4 grid grid-cols-1 gap-5"
       onSubmit={(e) => {
         e.preventDefault();
         const form = new FormData(e.currentTarget);

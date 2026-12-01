@@ -20,7 +20,7 @@ function Tile({ href, tag, title, text, className, children }: { href: string; t
       </div>
       <h3 className="font-headline mt-6 text-[clamp(1.6rem,2.3vw,2.125rem)] text-ink-50">{title}</h3>
       <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink-300">{text}</p>
-      <div className="mt-8 flex-1">{children}</div>
+      <div className="mt-8 min-w-0 flex-1">{children}</div>
     </Link>
   );
 }
@@ -54,9 +54,9 @@ function AgentVisual() {
 function LibraryVisual() {
   const docs = libraryDocs.filter((d) => d.status === "publicado").slice(0, 4);
   return (
-    <ul className="grid gap-2">
+    <ul className="grid grid-cols-1 gap-2">
       {docs.map((d, i) => (
-        <li key={d.slug} className={cn("flex items-center justify-between gap-3 rounded-xl border border-white/8 px-3.5 py-3", i === 0 ? "bg-white/[0.05]" : "bg-void/40")}>
+        <li key={d.slug} className={cn("flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/8 px-3.5 py-3", i === 0 ? "bg-white/[0.05]" : "bg-void/40")}>
           <span className="min-w-0 truncate text-[0.8125rem] text-ink-100">{d.title}</span>
           <span className="shrink-0 font-mono text-[0.625rem] text-ink-500">{d.minutes} min</span>
         </li>
@@ -105,9 +105,9 @@ function ToolsVisual() {
 function HostingVisual() {
   const sites = showcaseSites.slice(0, 3).map((s) => s.slug);
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-1 gap-2">
       {sites.map((s) => (
-        <div key={s} className="flex items-center gap-3 rounded-xl border border-white/8 bg-void/40 px-3.5 py-2.5">
+        <div key={s} className="flex min-w-0 items-center gap-3 rounded-xl border border-white/8 bg-void/40 px-3.5 py-2.5">
           <span aria-hidden="true" className="size-2 rounded-full bg-signal shadow-[0_0_10px_rgb(45_255_133/0.8)]" />
           <span className="min-w-0 truncate font-mono text-[0.6875rem] text-ink-200">forgebuild.com.br/sites/{s}</span>
           <span className="ml-auto shrink-0 text-[0.625rem] whitespace-nowrap text-signal">no ar</span>

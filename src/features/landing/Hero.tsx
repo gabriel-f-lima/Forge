@@ -132,11 +132,11 @@ export function Hero() {
           na primeira conversa com o site do cliente pronto.
         </p>
 
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <CtaLink href={routes.getStarted} size="lg">
+        <div className="mx-auto mt-10 flex max-w-sm flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:items-center sm:justify-center">
+          <CtaLink href={routes.getStarted} size="lg" className="w-full sm:w-auto">
             Começar agora
           </CtaLink>
-          <CtaLink href="#como-funciona" tone="glass" size="lg">
+          <CtaLink href="#como-funciona" tone="glass" size="lg" className="w-full sm:w-auto">
             Ver como funciona
           </CtaLink>
         </div>
