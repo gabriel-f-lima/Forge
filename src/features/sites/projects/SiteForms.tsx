@@ -2,12 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/Button";
 import { NichePicker } from "@/features/prospect/NichePicker";
 import { createSiteAction, deleteSiteAction } from "../actions";
-
-const field =
-  "h-11 w-full border border-ink-600 bg-void px-3 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-signal";
 
 export function NewSiteForm() {
   const router = useRouter();
@@ -27,16 +23,30 @@ export function NewSiteForm() {
         });
       }}
     >
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-        <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
+      <div>
+        <label htmlFor="novo-site-nome" className="text-[0.8125rem] text-ink-300">
           Nome do estabelecimento
-          <input name="name" required maxLength={120} placeholder="Doce Encanto" autoComplete="off" className={field} />
         </label>
-        <Button type="submit" disabled={pending} className="h-11">
-          {pending ? "Criando…" : "Criar site"}
-        </Button>
+        <div className="mt-2 flex items-center gap-2 rounded-full border border-white/15 bg-void/60 p-1.5 pl-5 backdrop-blur-md transition-colors focus-within:border-signal/60">
+          <input
+            id="novo-site-nome"
+            name="name"
+            required
+            maxLength={120}
+            placeholder="Doce Encanto"
+            autoComplete="off"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink-50 outline-none placeholder:text-ink-500"
+          />
+          <button
+            type="submit"
+            disabled={pending}
+            className="inline-flex h-11 shrink-0 items-center rounded-full bg-signal px-5 text-[0.875rem] font-semibold text-void transition-colors hover:bg-signal-bright disabled:opacity-60"
+          >
+            {pending ? "Criando…" : "Criar site"}
+          </button>
+        </div>
+        <p className="mt-2.5 text-[0.8125rem] text-ink-400">A IA planeja o visual, escreve os textos e cria as fotos em cerca de 1 minuto. Depois é só ajustar.</p>
       </div>
-      <p className="-mt-2 text-[0.75rem] text-ink-500">A IA planeja o visual, escreve os textos e cria as fotos em cerca de 1 minuto. Depois é só ajustar.</p>
       <NichePicker value={niche} onChange={setNiche} otherId="" name="niche" />
       {error && (
         <p role="alert" className="text-[0.875rem] text-danger">
@@ -62,7 +72,7 @@ export function DeleteSiteButton({ id, name }: { id: string; name: string }) {
           else window.alert(res.error);
         });
       }}
-      className="text-[0.75rem] text-ink-500 transition-colors hover:text-danger disabled:opacity-50"
+      className="rounded-full px-2.5 py-1.5 text-[0.75rem] text-ink-500 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
     >
       {pending ? "Apagando…" : "Apagar"}
     </button>

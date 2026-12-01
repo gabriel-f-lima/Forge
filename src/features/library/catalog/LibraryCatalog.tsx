@@ -101,7 +101,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
 
   const panel = (
     <div className="space-y-7">
-      <label className="flex cursor-pointer items-center justify-between gap-3 border border-ink-700 px-3 py-2.5">
+      <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 px-3 py-2.5">
         <span className="flex items-center gap-2.5 text-[0.8125rem] text-ink-100">
           <span aria-hidden="true" className="grid grid-cols-3 gap-px">
             {[0, 1, 0, 1, 1, 1, 0, 1, 0].map((c, i) => (
@@ -113,8 +113,8 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
         <span className="flex items-center gap-2">
           <span className="font-mono text-[0.6875rem] text-ink-500">{favorites.values.length}</span>
           <input type="checkbox" className="peer sr-only" checked={query.favorites} onChange={() => commit({ ...query, favorites: !query.favorites })} />
-          <span aria-hidden="true" className={cn("flex h-4 w-7 items-center p-0.5 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-signal", query.favorites ? "justify-end bg-signal" : "bg-ink-700")}>
-            <i className="block size-3 bg-ink-950" />
+          <span aria-hidden="true" className={cn("flex h-4 w-7 items-center rounded-full p-0.5 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-signal", query.favorites ? "justify-end bg-signal" : "bg-ink-700")}>
+            <i className="block size-3 rounded-full bg-ink-950" />
           </span>
         </span>
       </label>
@@ -131,11 +131,10 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
         <label htmlFor="biblioteca-busca" className="sr-only">
           Buscar na Biblioteca
         </label>
-        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 grid -translate-y-1/2 grid-cols-3 gap-px">
-          {[1, 1, 1, 1, 0, 1, 1, 1, 1].map((c, i) => (
-            <i key={i} className={cn("block size-[3px]", c ? "bg-ink-400" : "bg-transparent")} />
-          ))}
-        </span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-5 size-[18px] -translate-y-1/2 text-ink-400">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="m16 16 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
         <input
           ref={searchRef}
           id="biblioteca-busca"
@@ -144,9 +143,9 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
           onChange={(e) => setText(e.target.value)}
           placeholder="Buscar por tarefa, tecnologia ou ferramenta…"
           autoComplete="off"
-          className="h-14 w-full border border-ink-600 bg-ink-950 pr-14 pl-11 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-signal md:h-16 md:text-base"
+          className="h-14 w-full rounded-full border border-white/12 bg-white/[0.03] pr-14 pl-12 text-[0.9375rem] text-ink-50 outline-none backdrop-blur-md transition-colors placeholder:text-ink-500 focus:border-signal/70 md:h-16 md:text-base"
         />
-        <kbd className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 border border-ink-600 px-1.5 font-mono text-[0.6875rem] text-ink-500 md:block">/</kbd>
+        <kbd className="pointer-events-none absolute top-1/2 right-5 hidden -translate-y-1/2 rounded-md border border-white/12 px-1.5 font-mono text-[0.6875rem] text-ink-500 md:block">/</kbd>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-14">
@@ -157,7 +156,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
 
         <div className="min-w-0">
           {/* barra de resultados */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-700 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
             <p className="label-sys text-[0.5625rem] text-ink-400" aria-live="polite">
               <span className="text-ink-50">{results.length}</span> {results.length === 1 ? "conteúdo" : "conteúdos"}
             </p>
@@ -165,7 +164,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
               <button
                 type="button"
                 onClick={() => setSheet(true)}
-                className="label-sys flex h-9 items-center gap-2 border border-ink-600 px-3 text-[0.5625rem] text-ink-100 lg:hidden"
+                className="flex h-9 items-center gap-2 rounded-full border border-white/12 px-3.5 text-[0.8125rem] text-ink-100 lg:hidden"
               >
                 Filtros
                 {filters > 0 && <span className="bg-signal px-1.5 text-void">{filters}</span>}
@@ -184,7 +183,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
 
           {/* filtros ativos */}
           {(filters > 0 || query.q) && (
-            <div className="flex flex-wrap items-center gap-2 border-b border-ink-700 py-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] py-3">
               {query.q && <Chip label={`“${query.q}”`} onRemove={() => setText("")} />}
               {query.favorites && <Chip label="Favoritos" onRemove={() => commit({ ...query, favorites: false })} />}
               {facets.flatMap((key) =>
@@ -197,7 +196,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
           )}
 
           {results.length === 0 ? (
-            <div className="flex flex-col items-center gap-5 border-b border-ink-700 py-20 text-center">
+            <div className="flex flex-col items-center gap-5 border-b border-white/[0.06] py-20 text-center">
               <MatrixGlyph glyph="explore" cell={6} gap={2} />
               <div>
                 <p className="font-display text-2xl text-ink-50">Nada encontrado.</p>
@@ -205,7 +204,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
                   {query.favorites && !favorites.values.length ? "Você ainda não favoritou nenhum conteúdo." : "Tente outros termos ou remova alguns filtros."}
                 </p>
               </div>
-              <button type="button" onClick={clearAll} className="label-sys h-9 border border-ink-600 px-4 text-[0.5625rem] text-ink-100 hover:border-signal hover:text-signal">
+              <button type="button" onClick={clearAll} className="h-9 rounded-full border border-white/12 px-4 text-[0.8125rem] text-ink-100 hover:border-signal/60 hover:text-signal">
                 Limpar filtros
               </button>
             </div>
@@ -265,7 +264,7 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
     <button
       type="button"
       onClick={onRemove}
-      className="group inline-flex h-7 items-center gap-2 border border-ink-600 bg-ink-900 px-2.5 text-[0.75rem] text-ink-100 hover:border-ink-400"
+      className="group inline-flex h-7 items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 text-[0.75rem] text-ink-100 hover:border-white/25"
       aria-label={`Remover filtro ${label}`}
     >
       {label}

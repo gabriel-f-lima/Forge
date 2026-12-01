@@ -124,7 +124,7 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
 
       <AffiliateMaterials link={link} />
 
-      <section aria-labelledby="ganho" className="grid gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
+      <section aria-labelledby="ganho" className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-3">
         <div className="bg-ink-950 p-5">
           <h2 id="ganho" className="label-sys text-[0.5625rem] text-ink-500">
             Sua porcentagem
@@ -156,20 +156,20 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
         </div>
       </section>
 
-      <section aria-label="Resumos" className="grid gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
+      <section aria-label="Resumos" className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-3">
         <Period label="Cadastros pelo seu link" counts={s.signups} />
         <Period label="Planos gerados" counts={s.plans} />
         <Period label="Seus ganhos" counts={s.earnings} money />
       </section>
 
-      <section aria-labelledby="assinaturas" className="border border-ink-700 bg-ink-950 p-5">
+      <section aria-labelledby="assinaturas" className="rounded-[22px] border border-white/[0.08] bg-ink-950 p-5">
         <h2 id="assinaturas" className="label-sys mb-2 text-[0.625rem] text-ink-400">
           Assinaturas dos seus indicados
         </h2>
         <PlanTable subs={s.subscriptions} />
       </section>
 
-      <section aria-labelledby="repasses" className="border border-ink-700 bg-ink-950 p-5">
+      <section aria-labelledby="repasses" className="rounded-[22px] border border-white/[0.08] bg-ink-950 p-5">
         <h2 id="repasses" className="label-sys mb-3 text-[0.625rem] text-ink-400">
           Repasses recebidos
         </h2>
@@ -187,7 +187,7 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
         )}
       </section>
 
-      <section aria-labelledby="dados" className="border border-ink-700 bg-ink-950 p-5">
+      <section aria-labelledby="dados" className="rounded-[22px] border border-white/[0.08] bg-ink-950 p-5">
         <h2 id="dados" className="label-sys mb-3 text-[0.625rem] text-ink-400">
           Dados de pagamento
         </h2>

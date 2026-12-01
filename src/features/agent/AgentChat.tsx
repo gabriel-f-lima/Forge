@@ -270,14 +270,14 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
         type="button"
         onClick={startNew}
         disabled={busy}
-        className="flex h-10 items-center justify-center gap-2 border border-signal/60 bg-signal-ghost/30 text-[0.8125rem] font-semibold text-signal transition-colors hover:bg-signal-ghost/60 disabled:opacity-50"
+        className="flex h-11 items-center justify-center gap-2 rounded-full bg-signal text-[0.875rem] font-semibold text-void shadow-[0_12px_36px_-16px_rgb(45_255_133/0.7)] transition-colors hover:bg-signal-bright disabled:opacity-50"
       >
         <span aria-hidden="true">+</span> Nova conversa
       </button>
       {conversations.length === 0 ? (
         <p className="px-1 py-3 text-[0.8125rem] text-ink-500">Suas conversas aparecem aqui.</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-px">
+        <ul className="grid grid-cols-1 gap-1">
           {conversations.slice(0, listSize).map((c) => (
             <li key={c.id}>
               <button
@@ -286,8 +286,8 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
                 disabled={busy && c.id !== activeId}
                 aria-current={c.id === activeId ? "true" : undefined}
                 className={cn(
-                  "flex w-full items-baseline justify-between gap-3 px-3 py-2.5 text-left transition-colors disabled:opacity-50",
-                  c.id === activeId ? "bg-ink-800 text-ink-50" : "text-ink-300 hover:bg-ink-900 hover:text-ink-100",
+                  "flex w-full items-baseline justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors disabled:opacity-50",
+                  c.id === activeId ? "bg-white/[0.07] text-ink-50" : "text-ink-300 hover:bg-white/[0.04] hover:text-ink-100",
                 )}
               >
                 <span className="min-w-0 truncate text-[0.8125rem]">{c.title}</span>
@@ -300,7 +300,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
         </ul>
       )}
       {conversations.length > listSize && (
-        <button type="button" onClick={() => setListSize((n) => n + 20)} className="px-3 py-1.5 text-left text-[0.75rem] text-ink-400 hover:text-ink-100">
+        <button type="button" onClick={() => setListSize((n) => n + 20)} className="rounded-full px-3 py-1.5 text-left text-[0.75rem] text-ink-400 hover:text-ink-100">
           Mostrar mais ({conversations.length - listSize})
         </button>
       )}
@@ -314,12 +314,12 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
       <section
         aria-label="Conversa com o Agente FORGE"
         className={cn(
-          "flex min-w-0 flex-col border border-ink-700 bg-ink-950/60",
+          "card-glass flex min-w-0 flex-col overflow-hidden rounded-[28px]",
           chatting && "h-[min(82dvh,880px)] min-h-[520px] lg:h-[max(540px,calc(100dvh-20rem))] lg:max-h-[960px]",
         )}
       >
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink-800 px-4 py-3">
-          <button type="button" onClick={() => setShowList((v) => !v)} aria-expanded={showList} className="border border-ink-600 px-2.5 py-1 text-[0.75rem] text-ink-200 hover:border-ink-400 lg:hidden">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/[0.06] px-5 py-3.5">
+          <button type="button" onClick={() => setShowList((v) => !v)} aria-expanded={showList} className="rounded-full border border-white/12 px-3 py-1 text-[0.75rem] text-ink-200 hover:border-white/25 lg:hidden">
             Conversas ({conversations.length})
           </button>
           <div className="min-w-0 flex-1">
@@ -334,7 +334,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
                   if (e.key === "Enter") e.currentTarget.blur();
                   if (e.key === "Escape") setRenaming(null);
                 }}
-                className="w-full border border-ink-600 bg-ink-950 px-2 py-1 text-[0.875rem] text-ink-50 outline-none focus:border-signal"
+                className="w-full rounded-lg border border-white/12 bg-void/60 px-2.5 py-1 text-[0.875rem] text-ink-50 outline-none focus:border-signal/70"
               />
             ) : (
               <p className="truncate text-[0.875rem] font-semibold text-ink-50">{active?.title ?? "Nova conversa"}</p>
@@ -366,7 +366,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
           {loading ? (
             <div className="grid gap-3" aria-label="Carregando conversa">
               {[70, 45, 85].map((w) => (
-                <div key={w} className="h-4 animate-pulse bg-ink-800" style={{ width: `${w}%` }} />
+                <div key={w} className="h-4 animate-pulse rounded-full bg-white/[0.06]" style={{ width: `${w}%` }} />
               ))}
             </div>
           ) : messages.length === 0 && !busy ? (
@@ -390,15 +390,15 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
             e.preventDefault();
             send(input);
           }}
-          className="border-t border-ink-800 p-3 md:p-4"
+          className="border-t border-white/[0.06] p-3 md:p-4"
         >
           {error && (
-            <p role="alert" className="mb-3 border border-danger/40 bg-danger/10 px-3 py-2 text-[0.8125rem] text-ink-100">
+            <p role="alert" className="mb-3 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-2.5 text-[0.8125rem] text-ink-100">
               {error}
             </p>
           )}
           {exhausted ? (
-            <p className="border border-ink-700 px-3 py-3 text-[0.8125rem] text-ink-300">
+            <p className="rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3 text-[0.8125rem] text-ink-300">
               Você usou as {usage.limit} mensagens de hoje. Amanhã libera de novo.
               {canUpgrade && (
                 <>
@@ -428,12 +428,12 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
                   }
                 }}
                 placeholder="Pergunte, peça um plano, cole um erro…"
-                className="max-h-[40dvh] min-h-11 w-full min-w-0 resize-none border border-ink-700 bg-ink-950 px-3 py-2.5 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
+                className="max-h-[40dvh] min-h-11 w-full min-w-0 resize-none rounded-[22px] border border-white/12 bg-void/60 px-4 py-2.5 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
               />
               <button
                 type="submit"
                 disabled={busy || !input.trim()}
-                className="h-11 shrink-0 bg-signal px-4 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-signal-bright disabled:cursor-not-allowed disabled:opacity-40"
+                className="h-11 shrink-0 rounded-full bg-signal px-5 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-signal-bright disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy ? "Respondendo…" : "Enviar"}
               </button>
@@ -458,8 +458,8 @@ function Usage({ used, limit, effort }: { used: number; limit: number; effort: "
         <span className="font-mono text-[0.6875rem] text-ink-300">
           {used}/{limit} hoje
         </span>
-        <span aria-hidden="true" className="block h-0.5 w-16 bg-ink-800">
-          <span className={cn("block h-full", pct >= 90 ? "bg-warn" : "bg-signal")} style={{ width: `${pct}%` }} />
+        <span aria-hidden="true" className="block h-1 w-16 overflow-hidden rounded-full bg-white/[0.08]">
+          <span className={cn("block h-full rounded-full", pct >= 90 ? "bg-warn" : "bg-signal")} style={{ width: `${pct}%` }} />
         </span>
       </span>
     </div>
@@ -482,7 +482,7 @@ function Welcome({ effort, onPick }: { effort: "low" | "high"; onPick: (text: st
             <button
               type="button"
               onClick={() => onPick(s.text)}
-              className="grid h-full w-full gap-1 border border-ink-700 px-3 py-2.5 text-left transition-colors hover:border-signal/60 hover:bg-signal-ghost/20"
+              className="grid h-full w-full gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-left transition-colors hover:border-signal/50 hover:bg-signal/[0.05]"
             >
               <span className="text-[0.8125rem] font-semibold text-ink-50">{s.title}</span>
               <span className="line-clamp-2 text-[0.75rem] text-ink-500">{s.text}</span>
@@ -496,7 +496,7 @@ function Welcome({ effort, onPick }: { effort: "low" | "high"; onPick: (text: st
 
 function UserBubble({ text }: { text: string }) {
   return (
-    <div className="ml-auto w-fit max-w-[88%] border border-ink-700 bg-ink-900 px-4 py-3 text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap text-ink-100">
+    <div className="ml-auto w-fit max-w-[88%] rounded-[20px] rounded-br-md bg-ink-800 px-4 py-3 text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap text-ink-100">
       {text}
     </div>
   );
@@ -506,10 +506,10 @@ function AssistantBubble({ text, live = false, tool = null, effort }: { text: st
   return (
     <div className="grid min-w-0 gap-2">
       <p className="label-sys flex items-center gap-2 text-[0.5625rem] text-signal">
-        <i aria-hidden="true" className={cn("block size-1.5 bg-signal", live && "animate-pulse")} />
+        <i aria-hidden="true" className={cn("block size-1.5 rounded-full bg-signal", live && "animate-pulse")} />
         Agente FORGE
       </p>
-      {tool && live && <p className="w-fit border border-ink-700 px-2.5 py-1 text-[0.75rem] text-ink-300">{TOOL_LABEL[tool] ?? "Consultando a FORGE…"}</p>}
+      {tool && live && <p className="w-fit rounded-full border border-white/10 px-3 py-1 text-[0.75rem] text-ink-300">{TOOL_LABEL[tool] ?? "Consultando a FORGE…"}</p>}
       {text ? (
         <Markdown text={text} />
       ) : (
@@ -517,7 +517,7 @@ function AssistantBubble({ text, live = false, tool = null, effort }: { text: st
       )}
       {!live && text && (
         <div>
-          <CopyButton value={text} label="Copiar resposta" className="px-2 py-0.5 text-[0.6875rem]" />
+          <CopyButton value={text} label="Copiar resposta" className="px-2.5 py-0.5 text-[0.6875rem]" />
         </div>
       )}
     </div>

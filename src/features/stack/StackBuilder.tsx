@@ -32,22 +32,22 @@ function Options<T extends string>({
   const selected = (id: T) => (Array.isArray(value) ? value.includes(id) : value === id);
   return (
     <fieldset className="grid gap-2.5">
-      <legend className="label-sys mb-2.5 text-[0.5625rem] text-ink-400">{legend}</legend>
+      <legend className="label-sys mb-2.5 text-[0.625rem] text-ink-400">{legend}</legend>
       <div className={cn("grid grid-cols-1 gap-2", columns)}>
         {options.map((o) => (
           <label
             key={o.id}
             className={cn(
-              "flex cursor-pointer items-start gap-2.5 border px-3 py-2 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
-              selected(o.id) ? "border-signal bg-signal-ghost/30" : "border-ink-700 hover:border-ink-500",
+              "flex cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
+              selected(o.id) ? "border-signal/60 bg-signal/[0.07]" : "border-white/[0.08] hover:border-white/20",
             )}
           >
             <input type={multiple ? "checkbox" : "radio"} checked={selected(o.id)} onChange={() => onChange(o.id)} className="sr-only" name={legend} />
             <span
               aria-hidden="true"
-              className={cn("mt-0.5 grid size-3.5 shrink-0 place-items-center border", multiple ? "" : "rounded-full", selected(o.id) ? "border-signal" : "border-ink-600")}
+              className={cn("mt-0.5 grid size-3.5 shrink-0 place-items-center border", multiple ? "rounded" : "rounded-full", selected(o.id) ? "border-signal" : "border-ink-600")}
             >
-              {selected(o.id) && <span className={cn("block size-1.5 bg-signal", multiple ? "" : "rounded-full")} />}
+              {selected(o.id) && <span className={cn("block size-1.5 bg-signal", multiple ? "rounded-[2px]" : "rounded-full")} />}
             </span>
             <span className="min-w-0">
               <span className="block text-[0.8125rem] leading-tight text-ink-50">{o.label}</span>
@@ -113,7 +113,7 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
 
   return (
     <div className="mt-10 grid gap-10 md:mt-12 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12">
-      <aside aria-label="Perguntas" className="grid h-fit gap-7 border border-ink-700 bg-ink-950 p-5 lg:sticky lg:top-8">
+      <aside aria-label="Perguntas" className="grid h-fit gap-7 rounded-[22px] border border-white/[0.08] bg-ink-950 p-5 lg:sticky lg:top-8">
         <Options
           legend="O que você vai construir"
           options={OBJECTIVES}
@@ -129,11 +129,11 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
       </aside>
 
       <div className="grid min-w-0 content-start gap-10">
-        <section aria-label="Resumo" className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 sm:grid-cols-3">
+        <section aria-label="Resumo" className="grid grid-cols-1 gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] sm:grid-cols-3">
           <Stat label="Complexidade" value={`${result.complexity} de 5`}>
             <span aria-hidden="true" className="flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
-                <i key={n} className={cn("block h-1.5 flex-1", n <= result.complexity ? (result.complexity >= 4 ? "bg-warn" : "bg-signal") : "bg-ink-800")} />
+                <i key={n} className={cn("block h-1.5 flex-1 rounded-full", n <= result.complexity ? (result.complexity >= 4 ? "bg-warn" : "bg-signal") : "bg-ink-800")} />
               ))}
             </span>
           </Stat>
@@ -142,7 +142,7 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
         </section>
 
         {result.warnings.length > 0 && (
-          <ul aria-label="Atenção" className="grid gap-2 border border-warn/50 bg-warn/5 p-4 text-[0.8125rem] leading-relaxed text-ink-100">
+          <ul aria-label="Atenção" className="grid gap-2 rounded-2xl border border-warn/40 bg-warn/5 p-4 text-[0.8125rem] leading-relaxed text-ink-100">
             {result.warnings.map((w) => (
               <li key={w} className="flex gap-2.5">
                 <span aria-hidden="true" className="mt-[0.45rem] block size-1.5 shrink-0 bg-warn" />
@@ -153,7 +153,7 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
         )}
 
         <Section id="stack" title={`Sua stack · ${result.picks.length} peças`}>
-          <ul className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-2">
             {result.picks.map((p) => {
               const t = TOOLS[p.tool] as { name: string; docs?: string; pricing?: string };
               return (
@@ -183,13 +183,13 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
         </Section>
 
         <Section id="arquitetura" title="Arquitetura">
-          <div className="border border-ink-700 bg-ink-950 p-4 md:p-6">
+          <div className="rounded-[22px] border border-white/[0.08] bg-ink-950 p-4 md:p-6">
             <ArchitectureDiagram nodes={result.diagram.nodes} edges={result.diagram.edges} />
           </div>
         </Section>
 
         <Section id="custos" title="Custos estimados por mês">
-          <div className="overflow-x-auto border border-ink-700 bg-ink-950">
+          <div className="overflow-x-auto rounded-[22px] border border-white/[0.08] bg-ink-950">
             <table className="w-full min-w-[30rem] text-[0.8125rem]">
               <thead>
                 <tr className="text-left text-ink-500">
@@ -234,7 +234,7 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
         </Section>
 
         <Section id="roteiro" title="Roteiro">
-          <ol className="grid gap-px border border-ink-700 bg-ink-700">
+          <ol className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06]">
             {result.steps.map((s, i) => (
               <li key={s.title} className="flex gap-4 bg-ink-950 p-4">
                 <span className="grid size-7 shrink-0 place-items-center rounded-full border border-signal text-[0.75rem] text-signal">{i + 1}</span>
@@ -251,11 +251,11 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
         </Section>
 
         <Section id="levar" title="Levar com você">
-          <div className="grid gap-px border border-ink-700 bg-ink-700 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col gap-2 bg-ink-950 p-4">
               <p className="text-[0.9375rem] text-ink-50">Agente FORGE</p>
               <p className="text-[0.8125rem] leading-relaxed text-ink-400">Continue no Agente: ele monta o plano da primeira semana com esta stack.</p>
-              <Link href={agentLink} className="mt-auto self-start border border-signal/60 px-3 py-1.5 text-[0.75rem] text-signal transition-colors hover:bg-signal-ghost/40">
+              <Link href={agentLink} className="mt-auto self-start rounded-full border border-signal/40 bg-signal/[0.06] px-3.5 py-1.5 text-[0.75rem] text-signal transition-colors hover:bg-signal/[0.12]">
                 Levar para o Agente
               </Link>
             </div>

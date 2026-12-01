@@ -1,107 +1,102 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { checkAreaAccess, getSession } from "@/auth";
 import { signInPath } from "@/auth/paths";
-import { Corners } from "@/components/matrix/Corners";
-import { MatrixMeter } from "@/components/matrix/MatrixMeter";
-import { PixelArrow } from "@/components/ui/PixelArrow";
-import { SectionLabel } from "@/components/ui/SectionLabel";
+import { AreaIcon } from "@/components/ui/AreaIcon";
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Tag";
 import { getArea } from "@/config/areas";
+import { navGroupOf } from "@/config/navigation";
 import { routes } from "@/config/site";
-import { modules } from "@/data/modules";
 import { accessLabels } from "@/domain/access";
-import { areasByModule, statusLabels } from "@/domain/areas";
+import { statusLabels } from "@/domain/areas";
 import { cn } from "@/lib/utils/cn";
-import { pad } from "@/lib/utils/format";
 import type { AreaId } from "@/types/forge";
-import { AreaGlyphField } from "./AreaGlyphField";
 
 interface AreaScreenProps {
   areaId: AreaId;
   children?: React.ReactNode;
   /** Cabeçalho enxuto para áreas cuja ferramenta já está pronta. */
   compact?: boolean;
+  /** A própria ferramenta traz o título (h1); a tela só cuida do acesso. */
+  bare?: boolean;
+}
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="eyebrow inline-flex items-center gap-3 text-signal">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-signal shadow-[0_0_14px_2px_rgb(45_255_133/0.7)]" />
+      {children}
+    </p>
+  );
 }
 
 /**
- * Tela padrão de uma área da plataforma enquanto ela é construída.
- * Mostra identidade, status, requisito de acesso e o que está planejado.
- * Quando a feature existir, a página da rota passa a renderizar a feature.
+ * Tela padrão de uma área da plataforma: cabeçalho (grupo, título e resumo) e a ferramenta.
+ * Áreas em construção mostram status e o que está planejado.
  * Autorização no servidor: visitante vai para o login; plano insuficiente
  * nunca recebe o conteúdo da área (`children`).
  */
-export async function AreaScreen({ areaId, children, compact = false }: AreaScreenProps) {
+export async function AreaScreen({ areaId, children, compact = false, bare = false }: AreaScreenProps) {
   const area = getArea(areaId);
   const session = await getSession();
   const access = checkAreaAccess(area, session);
   if (!access.allowed && access.reason === "unauthenticated") redirect(signInPath(area.href));
-  const mod = modules.find((m) => m.id === area.module);
-  const siblings = mod ? areasByModule(mod.id).filter((a) => a.id !== area.id) : [];
-  const related = mod ? mod.connects.map((id) => modules.find((m) => m.id === id)).filter(Boolean) : [];
+  const group = navGroupOf(area.id) ?? "FORGE";
+  const full = !(compact && access.allowed);
 
   return (
-    <div className="px-(--gutter) py-8 md:py-12 lg:py-14">
+    <div className="relative isolate px-(--gutter) py-8 md:py-12 lg:py-14">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(60%_70%_at_30%_0%,rgb(12_90_50/0.32),transparent_75%)]" />
       <div className="mx-auto max-w-6xl">
-        {compact && access.allowed ? (
+        {bare && access.allowed ? null : !full ? (
           <header>
-            <SectionLabel index={`A.${pad(area.index)}`}>{mod ? `${mod.name} · ${mod.label}` : "FORGE"}</SectionLabel>
-            <h1 className="font-display mt-5 text-4xl text-ink-50 md:text-5xl">{area.title}</h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-pretty text-ink-300">{area.summary}</p>
+            <Eyebrow>{group}</Eyebrow>
+            <h1 className="font-headline mt-5 text-[clamp(2.25rem,4.6vw,3.75rem)] text-ink-50">{area.title}</h1>
+            <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-pretty text-ink-300">{area.summary}</p>
           </header>
         ) : (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <SectionLabel index={`A.${pad(area.index)}`}>{mod ? `${mod.name} · ${mod.label}` : "FORGE"}</SectionLabel>
-            <h1 className="font-display mt-6 text-display-lg text-ink-50">{area.title}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-ink-300">{area.summary}</p>
-
-            <dl className="mt-10 grid grid-cols-2 border-t border-l border-ink-700 sm:grid-cols-3">
-              <div className="border-r border-b border-ink-700 p-4">
-                <dt className="label-sys text-[0.625rem] text-ink-500">Status</dt>
-                <dd className="mt-2 flex items-center gap-2 text-sm text-ink-100">
-                  <i aria-hidden="true" className="block size-1.5 bg-warn" />
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">
+              <Eyebrow>{group}</Eyebrow>
+              <h1 className="font-headline mt-6 text-[clamp(2.6rem,6vw,4.75rem)] text-ink-50">{area.title}</h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-ink-300">{area.summary}</p>
+              <ul className="mt-8 flex flex-wrap gap-2 text-[0.8125rem]">
+                <li className="inline-flex h-8 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 text-ink-100">
+                  <span aria-hidden="true" className={cn("size-1.5 rounded-full", area.status === "available" ? "bg-signal" : "bg-warn")} />
                   {statusLabels[area.status]}
-                </dd>
-              </div>
-              <div className="border-r border-b border-ink-700 p-4">
-                <dt className="label-sys text-[0.625rem] text-ink-500">Acesso</dt>
-                <dd className="mt-2 text-sm text-ink-100">
-                  {accessLabels[area.access]}
-                  {!access.allowed && <span className="ml-2 text-ink-500">· requer plano</span>}
-                </dd>
-              </div>
-              <div className="col-span-2 border-r border-b border-ink-700 p-4 sm:col-span-1">
-                <dt className="label-sys text-[0.625rem] text-ink-500">Construção</dt>
-                <dd className="mt-2.5">
-                  <MatrixMeter total={10} value={area.status === "available" ? 10 : 3} size={7} gap={2} label="Progresso de construção" />
-                </dd>
-              </div>
-            </dl>
-          </div>
+                </li>
+                <li className="inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.04] px-3.5 text-ink-100">
+                  {area.access === "member" || area.access === "public" ? "Incluído na conta" : `Plano ${accessLabels[area.access]} ou superior`}
+                </li>
+              </ul>
+            </div>
 
-          {/* com ferramenta pronta, o glifo sai do caminho no celular */}
-          <div
-            className={cn(
-              "relative aspect-square border border-ink-700 bg-ink-950 sm:aspect-[4/3] lg:col-span-5 lg:aspect-auto lg:min-h-80",
-              Boolean(children) && access.allowed && "hidden lg:block",
-            )}
-          >
-            <Corners size={6} active />
-            <AreaGlyphField glyph={area.glyph} />
-            <p className="label-sys absolute bottom-3 left-4 text-[0.5625rem] text-ink-500">{area.href}</p>
+            {/* com ferramenta pronta, a ilustração sai do caminho no celular */}
+            <div className={cn("relative lg:col-span-5", Boolean(children) && access.allowed && "hidden lg:block")}>
+              <div className="card-glass relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px]">
+                <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(50%_50%_at_50%_45%,rgb(45_255_133/0.18),transparent_70%)]" />
+                <div aria-hidden="true" className="bg-lines absolute inset-0 opacity-60 [mask-image:radial-gradient(60%_60%_at_50%_50%,#000,transparent)]" />
+                <span className="relative grid size-24 place-items-center rounded-[28px] border border-signal/30 bg-void/70 text-signal shadow-[0_0_60px_-10px_rgb(45_255_133/0.6)]">
+                  <AreaIcon name={area.id} size={44} />
+                </span>
+                <p className="absolute bottom-4 left-5 font-mono text-[0.6875rem] text-ink-500">forgebuild.com.br{area.href}</p>
+              </div>
+            </div>
           </div>
-        </div>
         )}
 
         {access.allowed ? (
           children
         ) : (
-          <div className="mt-14 flex flex-col items-start gap-5 border border-ink-700 bg-ink-950 p-6 md:mt-20 md:flex-row md:items-center md:justify-between md:p-8">
-            <p className="max-w-md text-[0.9375rem] leading-relaxed text-ink-300">
-              Esta área faz parte do plano <span className="text-ink-50">{accessLabels[area.access]}</span>.
-            </p>
+          <div className="card-glass mt-12 flex flex-col items-start gap-5 rounded-[28px] p-6 md:mt-16 md:flex-row md:items-center md:justify-between md:p-8">
+            <div className="flex items-start gap-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-signal/12 text-signal">
+                <AreaIcon name="planos" size={20} />
+              </span>
+              <p className="max-w-md text-[0.9375rem] leading-relaxed text-ink-300">
+                Esta área faz parte do plano <span className="font-medium text-ink-50">{accessLabels[area.access]}</span>. Assine para liberar agora,
+                com 7 dias para desistir.
+              </p>
+            </div>
             <Button href={routes.plans} arrow>
               Ver planos
             </Button>
@@ -110,50 +105,17 @@ export async function AreaScreen({ areaId, children, compact = false }: AreaScre
 
         {area.planned.length > 0 && (
           <section aria-labelledby="planejado" className="mt-14 md:mt-20">
-            <h2 id="planejado" className="label-sys mb-5 text-ink-400">
+            <h2 id="planejado" className="eyebrow mb-5 text-ink-400">
               Planejado para esta área
             </h2>
-            <ol className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
+            <ol className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
               {area.planned.map((item, i) => (
-                <li key={item} className="flex flex-col gap-8 bg-void p-5 md:p-6">
-                  <span className="font-mono text-[0.6875rem] text-ink-500">{pad(i + 1)}</span>
+                <li key={item} className="card-glass flex flex-col gap-8 rounded-[22px] p-5 md:p-6">
+                  <span className="grid size-8 place-items-center rounded-full border border-white/10 text-[0.75rem] text-ink-300">{i + 1}</span>
                   <p className="text-[0.9375rem] leading-snug text-ink-100">{item}</p>
                 </li>
               ))}
             </ol>
-          </section>
-        )}
-
-        {(siblings.length > 0 || related.length > 0) && (
-          <section aria-labelledby="conexoes" className="mt-14 grid grid-cols-1 gap-10 md:mt-20 md:grid-cols-2">
-            {siblings.length > 0 && (
-              <div>
-                <h2 id="conexoes" className="label-sys mb-4 text-ink-400">
-                  No mesmo módulo
-                </h2>
-                <ul className="border-t border-ink-700">
-                  {siblings.map((s) => (
-                    <li key={s.id} className="border-b border-ink-700">
-                      <Link href={s.href} className="group flex items-center justify-between gap-4 py-3.5">
-                        <span className="flex items-baseline gap-3">
-                          <span className="font-mono text-[0.625rem] text-ink-500">{pad(s.index)}</span>
-                          <span className="text-ink-100 transition-colors group-hover:text-signal">{s.title}</span>
-                        </span>
-                        <PixelArrow className="size-2.5 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-signal" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {related.length > 0 && (
-              <div>
-                <h2 className="label-sys mb-4 text-ink-400">Conecta com</h2>
-                <ul className="flex flex-wrap gap-2">
-                  {related.map((m) => m && <li key={m.id}><Tag tone="outline">{m.name}</Tag></li>)}
-                </ul>
-              </div>
-            )}
           </section>
         )}
       </div>

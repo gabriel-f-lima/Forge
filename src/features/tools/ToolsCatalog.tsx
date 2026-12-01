@@ -19,8 +19,8 @@ function Chip({ on, onClick, children, count }: { on: boolean; onClick: () => vo
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-2 border px-3 py-1.5 text-[0.8125rem] transition-colors",
-        on ? "border-signal bg-signal-ghost/40 text-signal" : "border-ink-700 text-ink-200 hover:border-ink-500",
+        "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.8125rem] transition-colors",
+        on ? "border-signal/60 bg-signal/12 text-signal" : "border-white/10 text-ink-200 hover:border-white/25",
       )}
     >
       {children}
@@ -30,7 +30,7 @@ function Chip({ on, onClick, children, count }: { on: boolean; onClick: () => vo
 }
 
 function Badge({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "signal" }) {
-  return <span className={cn("border px-1.5 py-0.5 text-[0.6875rem]", tone === "signal" ? "border-signal/50 text-signal" : "border-ink-700 text-ink-300")}>{children}</span>;
+  return <span className={cn("rounded-full px-2 py-0.5 text-[0.6875rem]", tone === "signal" ? "bg-signal/12 text-signal" : "bg-white/[0.06] text-ink-300")}>{children}</span>;
 }
 
 function ExtLink({ href, external, children, className }: { href: string; external: boolean; children: React.ReactNode; className?: string }) {
@@ -119,7 +119,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
             type="button"
             onClick={() => setShowFilters((v) => !v)}
             aria-expanded={showFilters}
-            className="border border-ink-600 px-3 py-1.5 text-[0.8125rem] text-ink-100 hover:border-ink-400"
+            className="rounded-full border border-white/12 px-3.5 py-1.5 text-[0.8125rem] text-ink-100 hover:border-white/25"
           >
             Filtros{active ? ` (${active})` : ""}
           </button>
@@ -133,7 +133,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
               maxLength={60}
               onChange={(e) => set({ q: e.target.value })}
               placeholder="Ex.: pix, site, automação"
-              className="h-10 w-full min-w-0 border border-ink-700 bg-ink-950 px-3 text-[0.875rem] text-ink-50 outline-none placeholder:text-ink-600 focus:border-signal"
+              className="h-10 w-full min-w-0 rounded-full border border-white/12 bg-void/60 px-4 text-[0.875rem] text-ink-50 outline-none placeholder:text-ink-600 focus:border-signal/70"
             />
           </label>
           <FilterGroup legend="Categoria">
@@ -175,7 +175,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
             <span className="text-ink-500"> · preços de referência ({PRICES_CHECKED}): confira sempre na página oficial</span>
           </p>
           {list.length === 0 ? (
-            <div className="border border-dashed border-ink-700 p-8 text-center">
+            <div className="rounded-[22px] border border-dashed border-white/12 p-8 text-center">
               <p className="text-ink-100">Nenhuma ferramenta com esses filtros.</p>
               <button type="button" onClick={() => set({ ...EMPTY, compare: f.compare })} className="mt-3 text-[0.8125rem] text-signal underline underline-offset-2">
                 Limpar filtros
@@ -198,7 +198,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
         <div
           role="region"
           aria-label="Bandeja de comparação"
-          className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 grid gap-2 border border-ink-600 bg-ink-950/95 px-3 py-2.5 backdrop-blur-xl lg:bottom-4 lg:flex lg:items-center lg:gap-3 lg:px-4 lg:py-3"
+          className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 grid gap-2 rounded-[22px] border border-white/12 bg-[#0d100e]/95 px-4 py-3 backdrop-blur-xl lg:bottom-4 lg:flex lg:items-center lg:gap-3 lg:px-4 lg:py-3"
         >
           {/* celular: título e botão numa linha, nomes embaixo; computador: tudo numa linha */}
           <div className="flex items-center justify-between gap-3 lg:contents">
@@ -223,7 +223,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
                 key={t.id}
                 type="button"
                 onClick={() => toggleCompare(t.id)}
-                className="border border-ink-600 px-2 py-0.5 text-[0.6875rem] whitespace-nowrap text-ink-100 hover:border-danger lg:text-[0.75rem]"
+                className="rounded-full border border-white/12 px-2.5 py-0.5 text-[0.6875rem] whitespace-nowrap text-ink-100 hover:border-danger lg:text-[0.75rem]"
                 aria-label={`Tirar ${t.name} da comparação`}
               >
                 {t.name} <span aria-hidden="true">×</span>
@@ -277,7 +277,7 @@ function Kit({ objective, onCompare }: { objective: Objective; onCompare: (ids: 
       <ol className="flex flex-wrap gap-2">
         {kit.map((t, i) => (
           <li key={t.id}>
-            <a href={`#ferramenta-${t.id}`} className="inline-flex items-center gap-2 border border-ink-700 bg-ink-950 px-2.5 py-1 text-[0.8125rem] text-ink-100 hover:border-ink-500">
+            <a href={`#ferramenta-${t.id}`} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[0.8125rem] text-ink-100 hover:border-white/25">
               <span className="font-mono text-[0.625rem] text-signal">{i + 1}</span>
               {t.name}
             </a>
@@ -296,7 +296,7 @@ function Kit({ objective, onCompare }: { objective: Objective; onCompare: (ids: 
 
 function ToolCard({ tool: t, guideTitles, comparing, full, onCompare }: { tool: CatalogTool; guideTitles: Record<string, string>; comparing: boolean; full: boolean; onCompare: () => void }) {
   return (
-    <article id={`ferramenta-${t.id}`} className={cn("flex h-full scroll-mt-24 flex-col gap-3 border bg-ink-950 p-4", comparing ? "border-signal/60" : "border-ink-700")}>
+    <article id={`ferramenta-${t.id}`} className={cn("card-glass flex h-full scroll-mt-24 flex-col gap-3 rounded-[22px] p-5", comparing && "border-signal/60")}>
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-[1rem] font-semibold text-ink-50">{t.name}</h3>
@@ -390,8 +390,8 @@ function Comparison({ tools, onRemove, onClear }: { tools: CatalogTool[]; onRemo
           Limpar comparação
         </button>
       </div>
-      <div className="border border-ink-700 bg-ink-950">
-        <div className="grid gap-3 border-b border-ink-700 p-3 md:p-4" style={cols}>
+      <div className="card-glass overflow-hidden rounded-[22px]">
+        <div className="grid gap-3 border-b border-white/[0.06] p-3 md:p-4" style={cols}>
           {tools.map((t) => (
             <div key={t.id} className="flex min-w-0 items-start justify-between gap-2">
               <p className="min-w-0 text-[0.9375rem] font-semibold break-words text-ink-50">{t.name}</p>

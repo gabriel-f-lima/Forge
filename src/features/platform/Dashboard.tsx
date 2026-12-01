@@ -1,55 +1,43 @@
 import Link from "next/link";
 import { getSession } from "@/auth";
-import { MatrixGlyph } from "@/components/matrix/MatrixGlyph";
+import { AreaIcon } from "@/components/ui/AreaIcon";
 import { Button } from "@/components/ui/Button";
 import { getArea } from "@/config/areas";
 import { routes } from "@/config/site";
 import { plans } from "@/data/plans";
-import { AffiliateBanner } from "@/features/affiliates/AffiliateBanner";
-import { brl } from "@/features/affiliates/config";
+import { brl, TIERS } from "@/features/affiliates/config";
+import { agentHref } from "@/features/agent/link";
 import { getSitesOverview } from "@/features/sites/overview/data";
 import { SiteCard } from "@/features/sites/overview/SiteCard";
 import { imageBase } from "@/features/sites/server";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils/cn";
-import { pad } from "@/lib/utils/format";
 import type { AreaId } from "@/types/forge";
+import { StatCard } from "./ui";
 
-const shortcuts: AreaId[] = ["prospeccao", "projetos", "biblioteca", "stack-builder", "agente", "ferramentas"];
+const SHORTCUTS: { id: AreaId; text: string }[] = [
+  { id: "prospeccao", text: "Ache negócios sem site perto de você" },
+  { id: "projetos", text: "Crie, edite e publique sites" },
+  { id: "agente", text: "Propostas, preço e mensagens" },
+  { id: "biblioteca", text: "Guias práticos com código" },
+  { id: "stack-builder", text: "A stack e o custo do projeto" },
+  { id: "ferramentas", text: "O que usar em cada projeto" },
+];
 
-function Stat({ label, value, max, hint, href }: { label: string; value: string | number; max?: number; hint?: string; href?: { label: string; to: string } }) {
-  const n = typeof value === "number" ? value : 0;
-  const pct = max ? Math.min(100, Math.round((n / max) * 100)) : null;
-  return (
-    <div className="flex flex-col gap-3 bg-ink-950 p-5">
-      <p className="label-sys text-[0.5625rem] text-ink-500">{label}</p>
-      <p className="font-display text-3xl text-ink-50">
-        {value}
-        {max !== undefined && <span className="text-lg text-ink-500"> / {max}</span>}
-      </p>
-      {pct !== null && (
-        <span aria-hidden="true" className="block h-1 bg-ink-800">
-          <span className={cn("block h-full", pct >= 100 ? "bg-warn" : "bg-signal")} style={{ width: `${pct}%` }} />
-        </span>
-      )}
-      {(hint || href) && (
-        <p className="text-[0.75rem] text-ink-500">
-          {hint}
-          {href && (
-            <>
-              {hint && " · "}
-              <Link href={href.to} className="text-signal underline underline-offset-2">
-                {href.label}
-              </Link>
-            </>
-          )}
-        </p>
-      )}
-    </div>
-  );
+const PROMPTS = [
+  "Monte uma proposta de site para uma pizzaria do bairro",
+  "Quanto cobrar por um site com hospedagem mensal?",
+  "Escreva a primeira mensagem para um salão de beleza",
+];
+
+/** Saudação pela hora de Brasília (a página é renderizada no servidor). */
+function greeting(now = new Date()) {
+  const hour = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(now));
+  const day = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(now);
+  return { word: hour < 5 ? "Boa noite" : hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite", day: day.charAt(0).toLocaleUpperCase("pt-BR") + day.slice(1) };
 }
 
-/** Painel: uso da conta, sites recentes e próximos passos (tudo com dados reais). */
+/** Painel: saudação, Agente, uso da conta, sites recentes e próximos passos (tudo com dados reais). */
 export async function Dashboard() {
   const session = await getSession();
   if (!session) return null;
@@ -64,6 +52,7 @@ export async function Dashboard() {
   const l = overview?.limits;
   const first = session.user.name.split(" ")[0];
   const hello = first.charAt(0).toLocaleUpperCase("pt-BR") + first.slice(1);
+  const { word, day } = greeting();
   const steps = [
     { done: !!plan || session.isAdmin, label: "Escolher um plano", text: "Builder ou Forge liberam a prospecção e o criador de sites.", href: routes.plans, cta: "Ver planos" },
     { done: (usage?.used ?? 0) > 0, label: "Encontrar um cliente na prospecção", text: "Busque negócios da sua cidade e filtre quem ainda não tem site.", href: routes.prospect, cta: "Prospectar" },
@@ -74,59 +63,60 @@ export async function Dashboard() {
   const doneCount = steps.filter((s) => s.done).length;
   const next = steps.find((s) => !s.done);
   const base = imageBase();
+  const canAsk = !!plan || session.isAdmin;
+  const top = TIERS[TIERS.length - 1].rate;
 
   return (
-    <div className="mt-10 grid gap-8 md:mt-12">
-      <section aria-labelledby="ola" className="flex flex-col gap-5 border border-ink-700 bg-ink-950 p-5 md:flex-row md:items-center md:justify-between md:p-6">
+    <div className="grid gap-6 md:gap-8">
+      {/* saudação */}
+      <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 id="ola" className="font-display text-2xl text-ink-50 md:text-3xl">
-            Olá, {hello}.
-          </h2>
-          <p className="mt-2 text-[0.9375rem] text-ink-300">
+          <p className="eyebrow inline-flex items-center gap-3 text-signal">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-signal shadow-[0_0_14px_2px_rgb(45_255_133/0.7)]" />
+            {day}
+          </p>
+          <h1 className="font-headline mt-5 text-[clamp(2.4rem,5vw,4rem)] text-ink-50">
+            {word}, {hello}.
+          </h1>
+          <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-300">
             {session.isAdmin ? "Administrador · acesso total." : plan ? `Plano ${plan.name} · IA ${plan.ai}.` : "Você ainda não tem um plano."}{" "}
             {next ? `Próximo passo: ${next.label.toLowerCase()}.` : "Tudo em dia: bora fechar o próximo cliente."}
           </p>
         </div>
-        {next ? (
-          <Button href={next.href} arrow className="shrink-0">
-            {next.cta}
-          </Button>
-        ) : (
-          <Button href={routes.prospect} arrow className="shrink-0">
-            Prospectar
-          </Button>
-        )}
-      </section>
+        <div className="flex shrink-0 flex-wrap gap-2.5">
+          {next ? (
+            <Button href={next.href} arrow>
+              {next.cta}
+            </Button>
+          ) : (
+            <Button href={routes.prospect} arrow>
+              Prospectar
+            </Button>
+          )}
+          {canAsk && next?.href !== routes.projects && (
+            <Button href={`${routes.projects}#novo-site`} variant="secondary">
+              Novo site
+            </Button>
+          )}
+        </div>
+      </header>
 
-      <section aria-label="Uso da conta" className="grid grid-cols-2 gap-px border border-ink-700 bg-ink-700 lg:grid-cols-4">
-        <Stat label="Prospecção este mês" value={usage?.used ?? 0} max={usage?.quota ?? 0} hint="requisições" href={{ label: "prospectar", to: routes.prospect }} />
-        <Stat label="Sites criados hoje" value={l?.sitesToday ?? 0} max={l?.sitesPerDay ?? 0} hint={`${rows.length} na conta`} />
-        <Stat label="Sites no ar" value={l?.publishedTotal ?? 0} max={l?.maxPublished ?? 0} href={{ label: l?.maxPublished ? "mais vagas" : "ver hospedagem", to: `${routes.plans}#hospedagem` }} />
-        {affiliate ? (
-          <Stat label={`Afiliado · ${affiliate.summary.rate}%`} value={brl(Math.max(0, affiliate.summary.due_cents))} hint="próximo repasse" href={{ label: "painel", to: routes.affiliatePanel }} />
-        ) : (
-          <div className="flex flex-col justify-between gap-3 bg-ink-950 p-5">
-            <p className="label-sys text-[0.5625rem] text-ink-500">Programa de afiliados</p>
-            <p className="text-[0.9375rem] leading-snug text-ink-100">Ganhe até 50% de todo lucro gerado pelo seu link.</p>
-            <Link href={routes.affiliates} className="text-[0.75rem] text-signal underline underline-offset-2">
-              Conhecer
-            </Link>
-          </div>
-        )}
-      </section>
-
-      {(plan || session.isAdmin) && (
-        <section aria-labelledby="agente-rapido" className="border border-ink-700 bg-ink-950 p-5 md:p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 id="agente-rapido" className="label-sys text-ink-400">
+      {/* Agente: só abre o Agente com a pergunta na caixa; a pessoa envia de lá */}
+      {canAsk && (
+        <section aria-labelledby="agente-rapido" className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(120deg,rgb(12_90_50/0.35),rgb(8_10_9/0.6)_45%)] p-5 md:p-7">
+          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-signal/15 blur-[90px]" />
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <h2 id="agente-rapido" className="flex items-center gap-2.5 text-[0.9375rem] font-medium text-ink-50">
+              <span className="grid size-8 place-items-center rounded-xl bg-signal/15 text-signal">
+                <AreaIcon name="agente" size={17} />
+              </span>
               Pergunte ao Agente FORGE
             </h2>
-            <Link href="/agente" className="text-[0.8125rem] text-signal underline underline-offset-2">
+            <Link href="/agente" className="text-[0.8125rem] text-ink-300 transition-colors hover:text-signal">
               Ver conversas
             </Link>
           </div>
-          {/* só abre o Agente com a pergunta na caixa; a pessoa envia de lá */}
-          <form action="/agente" method="get" className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <form action="/agente" method="get" className="relative mt-4 flex items-center gap-2 rounded-full border border-white/15 bg-void/60 p-1.5 pl-5 backdrop-blur-md transition-colors focus-within:border-signal/60">
             <label className="sr-only" htmlFor="painel-pergunta">
               Pergunta para o Agente FORGE
             </label>
@@ -137,38 +127,82 @@ export async function Dashboard() {
               maxLength={2000}
               autoComplete="off"
               placeholder="Ex.: monte uma proposta de site para uma pizzaria do bairro"
-              className="h-11 min-w-0 flex-1 border border-ink-700 bg-void px-3 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal"
+              className="h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink-50 outline-none placeholder:text-ink-500"
             />
-            <button type="submit" className="h-11 shrink-0 bg-signal px-5 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-signal-bright">
+            <button
+              type="submit"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-signal px-5 text-[0.875rem] font-semibold text-void transition-colors hover:bg-signal-bright"
+            >
               Perguntar
             </button>
           </form>
+          <ul className="relative mt-3 flex flex-wrap gap-2">
+            {PROMPTS.map((q) => (
+              <li key={q}>
+                <Link href={agentHref(q)} className="inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-[0.8125rem] text-ink-200 transition-colors hover:border-signal/50 hover:text-ink-50">
+                  {q}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      {!affiliate && <AffiliateBanner variant="compact" />}
+      {/* uso da conta */}
+      <section aria-label="Uso da conta" className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
+        <StatCard icon="prospeccao" label="Prospecção este mês" value={usage?.used ?? 0} max={usage?.quota ?? 0} hint="requisições" link={{ label: "prospectar", to: routes.prospect }} />
+        <StatCard icon="novo" label="Sites criados hoje" value={l?.sitesToday ?? 0} max={l?.sitesPerDay ?? 0} hint={`${rows.length} na conta`} />
+        <StatCard icon="explorar" label="Sites no ar" value={l?.publishedTotal ?? 0} max={l?.maxPublished ?? 0} link={{ label: l?.maxPublished ? "mais vagas" : "ver hospedagem", to: `${routes.plans}#hospedagem` }} />
+        {affiliate ? (
+          <StatCard icon="planos" label={`Afiliado · ${affiliate.summary.rate}%`} value={brl(Math.max(0, affiliate.summary.due_cents))} hint="próximo repasse" link={{ label: "abrir painel", to: routes.affiliatePanel }} />
+        ) : (
+          <Link href={routes.affiliates} className="group relative flex flex-col gap-4 overflow-hidden rounded-[24px] border border-signal/25 bg-signal/[0.06] p-5 transition-colors hover:border-signal/50">
+            <div className="flex items-center gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-signal/15 text-signal">
+                <AreaIcon name="planos" size={17} />
+              </span>
+              <p className="text-[0.8125rem] text-ink-300">Programa de afiliados</p>
+            </div>
+            <p className="font-headline text-[2.5rem] text-signal">até {top}%</p>
+            <p className="mt-auto text-[0.8125rem] leading-snug text-ink-300">
+              de cada mensalidade de quem assinar pelo seu link. <span className="text-signal group-hover:underline">Conhecer</span>
+            </p>
+          </Link>
+        )}
+      </section>
 
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid gap-6 md:gap-8 lg:grid-cols-12">
+        {/* sites recentes */}
         <section aria-labelledby="recentes" className="lg:col-span-7">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 id="recentes" className="label-sys text-ink-400">
+            <h2 id="recentes" className="text-[1.125rem] font-semibold tracking-tight text-ink-50">
               Continue de onde parou
             </h2>
             {rows.length > 0 && (
-              <Link href={routes.projects} className="text-[0.8125rem] text-signal underline underline-offset-2">
+              <Link href={routes.projects} className="text-[0.8125rem] text-ink-300 transition-colors hover:text-signal">
                 Ver todos ({rows.length})
               </Link>
             )}
           </div>
           {rows.length === 0 ? (
-            <div className="border border-dashed border-ink-700 p-8 text-center">
-              <p className="font-display text-xl text-ink-100">Nenhum site ainda.</p>
-              <p className="mx-auto mt-2 max-w-sm text-[0.875rem] text-ink-400">Comece pela prospecção: escolha um negócio sem site e a IA monta a primeira versão.</p>
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <div className="card-glass relative overflow-hidden rounded-[24px] p-6 text-center md:p-10">
+              <div aria-hidden="true" className="mx-auto mb-6 grid w-56 gap-2">
+                <span className="mx-auto block h-24 w-full rounded-xl border border-white/10 bg-[linear-gradient(180deg,rgb(255_255_255/0.06),transparent)] p-2.5 text-left">
+                  <span className="block h-1.5 w-12 rounded-full bg-white/15" />
+                  <span className="mt-3 block h-2.5 w-28 rounded-full bg-white/20" />
+                  <span className="mt-2 block h-1.5 w-20 rounded-full bg-white/10" />
+                  <span className="mt-3 block h-4 w-14 rounded-full bg-signal/60" />
+                </span>
+              </div>
+              <p className="text-[1.25rem] font-semibold tracking-tight text-ink-50">Nenhum site ainda.</p>
+              <p className="mx-auto mt-2 max-w-sm text-[0.9375rem] leading-relaxed text-ink-400">
+                Comece pela prospecção: escolha um negócio sem site e a IA monta a primeira versão.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                 <Button href={routes.prospect} size="sm" arrow>
                   Prospectar
                 </Button>
-                <Button href={routes.projects} size="sm" variant="secondary">
+                <Button href={`${routes.projects}#novo-site`} size="sm" variant="secondary">
                   Criar site
                 </Button>
               </div>
@@ -184,56 +218,82 @@ export async function Dashboard() {
           )}
         </section>
 
+        {/* próximos passos */}
         <section aria-labelledby="passos" className="lg:col-span-5">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 id="passos" className="label-sys text-ink-400">
-              Próximos passos
-            </h2>
-            <span className="font-mono text-[0.75rem] text-ink-500">
-              {doneCount}/{steps.length}
+          <div className="card-glass rounded-[24px] p-5 md:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="passos" className="text-[1.125rem] font-semibold tracking-tight text-ink-50">
+                Próximos passos
+              </h2>
+              <span className="text-[0.8125rem] text-ink-400">
+                {doneCount} de {steps.length}
+              </span>
+            </div>
+            <span aria-hidden="true" className="mt-4 flex gap-1.5">
+              {steps.map((s) => (
+                <i key={s.label} className={cn("block h-1.5 flex-1 rounded-full", s.done ? "bg-signal" : "bg-white/[0.08]")} />
+              ))}
             </span>
+            <ol className="mt-5 grid gap-1.5">
+              {steps.map((s, i) => {
+                const current = s === next;
+                return (
+                  <li key={s.label} className={cn("flex gap-3.5 rounded-2xl p-3", current && "bg-white/[0.04] ring-1 ring-white/10")}>
+                    <span
+                      className={cn(
+                        "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border text-[0.75rem]",
+                        s.done ? "border-signal bg-signal text-void" : current ? "border-signal text-signal" : "border-white/15 text-ink-500",
+                      )}
+                    >
+                      {s.done ? (
+                        <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5">
+                          <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      ) : (
+                        i + 1
+                      )}
+                      {s.done && <span className="sr-only">Concluído:</span>}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("text-[0.9375rem]", s.done ? "text-ink-500 line-through decoration-ink-600" : "text-ink-50")}>{s.label}</p>
+                      {current && <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-400">{s.text}</p>}
+                      {current && (
+                        <Link href={s.href} className="mt-3 inline-flex h-8 items-center rounded-full bg-signal px-3.5 text-[0.8125rem] font-semibold text-void transition-colors hover:bg-signal-bright">
+                          {s.cta}
+                        </Link>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
-          <ol className="border border-ink-700 bg-ink-950">
-            {steps.map((s, i) => (
-              <li key={s.label} className="flex gap-4 border-b border-ink-800 p-4 last:border-b-0">
-                <span
-                  className={cn(
-                    "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border text-[0.6875rem]",
-                    s.done ? "border-signal bg-signal text-void" : s === next ? "border-signal text-signal" : "border-ink-600 text-ink-500",
-                  )}
-                >
-                  {s.done ? "✓" : i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className={cn("text-[0.9375rem]", s.done ? "text-ink-400 line-through decoration-ink-600" : "text-ink-50")}>{s.label}</p>
-                  {!s.done && <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-400">{s.text}</p>}
-                </div>
-                {!s.done && s === next && (
-                  <Link href={s.href} className="self-center text-[0.8125rem] whitespace-nowrap text-signal underline underline-offset-2">
-                    {s.cta}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ol>
         </section>
       </div>
 
+      {/* atalhos */}
       <section aria-labelledby="atalhos">
-        <h2 id="atalhos" className="label-sys mb-4 text-ink-400">
+        <h2 id="atalhos" className="mb-4 text-[1.125rem] font-semibold tracking-tight text-ink-50">
           Atalhos
         </h2>
-        <ul className="grid grid-cols-2 gap-px border border-ink-700 bg-ink-700 sm:grid-cols-3 lg:grid-cols-6">
-          {shortcuts.map((id) => {
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
+          {SHORTCUTS.map(({ id, text }) => {
             const a = getArea(id);
             return (
-              <li key={id} className="bg-void">
-                <Link href={a.href} className="group flex h-full flex-col justify-between gap-6 p-4 transition-colors hover:bg-ink-950">
+              <li key={id}>
+                <Link href={a.href} className="card-glass group flex h-full flex-col gap-6 rounded-[22px] p-4 transition-colors hover:border-white/15">
                   <span className="flex items-start justify-between">
-                    <MatrixGlyph glyph={a.glyph} cell={4} gap={1} hover />
-                    <span className="font-mono text-[0.625rem] text-ink-500">{pad(a.index)}</span>
+                    <span className="grid size-10 place-items-center rounded-xl bg-white/[0.05] text-ink-200 transition-colors group-hover:bg-signal/15 group-hover:text-signal">
+                      <AreaIcon name={id} size={19} />
+                    </span>
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="size-4 text-ink-600 transition-all duration-500 ease-(--ease-forge) group-hover:rotate-45 group-hover:text-signal">
+                      <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                   </span>
-                  <span className="text-[0.875rem] text-ink-100 transition-colors group-hover:text-signal">{a.title}</span>
+                  <span>
+                    <span className="block text-[0.9375rem] font-medium text-ink-50">{a.title}</span>
+                    <span className="mt-1 block text-[0.8125rem] leading-snug text-ink-400">{text}</span>
+                  </span>
                 </Link>
               </li>
             );

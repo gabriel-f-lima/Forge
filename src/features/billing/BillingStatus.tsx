@@ -46,7 +46,7 @@ export function PaymentNotice({ status }: { status: BillingStatusData | null }) 
   const promo = status?.orders.find(inFirstMonth);
   const active = !!status?.orders.length && (status.plan?.status === "active" || status.hosting?.status === "active");
   return (
-    <div role="status" className="mt-8 grid gap-2 border border-signal/40 bg-signal-ghost px-4 py-3 text-[0.875rem] text-ink-50">
+    <div role="status" className="mt-8 grid gap-2 rounded-2xl border border-signal/30 bg-signal/[0.07] px-5 py-4 text-[0.875rem] text-ink-50">
       {active ? (
         <p>
           <strong className="text-signal">Pagamento confirmado!</strong> Seu acesso já está liberado.
@@ -78,18 +78,18 @@ export function BillingStatus({ status: s }: { status: BillingStatusData | null 
 
   return (
     <section aria-labelledby="assinatura" className="mt-10">
-      <h2 id="assinatura" className="label-sys mb-4 text-ink-400">
+      <h2 id="assinatura" className="mb-4 text-[1.125rem] font-semibold tracking-tight text-ink-50">
         Assinatura
       </h2>
-      <ul className="border border-ink-700 bg-ink-950">
+      <ul className="card-glass overflow-hidden rounded-[24px]">
         {items.map(({ key, line }) => {
           const order = s.orders.find((o) => o.product === key);
           const end = line.period_end ? when(line.period_end) : null;
           const value = order ? renewal(order) : null;
           const price = value ? formatCents(value) : "";
           return (
-            <li key={key} className="grid gap-2 border-b border-ink-700 p-4 last:border-b-0">
-              <p className="text-[0.9375rem] text-ink-50">{nameOf(key)}</p>
+            <li key={key} className="grid gap-2 border-b border-white/[0.06] p-5 last:border-b-0">
+              <p className="text-[0.9375rem] font-medium text-ink-50">{nameOf(key)}</p>
               <p className="text-[0.8125rem] text-ink-300">
                 {line.status === "active"
                   ? end

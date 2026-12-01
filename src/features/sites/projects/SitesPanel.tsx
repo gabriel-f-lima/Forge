@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { routes } from "@/config/site";
+import { AreaIcon } from "@/components/ui/AreaIcon";
+import { BlockTitle, StatCard } from "@/features/platform/ui";
 import { cn } from "@/lib/utils/cn";
 import { getSitesOverview, type SiteLimits } from "../overview/data";
 import { SiteCard } from "../overview/SiteCard";
@@ -14,35 +16,6 @@ const FILTERS = [
   { id: "rascunhos", label: "Rascunhos" },
 ] as const;
 type Filter = (typeof FILTERS)[number]["id"];
-
-function Meter({ label, value, max, hint, href }: { label: string; value: number; max: number; hint?: string; href?: { label: string; to: string } }) {
-  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
-  return (
-    <div className="flex flex-col gap-3 bg-ink-950 p-4 md:p-5">
-      <p className="label-sys text-[0.5625rem] text-ink-500">{label}</p>
-      <p className="font-display text-3xl text-ink-50">
-        {value}
-        <span className="text-lg text-ink-500"> / {max}</span>
-      </p>
-      <span aria-hidden="true" className="block h-1 bg-ink-800">
-        <span className={cn("block h-full", pct >= 100 ? "bg-warn" : "bg-signal")} style={{ width: `${pct}%` }} />
-      </span>
-      {(hint || href) && (
-        <p className="text-[0.75rem] text-ink-500">
-          {hint}
-          {href && (
-            <>
-              {hint && " · "}
-              <Link href={href.to} className="text-signal underline underline-offset-2">
-                {href.label}
-              </Link>
-            </>
-          )}
-        </p>
-      )}
-    </div>
-  );
-}
 
 function hostingHint(l: SiteLimits) {
   const parts = [l.includedPublished && `${l.includedPublished} do plano Forge`, l.hostingPackage && `pacote ${PACKAGE[l.hostingPackage]}`].filter(Boolean);
@@ -63,16 +36,16 @@ export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
   return (
     <div className="mt-10 grid gap-8 md:mt-12">
       {canCreate && (
-        <section aria-label="Uso da conta" className="grid grid-cols-2 gap-px border border-ink-700 bg-ink-700 lg:grid-cols-4">
-          <Meter label="Sites criados hoje" value={l.sitesToday} max={l.sitesPerDay} hint="renova à meia-noite" />
-          <Meter label="Sites no ar" value={l.publishedTotal} max={l.maxPublished} hint={hostingHint(l)} href={{ label: l.maxPublished ? "mais vagas" : "ver pacotes", to: `${routes.plans}#hospedagem` }} />
-          <Meter label="Sites na conta" value={l.sitesTotal} max={l.maxSites} />
-          <Meter label="Imagens guardadas" value={l.imagesTotal} max={l.maxImages} />
+        <section aria-label="Uso da conta" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          <StatCard icon="novo" label="Sites criados hoje" value={l.sitesToday} max={l.sitesPerDay} hint="renova à meia-noite" />
+          <StatCard icon="explorar" label="Sites no ar" value={l.publishedTotal} max={l.maxPublished} hint={hostingHint(l)} link={{ label: l.maxPublished ? "mais vagas" : "ver pacotes", to: `${routes.plans}#hospedagem` }} />
+          <StatCard icon="projetos" label="Sites na conta" value={l.sitesTotal} max={l.maxSites} />
+          <StatCard icon="laboratorios" label="Imagens guardadas" value={l.imagesTotal} max={l.maxImages} />
         </section>
       )}
 
       {offline > 0 && (
-        <p role="alert" className="border border-warn/50 bg-warn/10 px-4 py-3 text-[0.875rem] text-ink-50">
+        <p role="alert" className="rounded-2xl border border-warn/40 bg-warn/[0.08] px-5 py-4 text-[0.875rem] text-ink-50">
           {offline === 1 ? "1 site publicado está fora do ar" : `${offline} sites publicados estão fora do ar`} porque passaram das vagas da sua conta. Tire outro
           site do ar ou{" "}
           <Link href={`${routes.plans}#hospedagem`} className="text-signal underline underline-offset-2">
@@ -82,30 +55,37 @@ export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
         </p>
       )}
 
-      <section aria-labelledby="novo-site" className="border border-ink-700 bg-ink-950 p-5 md:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="novo-site" className="font-display text-2xl text-ink-50">
+      <section
+        aria-labelledby="novo-site"
+        className="relative scroll-mt-24 overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(120deg,rgb(12_90_50/0.32),rgb(8_10_9/0.7)_45%)] p-5 md:p-7"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-signal/12 blur-[90px]" />
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <h2 id="novo-site" className="flex items-center gap-3 text-[1.375rem] font-semibold tracking-tight text-ink-50">
+            <span className="grid size-10 place-items-center rounded-xl bg-signal/15 text-signal">
+              <AreaIcon name="novo" size={19} />
+            </span>
             Novo site
           </h2>
           {canCreate && (
-            <p className="text-[0.8125rem] text-ink-400">
+            <p className="rounded-full border border-white/10 bg-void/40 px-3 py-1 text-[0.8125rem] text-ink-300">
               Hoje: {l.sitesToday} de {l.sitesPerDay} sites
             </p>
           )}
         </div>
         {canCreate ? (
-          <>
+          <div className="relative">
             <NewSiteForm />
-            <p className="mt-3 text-[0.75rem] text-ink-500">
+            <p className="mt-4 text-[0.8125rem] text-ink-400">
               Dica: escolha uma empresa na{" "}
               <Link href={routes.prospect} className="text-signal underline underline-offset-2">
                 Prospecção
               </Link>{" "}
               e toque em “Começar a produzir”: o site já nasce com o nome e o tipo do negócio.
             </p>
-          </>
+          </div>
         ) : (
-          <div className="mt-3 flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="relative mt-4 flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
             <p className="text-[0.9375rem] text-ink-300">Criar sites faz parte dos planos Builder e Forge. Sites compartilhados com você aparecem abaixo.</p>
             <Button href={routes.plans} arrow>
               Ver planos
@@ -116,17 +96,18 @@ export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
 
       <section aria-labelledby="seus-sites">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="seus-sites" className="label-sys text-ink-400">
-            Seus sites · {rows.length}
-          </h2>
+          <BlockTitle id="seus-sites" className="flex items-center gap-2.5">
+            Seus sites
+            <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[0.8125rem] font-medium text-ink-300">{rows.length}</span>
+          </BlockTitle>
           {rows.length > 0 && (
-            <nav aria-label="Filtrar sites" className="flex border border-ink-700 p-0.5">
+            <nav aria-label="Filtrar sites" className="flex rounded-full border border-white/10 bg-white/[0.03] p-1">
               {FILTERS.map((f) => (
                 <Link
                   key={f.id}
                   href={f.id === "todos" ? routes.projects : `${routes.projects}?filtro=${f.id}`}
                   aria-current={current === f.id ? "page" : undefined}
-                  className={cn("px-3 py-1.5 text-[0.8125rem]", current === f.id ? "bg-ink-800 text-ink-50" : "text-ink-400 hover:text-ink-100")}
+                  className={cn("rounded-full px-3.5 py-1.5 text-[0.8125rem] transition-colors", current === f.id ? "bg-white/[0.09] text-ink-50" : "text-ink-400 hover:text-ink-100")}
                 >
                   {f.label}
                 </Link>
@@ -135,12 +116,15 @@ export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
           )}
         </div>
         {rows.length === 0 ? (
-          <div className="border border-dashed border-ink-700 p-8 text-center">
-            <p className="font-display text-xl text-ink-100">Nenhum site ainda.</p>
+          <div className="rounded-[24px] border border-dashed border-white/12 p-8 text-center md:p-10">
+            <span className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-white/[0.05] text-ink-300">
+              <AreaIcon name="projetos" size={22} />
+            </span>
+            <p className="text-[1.25rem] font-semibold tracking-tight text-ink-50">Nenhum site ainda.</p>
             <p className="mx-auto mt-2 max-w-md text-[0.875rem] text-ink-400">Crie o primeiro acima ou comece pela Prospecção, escolhendo um negócio sem site.</p>
           </div>
         ) : shown.length === 0 ? (
-          <p className="border border-ink-700 bg-ink-950 p-5 text-[0.9375rem] text-ink-400">Nenhum site neste filtro.</p>
+          <p className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 text-[0.9375rem] text-ink-400">Nenhum site neste filtro.</p>
         ) : (
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {shown.map((s) => (

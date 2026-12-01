@@ -46,7 +46,7 @@ export function AffiliateMaterials({ link }: { link: string }) {
         <p className="mt-2 text-[0.8125rem] text-ink-500">Copie um texto, troque o nome do cliente se quiser e envie com o seu link.</p>
       </div>
 
-      <ul className="grid gap-px border border-ink-700 bg-ink-700 md:grid-cols-2">
+      <ul className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-2">
         {texts(link).map((t) => (
           <li key={t.id} className="flex flex-col gap-3 bg-ink-950 p-5">
             <div className="flex items-start justify-between gap-3">
@@ -58,7 +58,7 @@ export function AffiliateMaterials({ link }: { link: string }) {
         ))}
       </ul>
 
-      <div className="grid gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
+      <div className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-3">
         {pages.map((p) => (
           <div key={p.href} className="flex flex-col gap-3 bg-ink-950 p-5">
             <p className="text-[0.9375rem] text-ink-50">{p.title}</p>

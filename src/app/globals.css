@@ -216,10 +216,11 @@
   letter-spacing: -0.02em;
 }
 
-/* Rótulo de sistema: mono, caixa alta, espaçado */
+/* Rótulo de sistema: caixa alta, espaçado (mesma família do site) */
 @utility label-sys {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-micro);
+  font-weight: 600;
   line-height: 1rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;

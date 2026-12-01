@@ -13,7 +13,7 @@ export function PlatformLayout({ children }: { children: React.ReactNode }) {
       <PlatformSidebar />
       <div className="lg:pl-64">
         <PlatformTopbar />
-        <main id="conteudo" className="pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <main id="conteudo" className="pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0">
           {children}
         </main>
       </div>

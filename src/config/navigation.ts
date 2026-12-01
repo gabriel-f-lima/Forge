@@ -1,14 +1,16 @@
-import type { AreaId, ModuleId } from "@/types/forge";
+import type { AreaId } from "@/types/forge";
 
-/** Agrupamento da sidebar da plataforma, por módulo. */
-export const platformNav: { label: string; module: ModuleId | null; items: AreaId[] }[] = [
-  { label: "Espaço", module: "build", items: ["painel", "projetos"] },
-  { label: "Learn", module: "learn", items: ["biblioteca"] },
-  { label: "Stack", module: "stack", items: ["stack-builder", "ferramentas"] },
-  { label: "Lab", module: "lab", items: ["laboratorios"] },
-  { label: "Agent", module: "agent", items: ["agente"] },
-  { label: "Prospect", module: "prospect", items: ["prospeccao"] },
+/** Agrupamento da sidebar da plataforma, pelo que a pessoa vai fazer. */
+export const platformNav: { label: string; items: AreaId[] }[] = [
+  { label: "Seu espaço", items: ["painel", "projetos"] },
+  { label: "Clientes", items: ["prospeccao", "agente"] },
+  { label: "Aprender e construir", items: ["biblioteca", "stack-builder", "ferramentas", "laboratorios"] },
 ];
 
+/** Nome do grupo de uma área (rótulo acima do título das telas). */
+export function navGroupOf(id: AreaId): string | null {
+  return platformNav.find((g) => g.items.includes(id))?.label ?? null;
+}
+
 /** Tab bar inferior no mobile: 4 destinos + "mais". */
-export const mobileTabs: AreaId[] = ["painel", "biblioteca", "agente", "projetos"];
+export const mobileTabs: AreaId[] = ["painel", "projetos", "prospeccao", "agente"];

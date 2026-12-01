@@ -5,9 +5,9 @@ import { useActionState } from "react";
 import { deleteAccount } from "@/auth/actions";
 
 const field =
-  "h-11 w-full border border-ink-600 bg-void px-4 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-danger";
+  "h-11 w-full rounded-xl border border-white/12 bg-void/60 px-4 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-danger";
 const danger =
-  "inline-flex h-11 items-center justify-center border border-danger/60 px-5 text-sm text-danger transition-colors hover:bg-danger/10 disabled:opacity-50";
+  "inline-flex h-11 items-center justify-center rounded-full border border-danger/50 px-5 text-sm text-danger transition-colors hover:bg-danger/10 disabled:opacity-50";
 
 /** Exclusão da conta (com 15 dias de carência), confirmada por código enviado ao e-mail. */
 export function DeleteAccount({ email }: { email: string }) {

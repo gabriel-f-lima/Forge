@@ -36,7 +36,7 @@ export function Popularity({ value }: { value: number }) {
 
 export function StatusTag({ status }: { status: LibraryIndexEntry["status"] }) {
   if (status === "publicado") return null;
-  return <span className="label-sys bg-ink-800 px-1.5 py-0.5 text-[0.5rem] text-ink-400">Em produção</span>;
+  return <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[0.625rem] font-medium text-ink-400">Em produção</span>;
 }
 
 /** Linha do catálogo: índice técnico, não um card genérico. */
@@ -57,7 +57,7 @@ export function DocRow({ entry, featured = false, badge }: { entry: LibraryIndex
             <span>{cat.label}</span>
             <StatusTag status={entry.status} />
             {badge === "aberto" && <span className="label-sys bg-signal-ghost px-1.5 py-0.5 text-[0.5rem] text-signal">Aberto</span>}
-            {badge === "assinantes" && <span className="label-sys bg-ink-800 px-1.5 py-0.5 text-[0.5rem] text-ink-300">Assinantes</span>}
+            {badge === "assinantes" && <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[0.625rem] font-medium text-ink-300">Assinantes</span>}
             {entry.hasPlayground && <span className="text-ink-300">· playground</span>}
           </p>
           <h3

@@ -8,7 +8,7 @@ import { clearSavedSearches } from "@/features/prospect/saved-search";
 export function SignOutForm() {
   return (
     <form action={signOut} onSubmit={() => clearSavedSearches()}>
-      <Button type="submit" variant="ghost">
+      <Button type="submit" variant="ghost" className="px-3">
         Sair da conta
       </Button>
     </form>

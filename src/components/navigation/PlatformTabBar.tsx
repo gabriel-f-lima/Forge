@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { MatrixGlyph } from "@/components/matrix/MatrixGlyph";
-import { areas, getArea } from "@/config/areas";
-import { mobileTabs } from "@/config/navigation";
+import { AreaIcon } from "@/components/ui/AreaIcon";
+import { getArea } from "@/config/areas";
+import { mobileTabs, platformNav } from "@/config/navigation";
+import { routes } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
-import { pad } from "@/lib/utils/format";
 
 /**
- * Navegação mobile da plataforma: tab bar inferior (alcance do polegar)
- * com 4 destinos fixos e uma folha "Mais" com o índice completo.
+ * Navegação mobile da plataforma: barra flutuante de vidro (alcance do polegar)
+ * com 4 destinos fixos e uma folha "Mais" com todas as áreas.
  */
 export function PlatformTabBar() {
   const pathname = usePathname();
@@ -31,6 +31,12 @@ export function PlatformTabBar() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const moreActive = !mobileTabs.some((id) => isActive(getArea(id).href));
+  const extra = [
+    { href: routes.account, label: "Sua conta", icon: "conta" as const },
+    { href: routes.plans, label: "Planos", icon: "planos" as const },
+    { href: routes.explore, label: "Explorar", icon: "explorar" as const },
+    { href: routes.home, label: "Site da FORGE", icon: "home" as const },
+  ];
 
   return (
     <>
@@ -49,24 +55,40 @@ export function PlatformTabBar() {
         aria-hidden={!sheet}
         inert={!sheet}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[80svh] overflow-y-auto border-t border-ink-600 bg-ink-950 pb-[calc(4.5rem+env(safe-area-inset-bottom))] transition-transform duration-500 ease-(--ease-forge) lg:hidden",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[82svh] overflow-y-auto rounded-t-[28px] border-t border-white/10 bg-[#0b0e0c] px-4 pt-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] transition-transform duration-500 ease-(--ease-forge) lg:hidden",
           sheet ? "translate-y-0" : "translate-y-full",
         )}
       >
-        <div className="mx-auto mt-3 mb-4 flex justify-center gap-1" aria-hidden="true">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <i key={i} className={cn("block size-1", i === 2 ? "bg-signal" : "bg-ink-600")} />
-          ))}
-        </div>
-        <ul className="grid grid-cols-2 gap-px bg-ink-700 px-0">
-          {areas.map((a) => (
-            <li key={a.id} className="bg-ink-950">
-              <Link href={a.href} className="flex items-center gap-3 px-4 py-3.5">
-                <MatrixGlyph glyph={a.glyph} cell={3} gap={1} active={isActive(a.href) && a.href !== "/"} />
-                <span className="min-w-0">
-                  <span className="block font-mono text-[0.5625rem] text-ink-500">{pad(a.index)}</span>
-                  <span className="block truncate text-sm text-ink-100">{a.title}</span>
-                </span>
+        <span aria-hidden="true" className="mx-auto mb-5 block h-1 w-10 rounded-full bg-white/15" />
+        {platformNav.map((g) => (
+          <div key={g.label} className="mb-5">
+            <p className="mb-2 px-1 text-[0.6875rem] font-semibold tracking-[0.16em] text-ink-500 uppercase">{g.label}</p>
+            <ul className="grid grid-cols-2 gap-2">
+              {g.items.map((id) => {
+                const a = getArea(id);
+                const active = isActive(a.href);
+                return (
+                  <li key={id}>
+                    <Link
+                      href={a.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn("flex h-14 items-center gap-3 rounded-2xl border px-3.5", active ? "border-signal/40 bg-signal/[0.08]" : "border-white/[0.07] bg-white/[0.03]")}
+                    >
+                      <AreaIcon name={id} size={18} className={active ? "text-signal" : "text-ink-300"} />
+                      <span className="min-w-0 truncate text-[0.875rem] text-ink-50">{a.title}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <ul className="grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-4">
+          {extra.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className="flex h-11 items-center gap-2.5 rounded-xl px-3 text-[0.8125rem] text-ink-300">
+                <AreaIcon name={l.icon} size={16} />
+                {l.label}
               </Link>
             </li>
           ))}
@@ -75,21 +97,19 @@ export function PlatformTabBar() {
 
       <nav
         aria-label="Plataforma"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-ink-700 bg-ink-950/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 rounded-[22px] border border-white/10 bg-[#0d100e]/95 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl lg:hidden"
       >
-        <ul className="grid h-16 grid-cols-5">
+        <ul className="grid h-16 grid-cols-5 px-1">
           {mobileTabs.map((id) => {
             const area = getArea(id);
             const active = isActive(area.href);
             return (
               <li key={id}>
-                <Link
-                  href={area.href}
-                  aria-current={active ? "page" : undefined}
-                  className="flex h-full flex-col items-center justify-center gap-1.5"
-                >
-                  <MatrixGlyph glyph={area.glyph} cell={3} gap={1} active={active} />
-                  <span className={cn("text-[0.6875rem]", active ? "text-ink-50" : "text-ink-400")}>{area.short}</span>
+                <Link href={area.href} aria-current={active ? "page" : undefined} className="flex h-full flex-col items-center justify-center gap-1">
+                  <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", active ? "bg-signal/15 text-signal" : "text-ink-400")}>
+                    <AreaIcon name={id} size={19} />
+                  </span>
+                  <span className={cn("text-[0.6875rem]", active ? "font-medium text-ink-50" : "text-ink-400")}>{area.short}</span>
                 </Link>
               </li>
             );
@@ -100,17 +120,12 @@ export function PlatformTabBar() {
               onClick={() => setSheet((v) => !v)}
               aria-expanded={sheet}
               aria-controls="platform-more"
-              className="flex h-full w-full flex-col items-center justify-center gap-1.5"
+              className="flex h-full w-full flex-col items-center justify-center gap-1"
             >
-              <span aria-hidden="true" className="grid grid-cols-3 gap-[2px] p-[2px]">
-                {Array.from({ length: 9 }, (_, i) => (
-                  <i
-                    key={i}
-                    className={cn("block size-[4px]", sheet || moreActive ? (i === 4 ? "bg-signal" : "bg-ink-100") : "bg-ink-500")}
-                  />
-                ))}
+              <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", sheet || moreActive ? "bg-signal/15 text-signal" : "text-ink-400")}>
+                <AreaIcon name="mais" size={19} />
               </span>
-              <span className={cn("text-[0.6875rem]", sheet || moreActive ? "text-ink-50" : "text-ink-400")}>Mais</span>
+              <span className={cn("text-[0.6875rem]", sheet || moreActive ? "font-medium text-ink-50" : "text-ink-400")}>Mais</span>
             </button>
           </li>
         </ul>

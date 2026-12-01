@@ -72,7 +72,7 @@ export function Markdown({ text }: { text: string }) {
             );
           case "code":
             return (
-              <div key={i} className="min-w-0 border border-ink-700 bg-ink-950">
+              <div key={i} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-void/70">
                 <div className="flex items-center justify-between gap-3 border-b border-ink-800 px-3 py-1.5">
                   <span className="font-mono text-[0.6875rem] text-ink-500">{b.lang || "texto"}</span>
                   <CopyButton value={b.text} className="px-2 py-0.5 text-[0.6875rem]" />
@@ -86,7 +86,7 @@ export function Markdown({ text }: { text: string }) {
             const items = b.items.map((it, j) => (
               <li key={j} className={it.depth ? (it.depth === 1 ? "ml-5" : "ml-10") : undefined}>
                 {it.checked !== null && (
-                  <span aria-hidden="true" className={`mr-2 inline-grid size-3.5 translate-y-0.5 place-items-center border ${it.checked ? "border-signal" : "border-ink-500"}`}>
+                  <span aria-hidden="true" className={`mr-2 inline-grid size-3.5 translate-y-0.5 place-items-center rounded border ${it.checked ? "border-signal" : "border-ink-500"}`}>
                     {it.checked && <span className="block size-1.5 bg-signal" />}
                   </span>
                 )}
@@ -113,7 +113,7 @@ export function Markdown({ text }: { text: string }) {
             );
           case "table":
             return (
-              <div key={i} className="min-w-0 border border-ink-700">
+              <div key={i} className="min-w-0 overflow-hidden rounded-xl border border-white/10">
                 <table className="w-full text-left text-[0.8125rem] [overflow-wrap:anywhere]">
                   <thead className="bg-ink-900 text-ink-100">
                     <tr>

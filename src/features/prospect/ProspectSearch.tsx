@@ -21,8 +21,8 @@ const ProspectMap = dynamic(() => import("./ProspectMap"), {
 });
 
 const field =
-  "h-12 w-full border border-ink-600 bg-void px-4 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-signal";
-const label = "label-sys text-[0.625rem] text-ink-400";
+  "h-12 w-full rounded-xl border border-white/12 bg-void/60 px-4 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-signal/70";
+const label = "text-[0.8125rem] text-ink-300";
 const km = (m: number) =>
   m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`;
 const digits = (phone: string) => phone.replace(/\D/g, "");
@@ -236,15 +236,15 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
               {usage.used} / {usage.quota}
             </span>
           </p>
-          <div aria-hidden="true" className="mt-2 h-1.5 bg-ink-800">
-            <div className="h-full bg-signal-dim" style={{ width: `${usage.quota ? Math.min(100, (usage.used / usage.quota) * 100) : 0}%` }} />
+          <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className="h-full rounded-full bg-signal-dim" style={{ width: `${usage.quota ? Math.min(100, (usage.used / usage.quota) * 100) : 0}%` }} />
           </div>
         </div>
       </div>
 
       {withMap ? (
-        <div className="mt-6 border border-ink-700 bg-ink-950">
-          <form onSubmit={locate} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-ink-700 p-4 md:p-5">
+        <div className="card-glass mt-6 overflow-hidden rounded-[28px]">
+          <form onSubmit={locate} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-white/[0.06] p-4 md:p-5">
             <label className="sr-only" htmlFor="ir-para">
               Ir para cidade ou bairro
             </label>
@@ -265,7 +265,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
             onSelect={onSelect}
             searching={pending}
           />
-          <form onSubmit={search} className="grid grid-cols-1 gap-4 border-t border-ink-700 p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-5">
+          <form onSubmit={search} className="grid grid-cols-1 gap-4 border-t border-white/[0.06] p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-5">
             {typePicker}
             {freeField}
             {hint}
@@ -275,7 +275,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
           </form>
         </div>
       ) : (
-        <form onSubmit={search} className="mt-6 grid grid-cols-1 gap-4 border border-ink-700 bg-ink-950 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-6">
+        <form onSubmit={search} className="card-glass mt-6 grid grid-cols-1 gap-4 rounded-[28px] p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-7">
           <label className="grid gap-2 md:col-span-full">
             <span className={label}>Cidade ou bairro</span>
             <input name="place" value={place} onChange={(e) => setPlace(e.target.value)} required maxLength={80} placeholder="Piracicaba, SP" autoComplete="off" className={field} />
@@ -316,7 +316,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
           )}
 
           {result.saturated && (
-            <div className="mt-4 border border-warn/40 bg-warn/5 p-4 text-[0.875rem] leading-relaxed text-ink-200 md:p-5">
+            <div className="mt-4 rounded-2xl border border-warn/40 bg-warn/5 p-4 text-[0.875rem] leading-relaxed text-ink-200 md:p-5">
               {!category ? (
                 <p>Mostrando as empresas mais próximas do centro. Escolha um nicho da lista para buscar a área inteira.</p>
               ) : result.requests > 1 ? (
@@ -343,14 +343,14 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
           )}
 
           {/* filtros da lista: só no navegador, não gastam requisição */}
-          <div className="mt-6 flex flex-col gap-3 border border-ink-700 bg-ink-950 p-3 sm:flex-row sm:items-center sm:justify-between md:p-4">
+          <div className="card-glass mt-6 flex flex-col gap-3 rounded-[22px] p-3 sm:flex-row sm:items-center sm:justify-between md:p-4">
             <label className="min-w-0 flex-1">
               <span className="sr-only">Filtrar resultados por nome ou endereço</span>
               <input
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 placeholder="Filtrar por nome ou rua"
-                className="h-10 w-full border border-ink-600 bg-void px-3 text-[0.875rem] text-ink-50 outline-none placeholder:text-ink-500 focus:border-signal"
+                className="h-10 w-full rounded-full border border-white/12 bg-void/60 px-4 text-[0.875rem] text-ink-50 outline-none placeholder:text-ink-500 focus:border-signal/70"
               />
             </label>
             <div className="flex flex-wrap items-center gap-4 text-[0.8125rem] text-ink-300">
@@ -368,7 +368,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
             </div>
           </div>
 
-          <ul className="mt-3 grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-2">
+          <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
             {shown.slice(0, visible).map((lead) => {
               const on = selected === lead.id;
               const wa = lead.phones.map(whatsapp).find(Boolean);
@@ -377,14 +377,14 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                 <li
                   key={lead.id}
                   id={`lead-${lead.id}`}
-                  className={cn("relative flex min-w-0 flex-col bg-ink-950", on && "z-10 bg-ink-900 outline outline-1 -outline-offset-1 outline-signal")}
+                  className={cn("card-glass relative flex min-w-0 flex-col overflow-hidden rounded-[22px]", on && "z-10 border-signal/60")}
                 >
                   {/* tocar na empresa abre as ações; os contatos ficam fora do botão */}
                   <button
                     type="button"
                     aria-expanded={on}
                     onClick={() => setSelected(on ? null : lead.id)}
-                    className="flex flex-col gap-3 p-4 pb-3 text-left transition-colors hover:bg-ink-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal md:p-5 md:pb-3"
+                    className="flex flex-col gap-3 p-4 pb-3 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal md:p-5 md:pb-3"
                   >
                     <span className="flex items-start justify-between gap-3">
                       <span className="min-w-0 text-[0.9375rem] font-medium text-ink-50">{lead.name}</span>
@@ -404,28 +404,28 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                         Site atual
                       </a>
                     ))}
-                    {!lead.websites.length && <span className="label-sys text-[0.625rem] leading-5 text-signal">Sem site</span>}
+                    {!lead.websites.length && <span className="rounded-full bg-signal/12 px-2.5 text-[0.75rem] leading-6 font-medium text-signal">Sem site</span>}
                   </div>
                   {on && (
-                    <div className="grid grid-cols-1 gap-2 border-t border-ink-700 p-4 sm:grid-cols-2 md:p-5">
+                    <div className="grid grid-cols-1 gap-2 border-t border-white/[0.06] p-4 sm:grid-cols-2 md:p-5">
                       {wa ? (
                         <a
                           href={`https://wa.me/${wa}?text=${encodeURIComponent(waText(lead.name))}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-11 items-center justify-center border border-ink-600 px-4 text-sm text-ink-50 transition-colors hover:border-signal hover:text-signal"
+                          className="inline-flex h-11 items-center justify-center rounded-full border border-white/12 px-4 text-sm text-ink-50 transition-colors hover:border-signal/60 hover:text-signal"
                         >
                           Enviar no WhatsApp
                         </a>
                       ) : tel ? (
                         <a
                           href={`tel:+${tel}`}
-                          className="inline-flex h-11 items-center justify-center border border-ink-600 px-4 text-sm text-ink-50 transition-colors hover:border-signal hover:text-signal"
+                          className="inline-flex h-11 items-center justify-center rounded-full border border-white/12 px-4 text-sm text-ink-50 transition-colors hover:border-signal/60 hover:text-signal"
                         >
                           Ligar
                         </a>
                       ) : (
-                        <span className="inline-flex h-11 items-center justify-center border border-ink-800 px-4 text-[0.8125rem] text-ink-500">
+                        <span className="inline-flex h-11 items-center justify-center rounded-full border border-white/[0.06] px-4 text-[0.8125rem] text-ink-500">
                           Sem telefone: vá pessoalmente
                         </span>
                       )}
@@ -436,7 +436,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="bg-ink-950 p-5 text-[0.875rem] text-ink-400 md:col-span-2">Nenhuma empresa com esses filtros.</li>}
+            {shown.length === 0 && <li className="card-glass rounded-[22px] p-5 text-[0.875rem] text-ink-400 md:col-span-2">Nenhuma empresa com esses filtros.</li>}
           </ul>
           {shown.length > visible && (
             <div className="mt-4">

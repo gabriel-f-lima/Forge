@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { agentHref } from "@/features/agent/link";
-import { pad } from "@/lib/utils/format";
 
 const tips = [
   {
@@ -25,13 +24,13 @@ const tips = [
 export function ProspectTips() {
   return (
     <section aria-labelledby="como-abordar" className="mt-14 md:mt-20">
-      <h2 id="como-abordar" className="label-sys mb-5 text-ink-400">
+      <h2 id="como-abordar" className="mb-5 text-[1.125rem] font-semibold tracking-tight text-ink-50">
         Como abordar
       </h2>
-      <ol className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-2">
+      <ol className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
         {tips.map((tip, i) => (
-          <li key={tip.title} className="flex flex-col gap-3 bg-void p-5 md:p-6">
-            <span className="font-mono text-[0.6875rem] text-signal">{pad(i + 1)}</span>
+          <li key={tip.title} className="card-glass flex flex-col gap-3 rounded-[22px] p-5 md:p-6">
+            <span className="grid size-8 place-items-center rounded-full bg-signal/12 text-[0.75rem] font-semibold text-signal">{i + 1}</span>
             <h3 className="text-[1.0625rem] font-medium text-ink-50">{tip.title}</h3>
             <p className="text-[0.875rem] leading-relaxed text-pretty text-ink-300">{tip.text}</p>
           </li>

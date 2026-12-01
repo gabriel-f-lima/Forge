@@ -15,7 +15,7 @@ export async function ProspectPanel() {
   const supabase = await createClient();
   if (!supabase || !tomtomConfigured()) {
     return (
-      <p className="mt-14 border border-ink-700 bg-ink-950 p-5 text-[0.9375rem] text-ink-300 md:mt-20">
+      <p className="card-glass mt-14 rounded-[22px] p-5 text-[0.9375rem] text-ink-300 md:mt-20">
         A prospecção está indisponível no momento. Tente novamente mais tarde.
       </p>
     );
