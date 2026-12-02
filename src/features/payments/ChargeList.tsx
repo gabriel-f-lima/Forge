@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils/cn";
+import { useRouter } from "next/navigation";
 import { cancelChargeAction, pixCodeAction } from "./actions";
+import { deleteManualAction, setCostAction } from "./sales-actions";
 import { CopyButton } from "./CopyButton";
 import {
   billingLabel,
@@ -29,7 +31,65 @@ const OPEN = new Set(["PENDING", "OVERDUE", "AWAITING_RISK_ANALYSIS"]);
 const PAID = new Set(["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"]);
 
 
-function Row({ c }: { c: PayCharge }) {
+/** Custo da venda: o que você gastou para entregar (lucro = líquido − custo). */
+function CostEditor({ c }: { c: PayCharge }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(c.cost_cents !== null ? (c.cost_cents / 100).toFixed(2).replace(".", ",") : "");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  if (!editing)
+    return (
+      <button type="button" onClick={() => setEditing(true)} className="text-[0.75rem] text-ink-300 underline-offset-2 hover:text-ink-50 hover:underline">
+        {c.cost_cents !== null ? (
+          <>
+            custo <span data-money>{brl(c.cost_cents)}</span> · lucro <span data-money>{brl((c.net_cents ?? c.value_cents) - c.cost_cents)}</span>
+          </>
+        ) : (
+          "+ custo"
+        )}
+      </button>
+    );
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        start(async () => {
+          const r = await setCostAction(c.id, value);
+          if (!r.ok) return setError(r.error);
+          setError(null);
+          setEditing(false);
+          router.refresh();
+        });
+      }}
+      className="flex flex-wrap items-center gap-1.5"
+    >
+      <label className="sr-only" htmlFor={`custo-${c.id}`}>
+        Custo da venda (R$)
+      </label>
+      <input
+        id={`custo-${c.id}`}
+        autoFocus
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        inputMode="decimal"
+        placeholder="custo, ex.: 80,00"
+        className="h-8 w-32 rounded-lg border border-white/12 bg-void/60 px-2.5 text-[0.8125rem] text-ink-50 outline-none focus:border-signal/60"
+      />
+      <button type="submit" disabled={pending} className="h-8 rounded-lg bg-white/[0.08] px-2.5 text-[0.75rem] text-ink-100 hover:bg-white/[0.12]">
+        {pending ? "…" : "Salvar"}
+      </button>
+      <button type="button" onClick={() => setEditing(false)} className="px-1.5 text-[0.75rem] text-ink-400 hover:text-ink-100">
+        Cancelar
+      </button>
+      {error && <span className="w-full text-[0.75rem] text-[#ff8f8f]">{error}</span>}
+    </form>
+  );
+}
+
+function Row({ c, watch }: { c: PayCharge; watch: boolean }) {
+  const router = useRouter();
+  const manual = c.origin === "manual";
   const [pix, setPix] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +108,8 @@ function Row({ c }: { c: PayCharge }) {
         billingType: c.billing_type,
       })
     : null;
-  const wa = open && message ? whatsappUrl(c.customer_phone, message) : null;
+  const wa = open && message && !manual ? whatsappUrl(c.customer_phone, message) : null;
+  const paid = !monthly && PAID.has(c.status);
 
   return (
     <li className="grid min-w-0 gap-3 border-t border-white/[0.06] py-4 first:border-t-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6">
@@ -86,6 +147,7 @@ function Row({ c }: { c: PayCharge }) {
                 Mensal
               </span>
             )}
+            {manual && <span className="rounded-full border border-white/12 px-2 py-0.5 text-[0.6875rem] text-ink-300">Fora do Asaas</span>}
             {c.subscription_ref && !monthly && (
               <span className="text-[0.6875rem] text-ink-400">
                 da assinatura
@@ -120,6 +182,7 @@ function Row({ c }: { c: PayCharge }) {
                 ? `${monthly ? "próx." : "vence"} ${dateBr(c.due_date)}`
                 : ""}
           </p>
+          {paid && <CostEditor c={c} />}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {c.invoice_url && open && (
@@ -135,7 +198,7 @@ function Row({ c }: { c: PayCharge }) {
               WhatsApp
             </a>
           )}
-          {!monthly && open && c.billing_type === "PIX" && (
+          {!monthly && open && !watch && c.billing_type === "PIX" && (
             <button
               type="button"
               disabled={pending}
@@ -151,7 +214,39 @@ function Row({ c }: { c: PayCharge }) {
               Pix
             </button>
           )}
-          {cancellable(c.status, c.kind) &&
+          {manual &&
+            (confirm ? (
+              <span className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() =>
+                    start(async () => {
+                      const r = await deleteManualAction(c.id);
+                      if (!r.ok) setError(r.error);
+                      setConfirm(false);
+                      router.refresh();
+                    })
+                  }
+                  className="inline-flex h-9 items-center rounded-xl bg-danger/15 px-3 text-[0.8125rem] font-medium text-[#ff8f8f] hover:bg-danger/25"
+                >
+                  {pending ? "Apagando…" : "Apagar venda"}
+                </button>
+                <button type="button" onClick={() => setConfirm(false)} className="px-1.5 text-[0.75rem] text-ink-400 hover:text-ink-100">
+                  Voltar
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirm(true)}
+                className="inline-flex h-9 items-center px-2 text-[0.8125rem] text-ink-400 hover:text-ink-100"
+                aria-label={`Apagar a venda ${c.description ?? ""}`}
+              >
+                Apagar
+              </button>
+            ))}
+          {!watch && !manual && cancellable(c.status, c.kind) &&
             (confirm ? (
               <span className="flex items-center gap-1.5">
                 <button
@@ -219,9 +314,12 @@ function Row({ c }: { c: PayCharge }) {
 export function ChargeList({
   charges,
   onNew,
+  watch = false,
 }: {
   charges: PayCharge[];
   onNew?: () => void;
+  /** Só acompanhar: sem chave, não dá para gerar Pix nem cancelar por aqui. */
+  watch?: boolean;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -334,7 +432,7 @@ export function ChargeList({
       ) : (
         <ul className="grid min-w-0">
           {shown.slice(0, limit).map((c) => (
-            <Row key={c.id} c={c} />
+            <Row key={c.id} c={c} watch={watch} />
           ))}
         </ul>
       )}

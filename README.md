@@ -199,13 +199,23 @@ cartão, avulso ou todo mês (hospedagem). O dinheiro vai direto para a conta de
 o gráfico de vendas. A tela traz o passo a passo com as telas do Asaas e o aviso para **não marcar a permissão de saque**
 na chave.
 
-- **Banco:** rode `supabase/migrations/20261215000000_cobrancas.sql` e depois `20261216000000_cobrancas_v2.sql`.
+- **Banco:** rode `supabase/migrations/20261215000000_cobrancas.sql`, depois `20261216000000_cobrancas_v2.sql` e
+  `20261219000000_cobrancas_v3.sql`.
 - **Secret:** `npx wrangler secret put INTEGRATIONS_SECRET --name forge` com um valor de `openssl rand -base64 32`.
   Ele cifra as chaves de API das pessoas (o banco guarda só o texto cifrado). Sem ele, a tela avisa que as cobranças
   não estão ligadas. Se trocar o valor, as chaves antigas não abrem mais e cada pessoa precisa conectar de novo.
 - **Webhook:** criado sozinho na conta de cada pessoa, com endereço próprio
   (`https://forgebuild.com.br/api/webhooks/cobrancas/<id da conexão>`) e token próprio (o banco guarda o hash). Se não
   der (o Asaas aceita até 10 por conta), a tela mostra o endereço, o token e como criar à mão.
+- **Só acompanhar:** quem não quer colar a chave conecta sem ela e cria o webhook à mão; vê as vendas (gráfico,
+  lucro, avisos), mas não cria cobranças por aqui. Colar a chave depois passa para o modo completo.
+- **Lucro e vendas fora do Asaas:** custo opcional por venda (lucro, margem e ticket médio do mês) e "Lançar venda"
+  para dinheiro ou outra maquininha (não vai para o Asaas). Saldo real do Asaas no topo (só leitura, não é guardado).
+  "Resumir com IA" manda só números para a IA (até 10 por dia).
+- **Avisos no celular (opcional):** gere as chaves com `node scripts/vapid-keys.mjs` e cadastre
+  `"CHAVE_PUBLICA" | npx wrangler secret put VAPID_PUBLIC_KEY` e `"CHAVE_PRIVADA" | npx wrangler secret put VAPID_PRIVATE_KEY`.
+  Quando o Asaas avisa que uma cobrança foi paga, cada aparelho com os avisos ligados recebe a notificação (cifrada,
+  RFC 8291, assinada com VAPID). No iPhone, só com o site instalado na tela inicial (iOS 16.4+).
 
 ## Admin com 2 fatores
 

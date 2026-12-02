@@ -96,7 +96,8 @@ export function statusInfo(status: string, kind: "payment" | "subscription"): { 
 export const cancellable = (status: string, kind: "payment" | "subscription") =>
   kind === "subscription" ? status === "ACTIVE" : status === "PENDING" || status === "OVERDUE";
 
-export const billingLabel = (t: string) => (t === "PIX" ? "Pix" : t === "CREDIT_CARD" ? "Cartão" : t === "BOLETO" ? "Boleto" : "Pix, cartão ou boleto");
+export const billingLabel = (t: string) =>
+  t === "PIX" ? "Pix" : t === "CREDIT_CARD" ? "Cartão" : t === "BOLETO" ? "Boleto" : t === "MANUAL" ? "Fora do Asaas" : "Pix, cartão ou boleto";
 
 /** Mensagem pronta para mandar no WhatsApp do cliente, com o link de pagamento. */
 export function whatsappMessage(input: {

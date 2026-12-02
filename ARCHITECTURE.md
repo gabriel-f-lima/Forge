@@ -234,6 +234,13 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 ## Cobranças (Asaas da pessoa)
 
+> v3 (`20261219000000_cobrancas_v3.sql`): `cost_cents` e origem `manual` em `pay_charges` (`pay_charge_cost`,
+> `pay_manual_add/delete`; `pay_totals` traz custo, quantidade e lançadas à mão); `mode` em `pay_connections`
+> (`watch` sem chave, `pay_watch_connect`; `pay_connect` volta para `full`); avisos no celular: `push_subscriptions`,
+> `push_outbox` preenchida pelo gatilho `pay_notify_paid` quando uma venda vira paga, `push_claim` (só com o token do
+> webhook e só se houver aviso pendente) e `push_forget`. O envio é `lib/push/webpush.ts` (VAPID ES256 + aes128gcm,
+> testado com o exemplo da RFC 8291) chamado pelo webhook e pela conferência; `public/sw.js` mostra o aviso.
+
 | Peça | Onde | O quê |
 | --- | --- | --- |
 | Banco | `20261215000000_cobrancas.sql` | `pay_connections` (chave cifrada, 4 últimos caracteres, ambiente, hash e cifra do token do webhook) e `pay_charges` (cobranças e assinaturas, sem CPF/CNPJ). Tudo por RPC; `pay_overview` nunca devolve cifra nem hash; `pay_secret` devolve a cifra só para o servidor abrir. `pay_webhook` (anon) só aceita o token daquela conexão |

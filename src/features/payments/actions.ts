@@ -25,7 +25,8 @@ import {
 import { randomToken, seal, secretBoxReady, sha256Hex } from "@/lib/crypto/secret-box";
 import { createClient } from "@/lib/supabase/server";
 import { MAX_CENTS, MIN_CENTS, keyHint, parseBrl, validDueDate, whatsappMessage, whatsappUrl } from "./format";
-import { asaasMessage, keyContext, openConnection, tokenContext, webhookUrl } from "./server";
+import { deliverPush } from "./push";
+import { asaasMessage, keyContext, openConnection, openWebhookToken, tokenContext, webhookUrl } from "./server";
 import type { ActionResult, ChargeState, ConnectState, PayOverview } from "./types";
 
 const PATH = getArea("cobrancas").href;
@@ -126,8 +127,8 @@ export async function retryWebhookAction(): Promise<ActionResult> {
 export async function webhookInfoAction(): Promise<{ ok: true; url: string; token: string } | { ok: false; error: string }> {
   const ctx = await context();
   if (!ctx) return { ok: false, error: "Entre na sua conta de novo." };
-  const c = await openConnection(ctx.db, ctx.session.user.id);
-  if (!c || !c.token) return { ok: false, error: "Conecte o Asaas de novo." };
+  const c = await openWebhookToken(ctx.db, ctx.session.user.id);
+  if (!c) return { ok: false, error: "Conecte o Asaas de novo." };
   return { ok: true, url: webhookUrl(c.id), token: c.token };
 }
 
@@ -278,7 +279,11 @@ export async function syncChargesAction(): Promise<{ ok: boolean; changed: numbe
     }
   }
   const real = items.filter((i) => "asaas_id" in i);
-  if (real.length) await ctx.db.rpc("pay_charge_sync", { p_items: real });
+  if (real.length) {
+    await ctx.db.rpc("pay_charge_sync", { p_items: real });
+    // venda que virou paga na conferência também avisa no celular
+    if (c.token) await deliverPush(ctx.db, c.id, c.token);
+  }
   if (items.length) revalidatePath(PATH);
   return { ok: true, changed: items.length };
 }

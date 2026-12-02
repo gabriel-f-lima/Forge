@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { UUID } from "@/lib/http/same-origin";
+import { deliverPush } from "@/features/payments/push";
 import { supabaseConfig } from "@/lib/supabase/config";
 
 /**
@@ -35,5 +36,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     console.error("[cobrancas] webhook", error.message?.slice(0, 200));
     return new Response("Erro", { status: 500 });
   }
-  return accepted === true ? Response.json({ ok: true }) : new Response("Não autorizado", { status: 401 });
+  if (accepted !== true) return new Response("Não autorizado", { status: 401 });
+  // venda paga: avisa no celular de quem ligou os avisos (falha aqui não faz o Asaas reenviar)
+  if (type === "PAYMENT_RECEIVED" || type === "PAYMENT_CONFIRMED") await deliverPush(db, id, token);
+  return Response.json({ ok: true });
 }

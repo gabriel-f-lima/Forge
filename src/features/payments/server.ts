@@ -36,13 +36,23 @@ export interface OpenConnection {
 export async function openConnection(db: Db, userId: string): Promise<OpenConnection | null> {
   const { data, error } = await db.rpc("pay_secret");
   if (error || !data) return null;
-  const s = data as { id: string; key_cipher: string; webhook_cipher: string; webhook_id: string | null; environment: AsaasConn["env"] };
+  const s = data as { id: string; key_cipher: string | null; webhook_cipher: string; webhook_id: string | null; environment: AsaasConn["env"] };
+  if (!s.key_cipher) return null; // modo só acompanhar: não há chave
   const key = await open(s.key_cipher, keyContext(userId));
   if (!key) {
     console.error("[cobrancas] chave não abriu (INTEGRATIONS_SECRET mudou?)");
     return null;
   }
   return { id: s.id, conn: { key, env: s.environment }, webhookId: s.webhook_id, token: await open(s.webhook_cipher, tokenContext(userId)) };
+}
+
+/** Endereço e token do webhook (também no modo só acompanhar, que não tem chave). */
+export async function openWebhookToken(db: Db, userId: string): Promise<{ id: string; token: string } | null> {
+  const { data, error } = await db.rpc("pay_secret");
+  if (error || !data) return null;
+  const s = data as { id: string; webhook_cipher: string };
+  const token = await open(s.webhook_cipher, tokenContext(userId));
+  return token ? { id: s.id, token } : null;
 }
 
 /** Erro do Asaas em português para a pessoa (é a conta dela: dá para mostrar o motivo). */

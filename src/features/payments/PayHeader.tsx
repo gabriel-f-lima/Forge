@@ -9,6 +9,8 @@ import { disconnectAsaasAction, retryWebhookAction, webhookInfoAction } from "./
 import { ConnectCard } from "./ConnectAsaas";
 import { CopyButton } from "./CopyButton";
 import { dateBr } from "./format";
+import { PushToggle } from "./PushToggle";
+import { AsaasBalance } from "./SalesExtras";
 import type { PayConnection } from "./types";
 
 const ago = (iso: string | null) => {
@@ -21,8 +23,21 @@ const ago = (iso: string | null) => {
 };
 
 /** Topo do painel: conta, ambiente, avisos ao vivo e as ações principais. */
-export function PayHeader({ connection, onNew, onAccount }: { connection: PayConnection; onNew: () => void; onAccount: () => void }) {
+export function PayHeader({
+  connection,
+  onNew,
+  onManual,
+  onAccount,
+  pushKey,
+}: {
+  connection: PayConnection;
+  onNew: () => void;
+  onManual: () => void;
+  onAccount: () => void;
+  pushKey: string | null;
+}) {
   const last = ago(connection.webhook_last_at);
+  const watch = connection.mode === "watch";
   return (
     <section aria-label="Conexão com o Asaas" className="card-glass relative grid min-w-0 gap-5 overflow-hidden rounded-[28px] p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-6">
       <div aria-hidden="true" className="pointer-events-none absolute -top-28 -left-20 size-80 rounded-full bg-[radial-gradient(circle,rgb(45_255_133/0.14),transparent_65%)]" />
@@ -37,39 +52,58 @@ export function PayHeader({ connection, onNew, onAccount }: { connection: PayCon
                 <span className={cn("absolute inset-0 rounded-full bg-signal", connection.webhook && "live-ping")} />
                 <span className="absolute inset-0 rounded-full bg-signal" />
               </span>
-              Asaas conectado
+              {watch ? "Acompanhando o Asaas" : "Asaas conectado"}
             </span>
+            {watch && <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 font-medium text-ink-200">só acompanhar · sem chave</span>}
             {connection.environment === "sandbox" && <span className="rounded-full bg-warn/15 px-2.5 py-0.5 font-medium text-warn">Sandbox (teste: nenhum dinheiro de verdade)</span>}
           </p>
           <p className="truncate text-[1.25rem] font-semibold tracking-tight text-ink-50">{connection.account_name ?? "Sua conta Asaas"}</p>
           <p className="text-[0.8125rem] text-ink-400">
-            Chave terminada em <span className="font-mono text-ink-200">…{connection.key_hint}</span> · avisos do Asaas:{" "}
-            {connection.webhook ? <span className="text-ink-200">{last ? `último ${last}` : "ligados, esperando o primeiro"}</span> : <span className="text-warn">webhook não criado</span>}
+            {watch ? (
+              <>
+                Vendas chegam pelo webhook que você criou · avisos do Asaas:{" "}
+                <span className={last ? "text-ink-200" : "text-warn"}>{last ? `último ${last}` : "esperando o primeiro"}</span>
+              </>
+            ) : (
+              <>
+                Chave terminada em <span className="font-mono text-ink-200">…{connection.key_hint}</span> · avisos do Asaas:{" "}
+                {connection.webhook ? <span className="text-ink-200">{last ? `último ${last}` : "ligados, esperando o primeiro"}</span> : <span className="text-warn">webhook não criado</span>}
+              </>
+            )}
           </p>
+          {!watch && <AsaasBalance />}
         </div>
       </div>
-      <div className="relative flex flex-wrap items-center gap-2">
-        <button type="button" onClick={onNew} className={buttonClass("primary", "md")}>
-          <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5">
-            <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span>Nova cobrança</span>
-        </button>
-        <button type="button" onClick={onAccount} className={buttonClass("secondary", "md")}>
-          Conexão
-        </button>
+      <div className="relative grid gap-3 md:justify-items-end">
+        <div className="flex flex-wrap items-center gap-2">
+          {!watch && (
+            <button type="button" onClick={onNew} className={buttonClass("primary", "md")}>
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5">
+                <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <span>Nova cobrança</span>
+            </button>
+          )}
+          <button type="button" onClick={onManual} className={buttonClass(watch ? "primary" : "secondary", "md")}>
+            Lançar venda
+          </button>
+          <button type="button" onClick={onAccount} className={buttonClass("secondary", "md")}>
+            Conexão
+          </button>
+        </div>
+        {pushKey && <PushToggle pushKey={pushKey} />}
       </div>
     </section>
   );
 }
 
 /** Webhook à mão: endereço, token e os eventos (quando a criação automática não deu certo). */
-function ManualWebhook() {
+function ManualWebhook({ open = false }: { open?: boolean }) {
   const [info, setInfo] = useState<{ url: string; token: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
-    <details className="group rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+    <details open={open} className="group rounded-2xl border border-white/10 bg-white/[0.02] p-4">
       <summary className="cursor-pointer text-[0.875rem] font-medium text-ink-100">Prefiro criar o webhook à mão no Asaas</summary>
       <ol className="mt-4 grid gap-4 text-[0.8125rem] leading-relaxed text-ink-300">
         <li className="grid gap-2">
@@ -140,6 +174,19 @@ function ManualWebhook() {
 export function PayBanners({ connection }: { connection: PayConnection }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const watch = connection.mode === "watch";
+  if (watch) {
+    if (connection.webhook_last_at) return null;
+    return (
+      <div className="grid gap-3 rounded-2xl border border-white/12 bg-white/[0.02] p-4">
+        <p className="text-[0.875rem] leading-relaxed text-ink-100">
+          <strong>Falta criar o webhook no Asaas.</strong> No modo só acompanhar, a FORGE não tem a sua chave: crie o webhook à mão com o endereço e o token abaixo. Quando o
+          primeiro aviso chegar, as vendas aparecem aqui sozinhas.
+        </p>
+        <ManualWebhook open />
+      </div>
+    );
+  }
   if (connection.pix_ok !== false && connection.webhook && !message) return null;
   return (
     <div className="grid min-w-0 gap-3">
@@ -184,10 +231,15 @@ export function AccountPanel({ connection }: { connection: PayConnection }) {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const watch = connection.mode === "watch";
   const rows = [
-    ["Conta", connection.account_name ?? "Sua conta Asaas"],
-    ["Ambiente", connection.environment === "sandbox" ? "Sandbox (teste)" : "Produção"],
-    ["Chave", `terminada em …${connection.key_hint}`],
+    ...(watch
+      ? [["Modo", "Só acompanhar (sem chave)"]]
+      : [
+          ["Conta", connection.account_name ?? "Sua conta Asaas"],
+          ["Ambiente", connection.environment === "sandbox" ? "Sandbox (teste)" : "Produção"],
+          ["Chave", `terminada em …${connection.key_hint}`],
+        ]),
     ["Avisos (webhook)", connection.webhook ? (ago(connection.webhook_last_at) ? `ligados · último ${ago(connection.webhook_last_at)}` : "ligados") : "não criado"],
     ["Conectado em", dateBr(connection.created_at)],
   ];
@@ -203,9 +255,13 @@ export function AccountPanel({ connection }: { connection: PayConnection }) {
       </dl>
       <section aria-labelledby="trocar-chave" className="grid gap-3">
         <h3 id="trocar-chave" className="text-[0.9375rem] font-semibold text-ink-50">
-          Trocar chave
+          {watch ? "Conectar a chave (para criar cobranças)" : "Trocar chave"}
         </h3>
-        <p className="-mt-1 text-[0.8125rem] leading-relaxed text-ink-400">Gerou uma chave nova no Asaas? Cole aqui. O endereço do webhook continua o mesmo; o antigo é trocado sozinho.</p>
+        <p className="-mt-1 text-[0.8125rem] leading-relaxed text-ink-400">
+          {watch
+            ? "Com a chave, você cria cobranças, links e Pix por aqui e a FORGE cria o webhook sozinha. Depois, apague no Asaas o webhook que você criou à mão (o token dele deixa de valer)."
+            : "Gerou uma chave nova no Asaas? Cole aqui. O endereço do webhook continua o mesmo; o antigo é trocado sozinho."}
+        </p>
         <ConnectCard compact />
       </section>
       <section aria-labelledby="desconectar" className="grid gap-3 rounded-2xl border border-danger/25 bg-danger/[0.04] p-4">

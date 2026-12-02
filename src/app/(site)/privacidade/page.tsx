@@ -72,7 +72,11 @@ export default function PrivacyPage() {
           você cria: nome e WhatsApp do cliente, descrição, valor, vencimento, forma de pagamento, situação, link de pagamento
           e o site vinculado. O CPF ou CNPJ e o e-mail do cliente vão direto para o Asaas e não ficam guardados aqui. Pelos
           avisos do Asaas, guardamos também valor, datas, situação e descrição das outras vendas da sua conta, para o
-          gráfico. Sobre os dados dos seus clientes, você é o controlador e a FORGE atua como operadora.
+          gráfico. Se você lançar vendas feitas fora do Asaas ou o custo de uma venda, guardamos esses valores, a data, a
+          descrição e o nome do cliente que você informar. No modo “só acompanhar”, nenhuma chave é guardada. Se você ligar os
+          avisos no celular, guardamos o endereço e as chaves públicas que o seu navegador cria para receber os avisos (você
+          desliga quando quiser). O resumo do mês feito pela IA recebe só números (totais, quantidades e médias), nunca nomes,
+          telefones ou descrições. Sobre os dados dos seus clientes, você é o controlador e a FORGE atua como operadora.
         </li>
         <li>
           <strong>Colaboração:</strong> se você convidar alguém para editar um site, guardamos o e-mail convidado. Quem tem

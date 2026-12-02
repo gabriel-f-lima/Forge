@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { LogoMark } from "@/components/ui/Logo";
 import { SlideArrow } from "@/components/ui/PixelArrow";
 import { cn } from "@/lib/utils/cn";
 import { connectAsaasAction } from "./actions";
+import { connectWatchAction } from "./sales-actions";
 import type { ConnectState } from "./types";
 
 const Tick = ({ className }: { className?: string }) => (
@@ -243,6 +244,41 @@ export function ConnectCard({ compact = false }: { compact?: boolean }) {
 }
 
 /** Tela de conexão: o caminho do dinheiro, o passo a passo com as telas do Asaas e o cartão para colar a chave. */
+/** Sem chave: só o webhook (a pessoa cria à mão no Asaas). Vê as vendas, mas não cria cobranças por aqui. */
+function WatchOption() {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <section aria-labelledby="so-acompanhar" className="card-glass grid gap-3 rounded-[24px] p-5">
+      <h3 id="so-acompanhar" className="text-[0.9375rem] font-semibold text-ink-50">
+        Prefere não colar a chave?
+      </h3>
+      <p className="text-[0.8125rem] leading-relaxed text-ink-300">
+        Conecte <strong className="text-ink-100">só para acompanhar</strong>: você cria um webhook no Asaas com o endereço e o token que vamos te dar, e as vendas aparecem aqui
+        (gráfico, avisos no celular, lucro). Sem a chave, não dá para criar cobranças, links ou Pix pela FORGE; dá para conectar a chave depois.
+      </p>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await connectWatchAction();
+            if (!r.ok) setError(r.error);
+          })
+        }
+        className={cn(buttonClass("secondary", "md"), "justify-center")}
+      >
+        {pending ? "Preparando…" : "Conectar só para acompanhar"}
+      </button>
+      {error && (
+        <p role="alert" className="text-[0.8125rem] text-[#ff8f8f]">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function ConnectAsaas() {
   return (
     <div className="grid min-w-0 gap-6 md:gap-8">
@@ -312,8 +348,9 @@ export function ConnectAsaas() {
             </li>
           </ol>
         </section>
-        <div className="lg:sticky lg:top-[calc(var(--header-h)_+_1.5rem)]">
+        <div className="grid gap-4 lg:sticky lg:top-[calc(var(--header-h)_+_1.5rem)]">
           <ConnectCard />
+          <WatchOption />
         </div>
       </div>
     </div>

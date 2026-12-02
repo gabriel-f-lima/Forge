@@ -94,6 +94,16 @@ export async function accountName(conn: AsaasConn): Promise<string | null> {
 }
 
 /** A conta tem chave Pix ativa? Sem ela, a fatura não oferece Pix. null = não deu para saber. */
+/** Saldo disponível na conta Asaas da pessoa, em centavos (só leitura). */
+export async function accountBalance(conn: AsaasConn): Promise<number | null> {
+  try {
+    const d = await call<{ balance?: unknown }>(conn, "GET", "/finance/balance");
+    return typeof d.balance === "number" && Number.isFinite(d.balance) ? Math.round(d.balance * 100) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function pixReady(conn: AsaasConn): Promise<boolean | null> {
   try {
     const list = await call<{ data?: { status?: string }[] }>(conn, "GET", "/pix/addressKeys?limit=20");
