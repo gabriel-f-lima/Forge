@@ -1,6 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { turnstileEnabled, verifyTurnstile } from "@/lib/security/turnstile";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "./paths";
 import { destinationAfterSignIn } from "./reactivate";
@@ -34,6 +36,14 @@ export async function emailSignIn(_: EmailSignInState, form: FormData): Promise<
   if (!supabase) return { error: UNAVAILABLE };
 
   if (form.get("intent") !== "verify") {
+    // contra robôs: só envia e-mail com a verificação da Cloudflare (quando ligada)
+    if (turnstileEnabled()) {
+      const h = await headers();
+      const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+      if (!(await verifyTurnstile(form.get("cf-turnstile-response"), ip))) {
+        return { email, error: "Não deu para confirmar que você não é um robô. Faça a verificação de novo e tente outra vez." };
+      }
+    }
     const { error } = await supabase.auth.signInWithOtp({ email });
     if (error) return { email, error: error.status === 429 ? TOO_MANY : "Não foi possível enviar o código. Tente novamente." };
     return { email, sent: true };

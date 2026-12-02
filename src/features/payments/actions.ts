@@ -58,6 +58,8 @@ export async function connectAsaasAction(_prev: ConnectState, form: FormData): P
   const ctx = await context();
   if (!ctx) return { ok: false, error: "Entre na sua conta de novo." };
   if (!secretBoxReady()) return { ok: false, error: NOT_READY };
+  // a chave nunca pode ter permissão de saque: a pessoa confirma antes de conectar
+  if (form.get("ack_withdraw") !== "on") return { ok: false, error: "Confirme que a chave foi gerada com a opção de saque desmarcada." };
   if (!(await allowed(ctx.db, "connect"))) return { ok: false, error: SLOW };
   const key = field(form, "key", 400).replace(/^["']|["']$/g, "");
   if (!keyLooksValid(key))

@@ -4,7 +4,17 @@ import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils/cn";
 import { cancelChargeAction, pixCodeAction } from "./actions";
 import { CopyButton } from "./CopyButton";
-import { billingLabel, brl, cancellable, dateBr, statusInfo, type Tone, whatsappMessage, whatsappUrl } from "./format";
+import {
+  billingLabel,
+  brl,
+  cancellable,
+  dateBr,
+  initials,
+  statusInfo,
+  type Tone,
+  whatsappMessage,
+  whatsappUrl,
+} from "./format";
 import type { PayCharge } from "./types";
 
 type Filter = "all" | "open" | "paid" | "subs";
@@ -32,36 +42,101 @@ function Row({ c }: { c: PayCharge }) {
   const status = statusInfo(c.status, c.kind);
   const monthly = c.kind === "subscription";
   const open = monthly ? c.status === "ACTIVE" : OPEN.has(c.status);
-  const message = c.invoice_url ? whatsappMessage({ name: c.customer_name, description: c.description, cents: c.value_cents, dueDate: c.due_date, url: c.invoice_url, monthly, billingType: c.billing_type }) : null;
+  const message = c.invoice_url
+    ? whatsappMessage({
+        name: c.customer_name,
+        description: c.description,
+        cents: c.value_cents,
+        dueDate: c.due_date,
+        url: c.invoice_url,
+        monthly,
+        billingType: c.billing_type,
+      })
+    : null;
   const wa = open && message ? whatsappUrl(c.customer_phone, message) : null;
 
   return (
     <li className="grid min-w-0 gap-3 border-t border-white/[0.06] py-4 first:border-t-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6">
-      <div className="grid min-w-0 gap-1">
-        <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="truncate text-[0.9375rem] font-medium text-ink-50">{c.customer_name ?? "Cliente do Asaas"}</span>
-          <span className={cn("rounded-full px-2 py-0.5 text-[0.6875rem] font-medium", TONE[status.tone])}>{status.label}</span>
-          {monthly && <span className="rounded-full border border-white/12 px-2 py-0.5 text-[0.6875rem] text-ink-300">Mensal</span>}
-          {c.subscription_ref && !monthly && <span className="text-[0.6875rem] text-ink-500">da assinatura</span>}
-        </p>
-        <p className="truncate text-[0.8125rem] text-ink-400">
-          {[c.description, c.site_name && `site ${c.site_name}`, billingLabel(c.billing_type)].filter(Boolean).join(" · ")}
-        </p>
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          aria-hidden="true"
+          className={cn(
+            "grid size-10 shrink-0 place-items-center rounded-xl text-[0.8125rem] font-semibold",
+            monthly
+              ? "bg-[#5b8def]/15 text-[#9db8f7]"
+              : status.tone === "ok"
+                ? "bg-signal/12 text-signal"
+                : status.tone === "late"
+                  ? "bg-danger/15 text-[#ff8f8f]"
+                  : "bg-white/[0.06] text-ink-200",
+          )}
+        >
+          {initials(c.customer_name)}
+        </span>
+        <div className="grid min-w-0 gap-1">
+          <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="truncate text-[0.9375rem] font-medium text-ink-50">
+              {c.customer_name ?? "Cliente do Asaas"}
+            </span>
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-[0.6875rem] font-medium",
+                TONE[status.tone],
+              )}
+            >
+              {status.label}
+            </span>
+            {monthly && (
+              <span className="rounded-full border border-white/12 px-2 py-0.5 text-[0.6875rem] text-ink-300">
+                Mensal
+              </span>
+            )}
+            {c.subscription_ref && !monthly && (
+              <span className="text-[0.6875rem] text-ink-500">
+                da assinatura
+              </span>
+            )}
+          </p>
+          <p className="truncate text-[0.8125rem] text-ink-400">
+            {[
+              c.description,
+              c.site_name && `site ${c.site_name}`,
+              billingLabel(c.billing_type),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 md:justify-end">
         <div className="text-left md:text-right">
           <p className="text-[0.9375rem] font-semibold text-ink-50 tabular-nums">
             {brl(c.value_cents)}
-            {monthly && <span className="text-[0.75rem] font-normal text-ink-400">/mês</span>}
+            {monthly && (
+              <span className="text-[0.75rem] font-normal text-ink-400">
+                /mês
+              </span>
+            )}
           </p>
           <p className="text-[0.75rem] text-ink-500">
-            {c.paid_on && PAID.has(c.status) ? `pago ${dateBr(c.paid_on)}` : c.due_date ? `${monthly ? "próx." : "vence"} ${dateBr(c.due_date)}` : ""}
+            {c.paid_on && PAID.has(c.status)
+              ? `pago ${dateBr(c.paid_on)}`
+              : c.due_date
+                ? `${monthly ? "próx." : "vence"} ${dateBr(c.due_date)}`
+                : ""}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {c.invoice_url && open && <CopyButton text={c.invoice_url} label="Link" />}
+          {c.invoice_url && open && (
+            <CopyButton text={c.invoice_url} label="Link" />
+          )}
           {wa && (
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-xl border border-white/12 px-3 text-[0.8125rem] text-ink-200 hover:text-ink-50">
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center rounded-xl border border-white/12 px-3 text-[0.8125rem] text-ink-200 hover:text-ink-50"
+            >
               WhatsApp
             </a>
           )}
@@ -96,23 +171,43 @@ function Row({ c }: { c: PayCharge }) {
                   }
                   className="inline-flex h-9 items-center rounded-xl bg-danger/15 px-3 text-[0.8125rem] font-medium text-[#ff8f8f] hover:bg-danger/25"
                 >
-                  {pending ? "Cancelando…" : monthly ? "Cancelar assinatura" : "Cancelar cobrança"}
+                  {pending
+                    ? "Cancelando…"
+                    : monthly
+                      ? "Cancelar assinatura"
+                      : "Cancelar cobrança"}
                 </button>
-                <button type="button" onClick={() => setConfirm(false)} className="px-1.5 text-[0.75rem] text-ink-400 hover:text-ink-100">
+                <button
+                  type="button"
+                  onClick={() => setConfirm(false)}
+                  className="px-1.5 text-[0.75rem] text-ink-400 hover:text-ink-100"
+                >
                   Voltar
                 </button>
               </span>
             ) : (
-              <button type="button" onClick={() => setConfirm(true)} className="inline-flex h-9 items-center px-2 text-[0.8125rem] text-ink-400 hover:text-ink-100" aria-label={`Cancelar ${monthly ? "assinatura" : "cobrança"} de ${c.customer_name ?? "cliente"}`}>
+              <button
+                type="button"
+                onClick={() => setConfirm(true)}
+                className="inline-flex h-9 items-center px-2 text-[0.8125rem] text-ink-400 hover:text-ink-100"
+                aria-label={`Cancelar ${monthly ? "assinatura" : "cobrança"} de ${c.customer_name ?? "cliente"}`}
+              >
                 Cancelar
               </button>
             ))}
         </div>
       </div>
-      {confirm && monthly && <p className="text-[0.75rem] text-ink-400 md:col-span-2">Cancelar a assinatura para as próximas cobranças. As pendentes desta assinatura também saem do Asaas.</p>}
+      {confirm && monthly && (
+        <p className="text-[0.75rem] text-ink-400 md:col-span-2">
+          Cancelar a assinatura para as próximas cobranças. As pendentes desta
+          assinatura também saem do Asaas.
+        </p>
+      )}
       {pix && (
         <div className="flex min-w-0 items-center gap-2 md:col-span-2">
-          <code className="min-w-0 flex-1 truncate rounded-lg bg-void/70 px-3 py-2 font-mono text-[0.6875rem] text-ink-200">{pix}</code>
+          <code className="min-w-0 flex-1 truncate rounded-lg bg-void/70 px-3 py-2 font-mono text-[0.6875rem] text-ink-200">
+            {pix}
+          </code>
           <CopyButton text={pix} label="Copiar Pix" />
         </div>
       )}
@@ -125,45 +220,139 @@ function Row({ c }: { c: PayCharge }) {
   );
 }
 
-/** Cobranças e assinaturas, com filtro, link, WhatsApp, Pix e cancelamento. */
-export function ChargeList({ charges }: { charges: PayCharge[] }) {
+/** Cobranças e assinaturas: busca, filtro, link, WhatsApp, Pix e cancelamento. */
+export function ChargeList({
+  charges,
+  onNew,
+}: {
+  charges: PayCharge[];
+  onNew?: () => void;
+}) {
   const [filter, setFilter] = useState<Filter>("all");
-  const shown = charges.filter((c) =>
-    filter === "all" ? true : filter === "subs" ? c.kind === "subscription" : filter === "open" ? c.kind === "payment" && OPEN.has(c.status) : c.kind === "payment" && PAID.has(c.status),
-  );
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(20);
+  const q = query.trim().toLocaleLowerCase("pt-BR");
+  const shown = charges
+    .filter((c) =>
+      filter === "all"
+        ? true
+        : filter === "subs"
+          ? c.kind === "subscription"
+          : filter === "open"
+            ? c.kind === "payment" && OPEN.has(c.status)
+            : c.kind === "payment" && PAID.has(c.status),
+    )
+    .filter(
+      (c) =>
+        !q ||
+        [c.customer_name, c.description, c.site_name].some((v) =>
+          v?.toLocaleLowerCase("pt-BR").includes(q),
+        ),
+    );
   return (
-    <section aria-labelledby="lista-cobrancas" className="card-glass grid min-w-0 gap-3 rounded-[24px] p-5 md:p-6">
+    <section
+      aria-labelledby="lista-cobrancas"
+      className="card-glass grid min-w-0 gap-3 rounded-[24px] p-5 md:p-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="lista-cobrancas" className="text-[1rem] font-semibold text-ink-50">
-          Cobranças
+        <h2
+          id="lista-cobrancas"
+          className="text-[1rem] font-semibold text-ink-50"
+        >
+          Cobranças{" "}
+          <span className="font-normal text-ink-500">· {charges.length}</span>
         </h2>
-        <div role="group" aria-label="Filtrar cobranças" className="flex flex-wrap gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1">
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
-              className={cn("rounded-full px-3 py-1 text-[0.75rem] transition-colors", filter === f.id ? "bg-ink-50 font-semibold text-void" : "text-ink-300 hover:text-ink-50")}
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <label className="relative flex min-w-0 items-center">
+            <span className="sr-only">Buscar cobrança</span>
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 size-3.5 text-ink-500"
             >
-              {f.label}
-            </button>
-          ))}
+              <circle
+                cx="7"
+                cy="7"
+                r="4.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <path
+                d="m10.5 10.5 3 3"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cliente, serviço ou site"
+              className="h-9 w-52 max-w-full rounded-full border border-white/10 bg-white/[0.03] pr-3 pl-8 text-[0.8125rem] text-ink-50 outline-none placeholder:text-ink-500 focus:border-signal/60"
+            />
+          </label>
+          <div
+            role="group"
+            aria-label="Filtrar cobranças"
+            className="flex flex-wrap gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1"
+          >
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={filter === f.id}
+                onClick={() => setFilter(f.id)}
+                className={cn(
+                  "rounded-full px-3 py-1 text-[0.75rem] transition-colors",
+                  filter === f.id
+                    ? "bg-ink-50 font-semibold text-void"
+                    : "text-ink-300 hover:text-ink-50",
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       {shown.length === 0 ? (
-        <p className="py-6 text-center text-[0.875rem] text-ink-400">
-          {charges.length === 0 ? "Nenhuma cobrança ainda. Crie a primeira acima." : "Nada por aqui com esse filtro."}
-        </p>
+        <div className="grid justify-items-center gap-3 py-8 text-center">
+          <p className="text-[0.875rem] text-ink-400">
+            {charges.length === 0
+              ? "Nenhuma cobrança ainda."
+              : "Nada por aqui com essa busca ou filtro."}
+          </p>
+          {charges.length === 0 && onNew && (
+            <button
+              type="button"
+              onClick={onNew}
+              className="rounded-full border border-signal/40 px-4 py-1.5 text-[0.8125rem] text-signal transition-colors hover:bg-signal/10"
+            >
+              Criar a primeira cobrança
+            </button>
+          )}
+        </div>
       ) : (
         <ul className="grid min-w-0">
-          {shown.map((c) => (
+          {shown.slice(0, limit).map((c) => (
             <Row key={c.id} c={c} />
           ))}
         </ul>
       )}
+      {shown.length > limit && (
+        <button
+          type="button"
+          onClick={() => setLimit((n) => n + 20)}
+          className="justify-self-center rounded-full border border-white/12 px-4 py-1.5 text-[0.8125rem] text-ink-200 hover:text-ink-50"
+        >
+          Mostrar mais ({shown.length - limit})
+        </button>
+      )}
       <p className="text-[0.75rem] text-ink-500">
-        Mostra as 100 mais recentes. Vendas feitas direto no Asaas também aparecem aqui, depois da conexão.
+        Mostra as 100 mais recentes. Vendas feitas direto no Asaas também
+        aparecem aqui, depois da conexão.
       </p>
     </section>
   );

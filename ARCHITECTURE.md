@@ -218,6 +218,14 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Playground | `features/labs/Playground.tsx`, `code.ts` | Instrução + mensagem, A/B, tokens, tempo, custo na própria chave e código pronto (TypeScript e cURL, chave por variável de ambiente) |
 | Receitas | `features/labs/recipes.ts` | 6 receitas. As funções (`whatsappLink`, `safeEqual`, `validateContact`) rodam nos testes exatamente como aparecem; os SQL de RLS rodam no Postgres de teste |
 
+## Login
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Tela | `app/(auth)/entrar`, `features/auth/EmailSignIn.tsx` | Tela cheia (grupo `(auth)`, sem cabeçalho/rodapé). Duas etapas: Google ou e-mail → código em 6 caixas (um campo de verdade por cima: colar e preenchimento automático funcionam), reenviar depois de 60 s |
+| Painel | `features/auth/MoltenPanel.tsx` | Shader WebGL de metal verde dobrado (meia resolução, pausa fora da tela/aba escondida, quadro parado com menos movimento; sem WebGL fica o degradê), faíscas em CSS, frases com barra de progresso |
+| Robôs | `lib/security/turnstile.ts`, `features/auth/Turnstile.tsx` | Cloudflare Turnstile opcional (`TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`): widget no formulário e verificação no servidor antes de enviar o código (falha fechada) |
+
 ## Cobranças (Asaas da pessoa)
 
 | Peça | Onde | O quê |

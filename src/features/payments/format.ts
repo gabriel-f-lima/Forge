@@ -128,3 +128,49 @@ export function whatsappUrl(phone: string | null, text: string): string | null {
 
 /** Final da chave para a pessoa reconhecer (nunca a chave). */
 export const keyHint = (key: string) => key.slice(-4);
+
+/** Lembrete de cobrança atrasada (ou perto de vencer) para o WhatsApp. */
+export function reminderMessage(input: { name: string | null; description: string | null; cents: number; dueDate: string; url: string; late: boolean }): string {
+  const first = (input.name ?? "").trim().split(/\s+/)[0];
+  const hello = first ? `Olá, ${first}!` : "Olá!";
+  const what = input.description?.trim() || "pagamento";
+  const when = input.late ? `que venceu em ${dateBr(input.dueDate)}` : `que vence em ${dateBr(input.dueDate)}`;
+  return `${hello} Passando para lembrar do pagamento de ${what} (${brl(input.cents)}), ${when}. O link continua valendo:\n${input.url}`;
+}
+
+/** Dias entre hoje e a data (negativo = já passou), no calendário. */
+export function daysUntil(iso: string, today = todaySp()): number {
+  return Math.round((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
+}
+
+/** "vence hoje", "vence amanhã", "em 5 dias", "venceu há 3 dias". */
+export function dueLabel(iso: string, today = todaySp()): string {
+  const d = daysUntil(iso, today);
+  if (d === 0) return "vence hoje";
+  if (d === 1) return "vence amanhã";
+  if (d > 1) return `vence em ${d} dias`;
+  if (d === -1) return "venceu ontem";
+  return `venceu há ${-d} dias`;
+}
+
+/** Variação percentual entre dois valores (null se não dá para comparar). */
+export function delta(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
+/** Iniciais para o avatar (até 2 letras). */
+export function initials(name: string | null): string {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toLocaleUpperCase("pt-BR");
+}
+
+/** Topo "redondo" do eixo: 4 degraus de 1, 2, 2,5 ou 5 × 10ⁿ reais que cobrem o maior valor. */
+export function niceTop(maxCents: number): number {
+  const v = Math.max(maxCents / 100, 1);
+  const raw = v / 4;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((f) => f * pow).find((s) => s >= raw) ?? 10 * pow;
+  return Math.round(step * 4 * 100);
+}

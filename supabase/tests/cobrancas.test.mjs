@@ -83,11 +83,14 @@ ov = await overview(A);
 const paid = ov.charges.find((c) => c.asaas_id === "pay_001");
 ok(paid.status === "RECEIVED" && paid.net_cents === 119801 && paid.paid_on === today && paid.customer_name === "Marta Souza", "pagamento recebido: situação, líquido e data, mantendo o cliente");
 ok(ov.totals.received_month === 120000 && ov.totals.received_month_net === 119801 && ov.totals.pending === 5000, "totais do mês: bruto, líquido e o que falta receber");
-ok(ov.months.length === 6 && ov.months.at(-1).received === 120000 && ov.months.at(-1).month === today.slice(0, 7), "gráfico: 6 meses, recebido no mês atual");
+ok(ov.months.length === 12 && ov.months.at(-1).received === 120000 && ov.months.at(-1).month === today.slice(0, 7), "gráfico: 12 meses, recebido no mês atual");
+ok(ov.months.at(-1).received_net === 119801 && ov.months.at(-1).count === 1, "mês traz o líquido e quantas vendas");
+ok(ov.upcoming.length === 1 && ov.upcoming[0].asaas_id === "pay_002" && ov.upcoming_total === 5000, "próximos 30 dias: só o que ainda vai vencer");
 ok(ov.connection.webhook_last_at !== null, "último aviso recebido aparece na tela");
 await hook(c1.id, TOKEN_A2, "PAYMENT_OVERDUE", { id: "pay_002", status: "OVERDUE", value: 50 });
 ov = await overview(A);
 ok(ov.totals.overdue === 5000 && ov.months.at(-1).overdue === 5000, "vencida entra no total e no gráfico");
+ok(ov.late.length === 1 && ov.late[0].customer_name === "João" && ov.upcoming.length === 0, "atrasada sai dos próximos e entra nas atrasadas (para o lembrete)");
 await hook(c1.id, TOKEN_A2, "PAYMENT_DELETED", { id: "pay_002", status: "OVERDUE", deleted: true, value: 50 });
 ok((await overview(A)).charges.find((c) => c.asaas_id === "pay_002").status === "DELETED" && (await overview(A)).totals.overdue === 0, "cobrança apagada sai dos totais");
 

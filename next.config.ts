@@ -20,7 +20,9 @@ const localStorage = storageOrigin?.startsWith("http:") ?? false;
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // challenges.cloudflare.com: Turnstile (verificação contra robôs no login)
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
+  "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   // api.tomtom.com: peças do mapa da prospecção; supabase.co: imagens dos sites
   `img-src 'self' data: blob: https://api.tomtom.com https://*.supabase.co${storageOrigin ? ` ${storageOrigin}` : ""}`,

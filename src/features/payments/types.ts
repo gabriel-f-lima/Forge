@@ -42,14 +42,33 @@ export interface PayTotals {
 export interface PayMonth {
   month: string;
   received: number;
+  received_net: number;
+  count: number;
   pending: number;
   overdue: number;
+}
+
+/** Cobrança em aberto resumida (próximos 30 dias e atrasadas). */
+export interface PayDue {
+  id: string;
+  asaas_id: string;
+  customer_name: string | null;
+  customer_phone: string | null;
+  description: string | null;
+  value_cents: number;
+  due_date: string;
+  billing_type: string;
+  invoice_url: string | null;
+  subscription_ref: string | null;
 }
 
 export interface PayOverview {
   connection: PayConnection | null;
   totals: PayTotals;
   months: PayMonth[];
+  upcoming: PayDue[];
+  upcoming_total: number;
+  late: PayDue[];
   charges: PayCharge[];
   sites: { id: string; name: string }[];
 }

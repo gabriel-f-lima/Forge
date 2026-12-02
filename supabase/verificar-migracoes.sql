@@ -26,6 +26,7 @@ from (values
   (17, '20261212000000_agent.sql',                 to_regclass('public.agent_conversations') is not null),
   (18, '20261213000000_affiliate_profit.sql',      to_regclass('public.affiliate_costs') is not null),
   (19, '20261214000000_labs.sql',                  to_regclass('public.lab_runs') is not null),
-  (20, '20261215000000_cobrancas.sql',             to_regclass('public.pay_connections') is not null)
+  (20, '20261215000000_cobrancas.sql',             to_regclass('public.pay_connections') is not null),
+  (21, '20261216000000_cobrancas_v2.sql',          exists (select 1 from pg_proc where proname = 'pay_overview' and prosrc like '%upcoming%'))
 ) as m(ordem, arquivo, aplicada)
 order by ordem;

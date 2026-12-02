@@ -3,11 +3,77 @@
 import Image from "next/image";
 import { useActionState, useState } from "react";
 import { buttonClass } from "@/components/ui/Button";
+import { LogoMark } from "@/components/ui/Logo";
 import { SlideArrow } from "@/components/ui/PixelArrow";
-import { fieldClass } from "@/features/platform/ui";
 import { cn } from "@/lib/utils/cn";
 import { connectAsaasAction } from "./actions";
 import type { ConnectState } from "./types";
+
+const Tick = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" className={cn("size-3.5 shrink-0", className)}>
+    <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const Cross = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" className={cn("size-3.5 shrink-0", className)}>
+    <path d="m4.5 4.5 7 7M11.5 4.5l-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+/** O caminho do dinheiro: cliente → fatura do Asaas → sua conta. A FORGE fica de fora, só cria a cobrança. */
+function MoneyFlow() {
+  const nodes = [
+    { label: "Seu cliente", sub: "abre o link e paga", icon: <path d="M8.5 3h7A1.5 1.5 0 0 1 17 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5v-15A1.5 1.5 0 0 1 8.5 3ZM11 18h2" /> },
+    { label: "Fatura do Asaas", sub: "Pix ou cartão", icon: <path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3zM9 8h6M9 11.5h6M9 15h3.5" /> },
+    { label: "Sua conta", sub: "o dinheiro cai aqui", icon: <path d="M3.5 9.5 12 4l8.5 5.5M5.5 10v8M9.8 10v8M14.2 10v8M18.5 10v8M3.5 20h17" />, hot: true },
+  ];
+  return (
+    <div aria-hidden="true" className="relative grid gap-5 pt-2">
+      {/* FORGE por cima: cria a cobrança, sem passagem pelo dinheiro */}
+      <div className="flex justify-center">
+        <div className="relative flex items-center gap-2.5 rounded-2xl border border-white/12 bg-void/70 px-3.5 py-2.5 shadow-[0_0_40px_-12px_rgb(45_255_133/0.45)]">
+          <LogoMark size={18} />
+          <span className="text-[0.8125rem] font-semibold text-ink-50">FORGE</span>
+          <span className="text-[0.75rem] text-ink-400">cria a cobrança</span>
+          <span className="absolute top-full left-1/2 h-7 border-l border-dashed border-white/25" />
+        </div>
+      </div>
+      <div className="relative grid grid-cols-3 items-start gap-2 pt-2">
+        {/* trilho do dinheiro */}
+        <div className="absolute top-[1.85rem] right-[16.6%] left-[16.6%] h-px bg-gradient-to-r from-white/15 via-signal/50 to-signal">
+          {[0, 1.15, 2.3].map((d) => (
+            <span
+              key={d}
+              className="track-dot absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal px-1.5 py-px text-[0.5625rem] font-bold text-void shadow-[0_0_14px_rgb(45_255_133/0.8)]"
+              style={{ "--flow-delay": `${d}s` } as React.CSSProperties}
+            >
+              R$
+            </span>
+          ))}
+        </div>
+        {nodes.map((n) => (
+          <div key={n.label} className="relative grid justify-items-center gap-2 text-center">
+            <span
+              className={cn(
+                "grid size-[3.7rem] place-items-center rounded-[18px] border bg-ink-900",
+                n.hot ? "border-signal/60 text-signal shadow-[0_0_36px_-6px_rgb(45_255_133/0.6)]" : "border-white/12 text-ink-200",
+              )}
+            >
+              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                {n.icon}
+              </svg>
+            </span>
+            <span className="text-[0.8125rem] font-semibold text-ink-50">{n.label}</span>
+            <span className="-mt-1 text-[0.6875rem] leading-tight text-ink-400">{n.sub}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mx-auto flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[0.75rem] text-ink-300">
+        <Cross className="text-[#ff8f8f]" /> A FORGE não recebe, não guarda e não repassa dinheiro
+      </p>
+    </div>
+  );
+}
 
 /** Aviso que não pode passar despercebido: a chave sem permissão de saque. */
 export function NoWithdrawWarning({ className }: { className?: string }) {
@@ -24,8 +90,8 @@ export function NoWithdrawWarning({ className }: { className?: string }) {
           <em>“Permitir que esta chave execute operações de saque via API (Pix, Ted, Pague Contas e Recarga de celular)”</em>.
         </p>
         <p className="text-ink-300">
-          A FORGE só cria cobranças e clientes. Ela nunca precisa tirar dinheiro da sua conta, então a chave fica sem esse poder. Mesmo que um dia
-          alguém consiga a chave, não dá para sacar com ela.
+          A FORGE só cria cobranças e clientes; nunca precisa tirar dinheiro da sua conta. Assim, mesmo que alguém um dia consiga a chave, não dá para
+          sacar com ela.
         </p>
       </div>
     </div>
@@ -55,8 +121,8 @@ const STEPS: { title: string; body: React.ReactNode; image?: { src: string; w: n
     title: "Nome FORGE, sem permissão de saque",
     body: (
       <>
-        Em <strong>Nome da chave</strong>, escreva <strong>FORGE</strong>. A data de expiração é opcional. A caixa de saque (em vermelho na imagem){" "}
-        <strong className="text-danger">fica desmarcada</strong>. Depois, clique em <strong>Avançar</strong>.
+        Em <strong>Nome da chave</strong>, escreva <strong>FORGE</strong>. A expiração é opcional. A caixa de saque (em vermelho na imagem){" "}
+        <strong className="text-[#ff8f8f]">fica desmarcada</strong>. Depois, <strong>Avançar</strong>.
       </>
     ),
     image: { src: "/guias/asaas/3-nova-chave.webp", w: 1600, h: 806, alt: "Janela Gerar chave de API: campo do nome destacado e a caixa de saque destacada em vermelho, desmarcada" },
@@ -66,123 +132,190 @@ const STEPS: { title: string; body: React.ReactNode; image?: { src: string; w: n
     body: (
       <>
         O Asaas mostra a chave <strong>uma vez só</strong>. Ela começa com <code className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[0.8125rem]">$aact_</code> e é bem
-        longa. Copie tudo e cole no campo abaixo. Se perder, é só apagar essa chave e gerar outra.
+        longa. Copie tudo e cole no cartão ao lado. Se perder, é só apagar essa chave e gerar outra.
       </>
     ),
   },
 ];
 
-/** Passo a passo com as telas do Asaas e o campo para colar a chave. */
-export function ConnectAsaas({ reconnect = false }: { reconnect?: boolean }) {
+function Check({ name, checked, onChange, danger, children }: { name: string; checked: boolean; onChange: (v: boolean) => void; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <label
+      className={cn(
+        "flex cursor-pointer items-start gap-3 rounded-2xl border px-3.5 py-3 text-[0.8125rem] leading-snug transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal",
+        checked ? (danger ? "border-signal/50 bg-signal/[0.06] text-ink-100" : "border-signal/50 bg-signal/[0.06] text-ink-100") : danger ? "border-danger/40 bg-danger/[0.05] text-ink-200" : "border-white/12 text-ink-200 hover:border-white/25",
+      )}
+    >
+      <input type="checkbox" name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
+      <span aria-hidden="true" className={cn("mt-px grid size-5 shrink-0 place-items-center rounded-md border transition-colors", checked ? "border-signal bg-signal text-void" : "border-white/25")}>
+        {checked && <Tick className="size-3" />}
+      </span>
+      <span>{children}</span>
+    </label>
+  );
+}
+
+/** Cartão de conectar: chave, checklist obrigatório e o que a chave permite. */
+export function ConnectCard({ compact = false }: { compact?: boolean }) {
   const [state, action, pending] = useActionState<ConnectState, FormData>(connectAsaasAction, null);
   const [show, setShow] = useState(false);
+  const [key, setKey] = useState("");
+  const [named, setNamed] = useState(false);
+  const [noWithdraw, setNoWithdraw] = useState(false);
+  const ready = key.trim().length > 0 && named && noWithdraw;
 
   return (
-    <div className="grid min-w-0 gap-6">
-      {!reconnect && (
-        <div className="grid gap-3 md:grid-cols-3">
-          {[
-            ["O dinheiro é seu", "O cliente paga no Asaas e o valor cai direto na sua conta. A FORGE não toca no dinheiro e não cobra nada por venda; valem só as taxas do seu Asaas."],
-            ["Cobre do seu jeito", "Pix ou cartão, cobrança única (o site) ou todo mês (hospedagem, manutenção). Link e mensagem prontos para o WhatsApp."],
-            ["Acompanhe as vendas", "Gráfico dos últimos meses, o que já entrou, o que falta receber e o que venceu, atualizado sozinho."],
-          ].map(([t, d]) => (
-            <div key={t} className="card-glass rounded-[22px] p-5">
-              <p className="text-[0.9375rem] font-semibold text-ink-50">{t}</p>
-              <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-ink-300">{d}</p>
-            </div>
-          ))}
+    <form action={action} className={cn("grid min-w-0 gap-4", !compact && "card-glass rounded-[26px] p-5 md:p-6")}>
+      {!compact && (
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-signal/12 text-signal">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+              <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2" />
+            </svg>
+          </span>
+          <div>
+            <h2 className="text-[1.0625rem] font-semibold tracking-tight text-ink-50">
+              <span className="sr-only">Passo 5: </span>Cole a chave aqui
+            </h2>
+            <p className="text-[0.75rem] text-ink-400">Fica guardada cifrada. Nem você vê de novo.</p>
+          </div>
         </div>
       )}
+      <label className="grid gap-1.5 text-[0.8125rem] text-ink-300">
+        Chave de API do Asaas
+        <span className="field-sweep flex min-w-0 items-center rounded-xl border border-white/12 bg-void/70">
+          <input
+            name="key"
+            type={show ? "text" : "password"}
+            required
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="$aact_prod_…"
+            maxLength={400}
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            className="h-12 min-w-0 flex-1 bg-transparent px-3.5 font-mono text-[0.875rem] text-ink-50 outline-none placeholder:text-ink-600"
+          />
+          <button type="button" onClick={() => setShow((v) => !v)} aria-pressed={show} className="mr-1.5 h-9 shrink-0 rounded-lg px-3 text-[0.75rem] text-ink-300 transition-colors hover:bg-white/[0.05] hover:text-ink-50">
+            {show ? "Ocultar" : "Mostrar"}
+          </button>
+        </span>
+      </label>
 
-      <section aria-labelledby="passo-a-passo" className="card-glass grid min-w-0 gap-6 rounded-[24px] p-5 md:p-7">
-        <div className="grid gap-1.5">
-          <h2 id="passo-a-passo" className="text-[1.25rem] font-semibold tracking-tight text-ink-50">
-            {reconnect ? "Trocar a chave do Asaas" : "Conecte o seu Asaas em 5 passos"}
+      <fieldset className="grid gap-2">
+        <legend className="mb-2 text-[0.8125rem] text-ink-300">Antes de conectar, confirme:</legend>
+        <Check name="ack_name" checked={named} onChange={setNamed}>
+          Dei o nome <strong className="text-ink-50">FORGE</strong> para a chave (para reconhecer depois).
+        </Check>
+        <Check name="ack_withdraw" checked={noWithdraw} onChange={setNoWithdraw} danger>
+          Deixei <strong className="text-ink-50">desmarcada</strong> a opção “Permitir que esta chave execute operações de saque”.
+        </Check>
+      </fieldset>
+
+      <div className="grid gap-1.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-[0.75rem] leading-relaxed">
+        <p className="font-medium text-ink-200">Com essa chave, a FORGE:</p>
+        <p className="flex items-start gap-2 text-ink-300">
+          <Tick className="mt-0.5 text-signal" /> cria clientes, cobranças, assinaturas e o webhook de avisos, e lê as vendas
+        </p>
+        <p className="flex items-start gap-2 text-ink-300">
+          <Cross className="mt-0.5 text-[#ff8f8f]" /> não saca, não transfere e não paga contas (a chave não tem esse poder)
+        </p>
+      </div>
+
+      {state?.ok && (
+        <p role="status" className="rounded-xl border border-signal/40 bg-signal/10 px-4 py-3 text-[0.875rem] text-ink-100">
+          Chave conectada. {state.webhook ? "Webhook criado: as vendas atualizam sozinhas." : "Não deu para criar o webhook: veja como resolver no painel."}
+        </p>
+      )}
+      {state && !state.ok && (
+        <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[0.875rem] text-ink-100">
+          {state.error}
+        </p>
+      )}
+      <button type="submit" disabled={pending || !ready} className={cn(buttonClass("primary", "md"), "w-full justify-center")}>
+        <span>{pending ? "Conferindo a chave…" : compact ? "Trocar a chave" : "Conectar o Asaas"}</span>
+        {!pending && <SlideArrow />}
+      </button>
+      {!ready && !pending && <p className="-mt-2 text-center text-[0.75rem] text-ink-500">Cole a chave e marque as duas confirmações.</p>}
+    </form>
+  );
+}
+
+/** Tela de conexão: o caminho do dinheiro, o passo a passo com as telas do Asaas e o cartão para colar a chave. */
+export function ConnectAsaas() {
+  return (
+    <div className="grid min-w-0 gap-6 md:gap-8">
+      <section className="card-glass relative grid min-w-0 gap-8 overflow-hidden rounded-[28px] p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[radial-gradient(circle,rgb(45_255_133/0.16),transparent_65%)]" />
+        <div className="relative grid gap-4">
+          <p className="eyebrow text-signal">Sem intermediário</p>
+          <h2 className="font-headline text-[clamp(1.75rem,3.4vw,2.6rem)] text-ink-50">
+            Receba pelo seu Asaas. <span className="text-gradient-signal">A FORGE só cria a cobrança.</span>
           </h2>
-          <p className="text-[0.875rem] text-ink-300">Leva uns 2 minutos. Ainda não tem conta? Crie grátis em asaas.com e volte aqui.</p>
+          <ul className="grid gap-2.5 text-[0.875rem] text-ink-300">
+            {[
+              "Pix ou cartão, cobrança única (o site) ou todo mês (hospedagem e manutenção).",
+              "Link, Pix copia e cola e mensagem pronta para o WhatsApp do cliente.",
+              "Gráfico de vendas, vencimentos e lembretes de quem atrasou, atualizados sozinhos.",
+              "Nada a mais por venda: valem só as taxas do seu plano no Asaas.",
+            ].map((t) => (
+              <li key={t} className="flex gap-2.5">
+                <Tick className="mt-1 text-signal" />
+                {t}
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <NoWithdrawWarning />
-
-        <ol className="grid min-w-0 gap-6">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="grid min-w-0 gap-3 md:grid-cols-[2.25rem_minmax(0,1fr)] md:gap-4">
-              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-signal/40 bg-signal/10 text-[0.875rem] font-semibold text-signal">
-                {i + 1}
-              </span>
-              <div className="grid min-w-0 gap-3">
-                <div>
-                  <h3 className="text-[1rem] font-semibold text-ink-50">
-                    <span className="sr-only">Passo {i + 1}: </span>
-                    {s.title}
-                  </h3>
-                  <p className="mt-1 text-[0.875rem] leading-relaxed text-ink-300">{s.body}</p>
-                </div>
-                {s.image && (
-                  <figure className="grid gap-1.5">
-                    <a href={s.image.src} target="_blank" rel="noopener" className="block overflow-hidden rounded-2xl border border-white/10 bg-white transition-colors hover:border-signal/50">
-                      <Image src={s.image.src} alt={s.image.alt} width={s.image.w} height={s.image.h} className="h-auto w-full" sizes="(min-width: 1024px) 860px, 100vw" />
-                    </a>
-                    <figcaption className="text-[0.75rem] text-ink-500 md:hidden">Toque na imagem para ampliar.</figcaption>
-                  </figure>
-                )}
-              </div>
-            </li>
-          ))}
-          <li className="grid min-w-0 gap-3 md:grid-cols-[2.25rem_minmax(0,1fr)] md:gap-4">
-            <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-signal text-[0.875rem] font-semibold text-void">
-              5
-            </span>
-            <form action={action} className="grid min-w-0 gap-3">
-              <h3 className="text-[1rem] font-semibold text-ink-50">
-                <span className="sr-only">Passo 5: </span>Cole a chave aqui
-              </h3>
-              <label className="grid gap-1.5 text-[0.8125rem] text-ink-300">
-                Chave de API do Asaas
-                <span className="flex min-w-0 gap-2">
-                  <input
-                    name="key"
-                    type={show ? "text" : "password"}
-                    required
-                    autoComplete="off"
-                    spellCheck={false}
-                    placeholder="$aact_prod_…"
-                    maxLength={400}
-                    className={cn(fieldClass, "min-w-0 flex-1 font-mono text-[0.875rem]")}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShow((v) => !v)}
-                    className="shrink-0 rounded-xl border border-white/12 px-3 text-[0.8125rem] text-ink-300 transition-colors hover:text-ink-50"
-                    aria-pressed={show}
-                  >
-                    {show ? "Ocultar" : "Mostrar"}
-                  </button>
-                </span>
-              </label>
-              <p className="text-[0.75rem] leading-relaxed text-ink-500">
-                A chave fica guardada cifrada e nunca aparece de novo, nem para você. A FORGE cria sozinha o webhook “FORGE” na sua conta (em Integrações ›
-                Webhooks) para saber quando cada cobrança é paga.
-              </p>
-              {state?.ok && (
-                <p role="status" className="rounded-xl border border-signal/40 bg-signal/10 px-4 py-3 text-[0.875rem] text-ink-100">
-                  Chave conectada.{" "}
-                  {state.webhook ? "Webhook criado: as vendas atualizam sozinhas." : "Não deu para criar o webhook: veja como resolver logo acima."}
-                </p>
-              )}
-              {state && !state.ok && (
-                <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[0.875rem] text-ink-100">
-                  {state.error}
-                </p>
-              )}
-              <button type="submit" disabled={pending} className={cn(buttonClass("primary", "md"), "justify-self-start")}>
-                <span>{pending ? "Conferindo a chave…" : reconnect ? "Trocar a chave" : "Conectar o Asaas"}</span>
-                {!pending && <SlideArrow />}
-              </button>
-            </form>
-          </li>
-        </ol>
+        <MoneyFlow />
       </section>
+
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-8">
+        <section aria-labelledby="passo-a-passo" className="grid min-w-0 gap-6">
+          <div className="grid gap-1.5">
+            <h2 id="passo-a-passo" className="text-[1.25rem] font-semibold tracking-tight text-ink-50">
+              Conecte o seu Asaas em 5 passos
+            </h2>
+            <p className="text-[0.875rem] text-ink-300">Leva uns 2 minutos. Ainda não tem conta? Crie grátis em asaas.com e volte aqui.</p>
+          </div>
+          <NoWithdrawWarning />
+          <ol className="relative grid min-w-0 gap-8 before:absolute before:top-2 before:bottom-2 before:left-[1.1rem] before:w-px before:bg-gradient-to-b before:from-signal/50 before:via-white/10 before:to-signal/50 max-md:before:hidden">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="relative grid min-w-0 gap-3 md:grid-cols-[2.25rem_minmax(0,1fr)] md:gap-5">
+                <span aria-hidden="true" className="relative z-[1] grid size-9 place-items-center rounded-full border border-signal/45 bg-ink-950 text-[0.875rem] font-semibold text-signal shadow-[0_0_0_5px_#030403]">
+                  {i + 1}
+                </span>
+                <div className="grid min-w-0 gap-3">
+                  <div>
+                    <h3 className="text-[1rem] font-semibold text-ink-50">
+                      <span className="sr-only">Passo {i + 1}: </span>
+                      {s.title}
+                    </h3>
+                    <p className="mt-1 text-[0.875rem] leading-relaxed text-ink-300">{s.body}</p>
+                  </div>
+                  {s.image && (
+                    <figure className="grid gap-1.5">
+                      <a href={s.image.src} target="_blank" rel="noopener" className="group block overflow-hidden rounded-2xl border border-white/10 bg-white transition-colors hover:border-signal/50">
+                        <Image src={s.image.src} alt={s.image.alt} width={s.image.w} height={s.image.h} className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.01]" sizes="(min-width: 1024px) 640px, 100vw" />
+                      </a>
+                      <figcaption className="text-[0.75rem] text-ink-500">Toque na imagem para ampliar.</figcaption>
+                    </figure>
+                  )}
+                </div>
+              </li>
+            ))}
+            <li className="relative grid min-w-0 gap-3 md:grid-cols-[2.25rem_minmax(0,1fr)] md:gap-5 lg:hidden">
+              <span aria-hidden="true" className="relative z-[1] grid size-9 place-items-center rounded-full bg-signal text-[0.875rem] font-semibold text-void shadow-[0_0_0_5px_#030403]">
+                5
+              </span>
+              <p className="self-center text-[0.875rem] text-ink-300">Cole a chave no cartão logo abaixo.</p>
+            </li>
+          </ol>
+        </section>
+        <div className="lg:sticky lg:top-[calc(var(--header-h)_+_1.5rem)]">
+          <ConnectCard />
+        </div>
+      </div>
     </div>
   );
 }

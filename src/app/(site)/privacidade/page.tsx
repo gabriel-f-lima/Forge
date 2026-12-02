@@ -136,6 +136,10 @@ export default function PrivacyPage() {
         </li>
         <li><strong>Google</strong> — somente se você escolher entrar com sua conta Google.</li>
         <li>
+          <strong>Cloudflare Turnstile</strong> — verificação contra robôs na tela de entrar. A Cloudflare analisa sinais do
+          navegador e o endereço IP para confirmar que é uma pessoa; não recebe o seu e-mail.
+        </li>
+        <li>
           <strong>TomTom</strong> — busca de estabelecimentos na prospecção. Recebe só o local e o tipo pesquisados, sem dados
           da sua conta.
         </li>
