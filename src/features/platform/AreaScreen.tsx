@@ -86,6 +86,21 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
 
         {access.allowed ? (
           children
+        ) : session?.adminPending ? (
+          <div className="card-glass mt-12 flex flex-col items-start gap-5 rounded-[28px] border-warn/30 p-6 md:mt-16 md:flex-row md:items-center md:justify-between md:p-8">
+            <div className="flex items-start gap-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warn/12 text-warn">
+                <AreaIcon name="admin" size={20} />
+              </span>
+              <p className="max-w-md text-[0.9375rem] leading-relaxed text-ink-300">
+                Você é admin, mas o acesso total vale por 12 horas depois do código do app autenticador. Confirme o código para liberar esta área
+                (sem plano, a conta fica como uma conta comum até lá).
+              </p>
+            </div>
+            <Button href={routes.admin} arrow>
+              Confirmar o código
+            </Button>
+          </div>
         ) : (
           <div className="card-glass mt-12 flex flex-col items-start gap-5 rounded-[28px] p-6 md:mt-16 md:flex-row md:items-center md:justify-between md:p-8">
             <div className="flex items-start gap-4">
