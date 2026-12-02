@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils/cn";
 import type { AreaId } from "@/types/forge";
 
 /** Ícones de traço das áreas da plataforma (24×24, traço 1.7). */
-const PATHS: Record<AreaId | "conta" | "mais" | "sair" | "novo" | "admin" | "afiliados", React.ReactNode> = {
+const PATHS: Record<AreaId | "conta" | "mais" | "sair" | "novo" | "admin" | "afiliados" | "privado", React.ReactNode> = {
   home: <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />,
   painel: (
     <>
@@ -96,6 +96,12 @@ const PATHS: Record<AreaId | "conta" | "mais" | "sair" | "novo" | "admin" | "afi
     <>
       <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
       <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </>
+  ),
+  privado: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
     </>
   ),
   sair: <path d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19H10M14 8l4 4-4 4M18 12H9.5" />,

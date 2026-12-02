@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={fontVariables}>
+    <html lang="pt-BR" className={fontVariables} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

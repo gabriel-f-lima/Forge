@@ -68,6 +68,7 @@ export async function Dashboard() {
   const next = steps.find((s) => !s.done);
   const base = imageBase();
   const canAsk = !!plan || session.isAdmin;
+  const toConfirm = rows.filter((r) => !r.confirmed).length;
   const top = TIERS[TIERS.length - 1].rate;
 
   return (
@@ -169,19 +170,19 @@ export async function Dashboard() {
               <span className="text-[0.8125rem] text-ink-300">Vendas pelo seu Asaas</span>
               <span className="flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem] text-ink-100">
                 <span>
-                  <strong className="font-semibold text-ink-50">{brl(sales.totals.received_month)}</strong> recebidos este mês
+                  <strong data-money className="font-semibold text-ink-50">{brl(sales.totals.received_month)}</strong> recebidos este mês
                 </span>
                 <span>
-                  <strong className="font-semibold text-ink-50">{brl(sales.totals.pending)}</strong> a receber
+                  <strong data-money className="font-semibold text-ink-50">{brl(sales.totals.pending)}</strong> a receber
                 </span>
                 {sales.totals.overdue > 0 && (
                   <span>
-                    <strong className="font-semibold text-danger">{brl(sales.totals.overdue)}</strong> vencido
+                    <strong data-money className="font-semibold text-danger">{brl(sales.totals.overdue)}</strong> vencido
                   </span>
                 )}
                 {sales.totals.mrr > 0 && (
                   <span>
-                    <strong className="font-semibold text-ink-50">{brl(sales.totals.mrr)}</strong>/mês em assinaturas
+                    <strong data-money className="font-semibold text-ink-50">{brl(sales.totals.mrr)}</strong>/mês em assinaturas
                   </span>
                 )}
               </span>
@@ -202,11 +203,30 @@ export async function Dashboard() {
 
       {/* uso da conta */}
       <section aria-label="Uso da conta" className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
-        <StatCard icon="prospeccao" label="Prospecção este mês" value={usage?.used ?? 0} max={usage?.quota ?? 0} hint="requisições" link={{ label: "prospectar", to: routes.prospect }} />
-        <StatCard icon="novo" label="Sites criados hoje" value={l?.sitesToday ?? 0} max={l?.sitesPerDay ?? 0} hint={`${rows.length} na conta`} />
-        <StatCard icon="explorar" label="Sites no ar" value={l?.publishedTotal ?? 0} max={l?.maxPublished ?? 0} link={{ label: l?.maxPublished ? "mais vagas" : "ver hospedagem", to: `${routes.plans}#hospedagem` }} />
+        <StatCard
+          icon="prospeccao"
+          label="Prospecção este mês"
+          value={usage?.used ?? 0}
+          max={usage?.quota ?? 0}
+          hint={usage?.quota ? `restam ${Math.max(0, usage.quota - usage.used)} requisições` : "requisições"}
+          link={{ label: "prospectar", to: routes.prospect }}
+        />
+        <StatCard
+          icon="projetos"
+          label="Sites na conta"
+          value={rows.length}
+          hint={[l?.sitesPerDay ? `${l.sitesToday} de ${l.sitesPerDay} criados hoje` : null, toConfirm ? `${toConfirm} para confirmar com o dono` : null].filter(Boolean).join(" · ") || undefined}
+        />
+        <StatCard
+          icon="explorar"
+          label="Sites no ar"
+          value={l?.publishedTotal ?? 0}
+          max={l?.maxPublished ?? 0}
+          hint={l?.maxPublished ? `${Math.max(0, l.maxPublished - l.publishedTotal)} ${l.maxPublished - l.publishedTotal === 1 ? "vaga livre" : "vagas livres"}` : "nenhuma vaga de hospedagem"}
+          link={{ label: l?.maxPublished ? "mais vagas" : "ver hospedagem", to: `${routes.plans}#hospedagem` }}
+        />
         {affiliate ? (
-          <StatCard icon="planos" label={`Afiliado · ${affiliate.summary.rate}%`} value={brl(Math.max(0, affiliate.summary.due_cents))} hint="próximo repasse" link={{ label: "abrir painel", to: routes.affiliatePanel }} />
+          <StatCard icon="planos" label={`Afiliado · ${affiliate.summary.rate}%`} value={brl(Math.max(0, affiliate.summary.due_cents))} money hint="próximo repasse" link={{ label: "abrir painel", to: routes.affiliatePanel }} />
         ) : (
           <Link href={routes.affiliates} className="group relative flex flex-col gap-4 overflow-hidden rounded-[24px] border border-signal/25 bg-signal/[0.06] p-5 transition-colors hover:border-signal/50">
             <div className="flex items-center gap-3">

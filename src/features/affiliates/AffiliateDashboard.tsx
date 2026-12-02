@@ -50,7 +50,7 @@ export function Period({ label, counts, money = false }: { label: string; counts
   return (
     <div className="bg-ink-950 p-4 md:p-5">
       <p className="label-sys text-[0.625rem] text-ink-400">{label}</p>
-      <p className={cn("font-display mt-3 text-3xl", money ? "text-signal" : "text-ink-50")}>{f(counts.total)}</p>
+      <p data-money={money ? "" : undefined} className={cn("font-display mt-3 text-3xl", money ? "text-signal" : "text-ink-50")}>{f(counts.total)}</p>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-[0.75rem]">
         {(
           [
@@ -61,7 +61,7 @@ export function Period({ label, counts, money = false }: { label: string; counts
         ).map(([k, v]) => (
           <div key={k}>
             <dt className="text-ink-400">{k}</dt>
-            <dd className="mt-0.5 font-mono text-ink-200">{f(v)}</dd>
+            <dd data-money={money ? "" : undefined} className="mt-0.5 font-mono text-ink-200">{f(v)}</dd>
           </div>
         ))}
       </dl>
@@ -145,15 +145,15 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
         </div>
         <div className="bg-ink-950 p-5">
           <p className="label-sys text-[0.625rem] text-ink-400">Próximo repasse · {day(s.period)}</p>
-          <p className="font-display mt-3 text-4xl text-ink-50">{brl(Math.max(0, s.due_cents))}</p>
+          <p data-money className="font-display mt-3 text-4xl text-ink-50">{brl(Math.max(0, s.due_cents))}</p>
           <p className="mt-2 text-[0.8125rem] text-ink-400">
             {s.due_cents < 0 ? `Há ${brl(-s.due_cents)} de estornos a descontar dos próximos ganhos.` : "Pago por PIX nos dias 1 e 15."}
           </p>
         </div>
         <div className="bg-ink-950 p-5">
           <p className="label-sys text-[0.625rem] text-ink-400">Em carência (7 dias)</p>
-          <p className="font-display mt-3 text-4xl text-ink-200">{brl(s.pending_cents)}</p>
-          <p className="mt-2 text-[0.8125rem] text-ink-400">Já recebido: {brl(s.paid_cents)}</p>
+          <p data-money className="font-display mt-3 text-4xl text-ink-200">{brl(s.pending_cents)}</p>
+          <p className="mt-2 text-[0.8125rem] text-ink-400">Já recebido: <span data-money>{brl(s.paid_cents)}</span></p>
         </div>
       </section>
 
@@ -183,7 +183,7 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
             {data.payouts.map((p) => (
               <li key={p.period} className="flex justify-between border-b border-ink-800 pb-2">
                 <span className="text-ink-200">{day(p.period)}</span>
-                <span className="font-mono text-signal">{brl(p.amount_cents)}</span>
+                <span data-money className="font-mono text-signal">{brl(p.amount_cents)}</span>
               </li>
             ))}
           </ul>

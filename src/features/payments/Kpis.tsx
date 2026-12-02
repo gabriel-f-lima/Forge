@@ -32,7 +32,7 @@ function Card({ label, value, children, tone, className }: { label: string; valu
       {tone === "late" && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-danger/70 to-transparent" />}
       {tone === "ok" && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-signal/70 to-transparent" />}
       <p className="text-[0.75rem] text-ink-300 md:text-[0.8125rem]">{label}</p>
-      <p className={cn("font-headline text-[1.3125rem] whitespace-nowrap tabular-nums sm:text-[1.75rem] lg:text-[2rem]", tone === "late" ? "text-[#ff8f8f]" : "text-ink-50")}>{value}</p>
+      <p data-money className={cn("font-headline text-[1.3125rem] whitespace-nowrap tabular-nums sm:text-[1.75rem] lg:text-[2rem]", tone === "late" ? "text-[#ff8f8f]" : "text-ink-50")}>{value}</p>
       {children}
     </div>
   );
@@ -49,20 +49,27 @@ export function Kpis({ totals, months, upcomingTotal, upcomingCount, lateCount }
         <div className="flex items-end justify-between gap-3">
           <p className="text-[0.75rem] leading-snug text-ink-400 md:text-[0.8125rem]">
             {change === null ? (
-              `${brl(totals.received_month_net)} líquido`
+              <>
+                <span data-money>{brl(totals.received_month_net)}</span> líquido
+              </>
             ) : (
               <>
-                <Delta value={change} label="vs. mês passado" /> · {brl(totals.received_month_net)} líquido
+                <Delta value={change} label="vs. mês passado" /> · <span data-money>{brl(totals.received_month_net)}</span> líquido
               </>
             )}
           </p>
-          <Sparkline values={months.map((m) => m.received)} className="max-w-28 shrink-0" />
+          {months.filter((m) => m.received > 0).length >= 2 && <Sparkline values={months.map((m) => m.received)} className="max-w-28 shrink-0" />}
         </div>
       </Card>
       <Card label="Próximos 30 dias" value={brl(upcomingTotal)}>
         <p className="mt-auto text-[0.75rem] leading-snug text-ink-400 md:text-[0.8125rem]">
           {upcomingCount ? `${upcomingCount} ${upcomingCount === 1 ? "cobrança vence" : "cobranças vencem"}` : "nada vencendo"}
-          {totals.pending > upcomingTotal ? ` · ${brl(totals.pending)} em aberto no total` : ""}
+          {totals.pending > upcomingTotal && (
+            <>
+              {" · "}
+              <span data-money>{brl(totals.pending)}</span> em aberto no total
+            </>
+          )}
         </p>
       </Card>
       <Card label="Vencido" value={brl(totals.overdue)} tone={totals.overdue > 0 ? "late" : undefined}>
@@ -73,7 +80,12 @@ export function Kpis({ totals, months, upcomingTotal, upcomingCount, lateCount }
       <Card label="Receita mensal" value={brl(totals.mrr)}>
         <p className="mt-auto text-[0.75rem] leading-snug text-ink-400 md:text-[0.8125rem]">
           {totals.active_subscriptions} {totals.active_subscriptions === 1 ? "assinatura ativa" : "assinaturas ativas"}
-          {totals.mrr > 0 ? ` · ${brl(totals.mrr * 12)} por ano` : ""}
+          {totals.mrr > 0 && (
+            <>
+              {" · "}
+              <span data-money>{brl(totals.mrr * 12)}</span> por ano
+            </>
+          )}
         </p>
       </Card>
     </section>

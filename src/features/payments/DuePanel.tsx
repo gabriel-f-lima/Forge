@@ -29,7 +29,7 @@ function Row({ d, late, today }: { d: PayDue; late: boolean; today: string }) {
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1.5">
-        <span className="text-[0.875rem] font-semibold text-ink-50 tabular-nums">{brl(d.value_cents)}</span>
+        <span data-money className="text-[0.875rem] font-semibold text-ink-50 tabular-nums">{brl(d.value_cents)}</span>
         <span className="flex gap-1">
           {wa ? (
             <a

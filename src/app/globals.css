@@ -1145,3 +1145,12 @@
     opacity: 1;
   }
 }
+
+/* ── Modo privado: valores em dinheiro borrados (só a tela; os dados não mudam) ── */
+[data-private] [data-money] {
+  filter: blur(0.42em);
+  user-select: none;
+}
+[data-money] {
+  transition: filter 0.2s ease;
+}

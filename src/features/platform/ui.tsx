@@ -11,6 +11,7 @@ export function StatCard({
   max,
   hint,
   link,
+  money = false,
   className,
 }: {
   icon?: AreaIconName;
@@ -19,6 +20,8 @@ export function StatCard({
   max?: number;
   hint?: string;
   link?: { label: string; to: string };
+  /** Valor em dinheiro (some no modo privado). */
+  money?: boolean;
   className?: string;
 }) {
   const n = typeof value === "number" ? value : 0;
@@ -34,7 +37,7 @@ export function StatCard({
         <p className="text-[0.8125rem] text-ink-300">{label}</p>
       </div>
       <p className="font-headline text-[2.5rem] text-ink-50">
-        {value}
+        <span data-money={money ? "" : undefined}>{value}</span>
         {max !== undefined && <span className="text-[1.375rem] text-ink-400"> / {max}</span>}
       </p>
       {pct !== null && (

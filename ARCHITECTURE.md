@@ -263,6 +263,13 @@ Presets em `lib/matrix/presets.ts` (`hero`, `stage`, `field`, `signature`, `stil
 - **Peças (`components/ui/`)**: `EmptyState` (ícone da área + frase + próxima ação), `Toggle` (interruptor que escreve
   "Ligado/Desligado"), `ReasonButton` (botão travado diz o motivo), `Tone.tsx` (cores com sentido: ok, em andamento,
   problema, neutro; vermelho só em problema; `Delta` e `Ratio` sempre com rótulo).
+- **Busca e comandos (Ctrl/⌘+K)**: `components/navigation/CommandPalette.tsx`, montado no `PlatformLayout`. Áreas, ações
+  (novo site, nova cobrança com `?nova=1`, prospectar, ocultar valores), sites da conta (`commandSitesAction`, só id e
+  nome) e "Perguntar ao Agente" com o texto digitado (abre o Agente com a pergunta pronta, nunca envia sozinho).
+  `<dialog>` nativo, setas/Enter/Esc, combobox acessível; botão no topo também abre.
+- **Modo privado**: o olho do topo (`PrivacyToggle`) liga `data-private` no `<html>`; o CSS borra tudo que tem
+  `data-money`. Fica no navegador (`features/platform/privacy.ts`) e um script curto no `PlatformLayout`
+  (`privacy-boot.ts`) aplica antes de pintar, sem deixar as páginas dinâmicas. Só muda a tela, não os dados.
 - **Leitura**: tons de texto secundários com contraste de pelo menos 4,5:1 sobre o fundo escuro (`--color-ink-400`,
   `--color-ink-300`) e nada menor que 10 px.
 

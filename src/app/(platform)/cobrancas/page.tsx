@@ -7,8 +7,10 @@ import { AreaScreen } from "@/features/platform/AreaScreen";
 
 export const metadata = areaMetadata("cobrancas");
 
-export default async function Page() {
-  const overview = await getPayOverview();
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Page({ searchParams }: Props) {
+  const [overview, params] = await Promise.all([getPayOverview(), searchParams]);
   return (
     <AreaScreen areaId="cobrancas" compact>
       <div className="mt-10 grid min-w-0 grid-cols-1 gap-6 md:mt-12 md:gap-8">
@@ -19,7 +21,7 @@ export default async function Page() {
         ) : !overview.connection ? (
           <ConnectAsaas />
         ) : (
-          <PaymentsDashboard overview={{ ...overview, connection: overview.connection }} today={todaySp()} />
+          <PaymentsDashboard overview={{ ...overview, connection: overview.connection }} today={todaySp()} openNew={params.nova === "1"} />
         )}
       </div>
     </AreaScreen>

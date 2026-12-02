@@ -12,8 +12,17 @@ import { Sheet } from "./Sheet";
 import type { PayOverview } from "./types";
 
 /** Painel de vendas (com o Asaas conectado). Nova cobrança e conexão abrem em janela. */
-export function PaymentsDashboard({ overview, today }: { overview: PayOverview & { connection: NonNullable<PayOverview["connection"]> }; today: string }) {
-  const [sheet, setSheet] = useState<null | "new" | "account">(null);
+export function PaymentsDashboard({
+  overview,
+  today,
+  openNew = false,
+}: {
+  overview: PayOverview & { connection: NonNullable<PayOverview["connection"]> };
+  today: string;
+  /** Veio da busca (Ctrl/⌘+K) com "nova cobrança": já abre a janela. */
+  openNew?: boolean;
+}) {
+  const [sheet, setSheet] = useState<null | "new" | "account">(openNew ? "new" : null);
   const close = () => setSheet(null);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5 md:gap-6">

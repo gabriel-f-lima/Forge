@@ -106,7 +106,7 @@ function Row({ c }: { c: PayCharge }) {
       <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 md:justify-end">
         <div className="text-left md:text-right">
           <p className="text-[0.9375rem] font-semibold text-ink-50 tabular-nums">
-            {brl(c.value_cents)}
+            <span data-money>{brl(c.value_cents)}</span>
             {monthly && (
               <span className="text-[0.75rem] font-normal text-ink-400">
                 /mês

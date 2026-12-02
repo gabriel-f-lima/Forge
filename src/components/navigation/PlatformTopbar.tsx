@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AreaIcon } from "@/components/ui/AreaIcon";
+import { CommandButton } from "./CommandPalette";
+import { PrivacyToggle } from "./PrivacyToggle";
 import { LogoMark } from "@/components/ui/Logo";
 import { navGroupOf } from "@/config/navigation";
 import { routes } from "@/config/site";
@@ -34,6 +36,8 @@ export function PlatformTopbar() {
         </nav>
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        <CommandButton />
+        <PrivacyToggle />
         <Link
           href={routes.account}
           aria-label="Sua conta"
