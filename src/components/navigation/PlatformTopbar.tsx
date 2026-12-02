@@ -34,10 +34,6 @@ export function PlatformTopbar() {
         </nav>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-warn/25 bg-warn/[0.07] px-2.5 text-[0.75rem] font-medium text-warn">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-warn" />
-          Beta
-        </span>
         <Link
           href={routes.account}
           aria-label="Sua conta"
