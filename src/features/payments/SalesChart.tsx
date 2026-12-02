@@ -40,7 +40,7 @@ export function SalesChart({ months }: { months: PayMonth[] }) {
   const toggle = (k: Key) => setOff((o) => (o.includes(k) ? o.filter((x) => x !== k) : o.length < SERIES.length - 1 ? [...o, k] : o));
 
   return (
-    <figure className="card-glass grid min-w-0 gap-5 rounded-[24px] p-5 md:p-6">
+    <figure className="card-glass grid min-w-0 gap-5 overflow-x-clip rounded-[24px] p-5 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <figcaption className="grid gap-1">
           <span className="text-[1rem] font-semibold text-ink-50">Vendas por mês</span>
@@ -159,7 +159,7 @@ export function SalesChart({ months }: { months: PayMonth[] }) {
                     <div
                       role="presentation"
                       className={cn(
-                        "pointer-events-none absolute bottom-[calc(100%+8px)] z-10 grid min-w-60 gap-1 rounded-2xl border border-white/12 bg-ink-900/95 px-3.5 py-3 text-[0.75rem] text-ink-200 opacity-0 shadow-2xl backdrop-blur transition-[opacity,transform] duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
+                        "pointer-events-none absolute bottom-[calc(100%+8px)] z-10 grid min-w-52 gap-1 sm:min-w-60 rounded-2xl border border-white/12 bg-ink-900/95 px-3.5 py-3 text-[0.75rem] text-ink-200 opacity-0 shadow-2xl backdrop-blur transition-[opacity,transform] duration-200 group-hover:opacity-100 group-focus-visible:opacity-100",
                         i < 2 ? "left-0" : i > data.length - 3 ? "right-0" : "left-1/2 -translate-x-1/2",
                       )}
                     >

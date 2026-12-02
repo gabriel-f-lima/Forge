@@ -262,8 +262,8 @@ export function ChargeList({
           Cobranças{" "}
           <span className="font-normal text-ink-500">· {charges.length}</span>
         </h2>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <label className="relative flex min-w-0 items-center">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+          <label className="relative flex w-full min-w-0 items-center sm:w-auto">
             <span className="sr-only">Buscar cobrança</span>
             <svg
               viewBox="0 0 16 16"
@@ -290,13 +290,13 @@ export function ChargeList({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cliente, serviço ou site"
-              className="h-9 w-52 max-w-full rounded-full border border-white/10 bg-white/[0.03] pr-3 pl-8 text-[0.8125rem] text-ink-50 outline-none placeholder:text-ink-500 focus:border-signal/60"
+              className="h-9 w-full rounded-full sm:w-52 border border-white/10 bg-white/[0.03] pr-3 pl-8 text-[0.8125rem] text-ink-50 outline-none placeholder:text-ink-500 focus:border-signal/60"
             />
           </label>
           <div
             role="group"
             aria-label="Filtrar cobranças"
-            className="flex flex-wrap gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1"
+            className="grid w-full grid-cols-4 gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1 sm:flex sm:w-auto"
           >
             {FILTERS.map((f) => (
               <button
@@ -305,7 +305,7 @@ export function ChargeList({
                 aria-pressed={filter === f.id}
                 onClick={() => setFilter(f.id)}
                 className={cn(
-                  "rounded-full px-3 py-1 text-[0.75rem] transition-colors",
+                  "rounded-full px-1 py-1 text-[0.6875rem] transition-colors sm:px-3 sm:text-[0.75rem]",
                   filter === f.id
                     ? "bg-ink-50 font-semibold text-void"
                     : "text-ink-300 hover:text-ink-50",
