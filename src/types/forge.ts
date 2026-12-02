@@ -15,7 +15,8 @@ export type AreaId =
   | "projetos"
   | "biblioteca"
   | "planos"
-  | "painel";
+  | "painel"
+  | "cobrancas";
 
 /** Onde a área vive: site público (cabeçalho/rodapé) ou shell da plataforma (sidebar). */
 export type AreaScope = "site" | "platform";

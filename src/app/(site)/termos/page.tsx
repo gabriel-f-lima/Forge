@@ -116,7 +116,34 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>9. Planos e pagamentos</h2>
+      <h2>9. Cobranças com o seu Asaas</h2>
+      <p>
+        Nos planos pagos, a área Cobranças conecta a <strong>sua própria conta Asaas</strong>, por meio de uma chave de API
+        que você gera, para criar cobranças e assinaturas para os seus clientes e acompanhar as vendas.
+      </p>
+      <ul>
+        <li>
+          A FORGE não é instituição de pagamento e não recebe, não guarda nem repassa dinheiro: o cliente paga direto ao Asaas
+          e o valor cai na sua conta. Taxas, prazos, estornos, contestações e a aprovação da conta seguem o seu contrato com o
+          Asaas.
+        </li>
+        <li>
+          Gere a chave <strong>sem a permissão de saque</strong>. A FORGE usa a chave só para criar e consultar clientes,
+          cobranças, assinaturas e o webhook de avisos; ela fica guardada cifrada. Você pode desconectar a qualquer momento e
+          apagar a chave no Asaas.
+        </li>
+        <li>
+          Você é responsável pelo que cobra, pelo relacionamento com os seus clientes (inclusive notas fiscais) e por ter o
+          direito de usar os dados deles na cobrança. Em relação a esses dados, você é o controlador e a FORGE atua como
+          operadora, só para prestar este serviço.
+        </li>
+        <li>
+          Os números de vendas dependem da API e dos avisos do Asaas e podem atrasar. Em caso de diferença, vale o que está no
+          Asaas.
+        </li>
+      </ul>
+
+      <h2>10. Planos e pagamentos</h2>
       <p>
         Recursos pagos, preços, renovação, cancelamento e reembolso seguem os{" "}
         <Link href={legalRoutes.purchases}>Termos de compra e reembolso</Link>.
@@ -126,20 +153,20 @@ export default function TermsPage() {
         divulgação e penalidades, nos <Link href={legalRoutes.affiliates}>Termos do programa de afiliados</Link>.
       </p>
 
-      <h2>10. Disponibilidade</h2>
+      <h2>11. Disponibilidade</h2>
       <p>
         Trabalhamos para manter a FORGE estável e segura, mas ela pode passar por manutenções, falhas ou interrupções.
         Avisaremos com antecedência sobre manutenções programadas sempre que possível.
       </p>
 
-      <h2>11. Responsabilidade</h2>
+      <h2>12. Responsabilidade</h2>
       <p>
         Na extensão permitida pela lei, a FORGE não responde por danos indiretos decorrentes do uso que você faz dos
         conteúdos e dos resultados gerados, nem por serviços de terceiros que você decidir usar. Nada nestes termos limita
         os direitos garantidos pelo Código de Defesa do Consumidor.
       </p>
 
-      <h2>12. Suspensão e encerramento</h2>
+      <h2>13. Suspensão e encerramento</h2>
       <ul>
         <li>
           Podemos suspender ou encerrar contas que violem estes termos, com aviso prévio sempre que a situação permitir.
@@ -151,13 +178,13 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>13. Mudanças nos termos</h2>
+      <h2>14. Mudanças nos termos</h2>
       <p>
         Podemos atualizar estes termos. Mudanças relevantes serão avisadas por e-mail ou na plataforma antes de entrarem em
         vigor. Se você não concordar, pode cancelar e excluir sua conta.
       </p>
 
-      <h2>14. Lei aplicável e contato</h2>
+      <h2>15. Lei aplicável e contato</h2>
       <p>
         Estes termos seguem a legislação brasileira. Fica eleito o foro do domicílio do consumidor. Dúvidas:{" "}
         <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a>.

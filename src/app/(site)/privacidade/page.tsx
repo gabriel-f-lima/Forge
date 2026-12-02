@@ -65,6 +65,14 @@ export default function PrivacyPage() {
           clientes, senhas ou chaves.
         </li>
         <li>
+          <strong>Cobranças (só se você conectar o seu Asaas):</strong> a chave de API (guardada cifrada; só os 4 últimos
+          caracteres aparecem para você reconhecer), o nome da conta Asaas e o token do webhook (cifrado). Das cobranças que
+          você cria: nome e WhatsApp do cliente, descrição, valor, vencimento, forma de pagamento, situação, link de pagamento
+          e o site vinculado. O CPF ou CNPJ e o e-mail do cliente vão direto para o Asaas e não ficam guardados aqui. Pelos
+          avisos do Asaas, guardamos também valor, datas, situação e descrição das outras vendas da sua conta, para o
+          gráfico. Sobre os dados dos seus clientes, você é o controlador e a FORGE atua como operadora.
+        </li>
+        <li>
           <strong>Colaboração:</strong> se você convidar alguém para editar um site, guardamos o e-mail convidado. Quem tem
           acesso ao site vê os e-mails do dono e dos colaboradores.
         </li>
@@ -117,7 +125,11 @@ export default function PrivacyPage() {
         <li><strong>Supabase</strong> — autenticação e banco de dados.</li>
         <li><strong>Cloudflare</strong> — hospedagem, entrega do site e proteção contra ataques.</li>
         <li><strong>Resend</strong> — envio dos e-mails com códigos de acesso.</li>
-        <li><strong>Asaas</strong> — processamento de pagamentos e assinaturas.</li>
+        <li>
+          <strong>Asaas</strong> — processamento de pagamentos e assinaturas. Se você conectar a sua conta em Cobranças, a
+          FORGE usa a sua chave para criar clientes, cobranças, assinaturas e um webhook na sua conta Asaas, e informa o e-mail
+          da sua conta FORGE como contato desse webhook. O dinheiro vai do cliente direto para a sua conta Asaas.
+        </li>
         <li>
           <strong>ViaCEP</strong> — consulta de endereço pelo CEP no pagamento com cartão. Recebe só o CEP, sem dados da sua
           conta.
@@ -161,6 +173,10 @@ export default function PrivacyPage() {
         <li>
           <strong>Testes dos Laboratórios:</strong> apagados automaticamente 60 dias depois; o registro dos experimentos
           concluídos fica até você apagar a conta.
+        </li>
+        <li>
+          <strong>Cobranças:</strong> até você desconectar o Asaas (o que apaga a chave e o histórico guardado na FORGE) ou
+          apagar a conta. As cobranças continuam na sua conta Asaas.
         </li>
         <li>
           <strong>Exclusão da conta:</strong> ao pedir a exclusão, a conta é desativada imediatamente e apagada de forma

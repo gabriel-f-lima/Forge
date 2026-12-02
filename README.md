@@ -70,7 +70,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql` e `20261214000000_labs.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql` e `20261215000000_cobrancas.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -171,6 +171,21 @@ receitas de integração. Usa a mesma chave `ANTHROPIC_API_KEY` do Agente (Claud
 - **Banco:** rode `supabase/migrations/20261214000000_labs.sql`. Cota por dia: Builder 40 chamadas, Forge e admin 120;
   se a IA falhar, a chamada volta para a cota. Rodadas somem depois de 60 dias (precisa do pg_cron).
 - **Custo:** cada chamada usa poucas centenas de tokens; no uso máximo, menos de US$ 1 por assinante por mês.
+
+## Cobranças (o Asaas de cada pessoa)
+
+Em `/cobrancas` (planos Builder e Forge) a pessoa conecta a **própria** conta Asaas e cobra os clientes dela por Pix ou
+cartão, avulso ou todo mês (hospedagem). O dinheiro vai direto para a conta dela; a FORGE só cria as cobranças e mostra
+o gráfico de vendas. A tela traz o passo a passo com as telas do Asaas e o aviso para **não marcar a permissão de saque**
+na chave.
+
+- **Banco:** rode `supabase/migrations/20261215000000_cobrancas.sql`.
+- **Secret:** `npx wrangler secret put INTEGRATIONS_SECRET --name forge` com um valor de `openssl rand -base64 32`.
+  Ele cifra as chaves de API das pessoas (o banco guarda só o texto cifrado). Sem ele, a tela avisa que as cobranças
+  não estão ligadas. Se trocar o valor, as chaves antigas não abrem mais e cada pessoa precisa conectar de novo.
+- **Webhook:** criado sozinho na conta de cada pessoa, com endereço próprio
+  (`https://forgebuild.com.br/api/webhooks/cobrancas/<id da conexão>`) e token próprio (o banco guarda o hash). Se não
+  der (o Asaas aceita até 10 por conta), a tela mostra o endereço, o token e como criar à mão.
 
 ## Admin com 2 fatores
 

@@ -164,6 +164,20 @@ export const areas: AreaDefinition[] = [
     summary: "Seu uso, seus sites e os próximos passos para fechar clientes.",
     planned: [],
   },
+  {
+    id: "cobrancas",
+    index: 12,
+    title: "Cobranças",
+    short: "Cobranças",
+    href: "/cobrancas",
+    scope: "platform",
+    module: "prospect",
+    status: "available",
+    access: "builder",
+    glyph: "business",
+    summary: "Conecte o seu Asaas e cobre seus clientes por Pix ou cartão, avulso ou todo mês (hospedagem, manutenção). O dinheiro cai direto na sua conta; aqui você cria, envia e acompanha as vendas.",
+    planned: [],
+  },
 ];
 
 const byId = new Map(areas.map((a) => [a.id, a]));

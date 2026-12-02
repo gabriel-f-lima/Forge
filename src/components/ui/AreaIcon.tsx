@@ -48,6 +48,13 @@ const PATHS: Record<AreaId | "conta" | "mais" | "sair" | "novo" | "admin", React
       <path d="M18 15.5 18.7 17.3 20.5 18l-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7zM6 3.5l.5 1.2 1.2.5-1.2.5L6 7l-.5-1.3-1.2-.5 1.2-.5z" />
     </>
   ),
+  cobrancas: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+      <path d="M3.5 9.5h17" />
+      <path d="M7 14.5h4M14.5 14.5h2.5" />
+    </>
+  ),
   prospeccao: (
     <>
       <path d="M12 20.5s6.5-5.6 6.5-10.6a6.5 6.5 0 0 0-13 0c0 5 6.5 10.6 6.5 10.6z" />

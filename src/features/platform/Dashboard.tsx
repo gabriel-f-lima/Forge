@@ -14,6 +14,7 @@ import { imageBase } from "@/features/sites/server";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils/cn";
 import type { AreaId } from "@/types/forge";
+import type { PaySummary } from "@/features/payments/types";
 import { StatCard } from "./ui";
 
 const SHORTCUTS: { id: AreaId; text: string }[] = [
@@ -43,10 +44,11 @@ export async function Dashboard() {
   const session = await getSession();
   if (!session) return null;
   const supabase = await createClient();
-  const [overview, usage, affiliate] = await Promise.all([
+  const [overview, usage, affiliate, sales] = await Promise.all([
     getSitesOverview(),
     supabase?.rpc("prospect_usage_status").then((r) => r.data as { used: number; quota: number } | null),
     supabase?.rpc("affiliate_dashboard").then((r) => r.data as { code: string; summary: { due_cents: number; period: string; rate: number } } | null),
+    supabase?.rpc("pay_summary").then((r) => (r.error ? null : (r.data as PaySummary | null))),
   ]);
   const plan = plans.find((p) => p.id === session.plan);
   const rows = overview?.rows ?? [];
@@ -148,6 +150,51 @@ export async function Dashboard() {
             ))}
           </ul>
         </section>
+      )}
+
+      {/* vendas pelo Asaas da pessoa (planos pagos) */}
+      {sales && (
+        <Link
+          href={getArea("cobrancas").href}
+          className="card-glass group grid min-w-0 gap-4 rounded-[24px] p-5 transition-colors hover:border-white/15 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-6"
+        >
+          <span className="grid size-10 place-items-center rounded-xl bg-signal/12 text-signal">
+            <AreaIcon name="cobrancas" size={19} />
+          </span>
+          {sales.connected ? (
+            <span className="grid min-w-0 gap-1">
+              <span className="text-[0.8125rem] text-ink-300">Vendas pelo seu Asaas</span>
+              <span className="flex flex-wrap gap-x-6 gap-y-1 text-[0.9375rem] text-ink-100">
+                <span>
+                  <strong className="font-semibold text-ink-50">{brl(sales.totals.received_month)}</strong> recebidos este mês
+                </span>
+                <span>
+                  <strong className="font-semibold text-ink-50">{brl(sales.totals.pending)}</strong> a receber
+                </span>
+                {sales.totals.overdue > 0 && (
+                  <span>
+                    <strong className="font-semibold text-danger">{brl(sales.totals.overdue)}</strong> vencido
+                  </span>
+                )}
+                {sales.totals.mrr > 0 && (
+                  <span>
+                    <strong className="font-semibold text-ink-50">{brl(sales.totals.mrr)}</strong>/mês em assinaturas
+                  </span>
+                )}
+              </span>
+            </span>
+          ) : (
+            <span className="grid min-w-0 gap-1">
+              <span className="text-[0.9375rem] font-semibold text-ink-50">Receba dos seus clientes pelo seu Asaas</span>
+              <span className="text-[0.8125rem] leading-relaxed text-ink-300">
+                Pix ou cartão, cobrança única ou mensal (hospedagem). O dinheiro cai direto na sua conta e o gráfico de vendas fica aqui.
+              </span>
+            </span>
+          )}
+          <span className="inline-flex items-center gap-2 text-[0.8125rem] text-signal">
+            {sales.connected ? "Abrir cobranças" : "Conectar o Asaas"} <SlideArrow />
+          </span>
+        </Link>
       )}
 
       {/* uso da conta */}

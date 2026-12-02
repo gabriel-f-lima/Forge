@@ -218,6 +218,17 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Playground | `features/labs/Playground.tsx`, `code.ts` | Instrução + mensagem, A/B, tokens, tempo, custo na própria chave e código pronto (TypeScript e cURL, chave por variável de ambiente) |
 | Receitas | `features/labs/recipes.ts` | 6 receitas. As funções (`whatsappLink`, `safeEqual`, `validateContact`) rodam nos testes exatamente como aparecem; os SQL de RLS rodam no Postgres de teste |
 
+## Cobranças (Asaas da pessoa)
+
+| Peça | Onde | O quê |
+| --- | --- | --- |
+| Banco | `20261215000000_cobrancas.sql` | `pay_connections` (chave cifrada, 4 últimos caracteres, ambiente, hash e cifra do token do webhook) e `pay_charges` (cobranças e assinaturas, sem CPF/CNPJ). Tudo por RPC; `pay_overview` nunca devolve cifra nem hash; `pay_secret` devolve a cifra só para o servidor abrir. `pay_webhook` (anon) só aceita o token daquela conexão |
+| Cofre | `lib/crypto/secret-box.ts` | AES-GCM 256 com `INTEGRATIONS_SECRET`; o contexto (`asaas-key:<id da pessoa>`) é dado autenticado, então a cifra não abre em outra conta |
+| Asaas | `integrations/asaas-user.ts` | Chamadas com a chave da pessoa: testa a chave (ambiente pelo prefixo ou tentativa), clientes por CPF/CNPJ, cobrança avulsa, assinatura mensal, Pix copia e cola, webhook. Nunca usa saque |
+| Ações | `features/payments/actions.ts` | Conectar (cria o webhook e apaga o antigo na troca), desconectar (tira o webhook e apaga chave e histórico), criar, cancelar, Pix e conferência ao abrir (até 10 cobranças em aberto) |
+| Webhook | `app/api/webhooks/cobrancas/[id]/route.ts` | Endereço por conexão + cabeçalho `asaas-access-token`; vendas feitas direto no Asaas também entram no gráfico |
+| Tela | `features/payments/*`, `app/(platform)/cobrancas` | Passo a passo com as telas do Asaas (`public/guias/asaas`, dados pessoais censurados), resumo, gráfico de 6 meses (cores validadas para daltonismo, tabela acessível), nova cobrança com link, Pix e WhatsApp, e lista. Resumo também no Painel |
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:

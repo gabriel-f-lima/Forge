@@ -3,7 +3,7 @@ import type { AreaId } from "@/types/forge";
 /** Agrupamento da sidebar da plataforma, pelo que a pessoa vai fazer. */
 export const platformNav: { label: string; items: AreaId[] }[] = [
   { label: "Seu espaço", items: ["painel", "projetos"] },
-  { label: "Clientes", items: ["prospeccao", "agente"] },
+  { label: "Clientes", items: ["prospeccao", "cobrancas", "agente"] },
   { label: "Aprender e construir", items: ["biblioteca", "stack-builder", "ferramentas", "laboratorios"] },
 ];
 
