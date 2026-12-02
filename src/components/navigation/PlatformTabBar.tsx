@@ -36,7 +36,7 @@ export function PlatformTabBar() {
   const moreActive = !mobileTabs.some((id) => isActive(getArea(id).href));
   const account = [
     { href: routes.account, label: "Sua conta", hint: "Plano, pagamentos e dados", icon: "conta" as const },
-    { href: routes.affiliatePanel, label: "Afiliados", hint: "Seu link e comissões", icon: "planos" as const },
+    { href: routes.affiliatePanel, label: "Afiliados", hint: "Seu link e comissões", icon: "afiliados" as const },
     { href: routes.plans, label: "Planos", hint: "Compare e assine", icon: "planos" as const },
     { href: routes.explore, label: "Explorar", hint: "Tudo o que a FORGE faz", icon: "explorar" as const },
   ];
