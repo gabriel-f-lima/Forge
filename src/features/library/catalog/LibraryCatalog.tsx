@@ -198,7 +198,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
           {results.length === 0 ? (
             <div className="border-b border-white/[0.06] py-10">
               <EmptyState
-                pose="read"
+                icon="biblioteca"
                 title="Nada encontrado."
                 action={
                   <button type="button" onClick={clearAll} className="btn-forge btn-line h-9 px-4 text-[0.8125rem] font-medium [--cut:7px]">

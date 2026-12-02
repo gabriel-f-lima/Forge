@@ -439,7 +439,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
             })}
             {shown.length === 0 && (
               <li className="card-glass rounded-[22px] p-5 md:col-span-2">
-                <EmptyState inline pose="search" title="Nenhuma empresa com esses filtros.">
+                <EmptyState inline icon="prospeccao" title="Nenhuma empresa com esses filtros.">
                   Tire um filtro ou procure por outro nome ou rua.
                 </EmptyState>
               </li>

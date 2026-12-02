@@ -258,14 +258,9 @@ O elemento central da identidade. Três camadas:
 
 Presets em `lib/matrix/presets.ts` (`hero`, `stage`, `field`, `signature`, `still`) mantêm a linguagem consistente.
 
-## Mascote e peças base
+## Peças base
 
-- **Bit (`components/mascot/`)**: mascote em pixel art feito dos quadrados brancos do logo, com o núcleo verde no peito
-  e nos olhos. `sprites.ts` desenha em grade 24 × 24 (corpo, olhos, camada fixa e dois quadros por pose) e junta pixels
-  vizinhos em retângulos; `Mascot.tsx` é só SVG + CSS (piscar, balançar, faísca da antena e a troca de quadros em degrau),
-  parado com "menos movimento". Poses: `idle`, `wave`, `think`, `search`, `build`, `coin`, `read`, `celebrate`, `sleep`;
-  `AREA_POSE` liga cada área à sua pose. Tamanhos múltiplos de 24 para os pixels ficarem nítidos.
-- **Peças (`components/ui/`)**: `EmptyState` (Bit + frase + próxima ação), `Toggle` (interruptor que escreve
+- **Peças (`components/ui/`)**: `EmptyState` (ícone da área + frase + próxima ação), `Toggle` (interruptor que escreve
   "Ligado/Desligado"), `ReasonButton` (botão travado diz o motivo), `Tone.tsx` (cores com sentido: ok, em andamento,
   problema, neutro; vermelho só em problema; `Delta` e `Ratio` sempre com rótulo).
 - **Leitura**: tons de texto secundários com contraste de pelo menos 4,5:1 sobre o fundo escuro (`--color-ink-400`,

@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils/cn";
 import type { AreaId } from "@/types/forge";
 import type { PaySummary } from "@/features/payments/types";
 import { StatCard } from "./ui";
-import { Mascot } from "@/components/mascot/Mascot";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const SHORTCUTS: { id: AreaId; text: string }[] = [
@@ -76,7 +75,6 @@ export async function Dashboard() {
       {/* saudação */}
       <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="flex items-end gap-5">
-          <Mascot pose="wave" size={96} className="hidden md:block" />
           <div>
             <p className="eyebrow inline-flex items-center gap-3 text-signal">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-signal shadow-[0_0_14px_2px_rgb(45_255_133/0.7)]" />
@@ -115,7 +113,9 @@ export async function Dashboard() {
           <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-signal/15 blur-[90px]" />
           <div className="relative flex flex-wrap items-center justify-between gap-3">
             <h2 id="agente-rapido" className="flex items-center gap-2.5 text-[0.9375rem] font-medium text-ink-50">
-              <Mascot pose="think" size={48} className="-my-2" />
+              <span className="grid size-8 place-items-center rounded-xl bg-signal/15 text-signal">
+                <AreaIcon name="agente" size={17} />
+              </span>
               Pergunte ao Agente FORGE
             </h2>
             <Link href="/agente" className="text-[0.8125rem] text-ink-300 transition-colors hover:text-signal">
@@ -239,7 +239,7 @@ export async function Dashboard() {
           {rows.length === 0 ? (
             <div className="card-glass relative overflow-hidden rounded-[24px] p-6 md:p-8">
               <EmptyState
-                pose="build"
+                icon="projetos"
                 title="Nenhum site ainda."
                 action={
                   <div className="flex flex-wrap justify-center gap-2.5">

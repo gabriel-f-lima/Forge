@@ -185,7 +185,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
           {list.length === 0 ? (
             <div className="rounded-[22px] border border-dashed border-white/12 p-6">
               <EmptyState
-                pose="search"
+                icon="ferramentas"
                 title="Nenhuma ferramenta com esses filtros."
                 action={
                   <button type="button" onClick={() => set({ ...EMPTY, compare: f.compare })} className="text-[0.8125rem] text-signal underline underline-offset-2">

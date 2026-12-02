@@ -314,7 +314,7 @@ export function ChargeList({
       </div>
       {shown.length === 0 ? (
         <EmptyState
-          pose={charges.length === 0 ? "coin" : "sleep"}
+          icon={charges.length === 0 ? "cobrancas" : undefined}
           title={charges.length === 0 ? "Nenhuma cobrança ainda." : "Nada por aqui com essa busca ou filtro."}
           action={
             charges.length === 0 &&

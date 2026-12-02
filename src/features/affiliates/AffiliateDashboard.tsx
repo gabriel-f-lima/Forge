@@ -175,7 +175,7 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
           Repasses recebidos
         </h2>
         {data.payouts.length === 0 ? (
-          <EmptyState inline pose="coin" title="Nenhum repasse ainda.">
+          <EmptyState inline icon="afiliados" title="Nenhum repasse ainda.">
             Os repasses saem por PIX nos dias 1 e 15, depois da carência de 7 dias de cada comissão.
           </EmptyState>
         ) : (
