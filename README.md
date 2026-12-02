@@ -70,7 +70,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql` e `20261217000000_affiliate_signup.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql` e `20261218000000_prospect_saved.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -116,6 +116,12 @@ Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no ser
   `npx wrangler secret delete PROSPECT_CACHE_SECRET`.
 - **Da lista ao site:** tocar numa empresa abre "Enviar no WhatsApp" (só celular, com mensagem que pede a
   ligação) e "Começar a produzir", que cria o site só com o nome da empresa e abre o editor.
+- **Pontuação, números e várias áreas:** cada empresa ganha "Boa chance", "média" ou "baixa" com o motivo
+  (sem site, WhatsApp, distância), calculado no navegador. No Forge dá para marcar até 3 áreas no mapa: uma
+  requisição por área, e o custo aparece antes de buscar.
+- **Buscas salvas:** guardam só o pedido (nicho, texto do local e pontos escolhidos), nunca resultados; refazer
+  busca de novo na TomTom e gasta a cota. Rode `supabase/migrations/20261218000000_prospect_saved.sql`.
+  Em teste local, `TOMTOM_BASE_URL=http://127.0.0.1:<porta>/tomtom` aponta para um servidor falso (só 127.0.0.1).
 - **Última busca:** fica no navegador do usuário, por conta, até a próxima busca (mesmo fechando a aba), por no
   máximo 30 dias; sair da conta apaga. Os termos da TomTom não permitem guardar os resultados no nosso servidor.
 

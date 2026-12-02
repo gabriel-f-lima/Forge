@@ -48,7 +48,9 @@ export default function PrivacyPage() {
         <li>
           <strong>Prospecção:</strong> o local e o tipo de estabelecimento que você pesquisa. Os estabelecimentos encontrados
           vêm da TomTom e podem ser reaproveitados por até 30 dias em buscas iguais, sem registrar quem pesquisou. Sobre
-          você, registramos apenas quantas buscas fez no mês, para controlar a cota do plano.
+          você, registramos apenas quantas buscas fez no mês, para controlar a cota do plano. Se você salvar uma busca,
+          guardamos só o pedido (nome que demos a ela, tipo de estabelecimento, o texto do local e os pontos escolhidos no
+          mapa), nunca os estabelecimentos encontrados; você apaga quando quiser e tudo sai junto com a conta.
         </li>
         <li>
           <strong>Sites:</strong> o conteúdo dos sites que você cria (textos, dados do estabelecimento que você informar e

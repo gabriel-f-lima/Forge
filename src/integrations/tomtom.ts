@@ -7,6 +7,11 @@
  * persiste ou faz cache — cada busca vai à API e o resultado vai direto à tela.
  */
 const BASE = "https://api.tomtom.com/maps/orbis";
+/** Só para testes locais: servidor falso em 127.0.0.1 (nunca outro host). */
+const base = () => {
+  const local = process.env.TOMTOM_BASE_URL?.trim();
+  return local && /^http:\/\/127\.0\.0\.1:\d+\/tomtom$/.test(local) ? local : BASE;
+};
 const FALLBACK_ATTRIBUTION = "©TomTom, ©OpenStreetMap";
 
 export type LonLat = [number, number];
@@ -35,7 +40,7 @@ async function request(path: string, init: RequestInit & { version: string; attr
   if (init.attributes) headers.Attributes = init.attributes;
   if (init.body) headers["Content-Type"] = "application/json";
   // prazo curto: uma TomTom lenta não segura a requisição (nem o Worker) indefinidamente
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetch(`${base()}${path}`, {
     method: init.method ?? "GET",
     body: init.body,
     headers,

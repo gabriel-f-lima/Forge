@@ -8,7 +8,8 @@ import type { LonLat } from "@/integrations/tomtom";
 interface ProspectMapProps {
   /** Chave pública da TomTom, restrita ao domínio no painel deles. */
   mapKey: string;
-  center: LonLat | null;
+  /** Centros das áreas escolhidas (até 3); a última é a que o próximo toque troca. */
+  centers: LonLat[];
   radius: number;
   /** Pontos exibidos (já filtrados). */
   leads: MapLead[];
@@ -34,7 +35,7 @@ const DOT = { radius: 3.5, color: "#9dffc6", weight: 1, fillColor: SIGNAL, fillO
 const CHOSEN = { radius: 8, color: "#ffffff", weight: 2, fillColor: SIGNAL, fillOpacity: 1 };
 
 export default function ProspectMap(props: ProspectMapProps) {
-  const { mapKey, center, radius, leads, fitTo, focus, onPick, selectedId, onSelect, searching = false } = props;
+  const { mapKey, centers, radius, leads, fitTo, focus, onPick, selectedId, onSelect, searching = false } = props;
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const area = useRef<L.LayerGroup | null>(null);
@@ -71,13 +72,25 @@ export default function ProspectMap(props: ProspectMapProps) {
     if (focus) map.current?.flyTo([focus.center[1], focus.center[0]], focus.zoom, { duration: 0.8 });
   }, [focus]);
 
+  // chave estável: o efeito só redesenha quando os pontos mudam de verdade
+  const centersKey = centers.map((c) => c.join(",")).join(";");
   useEffect(() => {
     area.current?.clearLayers();
-    if (!center || !area.current) return;
-    const latLng: L.LatLngExpression = [center[1], center[0]];
-    L.circle(latLng, { radius, color: SIGNAL, weight: 1.5, fillColor: SIGNAL, fillOpacity: 0.06, className: "prospect-area" }).addTo(area.current);
-    L.circleMarker(latLng, { radius: 5, color: "#030403", weight: 2, fillColor: SIGNAL, fillOpacity: 1 }).addTo(area.current);
-  }, [center, radius]);
+    if (!area.current) return;
+    const list = centersKey ? centersKey.split(";").map((c) => c.split(",").map(Number) as unknown as LonLat) : [];
+    list.forEach((center, i) => {
+      const latLng: L.LatLngExpression = [center[1], center[0]];
+      const last = i === list.length - 1;
+      L.circle(latLng, { radius, color: SIGNAL, weight: last ? 1.5 : 1, fillColor: SIGNAL, fillOpacity: last ? 0.06 : 0.035, className: "prospect-area" }).addTo(area.current!);
+      const dot = L.circleMarker(latLng, { radius: 5, color: "#030403", weight: 2, fillColor: SIGNAL, fillOpacity: 1 });
+      if (list.length > 1) {
+        const tag = document.createElement("span");
+        tag.textContent = `Área ${i + 1}`;
+        dot.bindTooltip(tag, { permanent: true, direction: "top", offset: [0, -6] });
+      }
+      dot.addTo(area.current!);
+    });
+  }, [centersKey, radius]);
 
   // aproxima dos resultados para os pontos não ficarem empilhados
   useEffect(() => {

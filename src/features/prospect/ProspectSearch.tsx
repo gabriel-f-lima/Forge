@@ -10,10 +10,13 @@ import type { LonLat } from "@/integrations/tomtom";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
 import { prospectCategories, type ProspectLimits } from "./config";
+import { prospectSavedAdd, prospectSavedDelete, prospectSavedList, type SavedQuery } from "./saved-actions";
+import { digits, km, scoreLead, whatsapp, type LeadScore } from "./score";
 import { NichePicker } from "./NichePicker";
 import { clearSavedSearches, SAVED_MAX_AGE, savedKey } from "./saved-search";
 import { StartSiteButton } from "./StartSiteButton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { TONE_CHIP, type Tone } from "@/components/ui/Tone";
 
 // o mapa (Leaflet) só carrega para quem escolhe área no mapa
 const ProspectMap = dynamic(() => import("./ProspectMap"), {
@@ -24,21 +27,21 @@ const ProspectMap = dynamic(() => import("./ProspectMap"), {
 const field =
   "h-12 w-full rounded-xl border border-white/12 bg-void/60 px-4 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-signal/70";
 const label = "text-[0.8125rem] text-ink-300";
-const km = (m: number) =>
-  m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)} m` : `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`;
-const digits = (phone: string) => phone.replace(/\D/g, "");
-/** Celular brasileiro (+55 DDD 9XXXX-XXXX): oferece WhatsApp. */
-const whatsapp = (phone: string) => {
-  const d = digits(phone);
-  return d.length === 13 && d.startsWith("55") && d[4] === "9" ? d : null;
-};
 /** Mensagem inicial: pede a ligação ou a visita, em vez de vender por texto. */
 const waText = (name: string) =>
   `Olá, ${name}! Tudo bem? Preparei uma ideia de site para vocês e queria mostrar. Posso ligar rapidinho ou passar aí?`;
 const PAGE = 60;
+/** Hora da busca (fora do componente: só é chamada quando a resposta chega). */
+const stamp = () => Date.now();
 
 type Ok = Extract<ProspectResponse, { ok: true }>;
 type Result = Ok & { categoryId: string | null };
+/** Área escolhida no mapa (até 3; cada uma usa 1 requisição). */
+type Area = { center: LonLat; label: string };
+const MAX_AREAS = 3;
+const MAP_LABEL = "área escolhida no mapa";
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const CHANCE_TONE: Record<LeadScore["chance"], Tone> = { alta: "ok", media: "wait", baixa: "off" };
 
 /** Última busca guardada no navegador (ver saved-search.ts). */
 interface Saved {
@@ -56,6 +59,9 @@ interface Saved {
   picked: LonLat | null;
   areaLabel: string | null;
   visible: number;
+  areas?: Area[];
+  sort?: "chance" | "dist";
+  onlyWhats?: boolean;
 }
 
 function readSaved(key: string): Saved | null {
@@ -112,10 +118,16 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
   const [filter, setFilter] = useState(saved?.filter ?? "");
   const [onlyPhone, setOnlyPhone] = useState(saved?.onlyPhone ?? false);
   const [noSite, setNoSite] = useState(saved?.noSite ?? false);
+  const [onlyWhats, setOnlyWhats] = useState(saved?.onlyWhats ?? false);
+  const [sort, setSort] = useState<"chance" | "dist">(saved?.sort ?? "chance");
   const [selected, setSelected] = useState<string | null>(saved?.selected ?? null);
-  // modo mapa
-  const [picked, setPicked] = useState<LonLat | null>(saved?.picked ?? null);
-  const [areaLabel, setAreaLabel] = useState<string | null>(saved?.areaLabel ?? null);
+  // modo mapa: até 3 áreas; o próximo toque troca a última (ou cria uma nova em "adicionar área")
+  const [areas, setAreas] = useState<Area[]>(saved?.areas ?? (saved?.picked ? [{ center: saved.picked, label: saved.areaLabel ?? MAP_LABEL }] : []));
+  const [adding, setAdding] = useState(false);
+  const picked = areas.at(-1)?.center ?? null;
+  // buscas salvas (só o pedido; refazer gasta a cota normal)
+  const [savedList, setSavedList] = useState<SavedQuery[] | null>(null);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ center: LonLat; zoom: number } | null>(
     saved?.picked && !saved.result ? { center: saved.picked, zoom: limits.radius > 10_000 ? 10 : 12 } : null,
   );
@@ -123,18 +135,27 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
   const [query, setQuery] = useState(saved?.query ?? "");
 
   const remaining = Math.max(0, usage.quota - usage.used);
+  const cost = withMap ? Math.max(1, areas.length) : 1;
   const free = categoryId === "livre";
   const category = prospectCategories.find((c) => c.id === result?.categoryId);
 
+  // pontuação com motivo (no navegador, nada é guardado)
+  const scores = useMemo(() => new Map<string, LeadScore>((result?.leads ?? []).map((l) => [l.id, scoreLead(l, limits.radius)])), [result, limits.radius]);
+  const counts = useMemo(() => {
+    const leads = result?.leads ?? [];
+    return { all: leads.length, noSite: leads.filter((l) => !l.websites.length).length, whats: leads.filter((l) => l.phones.some((p) => whatsapp(p))).length };
+  }, [result]);
   const shown = useMemo(() => {
     const term = filter.trim().toLowerCase();
-    return (result?.leads ?? []).filter(
+    const list = (result?.leads ?? []).filter(
       (l: ProspectLead) =>
         (!term || l.name.toLowerCase().includes(term) || l.address.toLowerCase().includes(term)) &&
         (!onlyPhone || l.phones.length > 0) &&
+        (!onlyWhats || l.phones.some((p) => whatsapp(p))) &&
         (!noSite || l.websites.length === 0),
     );
-  }, [result, filter, onlyPhone, noSite]);
+    return sort === "chance" ? [...list].sort((a, b) => (scores.get(b.id)?.score ?? 0) - (scores.get(a.id)?.score ?? 0) || a.distance - b.distance) : list;
+  }, [result, filter, onlyPhone, onlyWhats, noSite, sort, scores]);
 
   // ponto tocado no mapa: abre a empresa na lista (mesmo que esteja além da página)
   const shownRef = useRef(shown);
@@ -152,14 +173,35 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
 
   useEffect(() => {
     if (!result && !picked) return;
-    const s: Saved = { v: 1, at: searchedAt || Date.now(), categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areaLabel, visible };
+    const s: Saved = {
+      v: 1,
+      at: searchedAt || Date.now(),
+      categoryId,
+      place,
+      query,
+      result,
+      filter,
+      onlyPhone,
+      noSite,
+      selected,
+      picked,
+      areaLabel: areas.at(-1)?.label ?? null,
+      visible,
+      areas,
+      sort,
+      onlyWhats,
+    };
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(s));
       clearSavedSearches(storageKey); // buscas de outra conta neste navegador
     } catch {
       // sem armazenamento (modo privado, cheio): a busca só não sobrevive à saída da página
     }
-  }, [storageKey, searchedAt, categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areaLabel, visible]);
+  }, [storageKey, searchedAt, categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areas, visible, sort, onlyWhats]);
+
+  useEffect(() => {
+    prospectSavedList().then(setSavedList, () => setSavedList([]));
+  }, []);
 
   const apply = (res: ProspectResponse, catId: string | null) => {
     if (res.usage) setUsage(res.usage);
@@ -171,9 +213,10 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
     setVisible(PAGE);
     setFilter("");
     setOnlyPhone(false);
+    setOnlyWhats(false);
     setNoSite(false);
     setSelected(null);
-    setSearchedAt(Date.now());
+    setSearchedAt(stamp());
     setResult({ ...res, categoryId: catId });
   };
 
@@ -184,24 +227,95 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
       const res = await prospectLocate(place);
       if (!res.ok) return setError(res.error);
       setError(null);
-      setPicked(res.center);
-      setAreaLabel(res.title);
+      placeArea({ center: res.center, label: res.title });
       setFocus({ center: res.center, zoom: limits.radius > 10_000 ? 10 : 12 });
     });
   };
 
-  const onPick = useCallback((center: LonLat) => {
-    setPicked(center);
-    setAreaLabel("área escolhida no mapa");
+  // novo ponto: em "adicionar área" vira mais uma área; senão troca a última
+  const addingRef = useRef(adding);
+  useEffect(() => {
+    addingRef.current = adding;
+  }, [adding]);
+  const placeArea = useCallback((area: Area) => {
+    setAreas((list) => (addingRef.current && list.length < MAX_AREAS ? [...list, area] : [...list.slice(0, -1), area]));
+    setAdding(false);
   }, []);
+  const onPick = useCallback((center: LonLat) => placeArea({ center, label: MAP_LABEL }), [placeArea]);
+
+  /** Uma busca por área; com várias, junta tudo (sem repetir empresa) e soma as requisições. */
+  const run = async (opts: { catId: string | null; text: string; place?: string; areas?: Area[] }) => {
+    const base = { categoryId: opts.catId ?? undefined, query: opts.text };
+    const list = opts.areas ?? [];
+    if (list.length <= 1) {
+      const where = list.length ? { center: list[0].center, areaLabel: list[0].label } : { place: opts.place };
+      return apply(await prospectSearch({ ...where, ...base }), opts.catId);
+    }
+    const leads = new Map<string, ProspectLead>();
+    let first: Ok | null = null;
+    let lastUsage: ProspectUsage | undefined;
+    let requests = 0;
+    let cached = 0;
+    let saturated = false;
+    let failure: string | null = null;
+    for (const a of list) {
+      const res = await prospectSearch({ center: a.center, areaLabel: a.label, ...base });
+      lastUsage = res.usage ?? lastUsage;
+      if (!res.ok) {
+        failure = res.error;
+        break;
+      }
+      first ??= res;
+      requests += res.requests;
+      cached += res.cached;
+      saturated ||= res.saturated;
+      res.leads.forEach((l) => {
+        const prev = leads.get(l.id);
+        if (!prev || l.distance < prev.distance) leads.set(l.id, l);
+      });
+    }
+    if (first) {
+      const merged = [...leads.values()].sort((a, b) => a.distance - b.distance);
+      apply({ ...first, area: `${list.length} áreas escolhidas`, leads: merged, requests, cached, saturated, usage: lastUsage ?? first.usage }, opts.catId);
+    } else if (lastUsage) setUsage(lastUsage);
+    if (failure) setError(first ? `Uma das áreas não pôde ser buscada: ${failure}` : failure);
+  };
 
   const search = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const catId = free ? null : categoryId;
+    start(() => run({ catId, text: query, place, areas: withMap ? areas : undefined }));
+  };
+
+  const saveQuery = () =>
+    result &&
     start(async () => {
-      const where = withMap ? { center: picked ?? undefined, areaLabel } : { place };
-      apply(await prospectSearch({ ...where, categoryId: catId ?? undefined, query }), catId);
+      const what = category?.label ?? (query.trim() || "Busca");
+      const res = await prospectSavedAdd({
+        label: `${what} · ${result.area}`.slice(0, 80),
+        categoryId: result.categoryId,
+        query: result.categoryId ? null : query,
+        place: withMap ? null : place,
+        areas: withMap ? areas.map((a) => ({ lon: a.center[0], lat: a.center[1], label: a.label })) : [],
+      });
+      if (res.ok) {
+        setSavedList(res.list);
+        setSavedMsg("Busca salva. Refazer gasta requisições como uma busca nova.");
+      } else setSavedMsg(res.error);
     });
+
+  const rerun = (q: SavedQuery) => {
+    const catId = q.category_id && prospectCategories.some((c) => c.id === q.category_id) ? q.category_id : null;
+    const nextAreas = q.areas.map((a) => ({ center: [a.lon, a.lat] as LonLat, label: a.label ?? MAP_LABEL }));
+    setCategoryId(catId ?? "livre");
+    setQuery(q.query ?? "");
+    if (q.place) setPlace(q.place);
+    if (withMap && nextAreas.length) {
+      setAreas(nextAreas);
+      setFocus({ center: nextAreas[0].center, zoom: limits.radius > 10_000 ? 10 : 12 });
+    }
+    setSavedMsg(null);
+    start(() => run({ catId, text: q.query ?? "", place: q.place ?? undefined, areas: withMap && nextAreas.length ? nextAreas : undefined }));
   };
 
   const split = () =>
@@ -219,7 +333,12 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
   );
   const hint = (
     <p className="text-[0.8125rem] leading-relaxed text-ink-400 md:col-span-full">
-      Raio de {km(limits.radius)} a partir do {withMap ? "ponto escolhido" : "centro do local"} · cada busca usa 1 requisição.
+      Raio de {km(limits.radius)} a partir do {withMap ? "ponto escolhido" : "centro do local"} ·{" "}
+      <span className={cn(cost > remaining ? "text-[#ff8f8f]" : "text-ink-100")}>
+        esta busca usa {plural(cost, "requisição", "requisições")}
+      </span>{" "}
+      (restam {remaining}
+      {remaining === 0 ? "; a cota renova no dia 1" : ""}).
       {free && " Fora da lista, a busca mostra só as empresas mais próximas do centro."}
     </p>
   );
@@ -243,6 +362,43 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
         </div>
       </div>
 
+      {savedList && savedList.length > 0 && (
+        <details className="card-glass group mt-6 rounded-[22px] p-4 md:p-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[0.9375rem] font-medium text-ink-50">
+            <span>
+              Buscas salvas <span className="font-normal text-ink-400">· {savedList.length}</span>
+            </span>
+            <span aria-hidden="true" className="text-ink-400 transition-transform group-open:rotate-180">
+              ⌄
+            </span>
+          </summary>
+          <p className="mt-2 text-[0.8125rem] text-ink-300">Guardamos só o pedido (nicho e área). Refazer busca de novo e usa requisições como uma busca nova.</p>
+          <ul className="mt-3 grid gap-2">
+            {savedList.map((q) => {
+              const need = withMap && q.areas.length ? q.areas.length : 1;
+              return (
+                <li key={q.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+                  <span className="min-w-0 flex-1 truncate text-[0.875rem] text-ink-100">{q.label}</span>
+                  <span className="flex items-center gap-2">
+                    <Button size="sm" variant="secondary" disabled={pending || need > remaining} onClick={() => rerun(q)}>
+                      Refazer · {plural(need, "requisição", "requisições")}
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => start(async () => setSavedList(await prospectSavedDelete(q.id)))}
+                      aria-label={`Apagar a busca salva ${q.label}`}
+                      className="h-9 rounded-full px-3 text-[0.8125rem] text-ink-300 hover:bg-white/[0.05] hover:text-ink-50"
+                    >
+                      Apagar
+                    </button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
+
       {withMap ? (
         <div className="card-glass mt-6 overflow-hidden rounded-[28px]">
           <form onSubmit={locate} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-white/[0.06] p-4 md:p-5">
@@ -256,7 +412,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
           </form>
           <ProspectMap
             mapKey={mapKey}
-            center={picked}
+            centers={areas.map((a) => a.center)}
             radius={limits.radius}
             leads={shown}
             fitTo={result?.leads ?? null}
@@ -266,12 +422,44 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
             onSelect={onSelect}
             searching={pending}
           />
+          <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.06] px-4 py-3 md:px-5" aria-label="Áreas da busca">
+            {areas.length === 0 && <span className="text-[0.8125rem] text-ink-300">Toque no mapa ou use “Ir” para escolher a primeira área.</span>}
+            {areas.map((a, i) => (
+              <span key={`${a.center.join(",")}-${i}`} className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] py-1 pr-1 pl-3 text-[0.8125rem] text-ink-100">
+                <span className="truncate">
+                  {areas.length > 1 && <span className="text-signal">Área {i + 1} · </span>}
+                  {a.label}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAreas((list) => list.filter((_, j) => j !== i))}
+                  aria-label={`Tirar a área ${i + 1}`}
+                  className="grid size-6 place-items-center rounded-full text-ink-300 hover:bg-white/[0.08] hover:text-ink-50"
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+            {areas.length > 0 && areas.length < MAX_AREAS && (
+              <button
+                type="button"
+                onClick={() => setAdding((v) => !v)}
+                aria-pressed={adding}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-[0.8125rem] transition-colors",
+                  adding ? "border-signal/60 bg-signal/10 text-signal" : "border-dashed border-white/20 text-ink-200 hover:text-ink-50",
+                )}
+              >
+                {adding ? "Toque no mapa para a nova área (cancelar)" : `+ Adicionar área (até ${MAX_AREAS})`}
+              </button>
+            )}
+          </div>
           <form onSubmit={search} className="grid grid-cols-1 gap-4 border-t border-white/[0.06] p-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-5">
             {typePicker}
             {freeField}
             {hint}
-            <Button type="submit" disabled={pending || remaining === 0 || !picked} className="h-12 md:col-start-2 md:w-56">
-              {pending ? "Buscando…" : picked ? "Buscar nesta área" : "Toque no mapa"}
+            <Button type="submit" disabled={pending || cost > remaining || !picked} className="h-12 md:col-start-2 md:w-56">
+              {pending ? "Buscando…" : !picked ? "Toque no mapa" : areas.length > 1 ? `Buscar nas ${areas.length} áreas` : "Buscar nesta área"}
             </Button>
           </form>
         </div>
@@ -304,6 +492,16 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
               {result.cached > 0 && ` (${result.cached === result.requests ? "do cache" : `${result.cached} do cache`})`}
             </span>
           </p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <button type="button" onClick={saveQuery} disabled={pending} className="text-[0.8125rem] text-ink-100 underline underline-offset-2 hover:text-signal">
+              Salvar esta busca
+            </button>
+            {savedMsg && (
+              <span role="status" className="text-[0.8125rem] text-ink-300">
+                {savedMsg}
+              </span>
+            )}
+          </div>
           {/* só o nicho escolhido vai para o Agente: nada dos resultados da busca */}
           {category && (
             <Link
@@ -343,8 +541,31 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
             </div>
           )}
 
+          {/* números da busca: tocar filtra a lista (sem gastar requisição) */}
+          <div role="group" aria-label="Resumo da busca" className="mt-6 grid grid-cols-3 gap-2 md:gap-3">
+            {[
+              { id: "todas", label: "encontradas", value: counts.all, on: !noSite && !onlyWhats, act: () => (setNoSite(false), setOnlyWhats(false)) },
+              { id: "sem-site", label: "sem site", value: counts.noSite, on: noSite, act: () => setNoSite((v) => !v) },
+              { id: "whats", label: "com WhatsApp", value: counts.whats, on: onlyWhats, act: () => setOnlyWhats((v) => !v) },
+            ].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={c.on}
+                onClick={c.act}
+                className={cn(
+                  "card-glass grid gap-0.5 rounded-[18px] px-3 py-3 text-left transition-colors md:px-4",
+                  c.on ? "border-signal/50 bg-signal/[0.06]" : "hover:border-white/15",
+                )}
+              >
+                <span className="font-headline text-[1.5rem] leading-none text-ink-50 md:text-[1.875rem]">{c.value}</span>
+                <span className="text-[0.75rem] text-ink-300 md:text-[0.8125rem]">{c.label}</span>
+              </button>
+            ))}
+          </div>
+
           {/* filtros da lista: só no navegador, não gastam requisição */}
-          <div className="card-glass mt-6 flex flex-col gap-3 rounded-[22px] p-3 sm:flex-row sm:items-center sm:justify-between md:p-4">
+          <div className="card-glass mt-3 flex flex-col gap-3 rounded-[22px] p-3 sm:flex-row sm:items-center sm:justify-between md:p-4">
             <label className="min-w-0 flex-1">
               <span className="sr-only">Filtrar resultados por nome ou endereço</span>
               <input
@@ -363,6 +584,24 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                 <input type="checkbox" checked={noSite} onChange={(e) => setNoSite(e.target.checked)} className="accent-[#2dff85]" />
                 Sem site
               </label>
+              <span role="group" aria-label="Ordenar" className="flex rounded-full border border-white/10 bg-white/[0.03] p-0.5">
+                {(
+                  [
+                    ["chance", "Melhor chance"],
+                    ["dist", "Mais perto"],
+                  ] as const
+                ).map(([id, text]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={sort === id}
+                    onClick={() => setSort(id)}
+                    className={cn("rounded-full px-2.5 py-1 text-[0.75rem]", sort === id ? "bg-ink-50 font-semibold text-void" : "text-ink-300 hover:text-ink-50")}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </span>
               <span className="font-mono text-[0.6875rem] text-ink-400">
                 {shown.length} de {result.leads.length}
               </span>
@@ -374,6 +613,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
               const on = selected === lead.id;
               const wa = lead.phones.map(whatsapp).find(Boolean);
               const tel = lead.phones[0] && digits(lead.phones[0]);
+              const sc = scores.get(lead.id);
               return (
                 <li
                   key={lead.id}
@@ -389,8 +629,9 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                   >
                     <span className="flex items-start justify-between gap-3">
                       <span className="min-w-0 text-[0.9375rem] font-medium text-ink-50">{lead.name}</span>
-                      <span className="shrink-0 font-mono text-[0.6875rem] text-ink-400">{km(lead.distance)}</span>
+                      {sc && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-medium", TONE_CHIP[CHANCE_TONE[sc.chance]])}>{sc.label}</span>}
                     </span>
+                    {sc && <span className="text-[0.75rem] text-ink-300">{sc.reasons.join(" · ")}</span>}
                     {lead.category && <Tag className="self-start">{lead.category}</Tag>}
                     {lead.address && <span className="text-[0.8125rem] leading-relaxed text-ink-400">{lead.address}</span>}
                   </button>

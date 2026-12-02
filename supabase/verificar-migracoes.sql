@@ -28,6 +28,7 @@ from (values
   (19, '20261214000000_labs.sql',                  to_regclass('public.lab_runs') is not null),
   (20, '20261215000000_cobrancas.sql',             to_regclass('public.pay_connections') is not null),
   (21, '20261216000000_cobrancas_v2.sql',          exists (select 1 from pg_proc where proname = 'pay_overview' and prosrc like '%upcoming%')),
-  (22, '20261217000000_affiliate_signup.sql',      to_regprocedure('public.affiliate_code_status(text)') is not null)
+  (22, '20261217000000_affiliate_signup.sql',      to_regprocedure('public.affiliate_code_status(text)') is not null),
+  (23, '20261218000000_prospect_saved.sql',        to_regclass('public.prospect_saved_queries') is not null)
 ) as m(ordem, arquivo, aplicada)
 order by ordem;
