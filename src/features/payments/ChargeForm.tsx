@@ -103,7 +103,15 @@ function Created({ charge, onNew }: { charge: CreatedCharge; onNew: () => void }
 }
 
 /** Nova cobrança: única (Pix ou cartão) ou todo mês (assinatura, ex.: hospedagem). */
-export function ChargeForm({ today, sites }: { today: string; sites: { id: string; name: string }[] }) {
+export interface ChargePreset {
+  name?: string;
+  phone?: string;
+  site?: string;
+  /** "1.200,00" */
+  value?: string;
+}
+
+export function ChargeForm({ today, sites, preset }: { today: string; sites: { id: string; name: string }[]; /** Veio do funil ("Cobrar este cliente"). */ preset?: ChargePreset }) {
   const form = useRef<HTMLFormElement>(null);
   const [kind, setKind] = useState("single");
   const [method, setMethod] = useState("PIX");
@@ -153,13 +161,13 @@ export function ChargeForm({ today, sites }: { today: string; sites: { id: strin
 
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
         <Field label="Nome do cliente" error={bad === "name"}>
-          <input name="name" required maxLength={100} autoComplete="off" placeholder="Marta Souza ou Lume Pizzaria Ltda" className={fieldClass} aria-invalid={bad === "name"} />
+          <input name="name" required maxLength={100} autoComplete="off" defaultValue={preset?.name} placeholder="Marta Souza ou Lume Pizzaria Ltda" className={fieldClass} aria-invalid={bad === "name"} />
         </Field>
         <Field label="CPF ou CNPJ" hint="(o Asaas exige)" error={bad === "document"}>
           <input name="document" required inputMode="numeric" maxLength={20} autoComplete="off" placeholder="000.000.000-00" className={fieldClass} aria-invalid={bad === "document"} />
         </Field>
         <Field label="WhatsApp" hint="(opcional, para mandar o link)" error={bad === "phone"}>
-          <input name="phone" type="tel" inputMode="tel" maxLength={20} autoComplete="off" placeholder="(11) 98888-7777" className={fieldClass} aria-invalid={bad === "phone"} />
+          <input name="phone" type="tel" inputMode="tel" maxLength={20} autoComplete="off" defaultValue={preset?.phone} placeholder="(11) 98888-7777" className={fieldClass} aria-invalid={bad === "phone"} />
         </Field>
         <Field label="E-mail" hint="(opcional: o Asaas avisa o cliente)" error={bad === "email"}>
           <input name="email" type="email" maxLength={120} autoComplete="off" placeholder="cliente@exemplo.com" className={fieldClass} aria-invalid={bad === "email"} />
@@ -178,7 +186,7 @@ export function ChargeForm({ today, sites }: { today: string; sites: { id: strin
           />
         </Field>
         <Field label={kind === "monthly" ? "Valor por mês (R$)" : "Valor (R$)"} error={bad === "value"}>
-          <input name="value" required inputMode="decimal" maxLength={15} placeholder={kind === "monthly" ? "49,90" : "1.200,00"} className={fieldClass} aria-invalid={bad === "value"} />
+          <input name="value" required inputMode="decimal" maxLength={15} defaultValue={preset?.value} placeholder={kind === "monthly" ? "49,90" : "1.200,00"} className={fieldClass} aria-invalid={bad === "value"} />
         </Field>
         <Field label={kind === "monthly" ? "1º vencimento" : "Vencimento"} error={bad === "due"}>
           <input name="due" type="date" required min={today} max={addDays(today, 366)} defaultValue={addDays(today, 3)} className={cn(fieldClass, "[color-scheme:dark]")} aria-invalid={bad === "due"} />
@@ -186,8 +194,8 @@ export function ChargeForm({ today, sites }: { today: string; sites: { id: strin
       </div>
 
       {sites.length > 0 && (
-        <Field label="Site do cliente" hint="(opcional, para organizar)">
-          <select name="site" defaultValue="" className={cn(fieldClass, "[color-scheme:dark]")}>
+        <Field label="Site do cliente" hint="(opcional; com o site, o cartão do funil fecha sozinho quando pagar)">
+          <select name="site" defaultValue={preset?.site && sites.some((s) => s.id === preset.site) ? preset.site : ""} className={cn(fieldClass, "[color-scheme:dark]")}>
             <option value="">Nenhum</option>
             {sites.map((s) => (
               <option key={s.id} value={s.id}>

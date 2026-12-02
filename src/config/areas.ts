@@ -178,6 +178,20 @@ export const areas: AreaDefinition[] = [
     summary: "Conecte o seu Asaas e cobre seus clientes por Pix ou cartão, avulso ou todo mês (hospedagem, manutenção). O dinheiro cai direto na sua conta; aqui você cria, envia e acompanha as vendas.",
     planned: [],
   },
+  {
+    id: "funil",
+    index: 13,
+    title: "Funil de clientes",
+    short: "Funil",
+    href: "/funil",
+    scope: "platform",
+    module: "prospect",
+    status: "available",
+    access: "builder",
+    glyph: "business",
+    summary: "Cada cliente num cartão, do primeiro contato ao pagamento. Avança sozinho quando você publica o site e quando a cobrança é paga.",
+    planned: [],
+  },
 ];
 
 const byId = new Map(areas.map((a) => [a.id, a]));

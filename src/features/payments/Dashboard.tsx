@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AutoSync } from "./AutoSync";
-import { ChargeForm } from "./ChargeForm";
+import { ChargeForm, type ChargePreset } from "./ChargeForm";
 import { ChargeList } from "./ChargeList";
 import { DuePanel } from "./DuePanel";
 import { Kpis } from "./Kpis";
@@ -18,6 +18,7 @@ export function PaymentsDashboard({
   today,
   openNew = false,
   pushKey = null,
+  preset,
 }: {
   overview: PayOverview & { connection: NonNullable<PayOverview["connection"]> };
   today: string;
@@ -25,6 +26,8 @@ export function PaymentsDashboard({
   openNew?: boolean;
   /** Chave pública dos avisos no celular (null: avisos desligados neste servidor). */
   pushKey?: string | null;
+  /** Dados do cliente vindos do funil. */
+  preset?: ChargePreset;
 }) {
   const watch = overview.connection.mode === "watch";
   const [sheet, setSheet] = useState<null | "new" | "manual" | "account">(openNew && !watch ? "new" : null);
@@ -44,7 +47,7 @@ export function PaymentsDashboard({
       <MonthSummaryCard />
 
       <Sheet open={sheet === "new"} onClose={close} title="Nova cobrança" description="Criada direto no seu Asaas, com link de pagamento e mensagem pronta para o WhatsApp." wide>
-        <ChargeForm today={today} sites={overview.sites} />
+        <ChargeForm today={today} sites={overview.sites} preset={preset} />
       </Sheet>
       <Sheet open={sheet === "manual"} onClose={close} title="Lançar venda feita fora do Asaas" description="Dinheiro, outra maquininha: entra como recebida no mês.">
         <ManualSaleForm onDone={close} />

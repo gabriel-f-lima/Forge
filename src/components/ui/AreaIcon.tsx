@@ -55,6 +55,11 @@ const PATHS: Record<AreaId | "conta" | "mais" | "sair" | "novo" | "admin" | "afi
       <path d="M7 14.5h4M14.5 14.5h2.5" />
     </>
   ),
+  funil: (
+    <>
+      <path d="M4 5h16l-6 7.5V18l-4 1.5v-7z" />
+    </>
+  ),
   prospeccao: (
     <>
       <path d="M12 20.5s6.5-5.6 6.5-10.6a6.5 6.5 0 0 0-13 0c0 5 6.5 10.6 6.5 10.6z" />

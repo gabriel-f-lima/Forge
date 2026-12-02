@@ -79,6 +79,13 @@ export default function PrivacyPage() {
           telefones ou descrições. Sobre os dados dos seus clientes, você é o controlador e a FORGE atua como operadora.
         </li>
         <li>
+          <strong>Funil de clientes:</strong> o que você digita sobre cada cliente (nome da empresa, pessoa de contato,
+          WhatsApp, ramo, bairro ou cidade, valor previsto), as tarefas, as notas e o histórico do cartão (mudanças de etapa,
+          site publicado, cobranças pagas). Nada vem da Prospecção. O lembrete para a agenda é um arquivo gerado no seu
+          aparelho. Sobre os dados dos seus clientes, você é o controlador e a FORGE atua como operadora; apagar o cartão
+          apaga as tarefas, as notas e o histórico dele.
+        </li>
+        <li>
           <strong>Colaboração:</strong> se você convidar alguém para editar um site, guardamos o e-mail convidado. Quem tem
           acesso ao site vê os e-mails do dono e dos colaboradores.
         </li>

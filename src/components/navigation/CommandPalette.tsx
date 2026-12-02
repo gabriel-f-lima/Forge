@@ -83,6 +83,7 @@ export function CommandPalette() {
     const list: Item[] = [
       { id: "novo-site", group: "Ações", label: "Novo site", hint: "Criar com IA", icon: "novo", keywords: "criar site ia", run: go(`${routes.projects}#novo-site`) },
       { id: "nova-cobranca", group: "Ações", label: "Nova cobrança", hint: "Pix ou cartão pelo seu Asaas", icon: "cobrancas", keywords: "cobrar pix cartao asaas", run: go("/cobrancas?nova=1") },
+      { id: "novo-cliente", group: "Ações", label: "Novo cliente no funil", hint: "Cartão com etapa, tarefas e notas", icon: "funil", keywords: "cliente lead crm funil oportunidade contato", run: go("/funil?novo=1") },
       { id: "prospectar", group: "Ações", label: "Prospectar clientes", hint: "Achar negócios sem site", icon: "prospeccao", keywords: "buscar empresas clientes", run: go(routes.prospect) },
       {
         id: "privado",

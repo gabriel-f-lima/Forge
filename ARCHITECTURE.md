@@ -250,6 +250,25 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Webhook | `app/api/webhooks/cobrancas/[id]/route.ts` | Endereço por conexão + cabeçalho `asaas-access-token`; vendas feitas direto no Asaas também entram no gráfico |
 | Tela | `features/payments/*`, `app/(platform)/cobrancas` | Passo a passo com as telas do Asaas (`public/guias/asaas`, dados pessoais censurados), resumo, gráfico de 6 meses (cores validadas para daltonismo, tabela acessível), nova cobrança com link, Pix e WhatsApp, e lista. Resumo também no Painel |
 
+## Funil de clientes
+
+`20261220000000_funil.sql`: `crm_leads` (um por cliente; `site_id` único, que é como os gatilhos acham o cartão),
+`crm_tasks`, `crm_notes` e `crm_events` (histórico). Tabelas fechadas (RLS sem políticas); tudo por funções
+`security definer` que conferem `auth.uid()`, o plano (`pay_allowed()`) e o limite de escritas (`crm_guard`).
+
+| Função | O que faz |
+| --- | --- |
+| `crm_board()` | Cartões (com tarefas abertas/atrasadas, próxima data e notas) e os sites da pessoa para ligar |
+| `crm_lead(id)` | Tarefas, notas e os 100 fatos mais recentes de um cartão |
+| `crm_summary()` | Painel: em aberto, previsto, fechados no mês, atrasadas e tarefas até amanhã |
+| `crm_lead_save(p)` / `crm_lead_move(id, etapa, motivo)` | Cria/edita; muda de etapa (perdido guarda o motivo) |
+| `crm_lead_archive`, `crm_lead_delete`, `crm_import_sites` | Arquivar, apagar, trazer sites sem cartão |
+| `crm_task_*`, `crm_note_*` | Tarefas (com data) e notas |
+
+Gatilhos: `crm_on_site_created` (site novo → cartão), `crm_on_site_published` (saiu do rascunho → Proposta enviada),
+`crm_on_charge` em `pay_charges` (cobrança de um site paga → Fechado e soma o recebido; estorno desconta). O histórico
+só recebe linhas desses caminhos, nunca do cliente: não dá para escrever um fato que não aconteceu.
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:

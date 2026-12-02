@@ -15,6 +15,8 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils/cn";
 import type { AreaId } from "@/types/forge";
 import type { PaySummary } from "@/features/payments/types";
+import type { CrmSummary } from "@/features/crm/types";
+import { dueText } from "@/features/crm/format";
 import { StatCard } from "./ui";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -45,11 +47,12 @@ export async function Dashboard() {
   const session = await getSession();
   if (!session) return null;
   const supabase = await createClient();
-  const [overview, usage, affiliate, sales] = await Promise.all([
+  const [overview, usage, affiliate, sales, funnel] = await Promise.all([
     getSitesOverview(),
     supabase?.rpc("prospect_usage_status").then((r) => r.data as { used: number; quota: number } | null),
     supabase?.rpc("affiliate_dashboard").then((r) => r.data as { code: string; summary: { due_cents: number; period: string; rate: number } } | null),
     supabase?.rpc("pay_summary").then((r) => (r.error ? null : (r.data as PaySummary | null))),
+    supabase?.rpc("crm_summary").then((r) => (r.error ? null : (r.data as CrmSummary | null))),
   ]);
   const plan = plans.find((p) => p.id === session.plan);
   const rows = overview?.rows ?? [];
@@ -200,6 +203,9 @@ export async function Dashboard() {
           </span>
         </Link>
       )}
+
+      {/* funil de clientes: tarefas de hoje e atrasadas, valor em aberto */}
+      {funnel && <FunnelCard summary={funnel} />}
 
       {/* uso da conta */}
       <section aria-label="Uso da conta" className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
@@ -370,5 +376,70 @@ export async function Dashboard() {
         </ul>
       </section>
     </div>
+  );
+}
+
+/** Funil no Painel: o que está em aberto e as tarefas que vencem até amanhã (atrasadas em vermelho). */
+function FunnelCard({ summary }: { summary: CrmSummary }) {
+  const href = getArea("funil").href;
+  const empty = summary.open_count === 0 && summary.closed_month === 0 && summary.tasks.length === 0;
+  return (
+    <section aria-labelledby="painel-funil" className="card-glass grid min-w-0 gap-4 rounded-[24px] p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-6">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-ink-200">
+            <AreaIcon name="funil" size={19} />
+          </span>
+          <h2 id="painel-funil" className="text-[0.9375rem] font-semibold text-ink-50">
+            Funil de clientes
+          </h2>
+        </div>
+        {empty ? (
+          <p className="text-[0.875rem] leading-relaxed text-ink-300">Um cartão por cliente, do primeiro contato ao pagamento. Criar um site já põe o cliente no funil.</p>
+        ) : (
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] text-ink-100">
+            <span>
+              <strong className="font-semibold text-ink-50">{summary.open_count}</strong> em andamento
+            </span>
+            {summary.open_cents > 0 && (
+              <span>
+                <strong data-money className="font-semibold text-ink-50">{brl(summary.open_cents)}</strong> previsto
+              </span>
+            )}
+            <span>
+              <strong className="font-semibold text-ink-50">{summary.closed_month}</strong> {summary.closed_month === 1 ? "fechado" : "fechados"} este mês
+            </span>
+          </p>
+        )}
+        <Link href={empty ? `${href}?novo=1` : href} className="mt-auto inline-flex items-center gap-2 text-[0.8125rem] text-signal">
+          {empty ? "Criar o primeiro cartão" : "Abrir o funil"} <SlideArrow />
+        </Link>
+      </div>
+      <div className="min-w-0">
+        <p className="mb-2 text-[0.8125rem] text-ink-300">
+          Tarefas até amanhã
+          {summary.late > 0 && <span className="ml-2 rounded-full bg-danger/15 px-2 py-0.5 text-[0.6875rem] font-medium text-[#ff8f8f]">{summary.late} atrasada{summary.late === 1 ? "" : "s"}</span>}
+        </p>
+        {summary.tasks.length === 0 ? (
+          <p className="text-[0.875rem] text-ink-400">Nada para hoje nem amanhã.</p>
+        ) : (
+          <ul className="grid">
+            {summary.tasks.map((t) => {
+              const late = t.due_on < summary.today;
+              return (
+                <li key={t.id} className="border-t border-white/[0.06] first:border-t-0">
+                  <Link href={`${href}?c=${t.lead_id}`} className="flex items-center justify-between gap-3 py-2.5 text-[0.875rem] hover:text-ink-50">
+                    <span className="min-w-0 truncate text-ink-100">
+                      {t.title} <span className="text-ink-400">· {t.lead_name}</span>
+                    </span>
+                    <span className={cn("shrink-0 text-[0.75rem]", late ? "text-[#ff8f8f]" : "text-ink-400")}>{dueText(t.due_on, summary.today)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </section>
   );
 }

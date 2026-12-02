@@ -10,8 +10,18 @@ export const metadata = areaMetadata("cobrancas");
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+const one = (v: string | string[] | undefined, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined);
+
 export default async function Page({ searchParams }: Props) {
   const [overview, params] = await Promise.all([getPayOverview(), searchParams]);
+  // "Cobrar este cliente" no funil: nome, telefone, site e valor previsto já vêm preenchidos
+  const cents = Number(one(params.valor, 12));
+  const preset = {
+    name: one(params.nome, 100),
+    phone: one(params.tel, 20)?.replace(/\D/g, ""),
+    site: one(params.site, 40),
+    value: Number.isInteger(cents) && cents > 0 ? (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 }) : undefined,
+  };
   return (
     <AreaScreen areaId="cobrancas" compact>
       <div className="mt-10 grid min-w-0 grid-cols-1 gap-6 md:mt-12 md:gap-8">
@@ -22,7 +32,7 @@ export default async function Page({ searchParams }: Props) {
         ) : !overview.connection ? (
           <ConnectAsaas />
         ) : (
-          <PaymentsDashboard overview={{ ...overview, connection: overview.connection }} today={todaySp()} openNew={params.nova === "1"} pushKey={vapidKeys()?.publicKey ?? null} />
+          <PaymentsDashboard overview={{ ...overview, connection: overview.connection }} today={todaySp()} openNew={params.nova === "1"} pushKey={vapidKeys()?.publicKey ?? null} preset={preset} />
         )}
       </div>
     </AreaScreen>

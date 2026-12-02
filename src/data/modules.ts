@@ -53,7 +53,7 @@ export const modules: ModuleDefinition[] = [
     description:
       "Do produto pronto ao primeiro cliente: listas, abordagens e acompanhamento de oportunidades com apoio de IA.",
     glyph: "prospect",
-    areas: ["prospeccao", "cobrancas"],
+    areas: ["prospeccao", "funil", "cobrancas"],
     connects: ["agent", "projects"],
   },
   {
