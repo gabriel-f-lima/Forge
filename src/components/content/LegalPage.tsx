@@ -16,7 +16,7 @@ export function LegalPage({ title, current, children }: { title: string; current
       <div className="mx-auto max-w-3xl">
         <SectionLabel>Documentos</SectionLabel>
         <h1 className="font-display mt-6 text-display-lg text-ink-50">{title}</h1>
-        <p className="label-sys mt-4 text-ink-500">Atualizado em {legal.updatedAt}</p>
+        <p className="label-sys mt-4 text-ink-400">Atualizado em {legal.updatedAt}</p>
 
         <nav aria-label="Documentos legais" className="mt-8 flex flex-wrap gap-2">
           {docs.map((d) => (

@@ -132,7 +132,7 @@ export function SiteHeader() {
               >
                 <Link href={item.href} onClick={() => setOpen(false)} className="font-headline flex items-center justify-between border-b border-white/8 py-4 text-[2rem] text-ink-50">
                   {item.label}
-                  <PixelArrow className="size-[15px] text-ink-500" />
+                  <PixelArrow className="size-[15px] text-ink-400" />
                 </Link>
               </li>
             ))}

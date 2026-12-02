@@ -189,7 +189,7 @@ function Panel({ children, className }: { children: ReactNode; className?: strin
   return <div className={cn("min-w-0 border-white/[0.06] bg-[#070908]", className)}>{children}</div>;
 }
 
-const Label = ({ children }: { children: ReactNode }) => <p className="text-[0.5625rem] font-semibold tracking-[0.14em] text-ink-500 uppercase">{children}</p>;
+const Label = ({ children }: { children: ReactNode }) => <p className="text-[0.625rem] font-semibold tracking-[0.14em] text-ink-400 uppercase">{children}</p>;
 
 /** Botão FORGE em miniatura (mesma placa chanfrada do botão real). */
 const MiniButton = ({ children, className, line = false }: { children: ReactNode; className?: string; line?: boolean }) => (
@@ -209,7 +209,7 @@ export function ProspectMock() {
           <span className="block h-full w-1/3 rounded-full bg-signal" />
         </span>
         <MiniButton className="flex w-full py-2 text-[0.75rem]">Buscar empresas</MiniButton>
-        <p className="text-[0.625rem] leading-relaxed text-ink-500">Usou 2 requisições · 98 restantes no mês</p>
+        <p className="text-[0.625rem] leading-relaxed text-ink-400">Usou 2 requisições · 98 restantes no mês</p>
       </Panel>
       <MapMock className="min-h-56" />
       <Panel className="grid content-start gap-1.5 p-3 max-md:border-t md:border-l">
@@ -224,7 +224,7 @@ export function ProspectMock() {
                 <span className="block truncate text-[0.75rem] font-medium text-ink-50">{l.name}</span>
                 <span className="block truncate text-[0.625rem] text-ink-400">{l.meta}</span>
               </span>
-              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[0.5625rem] font-semibold", l.site ? "bg-white/[0.06] text-ink-400" : "bg-signal/15 text-signal")}>{l.site ? "Tem site" : "Sem site"}</span>
+              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold", l.site ? "bg-white/[0.06] text-ink-400" : "bg-signal/15 text-signal")}>{l.site ? "Tem site" : "Sem site"}</span>
             </div>
             {i === 0 && (
               <div className="flex gap-1.5">
@@ -248,7 +248,7 @@ export function EditorMock({ preview }: { preview: ReactNode }) {
       <div className="flex min-w-0 items-center gap-3 border-b border-white/[0.06] bg-[#070908] px-4 py-2.5">
         <span className="min-w-0">
           <span className="block truncate text-[0.75rem] font-semibold text-ink-50">Maison Clara</span>
-          <span className="flex items-center gap-1.5 text-[0.5625rem] text-ink-500">
+          <span className="flex items-center gap-1.5 text-[0.625rem] text-ink-400">
             <Dot /> Salvo
           </span>
         </span>
@@ -258,7 +258,7 @@ export function EditorMock({ preview }: { preview: ReactNode }) {
             [9, 11],
             [6, 11],
           ].map(([w, h], i) => (
-            <span key={i} className={cn("grid size-6 place-items-center rounded-full", i === 0 ? "bg-white/10 text-ink-50" : "text-ink-500")}>
+            <span key={i} className={cn("grid size-6 place-items-center rounded-full", i === 0 ? "bg-white/10 text-ink-50" : "text-ink-400")}>
               <span className="rounded-[2px] border border-current" style={{ width: w, height: h }} />
             </span>
           ))}
@@ -321,7 +321,7 @@ export function AgentMock() {
             Monte uma proposta de site para a Lume Pizzaria, com preço e mensagem para mandar no WhatsApp.
           </p>
           <div className="grid min-w-0 gap-2.5">
-            <p className="flex items-center gap-2 text-[0.5625rem] font-semibold tracking-[0.14em] text-signal uppercase">
+            <p className="flex items-center gap-2 text-[0.625rem] font-semibold tracking-[0.14em] text-signal uppercase">
               <Dot /> Agente FORGE
             </p>
             <p className="text-[0.875rem] font-semibold text-ink-50">Proposta · Lume Pizzaria</p>
@@ -349,7 +349,7 @@ export function AgentMock() {
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-2 border-t border-white/[0.06] p-3">
-          <span className="min-w-0 flex-1 truncate rounded-xl border border-white/10 px-3 py-2 text-[0.6875rem] text-ink-500">Pergunte, peça um plano, cole um erro…</span>
+          <span className="min-w-0 flex-1 truncate rounded-xl border border-white/10 px-3 py-2 text-[0.6875rem] text-ink-400">Pergunte, peça um plano, cole um erro…</span>
           <MiniButton className="py-2 text-[0.6875rem]">Enviar</MiniButton>
         </div>
       </div>
@@ -375,7 +375,7 @@ export function DashboardMock({ sites }: { sites: { name: string; label: string;
     <div className="grid h-full min-w-0 grid-cols-1 content-start gap-3 overflow-hidden bg-[#050706] p-4 md:gap-4 md:p-6">
       <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-[0.5625rem] font-semibold tracking-[0.18em] text-signal uppercase">
+          <p className="flex items-center gap-2 text-[0.625rem] font-semibold tracking-[0.18em] text-signal uppercase">
             <Dot /> Seu espaço
           </p>
           <p className="font-headline mt-2 text-[1.75rem] text-ink-50 md:text-[2.25rem]">Bom dia, Ana.</p>
@@ -395,7 +395,7 @@ export function DashboardMock({ sites }: { sites: { name: string; label: string;
           Pergunte ao Agente FORGE
         </p>
         <div className="mt-2.5 flex min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-void/60 p-1 pl-3">
-          <span className="min-w-0 flex-1 truncate text-[0.6875rem] text-ink-500">Ex.: proposta de site para uma pizzaria</span>
+          <span className="min-w-0 flex-1 truncate text-[0.6875rem] text-ink-400">Ex.: proposta de site para uma pizzaria</span>
           <MiniButton className="py-2 text-[0.6875rem]">Perguntar</MiniButton>
         </div>
       </div>
@@ -406,7 +406,7 @@ export function DashboardMock({ sites }: { sites: { name: string; label: string;
             <span className="truncate text-[0.625rem] text-ink-300">{s.l}</span>
             <span className="font-headline text-[1.5rem] text-ink-50">
               {s.v}
-              <span className="text-[0.875rem] text-ink-500"> {s.m}</span>
+              <span className="text-[0.875rem] text-ink-400"> {s.m}</span>
             </span>
             <span className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
               <span className="block h-full rounded-full bg-gradient-to-r from-signal-dim to-signal" style={{ width: `${s.p}%` }} />
@@ -423,9 +423,9 @@ export function DashboardMock({ sites }: { sites: { name: string; label: string;
               <div className="flex min-w-0 items-center justify-between gap-1.5 px-1.5 pt-2 pb-1">
                 <span className="min-w-0">
                   <span className="block truncate text-[0.6875rem] font-medium text-ink-50">{s.name}</span>
-                  <span className="block truncate text-[0.5625rem] text-ink-500">{s.label}</span>
+                  <span className="block truncate text-[0.625rem] text-ink-400">{s.label}</span>
                 </span>
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-signal/12 px-1.5 py-0.5 text-[0.5625rem] text-signal">
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-signal/12 px-1.5 py-0.5 text-[0.625rem] text-signal">
                   <Dot /> No ar
                 </span>
               </div>
@@ -445,10 +445,10 @@ export function DashboardMock({ sites }: { sites: { name: string; label: string;
           <div className="mt-2.5 grid gap-1">
             {steps.map((s, i) => (
               <div key={s.t} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1.5", i === 3 && "bg-white/[0.04] ring-1 ring-white/10")}>
-                <span className={cn("grid size-4.5 shrink-0 place-items-center rounded-full text-[0.5625rem]", s.d ? "bg-signal text-void" : i === 3 ? "border border-signal text-signal" : "border border-white/15 text-ink-500")}>
+                <span className={cn("grid size-4.5 shrink-0 place-items-center rounded-full text-[0.625rem]", s.d ? "bg-signal text-void" : i === 3 ? "border border-signal text-signal" : "border border-white/15 text-ink-400")}>
                   {s.d ? <Tick /> : i + 1}
                 </span>
-                <span className={cn("truncate text-[0.6875rem]", s.d ? "text-ink-500 line-through" : "text-ink-50")}>{s.t}</span>
+                <span className={cn("truncate text-[0.6875rem]", s.d ? "text-ink-400 line-through" : "text-ink-50")}>{s.t}</span>
               </div>
             ))}
           </div>

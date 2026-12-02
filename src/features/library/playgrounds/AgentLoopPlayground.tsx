@@ -49,11 +49,11 @@ export default function AgentLoopPlayground() {
                 aria-current={i === step ? "step" : undefined}
                 className={cn("flex w-full gap-3 border-b border-ink-800 px-4 py-3 text-left transition-colors", i === step ? "bg-ink-900" : "hover:bg-ink-900/50")}
               >
-                <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center font-mono text-[0.5625rem]", i === step ? "bg-signal text-void" : i < step ? "bg-signal-deep text-signal" : "bg-ink-800 text-ink-400")}>
+                <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center font-mono text-[0.625rem]", i === step ? "bg-signal text-void" : i < step ? "bg-signal-deep text-signal" : "bg-ink-800 text-ink-400")}>
                   {pad(i + 1)}
                 </span>
                 <span>
-                  <span className="label-sys block text-[0.5rem] text-ink-500">{actorLabel[s.actor]}</span>
+                  <span className="label-sys block text-[0.625rem] text-ink-400">{actorLabel[s.actor]}</span>
                   <span className={cn("block text-[0.8125rem] leading-snug", i === step ? "text-ink-50" : "text-ink-300")}>{s.title}</span>
                 </span>
               </button>
@@ -61,7 +61,7 @@ export default function AgentLoopPlayground() {
           ))}
         </ol>
         <div className="border-t border-ink-700 p-4">
-          <p className="label-sys mb-2 text-[0.5rem] text-ink-500">Histórico enviado na próxima chamada</p>
+          <p className="label-sys mb-2 text-[0.625rem] text-ink-400">Histórico enviado na próxima chamada</p>
           <div className="flex flex-wrap gap-1.5" aria-label={`${current.stack.length} mensagens no histórico`}>
             {current.stack.map((m, i) => (
               <span
@@ -89,7 +89,7 @@ export default function AgentLoopPlayground() {
           </div>
         </div>
       </div>
-      <Panel title={current.payloadLabel} aside={<span className="label-sys text-[0.5rem] text-ink-500">{actorLabel[current.actor]}</span>} className="border-0">
+      <Panel title={current.payloadLabel} aside={<span className="label-sys text-[0.625rem] text-ink-400">{actorLabel[current.actor]}</span>} className="border-0">
         <p className="border-b border-ink-800 px-4 py-3 text-[0.8125rem] leading-relaxed text-ink-200" aria-live="polite">
           <RichText text={current.explain} />
         </p>

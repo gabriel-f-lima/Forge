@@ -43,7 +43,7 @@ export function AffiliateMaterials({ link }: { link: string }) {
         <h2 id="materiais" className="label-sys text-[0.625rem] text-ink-400">
           Materiais para divulgar
         </h2>
-        <p className="mt-2 text-[0.8125rem] text-ink-500">Copie um texto, troque o nome do cliente se quiser e envie com o seu link.</p>
+        <p className="mt-2 text-[0.8125rem] text-ink-400">Copie um texto, troque o nome do cliente se quiser e envie com o seu link.</p>
       </div>
 
       <ul className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-2">

@@ -215,7 +215,7 @@ export function AffiliateForm({ defaults = {}, onDone }: { mode?: "edit"; defaul
                 ["Perfil", normalizeSocial(network, social) ?? ""],
               ].map(([term, value]) => (
                 <div key={term} className="border-b border-ink-800 pb-2">
-                  <dt className="label-sys text-[0.5625rem] text-ink-500">{term}</dt>
+                  <dt className="label-sys text-[0.625rem] text-ink-400">{term}</dt>
                   <dd className="mt-1 break-all text-ink-50">{value}</dd>
                 </div>
               ))}

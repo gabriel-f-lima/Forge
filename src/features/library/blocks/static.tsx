@@ -54,7 +54,7 @@ export function Callout({ tone, title, text }: Of<"callout">) {
   return (
     <aside className="relative my-6 border border-ink-700 bg-ink-950 py-4 pr-4 pl-6">
       <span aria-hidden="true" className={cn("absolute top-0 bottom-0 left-0 w-1", t.bar)} />
-      <p className={cn("label-sys mb-1.5 text-[0.5625rem]", t.text)}>{title ?? t.label}</p>
+      <p className={cn("label-sys mb-1.5 text-[0.625rem]", t.text)}>{title ?? t.label}</p>
       <p className="text-[0.875rem] leading-relaxed text-ink-200">
         <RichText text={text} />
       </p>
@@ -74,8 +74,8 @@ export function TableBlock({ columns, rows, highlightColumn, caption }: Of<"tabl
                   key={i}
                   scope="col"
                   className={cn(
-                    "label-sys border-b border-ink-700 px-4 py-3 text-[0.5625rem] font-normal",
-                    i === highlightColumn ? "text-signal" : "text-ink-500",
+                    "label-sys border-b border-ink-700 px-4 py-3 text-[0.625rem] font-normal",
+                    i === highlightColumn ? "text-signal" : "text-ink-400",
                   )}
                 >
                   {c}
@@ -154,7 +154,7 @@ export function VideoNote({ video }: { video: VideoRef }) {
         </div>
       )}
       <div className={cn("flex flex-col justify-center gap-2 p-4", ready && "sm:col-span-2")}>
-        <p className="label-sys flex flex-wrap items-center gap-2 text-[0.5625rem] text-ink-500">
+        <p className="label-sys flex flex-wrap items-center gap-2 text-[0.625rem] text-ink-400">
           <span className="text-ink-200">
             {video.title} — {video.duration}
           </span>

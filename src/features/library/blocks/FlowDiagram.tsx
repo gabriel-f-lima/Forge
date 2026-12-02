@@ -15,14 +15,14 @@ function Detail({ n }: { n: { detail: Rich; why?: Rich } }) {
   return (
     <div className="grid gap-4 text-sm leading-relaxed sm:grid-cols-2 sm:gap-6">
       <div>
-        <p className="label-sys mb-1.5 text-[0.5625rem] text-ink-500">O que acontece</p>
+        <p className="label-sys mb-1.5 text-[0.625rem] text-ink-400">O que acontece</p>
         <p className="text-ink-200">
           <RichText text={n.detail} />
         </p>
       </div>
       {n.why && (
         <div>
-          <p className="label-sys mb-1.5 text-[0.5625rem] text-signal">Por quê</p>
+          <p className="label-sys mb-1.5 text-[0.625rem] text-signal">Por quê</p>
           <p className="text-ink-200">
             <RichText text={n.why} />
           </p>
@@ -63,7 +63,7 @@ export function FlowDiagram({ nodes, caption }: FlowDiagramProps) {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "flex size-5 shrink-0 items-center justify-center font-mono text-[0.5625rem] transition-colors",
+                        "flex size-5 shrink-0 items-center justify-center font-mono text-[0.625rem] transition-colors",
                         on ? "bg-signal text-void" : passed ? "bg-signal-deep text-signal" : "bg-ink-800 text-ink-400",
                       )}
                     >
@@ -71,7 +71,7 @@ export function FlowDiagram({ nodes, caption }: FlowDiagramProps) {
                     </span>
                     <span className="min-w-0">
                       <span className={cn("block font-display text-[0.95rem] leading-tight", on ? "text-ink-50" : "text-ink-200")}>{n.label}</span>
-                      {n.sublabel && <span className="mt-0.5 block font-mono text-[0.625rem] text-ink-500">{n.sublabel}</span>}
+                      {n.sublabel && <span className="mt-0.5 block font-mono text-[0.625rem] text-ink-400">{n.sublabel}</span>}
                     </span>
                   </button>
                   {/* detalhe embutido no mobile */}

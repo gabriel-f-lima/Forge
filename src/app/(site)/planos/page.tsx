@@ -71,7 +71,7 @@ export default async function PlansPage() {
           Na prospecção, cada busca usa uma ou mais requisições, conforme a densidade da área. Você sempre é avisado antes
           de gastar mais que o normal.
         </p>
-        <p className="label-sys mt-6 text-center text-ink-500">
+        <p className="label-sys mt-6 text-center text-ink-400">
           Valores anunciados na abertura da plataforma · recursos podem mudar até o lançamento
         </p>
         <div className="mx-auto mt-16 max-w-5xl">
@@ -98,7 +98,7 @@ export default async function PlansPage() {
           <ul className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
             {hostingPackages.map((p) => (
               <li key={p.id} className={cn("relative flex flex-col bg-void p-6 md:p-7", "highlight" in p && p.highlight && "bg-ink-950")}>
-                {"highlight" in p && p.highlight && <span className="label-sys absolute top-0 right-0 bg-signal px-2.5 py-1 text-[0.5625rem] font-semibold text-void">Mais escolhido</span>}
+                {"highlight" in p && p.highlight && <span className="label-sys absolute top-0 right-0 bg-signal px-2.5 py-1 text-[0.625rem] font-semibold text-void">Mais escolhido</span>}
                 <p className="label-sys text-[0.625rem] text-ink-400">{p.name}</p>
                 <p className="font-display mt-4 text-5xl text-ink-50">
                   {p.sites} <span className="text-2xl text-ink-400">{p.sites === 1 ? "site no ar" : "sites no ar"}</span>
@@ -108,7 +108,7 @@ export default async function PlansPage() {
                   <span className="font-display text-3xl">R$ {p.price}</span>
                   <span className="text-sm text-ink-400"> /mês</span>
                 </p>
-                <p className="mt-1 text-[0.75rem] text-ink-500">R$ {(p.price / p.sites).toFixed(2).replace(".", ",")} por site</p>
+                <p className="mt-1 text-[0.75rem] text-ink-400">R$ {(p.price / p.sites).toFixed(2).replace(".", ",")} por site</p>
                 <Button href={`${routes.checkout}?produto=${p.id}`} variant={"highlight" in p && p.highlight ? "primary" : "secondary"} className="mt-6 w-full">
                   Contratar
                 </Button>
@@ -146,7 +146,7 @@ export default async function PlansPage() {
           <ol className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
             {recommendedKnowledge.map((k, i) => (
               <li key={k.tool} className="flex flex-col bg-void p-5 md:p-6">
-                <span className="font-mono text-[0.6875rem] text-ink-500">0{i + 1}</span>
+                <span className="font-mono text-[0.6875rem] text-ink-400">0{i + 1}</span>
                 <h3 className="mt-3 text-lg font-medium text-ink-50">{k.tool}</h3>
                 <ul className="mt-4 flex-1 space-y-2.5">
                   {k.know.map((item) => (
@@ -157,14 +157,14 @@ export default async function PlansPage() {
                   ))}
                 </ul>
                 <div className="mt-6 border-t border-ink-700 pt-4">
-                  <p className="label-sys mb-2 text-[0.5625rem] text-ink-500">Onde aprender</p>
+                  <p className="label-sys mb-2 text-[0.625rem] text-ink-400">Onde aprender</p>
                   <ul className="space-y-1">
                     {k.guides.map((slug) =>
                       guideTitle.has(slug) ? (
                         <li key={slug}>
                           <Link href={`/biblioteca/${slug}`} className="group flex items-baseline justify-between gap-3 py-1 text-sm text-ink-200 hover:text-signal">
                             {guideTitle.get(slug)}
-                            <PixelArrow className="size-2.5 shrink-0 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-signal" />
+                            <PixelArrow className="size-2.5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-1 group-hover:text-signal" />
                           </Link>
                         </li>
                       ) : null,

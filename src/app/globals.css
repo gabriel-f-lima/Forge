@@ -17,8 +17,8 @@
   --color-ink-700: #1e2521;
   --color-ink-600: #29312c;
   --color-ink-500: #3b443f;
-  --color-ink-400: #5d6761;
-  --color-ink-300: #8b958f;
+  --color-ink-400: #7d8781;
+  --color-ink-300: #98a29c;
   --color-ink-200: #b9c1bc;
   --color-ink-100: #e2e7e4;
   --color-ink-50: #f4f7f5;
@@ -1143,5 +1143,83 @@
   }
   .step-light {
     opacity: 1;
+  }
+}
+
+/* ── Bit, o mascote: só CSS (quadros em degrau, como pixel art) ── */
+.mascot .m-bob {
+  animation: m-bob 1.8s steps(1) infinite;
+}
+.mascot .m-spark {
+  animation: m-spark 2.2s ease-in-out infinite;
+}
+.mascot .m-glow {
+  filter: drop-shadow(0 0 0.6px rgb(45 255 133 / 0.75));
+}
+.mascot .m-open {
+  animation: m-open 4.6s steps(1) infinite;
+}
+.mascot .m-shut {
+  opacity: 0;
+  animation: m-shut 4.6s steps(1) infinite;
+}
+.mascot .m-f1 {
+  animation: m-f1 var(--m-speed, 1s) steps(1) infinite;
+}
+.mascot .m-f2 {
+  opacity: 0;
+  animation: m-f2 var(--m-speed, 1s) steps(1) infinite;
+}
+@keyframes m-bob {
+  50% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes m-spark {
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes m-open {
+  93% {
+    opacity: 1;
+  }
+  94%,
+  97% {
+    opacity: 0;
+  }
+  98% {
+    opacity: 1;
+  }
+}
+@keyframes m-shut {
+  93% {
+    opacity: 0;
+  }
+  94%,
+  97% {
+    opacity: 1;
+  }
+  98% {
+    opacity: 0;
+  }
+}
+@keyframes m-f1 {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes m-f2 {
+  50% {
+    opacity: 1;
+  }
+}
+.mascot-still *,
+.mascot-still {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot * {
+    animation: none !important;
   }
 }

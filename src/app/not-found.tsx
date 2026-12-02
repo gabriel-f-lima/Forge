@@ -13,7 +13,7 @@ export default function NotFound() {
         <Logo />
       </div>
       <div className="container-forge mt-auto pb-12 md:pb-16">
-        <p className="label-sys text-ink-500">erro 404 · rota não encontrada</p>
+        <p className="label-sys text-ink-400">erro 404 · rota não encontrada</p>
         <h1 className="font-display mt-4 max-w-2xl text-display-md text-ink-50">Esta parte do sistema ainda não foi construída.</h1>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button href={routes.home} arrow>

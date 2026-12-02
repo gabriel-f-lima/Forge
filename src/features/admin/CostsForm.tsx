@@ -71,7 +71,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
               <input value={forge} onChange={(e) => setForge(e.target.value)} inputMode="decimal" className={cn(field, f === null && "border-danger/60")} />
             </label>
           </div>
-          <p className="text-[0.75rem] leading-relaxed text-ink-500">
+          <p className="text-[0.75rem] leading-relaxed text-ink-400">
             Estimativa no uso máximo do plano: Agente (Claude Haiku), textos e fotos dos sites (OpenAI). Builder ≈ US$ 5,5 e Forge ≈ US$ 14 por mês
             com US$ 1 = R$ 5,50.
           </p>
@@ -104,7 +104,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
                   type="button"
                   onClick={() => setItems((l) => l.filter((_, j) => j !== i))}
                   aria-label={`Remover ${it.name || "custo"}`}
-                  className="grid size-10 place-items-center rounded-xl text-ink-500 transition-colors hover:bg-danger/10 hover:text-danger"
+                  className="grid size-10 place-items-center rounded-xl text-ink-400 transition-colors hover:bg-danger/10 hover:text-danger"
                 >
                   ×
                 </button>
@@ -131,7 +131,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
           <div className="overflow-hidden rounded-2xl border border-white/[0.08]">
             <table className="w-full text-[0.8125rem]">
               <thead>
-                <tr className="bg-white/[0.03] text-left text-ink-500">
+                <tr className="bg-white/[0.03] text-left text-ink-400">
                   <th className="px-3 py-2 font-normal">Clientes pagantes</th>
                   <th className="px-3 py-2 text-right font-normal">Builder</th>
                   <th className="px-3 py-2 text-right font-normal">Forge</th>
@@ -146,15 +146,15 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
                     <tr key={n} className="border-t border-white/[0.06]">
                       <td className="px-3 py-2 text-ink-200">
                         {n} {n === Math.max(costs.payers_31d, 1) && <span className="text-[0.6875rem] text-signal">· hoje</span>}
-                        <span className="block text-[0.6875rem] text-ink-500">fixo {brl(share)} por cliente</span>
+                        <span className="block text-[0.6875rem] text-ink-400">fixo {brl(share)} por cliente</span>
                       </td>
                       <td className="px-3 py-2 text-right font-mono text-ink-100">
                         {brl(pb)}
-                        <span className="block text-[0.6875rem] text-ink-500">30%: {brl(Math.floor(pb * 0.3))}</span>
+                        <span className="block text-[0.6875rem] text-ink-400">30%: {brl(Math.floor(pb * 0.3))}</span>
                       </td>
                       <td className="px-3 py-2 text-right font-mono text-ink-100">
                         {brl(pf)}
-                        <span className="block text-[0.6875rem] text-ink-500">30%: {brl(Math.floor(pf * 0.3))}</span>
+                        <span className="block text-[0.6875rem] text-ink-400">30%: {brl(Math.floor(pf * 0.3))}</span>
                       </td>
                     </tr>
                   );
@@ -162,7 +162,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
               </tbody>
             </table>
           </div>
-          <p className="text-[0.75rem] leading-relaxed text-ink-500">
+          <p className="text-[0.75rem] leading-relaxed text-ink-400">
             Preço cheio dos planos (Builder {brl(price("builder"))}, Forge {brl(price("forge"))}). No pagamento real ainda sai a taxa do Asaas e,
             no 1º mês do Forge, vale o preço de lançamento.
           </p>
@@ -178,7 +178,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
             {msg.text}
           </p>
         )}
-        <p className="ml-auto text-[0.75rem] text-ink-500">
+        <p className="ml-auto text-[0.75rem] text-ink-400">
           {costs.payers_31d === 1 ? "1 cliente pagou" : `${costs.payers_31d} clientes pagaram`} nos últimos 31 dias
           {costs.updated_by ? ` · alterado por ${costs.updated_by}` : ""}
         </p>

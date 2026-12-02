@@ -173,7 +173,7 @@ export function Playground({
                     className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-left transition-colors hover:border-white/15"
                   >
                     <span className="min-w-0 truncate text-[0.8125rem] text-ink-200">{r.prompt}</span>
-                    <span className="shrink-0 text-[0.6875rem] text-ink-500">{r.system_b !== null ? "A/B" : "Simples"}</span>
+                    <span className="shrink-0 text-[0.6875rem] text-ink-400">{r.system_b !== null ? "A/B" : "Simples"}</span>
                   </button>
                 </li>
               ))}

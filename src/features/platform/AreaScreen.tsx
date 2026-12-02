@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { checkAreaAccess, getSession } from "@/auth";
 import { signInPath } from "@/auth/paths";
+import { AREA_POSE, Mascot } from "@/components/mascot/Mascot";
 import { AreaIcon } from "@/components/ui/AreaIcon";
 import { Button } from "@/components/ui/Button";
 import { getArea } from "@/config/areas";
@@ -48,10 +49,13 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(60%_70%_at_30%_0%,rgb(12_90_50/0.32),transparent_75%)]" />
       <div className="mx-auto max-w-6xl">
         {bare && access.allowed ? null : !full ? (
-          <header>
-            <Eyebrow>{group}</Eyebrow>
-            <h1 className="font-headline mt-5 text-[clamp(2.25rem,4.6vw,3.75rem)] text-ink-50">{area.title}</h1>
-            <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-pretty text-ink-300">{area.summary}</p>
+          <header className="flex items-end justify-between gap-6">
+            <div className="min-w-0">
+              <Eyebrow>{group}</Eyebrow>
+              <h1 className="font-headline mt-4 text-[clamp(2.1rem,4.2vw,3.25rem)] text-ink-50">{area.title}</h1>
+              <p className="mt-3 max-w-2xl text-[1rem] leading-relaxed text-pretty text-ink-300">{area.summary}</p>
+            </div>
+            <Mascot pose={AREA_POSE[area.id] ?? "idle"} size={96} className="hidden shrink-0 md:block" />
           </header>
         ) : (
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -75,10 +79,8 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
               <div className="card-glass relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px]">
                 <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(50%_50%_at_50%_45%,rgb(45_255_133/0.18),transparent_70%)]" />
                 <div aria-hidden="true" className="bg-lines absolute inset-0 opacity-60 [mask-image:radial-gradient(60%_60%_at_50%_50%,#000,transparent)]" />
-                <span className="relative grid size-24 place-items-center rounded-[28px] border border-signal/30 bg-void/70 text-signal shadow-[0_0_60px_-10px_rgb(45_255_133/0.6)]">
-                  <AreaIcon name={area.id} size={44} />
-                </span>
-                <p className="absolute bottom-4 left-5 font-mono text-[0.6875rem] text-ink-500">forgebuild.com.br{area.href}</p>
+                <Mascot pose={AREA_POSE[area.id] ?? "idle"} size={168} className="relative" label="Bit, o mascote da FORGE" />
+                <p className="absolute bottom-4 left-5 font-mono text-[0.6875rem] text-ink-400">forgebuild.com.br{area.href}</p>
               </div>
             </div>
           </div>

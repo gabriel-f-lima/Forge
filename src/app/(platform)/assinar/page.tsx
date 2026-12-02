@@ -45,7 +45,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
           </li>
         ))}
       </ul>
-      <p className="border-t border-ink-800 px-5 py-4 text-[0.75rem] leading-relaxed text-ink-500">
+      <p className="border-t border-ink-800 px-5 py-4 text-[0.75rem] leading-relaxed text-ink-400">
         O acesso começa assim que o pagamento é confirmado e vale até o fim do período pago. A renovação é gerenciada em{" "}
         <Link href={routes.account} className="text-signal underline underline-offset-2">
           Sua conta
@@ -71,7 +71,7 @@ export default async function CheckoutPage({ searchParams }: Props) {
           {/* resumo: em cima no celular, ao lado (fixo) no computador */}
           <aside aria-label="Resumo do pedido" className="grid h-fit gap-px border border-ink-700 bg-ink-700 lg:sticky lg:top-8 lg:order-last">
             <div className="bg-ink-950 p-5">
-              <p className="label-sys text-[0.5625rem] text-ink-500">Seu pedido</p>
+              <p className="label-sys text-[0.625rem] text-ink-400">Seu pedido</p>
               <p className="mt-2 text-[0.9375rem] text-ink-50">{product.name.replace("FORGE · ", "")}</p>
               {promo ? (
                 <>

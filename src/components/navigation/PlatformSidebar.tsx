@@ -35,7 +35,7 @@ export function PlatformSidebar() {
       <nav aria-label="Plataforma" className="relative flex-1 overflow-y-auto px-3 pt-6 pb-4">
         {platformNav.map((group) => (
           <div key={group.label} className="mb-6">
-            <p className="mb-2 px-3 text-[0.6875rem] font-semibold tracking-[0.16em] text-ink-500 uppercase">{group.label}</p>
+            <p className="mb-2 px-3 text-[0.6875rem] font-semibold tracking-[0.16em] text-ink-400 uppercase">{group.label}</p>
             <ul className="grid gap-0.5">
               {group.items.map((id) => {
                 const area = getArea(id);
@@ -93,7 +93,7 @@ export function PlatformSidebar() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[0.875rem] text-ink-50">Sua conta</span>
-            <span className="block text-[0.75rem] text-ink-500">Plano, pagamentos e sair</span>
+            <span className="block text-[0.75rem] text-ink-400">Plano, pagamentos e sair</span>
           </span>
         </Link>
       </div>

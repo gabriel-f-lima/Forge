@@ -55,8 +55,8 @@ export function AffiliateCard({ data, compact = false }: { data: CardData; compa
 
       <div className={cn("flex items-end justify-between gap-4", compact ? "mt-4" : "mt-7")}>
         <div className="min-w-0">
-          <p className={cn("truncate text-[0.75rem] tracking-wide uppercase", data.name.trim() ? "text-ink-200" : "text-ink-500")}>{data.name.trim() || "Seu nome completo"}</p>
-          <p className={cn("font-display mt-1 truncate leading-none", compact ? "text-[1.5rem]" : "text-[2rem] sm:text-[2.25rem]", data.codeOk ? "text-ink-50" : "text-ink-500")}>
+          <p className={cn("truncate text-[0.75rem] tracking-wide uppercase", data.name.trim() ? "text-ink-200" : "text-ink-400")}>{data.name.trim() || "Seu nome completo"}</p>
+          <p className={cn("font-display mt-1 truncate leading-none", compact ? "text-[1.5rem]" : "text-[2rem] sm:text-[2.25rem]", data.codeOk ? "text-ink-50" : "text-ink-400")}>
             @{data.code || "seutopico"}
           </p>
           <p className="mt-3 flex min-w-0 items-center gap-1.5 text-[0.75rem] text-ink-300">
@@ -126,9 +126,9 @@ export function SignupStrip({ data, burst }: { data: CardData; burst: number }) 
     <div className="relative isolate overflow-hidden rounded-[24px] border border-white/[0.08] bg-[radial-gradient(120%_120%_at_85%_50%,#0c1a12,#050706_70%)] px-4 py-3.5">
       <NetworkCanvas hub={HUB_STRIP} burst={burst} className="absolute inset-0 -z-10 size-full" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-void/90 via-void/60 to-transparent" />
-      <p className="font-mono text-[0.5625rem] tracking-[0.18em] text-ink-400 uppercase">Seu link</p>
+      <p className="font-mono text-[0.625rem] tracking-[0.18em] text-ink-400 uppercase">Seu link</p>
       <p className="mt-1 truncate pr-14 font-mono text-[0.8125rem] text-ink-100">
-        {data.host}/r/<span className={data.codeOk ? "text-signal" : "text-ink-500"}>{data.code || "seutopico"}</span>
+        {data.host}/r/<span className={data.codeOk ? "text-signal" : "text-ink-400"}>{data.code || "seutopico"}</span>
       </p>
     </div>
   );

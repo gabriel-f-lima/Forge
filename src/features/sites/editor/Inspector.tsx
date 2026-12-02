@@ -152,7 +152,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
             // eslint-disable-next-line @next/next/no-img-element -- prévia da imagem do usuário
             <img src={imageBase + node.src} alt="" className="size-full object-cover" />
           ) : (
-            <span className="flex flex-col items-center gap-2 px-6 text-center text-[0.75rem] text-ink-500">
+            <span className="flex flex-col items-center gap-2 px-6 text-center text-[0.75rem] text-ink-400">
               <Icon name="image" size={22} />
               Sem imagem: no site publicado, este espaço não aparece.
             </span>
@@ -177,7 +177,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
             Tirar a imagem
           </button>
         )}
-        <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-500">JPG, PNG ou WebP. A foto é reduzida e os dados de localização são removidos antes do envio.</p>
+        <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-400">JPG, PNG ou WebP. A foto é reduzida e os dados de localização são removidos antes do envio.</p>
       </Field>
       {ai.images && (
         <>
@@ -193,7 +193,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
               className={inputClass}
             />
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-[0.6875rem] text-ink-500">{left > 0 ? `${left} de ${site.limits.ai_images_per_site} restantes` : "Limite deste site atingido"}</span>
+              <span className="text-[0.6875rem] text-ink-400">{left > 0 ? `${left} de ${site.limits.ai_images_per_site} restantes` : "Limite deste site atingido"}</span>
               <Button size="sm" icon="sparkles" disabled={!!busy || left <= 0 || node.prompt.trim().length < 8} onClick={() => void generate()}>
                 Gerar
               </Button>
@@ -255,7 +255,7 @@ function ButtonInspector({ node }: { node: ButtonNode }) {
             <Select label="Seção de destino" value={node.target} placeholder="Escolha a seção" options={doc.sections.map((s, i) => ({ value: s.id, label: `${i + 1}. ${SECTION_LABELS[s.type]}` }))} onChange={(v) => set((n) => (n.target = v))} />
           </div>
         )}
-        {["whatsapp", "phone", "email"].includes(node.action) && <p className="mt-2 text-[0.6875rem] text-ink-500">Usa o contato dos dados do negócio (Configurações).</p>}
+        {["whatsapp", "phone", "email"].includes(node.action) && <p className="mt-2 text-[0.6875rem] text-ink-400">Usa o contato dos dados do negócio (Configurações).</p>}
       </Field>
       <Field label="Aparência">
         <div className="grid gap-2">
@@ -277,7 +277,7 @@ function GroupInspector({ node }: { node: GroupNode }) {
       <div className="grid gap-1">
         {node.children.map((c) => (
           <button key={c.id} type="button" onClick={() => select(c.id)} className="flex items-center gap-2 truncate border border-ink-700 px-3 py-2 text-left text-[0.75rem] text-ink-200 hover:border-ink-500">
-            <Icon name={c.kind === "image" ? "image" : "pencil"} size={13} className="text-ink-500" />
+            <Icon name={c.kind === "image" ? "image" : "pencil"} size={13} className="text-ink-400" />
             <span className="truncate">{c.kind === "text" ? `${ROLE_LABEL[c.role]}: ${c.text || "(vazio)"}` : c.kind === "image" ? "Imagem" : `Botão: ${c.label}`}</span>
           </button>
         ))}
@@ -362,7 +362,7 @@ function SectionInspector({ section }: { section: Section }) {
           Mostrar no site publicado
           <input type="checkbox" checked={!section.hidden} onChange={(e) => set((s) => (s.hidden = !e.target.checked))} className="size-4 accent-[#2dff85]" />
         </label>
-        {section.type === "testimonials" && <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-500">Use só depoimentos reais, com autorização do cliente.</p>}
+        {section.type === "testimonials" && <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-400">Use só depoimentos reais, com autorização do cliente.</p>}
       </Field>
       <Divider />
       <Field>

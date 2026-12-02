@@ -35,7 +35,7 @@ export function SiteCard({ site, imageBase, compact = false, agent = false }: { 
             <SiteView doc={site.preview} imageBase={imageBase} />
           </ScaledFrame>
         ) : (
-          <div className="grid aspect-[16/10] place-items-center text-[0.75rem] text-ink-500">Sem prévia</div>
+          <div className="grid aspect-[16/10] place-items-center text-[0.75rem] text-ink-400">Sem prévia</div>
         )}
         <Link href={`/editor/${site.id}`} aria-label={`Abrir ${site.name} no editor`} className="absolute inset-0 rounded-2xl bg-void/0 ring-1 ring-white/[0.06] ring-inset transition-colors group-hover:bg-void/15" />
       </div>
@@ -43,7 +43,7 @@ export function SiteCard({ site, imageBase, compact = false, agent = false }: { 
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="truncate text-[0.9375rem] font-medium text-ink-50">{site.name}</h3>
-            <p className="mt-0.5 truncate text-[0.75rem] text-ink-500">
+            <p className="mt-0.5 truncate text-[0.75rem] text-ink-400">
               {nicheInfo(site.niche).label} · {updated(site.updated_at)}
               {site.role === "editor" && " · compartilhado com você"}
             </p>

@@ -81,9 +81,9 @@ export default function WebhookSignaturePlayground() {
             <textarea id="sig-payload" rows={4} value={payload} onChange={(e) => setPayload(e.target.value)} spellCheck={false} className={cn(fieldClass, "resize-y font-mono text-[0.6875rem] leading-relaxed")} />
           </Field>
           <div>
-            <p className="label-sys mb-1.5 text-[0.5625rem] text-ink-400">Cabeçalho stripe-signature gerado</p>
+            <p className="label-sys mb-1.5 text-[0.625rem] text-ink-400">Cabeçalho stripe-signature gerado</p>
             <p className="border border-dashed border-ink-600 bg-ink-900 px-3 py-2 font-mono text-[0.6875rem] break-all text-signal-bright">{header || "calculando…"}</p>
-            <p className="mt-1.5 font-mono text-[0.625rem] text-ink-500">v1 = HMAC_SHA256(segredo, &quot;{timestamp}.&quot; + payload)</p>
+            <p className="mt-1.5 font-mono text-[0.625rem] text-ink-400">v1 = HMAC_SHA256(segredo, &quot;{timestamp}.&quot; + payload)</p>
           </div>
         </div>
       </Panel>
@@ -120,7 +120,7 @@ export default function WebhookSignaturePlayground() {
                 <i aria-hidden="true" className={cn("mt-1.5 block size-1.5 shrink-0", c.ok ? "bg-signal" : "bg-danger")} />
                 <span>
                   <span className={cn("block text-[0.8125rem]", c.ok ? "text-ink-100" : "text-danger")}>{c.label}</span>
-                  <span className="block font-mono text-[0.625rem] text-ink-500">{c.detail}</span>
+                  <span className="block font-mono text-[0.625rem] text-ink-400">{c.detail}</span>
                 </span>
               </li>
             ))}

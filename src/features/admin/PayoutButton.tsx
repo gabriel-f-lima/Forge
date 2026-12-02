@@ -63,7 +63,7 @@ export function PayoutButton({ affiliateId, name, period, periodLabel, dueCents,
           )}
         </>
       ) : blocked ? (
-        <p className="text-[0.8125rem] text-ink-500">{blocked}</p>
+        <p className="text-[0.8125rem] text-ink-400">{blocked}</p>
       ) : !confirming ? (
         <button type="button" onClick={() => setConfirming(true)} className={cn(base, "justify-self-start border-signal bg-signal text-void hover:bg-signal-bright")}>
           Marcar como pago

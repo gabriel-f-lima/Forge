@@ -13,7 +13,7 @@ type Of<T extends Block["type"]> = Extract<Block, { type: T }>;
 export function FileTree({ title, entries }: Of<"fileTree">) {
   return (
     <figure className="my-6 border border-ink-700 bg-ink-950">
-      <p className="label-sys flex items-center justify-between border-b border-ink-700 px-4 py-2.5 text-[0.5625rem] text-ink-400">
+      <p className="label-sys flex items-center justify-between border-b border-ink-700 px-4 py-2.5 text-[0.625rem] text-ink-400">
         <span>{title ?? "Estrutura do projeto"}</span>
         <span className="flex items-center gap-3 normal-case tracking-normal">
           <span className="flex items-center gap-1.5">
@@ -42,7 +42,7 @@ export function FileTree({ title, entries }: Of<"fileTree">) {
                 {e.status && <span className="sr-only">({e.status === "new" ? "novo" : "alterado"})</span>}
               </span>
               {e.note && (
-                <span className="font-sans text-[0.75rem] leading-relaxed text-ink-500 max-sm:pl-7" style={{ marginLeft: 0 }}>
+                <span className="font-sans text-[0.75rem] leading-relaxed text-ink-400 max-sm:pl-7" style={{ marginLeft: 0 }}>
                   <RichText text={e.note} />
                 </span>
               )}
@@ -81,12 +81,12 @@ export function Terminal({ title, steps }: Of<"terminal">) {
             </p>
             {s.output && (
               <div className="mt-1 border-l border-ink-700 pl-3">
-                <p className="label-sys mb-0.5 font-sans text-[0.5rem] text-ink-600 select-none">saída esperada</p>
+                <p className="label-sys mb-0.5 font-sans text-[0.625rem] text-ink-600 select-none">saída esperada</p>
                 <pre className="whitespace-pre text-ink-400">{s.output}</pre>
               </div>
             )}
             {s.note && (
-              <p className="mt-1 font-sans text-[0.75rem] whitespace-normal text-ink-500">
+              <p className="mt-1 font-sans text-[0.75rem] whitespace-normal text-ink-400">
                 <RichText text={s.note} />
               </p>
             )}

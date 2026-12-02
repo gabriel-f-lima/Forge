@@ -35,7 +35,7 @@ function Field({ label, hint, error, children }: { label: string; hint?: string;
     <label className={cn("grid min-w-0 gap-1.5 text-[0.8125rem] text-ink-300", error && "text-danger")}>
       <span>
         {label}
-        {hint && <span className="text-ink-500"> {hint}</span>}
+        {hint && <span className="text-ink-400"> {hint}</span>}
       </span>
       {children}
     </label>

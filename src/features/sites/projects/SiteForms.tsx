@@ -72,7 +72,7 @@ export function DeleteSiteButton({ id, name }: { id: string; name: string }) {
           else window.alert(res.error);
         });
       }}
-      className="rounded-full px-2.5 py-1.5 text-[0.75rem] text-ink-500 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
+      className="rounded-full px-2.5 py-1.5 text-[0.75rem] text-ink-400 transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
     >
       {pending ? "Apagando…" : "Apagar"}
     </button>

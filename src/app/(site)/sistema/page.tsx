@@ -35,7 +35,7 @@ function Block({ index, title, children }: { index: string; title: string; child
 export default function SystemPage() {
   return (
     <div className="container-forge pt-[calc(var(--header-h)+4rem)] pb-20">
-      <p className="label-sys text-ink-500">FORGE · Design system · v0.1</p>
+      <p className="label-sys text-ink-400">FORGE · Design system · v0.1</p>
       <h1 className="font-display mt-6 text-display-xl text-ink-50">
         Sistema
         <br />
@@ -52,7 +52,7 @@ export default function SystemPage() {
           {inks.map((c) => (
             <li key={c} className="bg-void">
               <span className="block aspect-square" style={{ background: `var(--color-${c})` }} />
-              <span className="block px-2 py-2 font-mono text-[0.5625rem] text-ink-400">{c}</span>
+              <span className="block px-2 py-2 font-mono text-[0.625rem] text-ink-400">{c}</span>
             </li>
           ))}
         </ul>
@@ -61,7 +61,7 @@ export default function SystemPage() {
           {signals.map((c) => (
             <li key={c} className="bg-void">
               <span className="block h-20" style={{ background: `var(--color-${c})` }} />
-              <span className="block px-2 py-2 font-mono text-[0.5625rem] text-ink-400">{c}</span>
+              <span className="block px-2 py-2 font-mono text-[0.625rem] text-ink-400">{c}</span>
             </li>
           ))}
         </ul>
@@ -70,21 +70,21 @@ export default function SystemPage() {
       <Block index="02" title="Tipografia">
         <div className="space-y-8">
           <div>
-            <p className="label-sys mb-2 text-[0.5625rem] text-ink-500">display-xl · Archivo 800 · largura 112%</p>
+            <p className="label-sys mb-2 text-[0.625rem] text-ink-400">display-xl · Archivo 800 · largura 112%</p>
             <p className="font-display text-display-xl text-ink-50">Construir</p>
           </div>
           <div>
-            <p className="label-sys mb-2 text-[0.5625rem] text-ink-500">display-wide · largura 125%</p>
+            <p className="label-sys mb-2 text-[0.625rem] text-ink-400">display-wide · largura 125%</p>
             <p className="font-display-wide text-display-md text-ink-50">STACK · AGENT</p>
           </div>
           <div>
-            <p className="label-sys mb-2 text-[0.5625rem] text-ink-500">corpo · Geist</p>
+            <p className="label-sys mb-2 text-[0.625rem] text-ink-400">corpo · Geist</p>
             <p className="max-w-xl text-lg leading-relaxed text-ink-200">
               Conhecimento, ferramentas, agentes e recursos práticos para transformar ideias em produtos reais.
             </p>
           </div>
           <div>
-            <p className="label-sys mb-2 text-[0.5625rem] text-ink-500">label-sys · Geist Mono</p>
+            <p className="label-sys mb-2 text-[0.625rem] text-ink-400">label-sys · Geist Mono</p>
             <p className="label-sys text-ink-300">módulo · status · coordenadas</p>
           </div>
         </div>
@@ -110,24 +110,24 @@ export default function SystemPage() {
           {(Object.keys(glyphs) as GlyphId[]).map((g) => (
             <li key={g} className="group flex flex-col items-center gap-3 bg-void px-2 py-5">
               <MatrixGlyph glyph={g} cell={5} gap={2} hover />
-              <span className="font-mono text-[0.5625rem] text-ink-500">{g}</span>
+              <span className="font-mono text-[0.625rem] text-ink-400">{g}</span>
             </li>
           ))}
         </ul>
 
         <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div>
-            <p className="label-sys mb-3 text-[0.5625rem] text-ink-500">Medidor</p>
+            <p className="label-sys mb-3 text-[0.625rem] text-ink-400">Medidor</p>
             <MatrixMeter total={10} value={6} />
           </div>
           <div>
-            <p className="label-sys mb-3 text-[0.5625rem] text-ink-500">Cantos</p>
+            <p className="label-sys mb-3 text-[0.625rem] text-ink-400">Cantos</p>
             <div className="group relative h-16 w-32 border border-ink-700">
               <Corners size={6} hover="expand" />
             </div>
           </div>
           <div>
-            <p className="label-sys mb-3 text-[0.5625rem] text-ink-500">Status</p>
+            <p className="label-sys mb-3 text-[0.625rem] text-ink-400">Status</p>
             <p className="label-sys flex items-center gap-4 text-ink-300">
               <span className="flex items-center gap-2">
                 <StatusDot /> online

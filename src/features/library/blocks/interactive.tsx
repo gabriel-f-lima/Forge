@@ -22,11 +22,11 @@ export function Quiz({ title, questions }: Of<"quiz">) {
   return (
     <section className="my-8 border border-ink-700 bg-ink-950" aria-label={title ?? "Verifique o entendimento"}>
       <header className="flex items-center justify-between gap-4 border-b border-ink-700 px-4 py-3">
-        <p className="label-sys flex items-center gap-2 text-[0.5625rem] text-signal">
+        <p className="label-sys flex items-center gap-2 text-[0.625rem] text-signal">
           <i aria-hidden="true" className="block size-1.5 bg-signal" />
           {title ?? "Verifique o entendimento"}
         </p>
-        <p className="label-sys text-[0.5625rem] text-ink-500" aria-live="polite">
+        <p className="label-sys text-[0.625rem] text-ink-400" aria-live="polite">
           {answered === questions.length ? `${score}/${questions.length} corretas` : `${answered}/${questions.length} respondidas`}
         </p>
       </header>
@@ -37,7 +37,7 @@ export function Quiz({ title, questions }: Of<"quiz">) {
           return (
             <li key={qi} className="border-b border-ink-800 px-4 py-5 last:border-b-0">
               <p className="flex gap-3 text-[0.9375rem] leading-relaxed font-medium text-ink-50">
-                <span className="font-mono text-[0.75rem] text-ink-500">{pad(qi + 1)}</span>
+                <span className="font-mono text-[0.75rem] text-ink-400">{pad(qi + 1)}</span>
                 <span>
                   <RichText text={q.prompt} />
                 </span>
@@ -59,7 +59,7 @@ export function Quiz({ title, questions }: Of<"quiz">) {
                           !done && "border-ink-700 text-ink-200 hover:border-ink-500 hover:bg-ink-900",
                           done && o.correct && "border-signal/70 bg-signal/[0.06] text-ink-50",
                           done && chosen && !o.correct && "border-danger/70 bg-danger/[0.06] text-ink-50",
-                          done && !chosen && !o.correct && "border-ink-800 text-ink-500",
+                          done && !chosen && !o.correct && "border-ink-800 text-ink-400",
                         )}
                       >
                         <span
@@ -75,7 +75,7 @@ export function Quiz({ title, questions }: Of<"quiz">) {
                       </button>
                       {reveal && (
                         <p className={cn("border-x border-b px-3 py-2 text-[0.8125rem] leading-relaxed", o.correct ? "border-signal/30 text-ink-300" : "border-danger/30 text-ink-300")}>
-                          <span className={cn("label-sys mr-2 text-[0.5rem]", o.correct ? "text-signal" : "text-danger")}>{o.correct ? "Correta" : "Por que não"}</span>
+                          <span className={cn("label-sys mr-2 text-[0.625rem]", o.correct ? "text-signal" : "text-danger")}>{o.correct ? "Correta" : "Por que não"}</span>
                           <RichText text={o.explain} />
                         </p>
                       )}
@@ -89,7 +89,7 @@ export function Quiz({ title, questions }: Of<"quiz">) {
       </ol>
       {answered > 0 && (
         <div className="flex justify-end border-t border-ink-700 px-4 py-2.5">
-          <button type="button" onClick={() => setAnswers({})} className="label-sys text-[0.5625rem] text-ink-400 hover:text-ink-50">
+          <button type="button" onClick={() => setAnswers({})} className="label-sys text-[0.625rem] text-ink-400 hover:text-ink-50">
             Refazer
           </button>
         </div>
@@ -121,7 +121,7 @@ export function Decision({ title, questions, outcomes }: Of<"decision">) {
   return (
     <section className="my-8 border border-ink-700 bg-ink-950" aria-label={title}>
       <header className="flex items-center justify-between gap-4 border-b border-ink-700 px-4 py-3">
-        <p className="label-sys flex items-center gap-2 text-[0.5625rem] text-signal">
+        <p className="label-sys flex items-center gap-2 text-[0.625rem] text-signal">
           <span aria-hidden="true" className="grid grid-cols-2 gap-px">
             {[1, 0, 1, 1].map((c, i) => (
               <i key={i} className={c ? "block size-[3px] bg-signal" : "block size-[3px]"} />
@@ -129,7 +129,7 @@ export function Decision({ title, questions, outcomes }: Of<"decision">) {
           </span>
           {title}
         </p>
-        <p className="label-sys text-[0.5625rem] text-ink-500">
+        <p className="label-sys text-[0.625rem] text-ink-400">
           {Object.keys(picks).length}/{questions.length}
         </p>
       </header>
@@ -138,7 +138,7 @@ export function Decision({ title, questions, outcomes }: Of<"decision">) {
           {questions.map((q, qi) => (
             <li key={qi} className="border-b border-ink-800 px-4 py-4 last:border-b-0">
               <p className="mb-3 flex gap-3 text-[0.875rem] font-medium text-ink-50">
-                <span className="font-mono text-[0.6875rem] text-ink-500">{pad(qi + 1)}</span>
+                <span className="font-mono text-[0.6875rem] text-ink-400">{pad(qi + 1)}</span>
                 {q.prompt}
               </p>
               <div role="radiogroup" aria-label={q.prompt} className="flex flex-wrap gap-2 pl-7">
@@ -162,7 +162,7 @@ export function Decision({ title, questions, outcomes }: Of<"decision">) {
           ))}
         </ol>
         <div className="flex flex-col bg-ink-950 p-4" aria-live="polite">
-          <p className="label-sys mb-4 text-[0.5625rem] text-ink-500">{complete ? "Recomendação" : "Resultado parcial"}</p>
+          <p className="label-sys mb-4 text-[0.625rem] text-ink-400">{complete ? "Recomendação" : "Resultado parcial"}</p>
           <ul className="space-y-3">
             {ranking.map((o, i) => (
               <li key={o.id}>
@@ -184,7 +184,7 @@ export function Decision({ title, questions, outcomes }: Of<"decision">) {
                 <RichText text={winner.text} />
               </p>
               {winner.href && (
-                <Link href={winner.href} className="group label-sys mt-3 inline-flex items-center gap-2 text-[0.5625rem] text-signal">
+                <Link href={winner.href} className="group label-sys mt-3 inline-flex items-center gap-2 text-[0.625rem] text-signal">
                   Continuar por aqui
                   <PixelArrow className="size-2 transition-transform group-hover:translate-x-0.5" />
                 </Link>
@@ -192,7 +192,7 @@ export function Decision({ title, questions, outcomes }: Of<"decision">) {
             </div>
           )}
           {Object.keys(picks).length > 0 && (
-            <button type="button" onClick={() => setPicks({})} className="label-sys mt-auto self-start pt-4 text-[0.5625rem] text-ink-500 hover:text-ink-100">
+            <button type="button" onClick={() => setPicks({})} className="label-sys mt-auto self-start pt-4 text-[0.625rem] text-ink-400 hover:text-ink-100">
               Recomeçar
             </button>
           )}
@@ -218,7 +218,7 @@ export function Sequence({ title, participants, messages, caption }: Of<"sequenc
     <figure className="my-8">
       <div className="border border-ink-700 bg-ink-950">
         <div className="flex items-center justify-between gap-3 border-b border-ink-700 px-4 py-2.5">
-          <p className="label-sys text-[0.5625rem] text-ink-400">{title ?? "Sequência"}</p>
+          <p className="label-sys text-[0.625rem] text-ink-400">{title ?? "Sequência"}</p>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -229,7 +229,7 @@ export function Sequence({ title, participants, messages, caption }: Of<"sequenc
             >
               <PixelArrow className="size-2.5 rotate-180" />
             </button>
-            <span className="label-sys w-14 text-center text-[0.5625rem] text-ink-300" aria-live="polite">
+            <span className="label-sys w-14 text-center text-[0.625rem] text-ink-300" aria-live="polite">
               {pad(step + 1)}/{pad(messages.length)}
             </span>
             <button
@@ -250,7 +250,7 @@ export function Sequence({ title, participants, messages, caption }: Of<"sequenc
             {participants.map((p) => (
               <div key={p.id} className="flex flex-col items-center px-2 pb-3 text-center">
                 <span className="border border-ink-600 bg-ink-900 px-3 py-1.5 text-[0.8125rem] font-medium text-ink-50">{p.label}</span>
-                {p.sublabel && <span className="mt-1 font-mono text-[0.5625rem] text-ink-500">{p.sublabel}</span>}
+                {p.sublabel && <span className="mt-1 font-mono text-[0.625rem] text-ink-400">{p.sublabel}</span>}
               </div>
             ))}
             <div className="relative col-span-full" style={{ height: messages.length * 40 + 16 }}>
@@ -299,9 +299,9 @@ export function Sequence({ title, participants, messages, caption }: Of<"sequenc
             return (
               <li key={mi}>
                 <button type="button" onClick={() => setStep(mi)} className={cn("flex w-full items-start gap-3 border-b border-ink-800 px-4 py-3 text-left", on && "bg-ink-900")}>
-                  <span className={cn("mt-0.5 font-mono text-[0.625rem]", on ? "text-signal" : "text-ink-500")}>{pad(mi + 1)}</span>
+                  <span className={cn("mt-0.5 font-mono text-[0.625rem]", on ? "text-signal" : "text-ink-400")}>{pad(mi + 1)}</span>
                   <span className="min-w-0">
-                    <span className="block font-mono text-[0.625rem] text-ink-500">
+                    <span className="block font-mono text-[0.625rem] text-ink-400">
                       {from?.label} → {to?.label}
                     </span>
                     <span className={cn("block text-[0.8125rem]", on ? "text-ink-50" : "text-ink-300")}>{m.label}</span>

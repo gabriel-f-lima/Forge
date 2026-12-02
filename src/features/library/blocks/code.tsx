@@ -36,7 +36,7 @@ export function CopyButton({ text, label = "Copiar", id }: { text: string; label
       type="button"
       onClick={copy}
       className={cn(
-        "label-sys flex h-7 items-center gap-2 px-2 text-[0.5625rem] transition-colors",
+        "label-sys flex h-7 items-center gap-2 px-2 text-[0.625rem] transition-colors",
         state === "ok" ? "text-signal" : state === "fail" ? "text-danger" : "text-ink-400 hover:text-ink-50",
       )}
     >
@@ -203,7 +203,7 @@ export function CodeTabs({ tabs, caption }: CodeTabsProps) {
                 onClick={() => setIndex(i)}
                 className={cn(
                   "relative h-9 shrink-0 px-4 font-mono text-[0.6875rem] transition-colors",
-                  i === index ? "text-ink-50" : "text-ink-500 hover:text-ink-200",
+                  i === index ? "text-ink-50" : "text-ink-400 hover:text-ink-200",
                 )}
                 style={{} as CSSProperties}
               >
@@ -214,7 +214,7 @@ export function CodeTabs({ tabs, caption }: CodeTabsProps) {
           </div>
           <CopyButton text={tab.code} label="Copiar código" id={tab.filename} />
         </div>
-        {tab.filename && <p className="border-b border-ink-800 px-4 py-1.5 font-mono text-[0.625rem] text-ink-500">{tab.filename}</p>}
+        {tab.filename && <p className="border-b border-ink-800 px-4 py-1.5 font-mono text-[0.625rem] text-ink-400">{tab.filename}</p>}
         <div role="tabpanel">
           <CodeSurface lines={lines} numbered={lines.length > 3} />
         </div>
@@ -239,9 +239,9 @@ export function ConfigBlock({ title, filename, entries }: ConfigBlockProps) {
   return (
     <figure className="my-6 border border-ink-700 bg-ink-950">
       <div className="flex items-center justify-between gap-3 border-b border-ink-700 pl-4">
-        <p className="label-sys truncate text-[0.5625rem] text-ink-400">
+        <p className="label-sys truncate text-[0.625rem] text-ink-400">
           {title ?? "Configuração"}
-          {filename && <span className="ml-2 font-mono normal-case tracking-normal text-ink-500">{filename}</span>}
+          {filename && <span className="ml-2 font-mono normal-case tracking-normal text-ink-400">{filename}</span>}
         </p>
         <CopyButton text={text} label="Copiar" id={filename} />
       </div>
@@ -252,7 +252,7 @@ export function ConfigBlock({ title, filename, entries }: ConfigBlockProps) {
               <span className="block font-mono text-[0.8125rem] text-[#9ccfff]">{e.key}</span>
               <span className="mt-1 flex items-center gap-2 font-mono text-[0.75rem] text-signal-bright">
                 <span className="truncate">{e.value}</span>
-                {e.secret && <span className="label-sys shrink-0 bg-warn/10 px-1.5 py-px text-[0.5rem] text-warn">segredo</span>}
+                {e.secret && <span className="label-sys shrink-0 bg-warn/10 px-1.5 py-px text-[0.625rem] text-warn">segredo</span>}
               </span>
             </dt>
             <dd className="text-[0.8125rem] leading-relaxed text-ink-300">

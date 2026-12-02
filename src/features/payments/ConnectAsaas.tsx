@@ -44,7 +44,7 @@ function MoneyFlow() {
           {[0, 1.15, 2.3].map((d) => (
             <span
               key={d}
-              className="track-dot absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal px-1.5 py-px text-[0.5625rem] font-bold text-void shadow-[0_0_14px_rgb(45_255_133/0.8)]"
+              className="track-dot absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-signal px-1.5 py-px text-[0.625rem] font-bold text-void shadow-[0_0_14px_rgb(45_255_133/0.8)]"
               style={{ "--flow-delay": `${d}s` } as React.CSSProperties}
             >
               R$
@@ -237,7 +237,7 @@ export function ConnectCard({ compact = false }: { compact?: boolean }) {
         <span>{pending ? "Conferindo a chave…" : compact ? "Trocar a chave" : "Conectar o Asaas"}</span>
         {!pending && <SlideArrow />}
       </button>
-      {!ready && !pending && <p className="-mt-2 text-center text-[0.75rem] text-ink-500">Cole a chave e marque as duas confirmações.</p>}
+      {!ready && !pending && <p className="-mt-2 text-center text-[0.75rem] text-ink-400">Cole a chave e marque as duas confirmações.</p>}
     </form>
   );
 }
@@ -298,7 +298,7 @@ export function ConnectAsaas() {
                       <a href={s.image.src} target="_blank" rel="noopener" className="group block overflow-hidden rounded-2xl border border-white/10 bg-white transition-colors hover:border-signal/50">
                         <Image src={s.image.src} alt={s.image.alt} width={s.image.w} height={s.image.h} className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.01]" sizes="(min-width: 1024px) 640px, 100vw" />
                       </a>
-                      <figcaption className="text-[0.75rem] text-ink-500">Toque na imagem para ampliar.</figcaption>
+                      <figcaption className="text-[0.75rem] text-ink-400">Toque na imagem para ampliar.</figcaption>
                     </figure>
                   )}
                 </div>

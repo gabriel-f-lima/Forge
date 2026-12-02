@@ -24,7 +24,7 @@ function GoogleIcon() {
 /** Trilho das duas etapas (e-mail → código), com a linha que enche. */
 function Steps({ step }: { step: 1 | 2 }) {
   const dot = (n: 1 | 2, label: string) => (
-    <li className={cn("flex items-center gap-2 transition-colors", step >= n ? "text-ink-100" : "text-ink-500")}>
+    <li className={cn("flex items-center gap-2 transition-colors", step >= n ? "text-ink-100" : "text-ink-400")}>
       <span
         className={cn(
           "grid size-6 place-items-center rounded-full border font-mono text-[0.6875rem] transition-colors",
@@ -111,7 +111,7 @@ function CodeStep({ email, pending, onRestart }: { email: string; pending: boole
       <div className="rise-in grid gap-2" style={rise(80)}>
         <div className="flex items-baseline justify-between">
           <span className="text-[0.8125rem] text-ink-300">Código de 6 números</span>
-          <span className="font-mono text-[0.6875rem] text-ink-500">vale por alguns minutos</span>
+          <span className="font-mono text-[0.6875rem] text-ink-400">vale por alguns minutos</span>
         </div>
         <CodeBoxes />
       </div>
@@ -120,14 +120,14 @@ function CodeStep({ email, pending, onRestart }: { email: string; pending: boole
         {!pending && <SlideArrow />}
       </button>
       <div className="rise-in flex flex-wrap items-center justify-between gap-3 text-[0.8125rem]" style={rise(220)}>
-        <button type="button" disabled={left > 0} onClick={() => onRestart(email)} className="text-ink-300 transition-colors hover:text-ink-50 disabled:cursor-default disabled:text-ink-500">
+        <button type="button" disabled={left > 0} onClick={() => onRestart(email)} className="text-ink-300 transition-colors hover:text-ink-50 disabled:cursor-default disabled:text-ink-400">
           {left > 0 ? `Reenviar em 0:${String(left).padStart(2, "0")}` : "Reenviar código"}
         </button>
         <button type="button" onClick={() => onRestart("")} className="text-ink-300 transition-colors hover:text-ink-50">
           Usar outro e-mail
         </button>
       </div>
-      <p className="rise-in text-[0.75rem] leading-relaxed text-ink-500" style={rise(260)}>
+      <p className="rise-in text-[0.75rem] leading-relaxed text-ink-400" style={rise(260)}>
         Não chegou? Veja a caixa de spam ou promoções. O remetente é a FORGE.
       </p>
     </div>
@@ -159,7 +159,7 @@ function EmailStep({
         <GoogleIcon />
         Continuar com Google
       </a>
-      <div aria-hidden="true" className="rise-in flex items-center gap-4 font-mono text-[0.625rem] tracking-[0.2em] text-ink-500 uppercase" style={rise(120)}>
+      <div aria-hidden="true" className="rise-in flex items-center gap-4 font-mono text-[0.625rem] tracking-[0.2em] text-ink-400 uppercase" style={rise(120)}>
         <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/12" />
         ou com e-mail
         <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/12" />
@@ -169,7 +169,7 @@ function EmailStep({
           <label htmlFor="email" className="text-[0.8125rem] text-ink-300">
             E-mail
           </label>
-          <span className="font-mono text-[0.6875rem] text-ink-500">sem senha</span>
+          <span className="font-mono text-[0.6875rem] text-ink-400">sem senha</span>
         </div>
         <div className="field-sweep flex items-center gap-1 rounded-2xl border border-white/12 bg-void/70 p-1.5 transition-colors focus-within:border-white/20">
           <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-b from-signal/25 to-signal/5 text-signal ring-1 ring-signal/30">
@@ -197,7 +197,7 @@ function EmailStep({
       </div>
       {siteKey && (
         <div className="rise-in grid gap-2" style={rise(200)}>
-          <span className="text-[0.75rem] text-ink-500">Verificação rápida contra robôs (Cloudflare)</span>
+          <span className="text-[0.75rem] text-ink-400">Verificação rápida contra robôs (Cloudflare)</span>
           <div className="overflow-hidden rounded-2xl">
             <Turnstile siteKey={siteKey} onToken={setToken} resetSignal={resetSignal} />
           </div>

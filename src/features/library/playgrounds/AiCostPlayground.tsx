@@ -45,7 +45,7 @@ export default function AiCostPlayground() {
         <NumberField id="cost-out" label="Tokens de saída por chamada" hint="inclui raciocínio" value={outputTokens} onChange={setOutputTokens} />
         <NumberField id="cost-freq" label="Chamadas por usuário por dia" value={perUser} onChange={setPerUser} />
         <NumberField id="cost-users" label="Usuários ativos" value={users} onChange={setUsers} />
-        <p className="text-[0.6875rem] leading-relaxed text-ink-500">
+        <p className="text-[0.6875rem] leading-relaxed text-ink-400">
           Regra prática: 1 token ≈ 4 caracteres em textos comuns. Em agentes, cada chamada reenvia o histórico — a entrada cresce a cada passo do ciclo.
         </p>
       </div>
@@ -55,9 +55,9 @@ export default function AiCostPlayground() {
             <li key={r.id} className="border-b border-ink-800 px-4 py-4">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="text-[0.875rem] text-ink-50">
-                  {r.label} <span className="ml-1 font-mono text-[0.625rem] text-ink-500">US$ {r.input} / {r.output} por MTok</span>
+                  {r.label} <span className="ml-1 font-mono text-[0.625rem] text-ink-400">US$ {r.input} / {r.output} por MTok</span>
                 </p>
-                <p className="font-display text-xl text-ink-50">{usd(r.month)}<span className="ml-1 font-sans text-[0.6875rem] text-ink-500">/mês</span></p>
+                <p className="font-display text-xl text-ink-50">{usd(r.month)}<span className="ml-1 font-sans text-[0.6875rem] text-ink-400">/mês</span></p>
               </div>
               <span aria-hidden="true" className="mt-2.5 flex gap-[2px]">
                 {Array.from({ length: 24 }, (_, k) => (
@@ -71,7 +71,7 @@ export default function AiCostPlayground() {
             </li>
           ))}
         </ul>
-        <p className="flex gap-2 px-4 py-3 text-[0.6875rem] leading-relaxed text-ink-500">
+        <p className="flex gap-2 px-4 py-3 text-[0.6875rem] leading-relaxed text-ink-400">
           <i aria-hidden="true" className="mt-1 block size-1.5 shrink-0 bg-warn" />
           Preços de referência de nov/2026, sem cache nem descontos de lote. Confira a{" "}
           <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-2">

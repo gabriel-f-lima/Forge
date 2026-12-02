@@ -33,7 +33,7 @@ export function NichePicker({
       <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:gap-x-8">
         {groups.map(({ group, types }) => (
           <div key={group}>
-            <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-ink-500 uppercase">{group}</p>
+            <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-ink-400 uppercase">{group}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {types.map((t) => {
                 const on = value === t.id;

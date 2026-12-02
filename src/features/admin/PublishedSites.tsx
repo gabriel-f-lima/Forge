@@ -23,12 +23,12 @@ export async function PublishedSites() {
         Sites publicados
       </h2>
       {error ? (
-        <p className="p-5 text-sm text-ink-500">Rode o SQL dos sites no Supabase para ver esta lista.</p>
+        <p className="p-5 text-sm text-ink-400">Rode o SQL dos sites no Supabase para ver esta lista.</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead>
-              <tr className="label-sys text-[0.625rem] text-ink-500">
+              <tr className="label-sys text-[0.625rem] text-ink-400">
                 {["Site", "Endereço", "Dono", "Publicado"].map((h) => (
                   <th key={h} className="px-5 py-3 font-normal">
                     {h}
@@ -51,7 +51,7 @@ export async function PublishedSites() {
               ))}
               {sites.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-5 py-6 text-ink-500">
+                  <td colSpan={4} className="px-5 py-6 text-ink-400">
                     Nenhum site publicado.
                   </td>
                 </tr>

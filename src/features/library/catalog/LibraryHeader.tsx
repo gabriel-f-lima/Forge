@@ -37,8 +37,8 @@ export function LibraryHeader({ label, title, description, stats }: LibraryHeade
               </li>
             ))}
           </ol>
-          <p className="border-t border-white/[0.06] px-4 py-2.5 font-mono text-[0.6875rem] text-ink-500">
-            <span className="text-ink-500 line-through decoration-ink-500">assistir → decorar → repetir</span>
+          <p className="border-t border-white/[0.06] px-4 py-2.5 font-mono text-[0.6875rem] text-ink-400">
+            <span className="text-ink-400 line-through decoration-ink-500">assistir → decorar → repetir</span>
           </p>
           <dl className="grid grid-cols-3 border-t border-white/[0.06]">
             {[
@@ -50,7 +50,7 @@ export function LibraryHeader({ label, title, description, stats }: LibraryHeade
                 <dt className="sr-only">{l}</dt>
                 <dd>
                   <span className="font-headline block text-[1.75rem] text-ink-50">{v}</span>
-                  <span className="label-sys text-[0.5rem] text-ink-500">{l}</span>
+                  <span className="label-sys text-[0.625rem] text-ink-400">{l}</span>
                 </dd>
               </div>
             ))}

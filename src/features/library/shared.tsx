@@ -51,12 +51,12 @@ export function DocRow({ entry, featured = false, badge }: { entry: LibraryIndex
           <MatrixGlyph glyph={cat.glyph} cell={featured ? 5 : 3} gap={1} hover />
         </span>
         <div className="min-w-0">
-          <p className="label-sys flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.5625rem] text-ink-500">
-            <span className={pending ? "text-ink-500" : "text-signal"}>{formats[entry.format].label}</span>
+          <p className="label-sys flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.625rem] text-ink-400">
+            <span className={pending ? "text-ink-400" : "text-signal"}>{formats[entry.format].label}</span>
             <span aria-hidden="true">·</span>
             <span>{cat.label}</span>
             <StatusTag status={entry.status} />
-            {badge === "aberto" && <span className="label-sys bg-signal-ghost px-1.5 py-0.5 text-[0.5rem] text-signal">Aberto</span>}
+            {badge === "aberto" && <span className="label-sys bg-signal-ghost px-1.5 py-0.5 text-[0.625rem] text-signal">Aberto</span>}
             {badge === "assinantes" && <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[0.625rem] font-medium text-ink-300">Assinantes</span>}
             {entry.hasPlayground && <span className="text-ink-300">· playground</span>}
           </p>
@@ -77,7 +77,7 @@ export function DocRow({ entry, featured = false, badge }: { entry: LibraryIndex
               <MatrixMeter total={5} value={entry.complexity} size={5} gap={2} animated={false} />
               <span className="sr-only">Complexidade {entry.complexity} de 5</span>
             </span>
-            <span className="hidden truncate font-mono text-[0.6875rem] text-ink-500 md:inline">
+            <span className="hidden truncate font-mono text-[0.6875rem] text-ink-400 md:inline">
               {[...entry.technologies.slice(0, 3).map((t) => technologies[t].label), ...entry.tools.slice(0, 1).map((t) => tools[t].label)].join(" · ")}
             </span>
           </div>

@@ -27,8 +27,8 @@ export function Turn() {
 
         <div className="mt-14 grid gap-4 md:mt-20 md:grid-cols-2 md:gap-5">
           <article className="flex flex-col rounded-[28px] bg-void p-8 md:p-10">
-            <p className="eyebrow text-ink-500">Do jeito antigo</p>
-            <p className="font-headline mt-10 text-[clamp(2rem,3.6vw,3.25rem)] text-ink-500">
+            <p className="eyebrow text-ink-400">Do jeito antigo</p>
+            <p className="font-headline mt-10 text-[clamp(2rem,3.6vw,3.25rem)] text-ink-400">
               Mais uma planilha. Mais uma mensagem fria. Semanas de trabalho.
             </p>
             <ul className="mt-auto grid pt-12">

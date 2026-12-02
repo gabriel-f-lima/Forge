@@ -21,7 +21,7 @@ export function SignupsChart({ data }: { data: { day: string; count: number }[] 
       </figcaption>
 
       <div className="mt-10 flex items-start gap-3">
-        <span className="font-mono text-[0.625rem] text-ink-500">{max}</span>
+        <span className="font-mono text-[0.625rem] text-ink-400">{max}</span>
         <div className="flex h-40 flex-1 items-end gap-[2px] border-b border-ink-600">
           {data.map((d, i) => (
             <div
@@ -50,7 +50,7 @@ export function SignupsChart({ data }: { data: { day: string; count: number }[] 
         </div>
       </div>
       {data.length > 0 && (
-        <div className="mt-2 flex justify-between pl-6 font-mono text-[0.625rem] text-ink-500">
+        <div className="mt-2 flex justify-between pl-6 font-mono text-[0.625rem] text-ink-400">
           <span>{shortDay(data[0].day)}</span>
           <span>{shortDay(data[data.length - 1].day)}</span>
         </div>
@@ -59,12 +59,12 @@ export function SignupsChart({ data }: { data: { day: string; count: number }[] 
       <details className="mt-5 text-[0.8125rem] text-ink-300">
         <summary className="cursor-pointer text-ink-400 hover:text-ink-100">Ver dias com cadastro</summary>
         {withSignups.length === 0 ? (
-          <p className="mt-3 text-ink-500">Nenhum cadastro nos últimos 30 dias.</p>
+          <p className="mt-3 text-ink-400">Nenhum cadastro nos últimos 30 dias.</p>
         ) : (
           <>
             <table className="mt-3 w-full max-w-xs">
               <thead>
-                <tr className="text-left text-ink-500">
+                <tr className="text-left text-ink-400">
                   <th className="py-1 font-normal">Dia</th>
                   <th className="py-1 text-right font-normal">Cadastros</th>
                 </tr>
@@ -78,7 +78,7 @@ export function SignupsChart({ data }: { data: { day: string; count: number }[] 
                 ))}
               </tbody>
             </table>
-            {withSignups.length < data.length && <p className="mt-2 text-ink-500">Nos outros {data.length - withSignups.length} dias do período, nenhum cadastro.</p>}
+            {withSignups.length < data.length && <p className="mt-2 text-ink-400">Nos outros {data.length - withSignups.length} dias do período, nenhum cadastro.</p>}
           </>
         )}
       </details>

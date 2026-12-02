@@ -32,7 +32,7 @@ function SectionHeading({ id, index, title, phase }: { id: string; index: number
         <span className="font-mono text-[0.75rem] text-signal">{pad(index)}</span>
         <span className="font-display text-[clamp(1.6rem,3vw,2.25rem)] leading-none text-ink-50">{title}</span>
       </h2>
-      {phase && <span className="label-sys shrink-0 text-[0.5625rem] text-ink-500">{phases[phase].label}</span>}
+      {phase && <span className="label-sys shrink-0 text-[0.625rem] text-ink-400">{phases[phase].label}</span>}
     </header>
   );
 }
@@ -65,7 +65,7 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
       <div className="mx-auto max-w-[72rem]">
         {/* cabeçalho */}
         <header className="border-b border-ink-700 pb-8 md:pb-10">
-          <nav aria-label="Trilha" className="label-sys flex flex-wrap items-center gap-2 text-[0.5625rem] text-ink-500">
+          <nav aria-label="Trilha" className="label-sys flex flex-wrap items-center gap-2 text-[0.625rem] text-ink-400">
             <Link href="/biblioteca" className="hover:text-ink-50">
               Biblioteca
             </Link>
@@ -88,7 +88,7 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
               ["Atualizado", <time key="u" dateTime={doc.updatedAt} className="font-mono">{new Date(`${doc.updatedAt}T12:00:00`).toLocaleDateString("pt-BR")}</time>],
             ].map(([label, value]) => (
               <div key={label as string} className="border-r border-b border-ink-700 px-4 py-3">
-                <dt className="label-sys text-[0.5rem] text-ink-500">{label}</dt>
+                <dt className="label-sys text-[0.625rem] text-ink-400">{label}</dt>
                 <dd className="mt-1.5 flex h-5 items-center text-[0.8125rem] text-ink-100">{value}</dd>
               </div>
             ))}
@@ -102,12 +102,12 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
               return (
                 <li key={p} className="flex items-center gap-2">
                   {target && on ? (
-                    <a href={`#${target}`} className="label-sys flex items-center gap-2 text-[0.5625rem] text-ink-100 hover:text-signal">
+                    <a href={`#${target}`} className="label-sys flex items-center gap-2 text-[0.625rem] text-ink-100 hover:text-signal">
                       <i aria-hidden="true" className="block size-1.5 bg-signal" />
                       {phases[p].label}
                     </a>
                   ) : (
-                    <span className="label-sys flex items-center gap-2 text-[0.5625rem] text-ink-600">
+                    <span className="label-sys flex items-center gap-2 text-[0.625rem] text-ink-600">
                       <i aria-hidden="true" className="block size-1.5 bg-ink-700" />
                       {phases[p].label}
                     </span>
@@ -144,7 +144,7 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
                   {doc.video && <VideoNote video={doc.video} />}
                   <div className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-2">
                     <div className="bg-ink-950 p-5 md:row-span-2">
-                      <h3 className="label-sys mb-4 text-[0.5625rem] text-signal">O que você vai aprender</h3>
+                      <h3 className="label-sys mb-4 text-[0.625rem] text-signal">O que você vai aprender</h3>
                       <ul className="space-y-3">
                         {doc.learn.map((l) => (
                           <li key={l} className="flex gap-3 text-[0.875rem] leading-relaxed text-ink-100">
@@ -155,11 +155,11 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
                       </ul>
                     </div>
                     <div className="bg-ink-950 p-5">
-                      <h3 className="label-sys mb-4 text-[0.5625rem] text-ink-400">Pré-requisitos</h3>
+                      <h3 className="label-sys mb-4 text-[0.625rem] text-ink-400">Pré-requisitos</h3>
                       <ul className="space-y-2.5">
                         {doc.prerequisites.map((p, i) => (
                           <li key={i} className="flex gap-3 text-[0.8125rem] leading-relaxed text-ink-300">
-                            <span className="font-mono text-[0.6875rem] text-ink-500">{pad(i + 1)}</span>
+                            <span className="font-mono text-[0.6875rem] text-ink-400">{pad(i + 1)}</span>
                             <span>
                               <RichText text={p} />
                             </span>
@@ -168,7 +168,7 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
                       </ul>
                     </div>
                     <div className="bg-ink-950 p-5">
-                      <h3 className="label-sys mb-4 text-[0.5625rem] text-ink-400">Ferramentas necessárias</h3>
+                      <h3 className="label-sys mb-4 text-[0.625rem] text-ink-400">Ferramentas necessárias</h3>
                       <ul className="flex flex-wrap gap-2">
                         {doc.tools.map((t) => {
                           const tool = tools[t];
@@ -212,24 +212,24 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
                           <summary className="flex cursor-pointer list-none items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
                             <i aria-hidden="true" className="block size-2 shrink-0 bg-danger/80 transition-colors group-open:bg-signal" />
                             <span className="flex-1 text-[0.9375rem] font-medium text-ink-50">{m.title}</span>
-                            <span aria-hidden="true" className="font-mono text-ink-500 transition-transform group-open:rotate-45">
+                            <span aria-hidden="true" className="font-mono text-ink-400 transition-transform group-open:rotate-45">
                               +
                             </span>
                           </summary>
                           <div className="grid gap-4 pb-6 pl-6 md:grid-cols-[10rem_1fr] md:gap-x-8">
                             {m.symptom && (
                               <>
-                                <p className="label-sys pt-0.5 text-[0.5625rem] text-ink-500">Sintoma</p>
+                                <p className="label-sys pt-0.5 text-[0.625rem] text-ink-400">Sintoma</p>
                                 <p className="text-[0.875rem] leading-relaxed text-ink-300">
                                   <RichText text={m.symptom} />
                                 </p>
                               </>
                             )}
-                            <p className="label-sys pt-0.5 text-[0.5625rem] text-ink-500">Causa</p>
+                            <p className="label-sys pt-0.5 text-[0.625rem] text-ink-400">Causa</p>
                             <p className="text-[0.875rem] leading-relaxed text-ink-300">
                               <RichText text={m.cause} />
                             </p>
-                            <p className="label-sys pt-1 text-[0.5625rem] text-signal">Solução</p>
+                            <p className="label-sys pt-1 text-[0.625rem] text-signal">Solução</p>
                             <div className="-my-4 min-w-0">
                               <BlockRenderer blocks={m.solution} />
                             </div>
@@ -281,7 +281,7 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
                                   <RichText text={l.text} />
                                 </span>
                               </span>
-                              <PixelArrow className="hidden size-3 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-signal sm:block" />
+                              <PixelArrow className="hidden size-3 text-ink-400 transition-transform group-hover:translate-x-1 group-hover:text-signal sm:block" />
                             </Link>
                           </li>
                         );
@@ -292,7 +292,7 @@ export function DocView({ doc, linked, related, askAgent = false }: DocViewProps
 
                 {doc.resources.length > 0 && (
                   <section aria-label="Documentação oficial" className="mt-12">
-                    <p className="label-sys mb-3 text-[0.5625rem] text-ink-500">Documentação oficial</p>
+                    <p className="label-sys mb-3 text-[0.625rem] text-ink-400">Documentação oficial</p>
                     <ul className="flex flex-wrap gap-2">
                       {doc.resources.map((r) => (
                         <li key={r.url}>
@@ -325,7 +325,7 @@ function PlannedBody({ doc, related }: { doc: LibraryDoc; related: LibraryIndexE
   return (
     <div>
       <div className={cn("border border-dashed border-ink-600 p-6 md:p-8")}>
-        <p className="label-sys flex items-center gap-2 text-[0.5625rem] text-warn">
+        <p className="label-sys flex items-center gap-2 text-[0.625rem] text-warn">
           <i aria-hidden="true" className="block size-1.5 bg-warn" />
           Conteúdo em produção
         </p>
@@ -333,11 +333,11 @@ function PlannedBody({ doc, related }: { doc: LibraryDoc; related: LibraryIndexE
           Este conteúdo já está catalogado e tem roteiro definido. Ele será publicado com passo a passo completo, exemplos,
           erros comuns e checklist.
         </p>
-        <h2 className="label-sys mt-8 mb-4 text-[0.5625rem] text-ink-400">Roteiro — o que você vai aprender</h2>
+        <h2 className="label-sys mt-8 mb-4 text-[0.625rem] text-ink-400">Roteiro — o que você vai aprender</h2>
         <ol className="space-y-3">
           {doc.learn.map((l, i) => (
             <li key={l} className="flex gap-4 text-[0.9375rem] text-ink-100">
-              <span className="font-mono text-[0.75rem] text-ink-500">{pad(i + 1)}</span>
+              <span className="font-mono text-[0.75rem] text-ink-400">{pad(i + 1)}</span>
               {l}
             </li>
           ))}
@@ -345,7 +345,7 @@ function PlannedBody({ doc, related }: { doc: LibraryDoc; related: LibraryIndexE
       </div>
       {related.length > 0 && (
         <section className="mt-12" aria-labelledby="enquanto-isso">
-          <h2 id="enquanto-isso" className="label-sys mb-2 text-[0.5625rem] text-ink-400">
+          <h2 id="enquanto-isso" className="label-sys mb-2 text-[0.625rem] text-ink-400">
             Enquanto isso
           </h2>
           <div className="border-t border-ink-700">

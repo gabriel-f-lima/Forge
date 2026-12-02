@@ -87,14 +87,14 @@ function ManualWebhook() {
           {info ? (
             <div className="grid gap-2">
               <div className="grid gap-1">
-                <span className="text-[0.75rem] text-ink-500">URL do webhook</span>
+                <span className="text-[0.75rem] text-ink-400">URL do webhook</span>
                 <span className="flex min-w-0 items-center gap-2">
                   <code className="min-w-0 flex-1 truncate rounded-lg bg-void/70 px-3 py-2 font-mono text-[0.75rem] text-ink-100">{info.url}</code>
                   <CopyButton text={info.url} label="Copiar URL" />
                 </span>
               </div>
               <div className="grid gap-1">
-                <span className="text-[0.75rem] text-ink-500">Token de autenticação (é um segredo: não mande para ninguém)</span>
+                <span className="text-[0.75rem] text-ink-400">Token de autenticação (é um segredo: não mande para ninguém)</span>
                 <span className="flex min-w-0 items-center gap-2">
                   <code className="min-w-0 flex-1 truncate rounded-lg bg-void/70 px-3 py-2 font-mono text-[0.75rem] text-ink-100">{info.token}</code>
                   <CopyButton text={info.token} label="Copiar token" />

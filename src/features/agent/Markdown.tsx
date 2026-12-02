@@ -74,7 +74,7 @@ export function Markdown({ text }: { text: string }) {
             return (
               <div key={i} className="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-void/70">
                 <div className="flex items-center justify-between gap-3 border-b border-ink-800 px-3 py-1.5">
-                  <span className="font-mono text-[0.6875rem] text-ink-500">{b.lang || "texto"}</span>
+                  <span className="font-mono text-[0.6875rem] text-ink-400">{b.lang || "texto"}</span>
                   <CopyButton value={b.text} className="px-2 py-0.5 text-[0.6875rem]" />
                 </div>
                 <pre className="p-3 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap text-ink-100 [overflow-wrap:anywhere]">
@@ -96,11 +96,11 @@ export function Markdown({ text }: { text: string }) {
             ));
             const checklist = b.items.every((it) => it.checked !== null);
             return b.ordered ? (
-              <ol key={i} start={b.start} className="grid list-decimal gap-1.5 pl-5 marker:text-ink-500">
+              <ol key={i} start={b.start} className="grid list-decimal gap-1.5 pl-5 marker:text-ink-400">
                 {items}
               </ol>
             ) : (
-              <ul key={i} className={checklist ? "grid gap-1.5" : "grid list-disc gap-1.5 pl-5 marker:text-ink-500"}>
+              <ul key={i} className={checklist ? "grid gap-1.5" : "grid list-disc gap-1.5 pl-5 marker:text-ink-400"}>
                 {items}
               </ul>
             );

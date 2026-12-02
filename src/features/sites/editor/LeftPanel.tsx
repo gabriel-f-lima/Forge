@@ -26,8 +26,8 @@ function SectionsTab() {
               <button type="button" onClick={() => select(s.id, true)} className="flex w-full min-w-0 items-center gap-3 px-2 py-2 text-left">
                 <LayoutThumb type={s.type} layout={s.variant} className={cn("h-7 w-11 shrink-0 border border-ink-700 bg-ink-950 p-0.5", active ? "text-signal" : "text-ink-400")} />
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate text-[0.8125rem]", s.hidden ? "text-ink-500" : "text-ink-100")}>{name}</span>
-                  <span className="block truncate text-[0.6875rem] text-ink-500">{s.hidden ? "Oculta no site" : (LAYOUTS[s.type].find((l) => l.id === s.variant)?.label ?? "")}</span>
+                  <span className={cn("block truncate text-[0.8125rem]", s.hidden ? "text-ink-400" : "text-ink-100")}>{name}</span>
+                  <span className="block truncate text-[0.6875rem] text-ink-400">{s.hidden ? "Oculta no site" : (LAYOUTS[s.type].find((l) => l.id === s.variant)?.label ?? "")}</span>
                 </span>
               </button>
               <div
@@ -59,7 +59,7 @@ function SectionsTab() {
           );
         })}
       </ol>
-      <p className="px-2 pt-2 text-[0.6875rem] leading-relaxed text-ink-500">Passe o mouse numa seção para subir, descer, ocultar ou excluir. Com uma seção selecionada, a tecla Delete também exclui.</p>
+      <p className="px-2 pt-2 text-[0.6875rem] leading-relaxed text-ink-400">Passe o mouse numa seção para subir, descer, ocultar ou excluir. Com uma seção selecionada, a tecla Delete também exclui.</p>
       <div className="p-2 pt-3">
         <Button icon="plus" onClick={() => openDialog("add")} className="w-full">
           Adicionar seção
@@ -121,7 +121,7 @@ function StyleTab() {
                   className="h-7 w-9 cursor-pointer border border-ink-700 bg-transparent"
                 />
                 <span className="flex-1">{COLOR_LABELS[k]}</span>
-                <span className="font-mono text-[0.6875rem] text-ink-500">{t.colors[k]}</span>
+                <span className="font-mono text-[0.6875rem] text-ink-400">{t.colors[k]}</span>
               </label>
             ))}
             {lowContrast && <p className="text-[0.6875rem] text-warn">Atenção: alguns textos podem ficar difíceis de ler com essas cores.</p>}
@@ -130,9 +130,9 @@ function StyleTab() {
       </Field>
       <Divider />
       <Field label="Fontes">
-        <p className="mb-1.5 text-[0.6875rem] text-ink-500">Títulos</p>
+        <p className="mb-1.5 text-[0.6875rem] text-ink-400">Títulos</p>
         <FontGrid value={t.fontHeading} onChange={(v) => update((d) => (d.theme.fontHeading = v))} heading />
-        <p className="mb-1.5 mt-4 text-[0.6875rem] text-ink-500">Textos</p>
+        <p className="mb-1.5 mt-4 text-[0.6875rem] text-ink-400">Textos</p>
         <FontGrid value={t.fontBody} onChange={(v) => update((d) => (d.theme.fontBody = v))} />
       </Field>
       <Divider />

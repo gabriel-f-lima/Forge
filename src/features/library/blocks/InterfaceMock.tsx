@@ -49,7 +49,7 @@ export function InterfaceMock({ app, url, nav, title, elements, markers, caption
         );
       case "text":
         return (
-          <p key={key} className={cn("relative text-[0.75rem]", el.muted ? "text-ink-500" : "text-ink-200", ring(el.marker))}>
+          <p key={key} className={cn("relative text-[0.75rem]", el.muted ? "text-ink-400" : "text-ink-200", ring(el.marker))}>
             {el.text}
             <Marker n={el.marker} active={active} />
           </p>
@@ -72,10 +72,10 @@ export function InterfaceMock({ app, url, nav, title, elements, markers, caption
       case "select":
         return (
           <div key={key} className={cn("relative min-w-[9rem] flex-1", ring(el.marker))}>
-            <p className="mb-1 text-[0.625rem] text-ink-500">{el.label}</p>
+            <p className="mb-1 text-[0.625rem] text-ink-400">{el.label}</p>
             <div className="flex h-8 items-center justify-between border border-ink-600 bg-ink-900 px-2.5 text-[0.75rem] text-ink-100">
               <span className="truncate">{el.value ?? ""}</span>
-              {el.kind === "select" && <span className="text-ink-500">▾</span>}
+              {el.kind === "select" && <span className="text-ink-400">▾</span>}
             </div>
             <Marker n={el.marker} active={active} />
           </div>
@@ -93,7 +93,7 @@ export function InterfaceMock({ app, url, nav, title, elements, markers, caption
       case "secret":
         return (
           <div key={key} className={cn("relative", ring(el.marker))}>
-            <p className="mb-1 text-[0.625rem] text-ink-500">{el.label}</p>
+            <p className="mb-1 text-[0.625rem] text-ink-400">{el.label}</p>
             <div className="flex h-8 items-center justify-between gap-3 border border-dashed border-ink-500 bg-ink-900 px-2.5">
               <span className="truncate font-mono text-[0.6875rem] text-ink-100">{el.value}</span>
               <span className="shrink-0 text-[0.625rem] text-ink-400">Copiar</span>
@@ -105,7 +105,7 @@ export function InterfaceMock({ app, url, nav, title, elements, markers, caption
         return (
           <div key={key} className={cn("relative flex gap-4 border-b border-ink-700", ring(el.marker))}>
             {el.items.map((t, i) => (
-              <span key={t} className={cn("pb-2 text-[0.75rem]", i === el.active ? "border-b border-ink-50 text-ink-50" : "text-ink-500")}>
+              <span key={t} className={cn("pb-2 text-[0.75rem]", i === el.active ? "border-b border-ink-50 text-ink-50" : "text-ink-400")}>
                 {t}
               </span>
             ))}
@@ -116,7 +116,7 @@ export function InterfaceMock({ app, url, nav, title, elements, markers, caption
         return (
           <div key={key} className={cn("relative overflow-x-auto border border-ink-700", ring(el.marker))}>
             <table className="w-full text-left text-[0.6875rem]">
-              <thead className="text-ink-500">
+              <thead className="text-ink-400">
                 <tr>
                   {el.columns.map((c) => (
                     <th key={c} className="border-b border-ink-700 px-2.5 py-1.5 font-normal">
@@ -156,14 +156,14 @@ export function InterfaceMock({ app, url, nav, title, elements, markers, caption
                 ))}
               </span>
               <span className="min-w-0 flex-1 truncate bg-ink-900 px-2 py-0.5 font-mono text-[0.625rem] text-ink-400">{url}</span>
-              <span className="hidden text-[0.625rem] text-ink-500 sm:inline">{app}</span>
+              <span className="hidden text-[0.625rem] text-ink-400 sm:inline">{app}</span>
             </div>
             <div className={cn("grid grid-cols-1", nav && "sm:grid-cols-[8.5rem_minmax(0,1fr)]")}>
               {nav && (
                 <ul className="no-scrollbar flex gap-1 overflow-x-auto border-b border-ink-700 p-2 pt-3 pr-4 sm:flex-col sm:overflow-visible sm:border-r sm:border-b-0 sm:pt-2 sm:pr-2">
                   {nav.map((item) => (
                     <li key={item.label} className={cn("relative shrink-0", ring(item.marker))}>
-                      <span className={cn("block px-2 py-1.5 text-[0.6875rem]", item.active ? "bg-ink-800 text-ink-50" : "text-ink-500")}>{item.label}</span>
+                      <span className={cn("block px-2 py-1.5 text-[0.6875rem]", item.active ? "bg-ink-800 text-ink-50" : "text-ink-400")}>{item.label}</span>
                       <Marker n={item.marker} active={active} />
                     </li>
                   ))}
@@ -200,7 +200,7 @@ export function InterfaceMock({ app, url, nav, title, elements, markers, caption
         </ol>
       </div>
       {caption && (
-        <figcaption className="mt-3 flex items-start gap-2 text-[0.75rem] leading-relaxed text-ink-500">
+        <figcaption className="mt-3 flex items-start gap-2 text-[0.75rem] leading-relaxed text-ink-400">
           <i aria-hidden="true" className="mt-1.5 block size-1 shrink-0 bg-ink-500" />
           <RichText text={caption} />
         </figcaption>

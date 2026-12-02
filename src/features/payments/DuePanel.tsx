@@ -99,7 +99,7 @@ export function DuePanel({ upcoming, late, today }: { upcoming: PayDue[]; late: 
           ))}
         </ul>
       )}
-      <p className="mt-auto text-[0.75rem] leading-relaxed text-ink-500">
+      <p className="mt-auto text-[0.75rem] leading-relaxed text-ink-400">
         “Lembrar” abre o WhatsApp do cliente com a mensagem e o link de pagamento. Sem WhatsApp cadastrado, dá para copiar o lembrete.
       </p>
     </section>

@@ -33,7 +33,7 @@ export function ExperimentList({ progress, onOpen }: { progress: Record<string, 
               className={cn("card-glass group flex h-full w-full flex-col gap-4 rounded-[22px] p-5 text-left transition-colors hover:border-white/15", done && "border-signal/30")}
             >
               <span className="flex items-center justify-between gap-3">
-                <span className="text-[0.75rem] text-ink-500">
+                <span className="text-[0.75rem] text-ink-400">
                   {String(i + 1).padStart(2, "0")} · {e.level} · {e.minutes} min
                 </span>
                 {done ? (
@@ -112,7 +112,7 @@ export function ExperimentView({
       </button>
 
       <header className="grid gap-2">
-        <p className="text-[0.75rem] text-ink-500">
+        <p className="text-[0.75rem] text-ink-400">
           {exp.level} · {exp.minutes} min · {calls} {calls === 1 ? "amostra" : "amostras"}
           {done && <span className="ml-2 text-signal">· concluído</span>}
         </p>
@@ -142,7 +142,7 @@ export function ExperimentView({
             </h3>
             {exp.samples.map((s) => (
               <div key={s.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-                <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-ink-500 uppercase">{s.label}</p>
+                <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-ink-400 uppercase">{s.label}</p>
                 <p className="mt-1.5 text-[0.8125rem] leading-relaxed whitespace-pre-line text-ink-200">{s.input}</p>
               </div>
             ))}
@@ -196,7 +196,7 @@ export function ExperimentView({
             >
               Voltar à instrução inicial
             </button>
-            <p className="text-[0.8125rem] text-ink-500">
+            <p className="text-[0.8125rem] text-ink-400">
               Usa {calls} {calls === 1 ? "chamada" : "chamadas"} · restam {Math.max(left, 0)} hoje
             </p>
           </div>

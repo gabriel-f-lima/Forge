@@ -84,7 +84,7 @@ export function AddSectionDialog() {
               </button>
             ))}
           </div>
-          <p className="mt-4 text-[0.6875rem] text-ink-500">{current ? "Entra logo depois da seção selecionada." : "Entra antes do rodapé."}</p>
+          <p className="mt-4 text-[0.6875rem] text-ink-400">{current ? "Entra logo depois da seção selecionada." : "Entra antes do rodapé."}</p>
         </div>
       </div>
     </Dialog>
@@ -220,12 +220,12 @@ function TeamTab() {
       </Field>
       <Field label="Pessoas" className="border-t border-ink-800">
         {!data ? (
-          <p className="text-[0.75rem] text-ink-500">Carregando…</p>
+          <p className="text-[0.75rem] text-ink-400">Carregando…</p>
         ) : (
           <ul className="grid gap-2 text-[0.8125rem]">
             <li className="flex justify-between gap-2">
               <span className="truncate text-ink-100">{data.owner}</span>
-              <span className="text-[0.6875rem] text-ink-500">dono</span>
+              <span className="text-[0.6875rem] text-ink-400">dono</span>
             </li>
             {data.members.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2">
@@ -248,7 +248,7 @@ function TeamTab() {
                     sair
                   </button>
                 ) : (
-                  <span className="text-[0.6875rem] text-ink-500">editor</span>
+                  <span className="text-[0.6875rem] text-ink-400">editor</span>
                 )}
               </li>
             ))}
@@ -302,15 +302,15 @@ function VersionsTab() {
         </Button>
       </Field>
       <ul className="border-t border-ink-800 px-2 py-2">
-        {versions === null && <li className="px-2 py-2 text-[0.75rem] text-ink-500">Carregando…</li>}
-        {versions?.length === 0 && <li className="px-2 py-2 text-[0.75rem] text-ink-500">Nenhuma versão ainda.</li>}
+        {versions === null && <li className="px-2 py-2 text-[0.75rem] text-ink-400">Carregando…</li>}
+        {versions?.length === 0 && <li className="px-2 py-2 text-[0.75rem] text-ink-400">Nenhuma versão ainda.</li>}
         {versions?.map((v) => (
           <li key={v.id} className="flex items-center justify-between gap-2 border-b border-ink-800 px-2 py-2.5 last:border-b-0">
             <span className="min-w-0">
               <span className="block text-[0.8125rem] text-ink-100">
                 Versão {v.number} {v.live ? <span className="text-signal">· no ar</span> : v.kind === "published" ? "· publicada" : ""}
               </span>
-              <span className="block truncate text-[0.6875rem] text-ink-500">
+              <span className="block truncate text-[0.6875rem] text-ink-400">
                 {dateTime(v.created_at)}
                 {v.author ? ` · ${v.author}` : ""}
               </span>
@@ -586,7 +586,7 @@ export function PublishDialog() {
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-ink-700 bg-ink-900 px-3 py-2.5 text-[0.8125rem]">
                 <span className="text-ink-200">
                   Sites no ar: <strong className="text-ink-50">{hosting.publishedTotal}</strong> de <strong className="text-ink-50">{hosting.maxPublished}</strong>
-                  <span className="text-ink-500">
+                  <span className="text-ink-400">
                     {" "}
                     · {[hosting.includedPublished && `${hosting.includedPublished} do plano Forge`, hosting.hostingPackage && `pacote ${PACKAGE_LABEL[hosting.hostingPackage]}`].filter(Boolean).join(" + ") || "sem pacote de hospedagem"}
                   </span>
@@ -612,7 +612,7 @@ export function PublishDialog() {
                 forgebuild.com.br/sites/{site.slug}
                 <Icon name="external" size={14} />
               </a>
-              <p className="mt-1 text-[0.6875rem] text-ink-500">Versão {site.publishedNumber}. O público só vê as mudanças depois de publicar de novo.</p>
+              <p className="mt-1 text-[0.6875rem] text-ink-400">Versão {site.publishedNumber}. O público só vê as mudanças depois de publicar de novo.</p>
             </Field>
           )}
           <Field label="Antes de publicar" className="border-t border-ink-800">
@@ -625,7 +625,7 @@ export function PublishDialog() {
           </Field>
           <Field label="Endereço do site" className="border-t border-ink-800">
             <div className="flex items-center border border-ink-700 bg-ink-950 focus-within:border-signal">
-              <span className="shrink-0 pl-3 text-[0.8125rem] text-ink-500">forgebuild.com.br/sites/</span>
+              <span className="shrink-0 pl-3 text-[0.8125rem] text-ink-400">forgebuild.com.br/sites/</span>
               <input aria-label="Endereço" value={slug} maxLength={48} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[0.875rem] text-ink-50 outline-none" />
             </div>
           </Field>
@@ -695,8 +695,8 @@ export function LibraryDialog() {
         </Button>
       </Field>
       <div className="grid grid-cols-3 gap-2 px-4 pb-5 sm:grid-cols-4">
-        {images === null && <p className="col-span-full text-[0.75rem] text-ink-500">Carregando…</p>}
-        {images?.length === 0 && <p className="col-span-full text-[0.75rem] text-ink-500">Nenhuma imagem ainda.</p>}
+        {images === null && <p className="col-span-full text-[0.75rem] text-ink-400">Carregando…</p>}
+        {images?.length === 0 && <p className="col-span-full text-[0.75rem] text-ink-400">Nenhuma imagem ainda.</p>}
         {images?.map((img) => (
           <div key={img.id} className="group relative">
             <button

@@ -454,7 +454,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
           </Link>
           <div className="min-w-0 flex-1 md:flex-none">
             <p className="truncate text-[0.875rem] font-semibold text-ink-50 md:max-w-56">{doc.business.name || "Site sem nome"}</p>
-            <p role="status" className={cn("flex items-center gap-1.5 text-[0.6875rem]", saveState === "saved" ? "text-ink-500" : saveState === "error" || saveState === "conflict" ? "text-danger" : "text-warn")}>
+            <p role="status" className={cn("flex items-center gap-1.5 text-[0.6875rem]", saveState === "saved" ? "text-ink-400" : saveState === "error" || saveState === "conflict" ? "text-danger" : "text-warn")}>
               <i aria-hidden="true" className={cn("block size-1.5 rounded-full", saveState === "saved" ? "bg-signal" : saveState === "error" || saveState === "conflict" ? "bg-danger" : "bg-warn")} />
               {SAVE_LABEL[saveState]}
             </p>

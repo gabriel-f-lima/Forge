@@ -24,7 +24,7 @@ function Field({ label, hint, format, className, ...props }: React.InputHTMLAttr
         onInput={format ? (e) => (e.currentTarget.value = format(e.currentTarget.value)) : undefined}
         className={inputClass}
       />
-      {hint && <span className="text-[0.75rem] text-ink-500">{hint}</span>}
+      {hint && <span className="text-[0.75rem] text-ink-400">{hint}</span>}
     </label>
   );
 }
@@ -129,7 +129,7 @@ export function CheckoutForm({
                 </span>
               </span>
               <span className="mt-1.5 block text-[0.8125rem] leading-relaxed text-ink-400">{m.text}</span>
-              {"tag" in m && <span className="label-sys mt-3 inline-block text-[0.5625rem] text-signal">{m.tag}</span>}
+              {"tag" in m && <span className="label-sys mt-3 inline-block text-[0.625rem] text-signal">{m.tag}</span>}
             </label>
           ))}
         </div>
@@ -157,7 +157,7 @@ export function CheckoutForm({
 
           {askCard && (
             <div className="grid gap-4">
-              <p className="text-[0.75rem] text-ink-500">Para pagar no cartão, o Asaas pede celular e endereço do titular. Só nesta primeira vez.</p>
+              <p className="text-[0.75rem] text-ink-400">Para pagar no cartão, o Asaas pede celular e endereço do titular. Só nesta primeira vez.</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Celular com DDD" name="phone" required type="tel" inputMode="tel" autoComplete="tel" maxLength={15} placeholder="(11) 91234-5678" format={maskPhone} />
                 <Field label="CEP" name="cep" required inputMode="numeric" autoComplete="postal-code" maxLength={9} placeholder="00000-000" format={maskCep} hint="Rua e bairro preenchidos pelo CEP." />
@@ -198,7 +198,7 @@ export function CheckoutForm({
         <Button type="submit" disabled={busy} arrow className="w-full">
           {busy ? "Abrindo o pagamento…" : `Ir para o pagamento · ${price}`}
         </Button>
-        <p className="text-center text-[0.75rem] text-ink-500">Você vai para a página do Asaas para concluir com segurança.</p>
+        <p className="text-center text-[0.75rem] text-ink-400">Você vai para a página do Asaas para concluir com segurança.</p>
       </Step>
     </form>
   );

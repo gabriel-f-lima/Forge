@@ -8,6 +8,7 @@ import { parseAnswers, toQuery as stackQuery } from "@/features/stack/engine";
 import { cn } from "@/lib/utils/cn";
 import { CATEGORIES, type CatalogTool, type Category, COMPARISONS, type Cost, COSTS, KITS, type Level, LEVELS, linksOf, PRICES_CHECKED, priceOf } from "./catalog";
 import { categoryCounts, EMPTY, type Filters, filterTools, MAX_COMPARE, toolById, toQuery } from "./query";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const objectiveLabel = (o: Objective) => OBJECTIVES.find((x) => x.id === o)?.label ?? o;
 const guideHref = (slug: string) => `/biblioteca/${slug}`;
@@ -24,7 +25,7 @@ function Chip({ on, onClick, children, count }: { on: boolean; onClick: () => vo
       )}
     >
       {children}
-      {count !== undefined && <span className="font-mono text-[0.625rem] text-ink-500">{count}</span>}
+      {count !== undefined && <span className="font-mono text-[0.625rem] text-ink-400">{count}</span>}
     </button>
   );
 }
@@ -133,7 +134,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
           )}
         >
           <label className="grid gap-1.5">
-            <span className="label-sys text-[0.5625rem] text-ink-400">Buscar</span>
+            <span className="label-sys text-[0.625rem] text-ink-400">Buscar</span>
             <input
               type="search"
               value={f.q}
@@ -179,14 +180,19 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
           <p aria-live="polite" className="text-[0.875rem] text-ink-300">
             <span className="font-medium text-ink-50">{list.length}</span> {list.length === 1 ? "ferramenta" : "ferramentas"}
             {f.objective && ` para ${objectiveLabel(f.objective).toLowerCase()}`}
-            <span className="text-ink-500"> · preços de referência ({PRICES_CHECKED}): confira sempre na página oficial</span>
+            <span className="text-ink-400"> · preços de referência ({PRICES_CHECKED}): confira sempre na página oficial</span>
           </p>
           {list.length === 0 ? (
-            <div className="rounded-[22px] border border-dashed border-white/12 p-8 text-center">
-              <p className="text-ink-100">Nenhuma ferramenta com esses filtros.</p>
-              <button type="button" onClick={() => set({ ...EMPTY, compare: f.compare })} className="mt-3 text-[0.8125rem] text-signal underline underline-offset-2">
-                Limpar filtros
-              </button>
+            <div className="rounded-[22px] border border-dashed border-white/12 p-6">
+              <EmptyState
+                pose="search"
+                title="Nenhuma ferramenta com esses filtros."
+                action={
+                  <button type="button" onClick={() => set({ ...EMPTY, compare: f.compare })} className="text-[0.8125rem] text-signal underline underline-offset-2">
+                    Limpar filtros
+                  </button>
+                }
+              />
             </div>
           ) : (
             <ul className="grid gap-4 md:grid-cols-2">
@@ -209,7 +215,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
         >
           {/* celular: título e botão numa linha, nomes embaixo; computador: tudo numa linha */}
           <div className="flex items-center justify-between gap-3 lg:contents">
-            <span className="label-sys text-[0.5625rem] text-ink-400 lg:order-1">
+            <span className="label-sys text-[0.625rem] text-ink-400 lg:order-1">
               Comparar {f.compare.length}/{MAX_COMPARE}
             </span>
             {compared.length >= 2 ? (
@@ -221,7 +227,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
                 Ver comparação
               </button>
             ) : (
-              <span className="text-[0.75rem] text-ink-500 lg:order-3">Escolha mais uma</span>
+              <span className="text-[0.75rem] text-ink-400 lg:order-3">Escolha mais uma</span>
             )}
           </div>
           <span className="flex min-w-0 flex-wrap gap-1.5 lg:order-2 lg:flex-1 lg:gap-2">
@@ -246,7 +252,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
 function FilterGroup({ legend, children }: { legend: string; children: React.ReactNode }) {
   return (
     <fieldset className="grid gap-1">
-      <legend className="label-sys mb-2 text-[0.5625rem] text-ink-400">{legend}</legend>
+      <legend className="label-sys mb-2 text-[0.625rem] text-ink-400">{legend}</legend>
       {children}
     </fieldset>
   );
@@ -265,7 +271,7 @@ function Option({ on, onClick, children, count, disabled }: { on: boolean; onCli
       )}
     >
       <span className="min-w-0">{children}</span>
-      {count !== undefined && <span className="font-mono text-[0.625rem] text-ink-500">{count}</span>}
+      {count !== undefined && <span className="font-mono text-[0.625rem] text-ink-400">{count}</span>}
     </button>
   );
 }
@@ -291,7 +297,7 @@ function Kit({ objective, onCompare }: { objective: Objective; onCompare: (ids: 
           </li>
         ))}
       </ol>
-      <p className="text-[0.75rem] text-ink-500">
+      <p className="text-[0.75rem] text-ink-400">
         Na ordem em que costumam entrar no projeto.{" "}
         <button type="button" onClick={() => onCompare(kit.slice(0, 2).map((t) => t.id))} className="text-ink-300 underline underline-offset-2 hover:text-ink-100">
           Comparar os dois primeiros
@@ -307,7 +313,7 @@ function ToolCard({ tool: t, guideTitles, comparing, full, onCompare }: { tool: 
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-[1rem] font-semibold text-ink-50">{t.name}</h3>
-          <p className="text-[0.75rem] text-ink-500">{CATEGORIES[t.category].label}</p>
+          <p className="text-[0.75rem] text-ink-400">{CATEGORIES[t.category].label}</p>
         </div>
         <label className={cn("flex shrink-0 items-center gap-2 text-[0.75rem]", full && !comparing ? "cursor-not-allowed text-ink-600" : "cursor-pointer text-ink-300")}>
           <input type="checkbox" checked={comparing} disabled={full && !comparing} onChange={onCompare} className="size-3.5 accent-[#2dff85]" />
@@ -402,7 +408,7 @@ function Comparison({ tools, onRemove, onClear }: { tools: CatalogTool[]; onRemo
           {tools.map((t) => (
             <div key={t.id} className="flex min-w-0 items-start justify-between gap-2">
               <p className="min-w-0 text-[0.9375rem] font-semibold break-words text-ink-50">{t.name}</p>
-              <button type="button" onClick={() => onRemove(t.id)} aria-label={`Tirar ${t.name} da comparação`} className="shrink-0 text-ink-500 hover:text-danger">
+              <button type="button" onClick={() => onRemove(t.id)} aria-label={`Tirar ${t.name} da comparação`} className="shrink-0 text-ink-400 hover:text-danger">
                 ×
               </button>
             </div>
@@ -410,7 +416,7 @@ function Comparison({ tools, onRemove, onClear }: { tools: CatalogTool[]; onRemo
         </div>
         {rows.map((r) => (
           <div key={r.label} className="border-b border-ink-800 p-3 last:border-0 md:p-4">
-            <p className="label-sys mb-2 text-[0.5625rem] text-ink-500">{r.label}</p>
+            <p className="label-sys mb-2 text-[0.625rem] text-ink-400">{r.label}</p>
             <div className="grid gap-3 text-[0.8125rem] leading-relaxed text-ink-300" style={cols}>
               {tools.map((t) => (
                 <div key={t.id} className="min-w-0 break-words">

@@ -83,7 +83,7 @@ export default async function SignInPage({ searchParams }: Props) {
             </div>
           </div>
 
-          <p className="relative mx-auto max-w-[27rem] text-center text-[0.75rem] leading-relaxed text-ink-500">
+          <p className="relative mx-auto max-w-[27rem] text-center text-[0.75rem] leading-relaxed text-ink-400">
             Ao entrar, você concorda com os{" "}
             <Link href={legalRoutes.terms} className="text-ink-300 underline underline-offset-2 hover:text-ink-50">
               Termos de uso

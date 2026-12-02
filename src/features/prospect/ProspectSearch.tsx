@@ -13,6 +13,7 @@ import { prospectCategories, type ProspectLimits } from "./config";
 import { NichePicker } from "./NichePicker";
 import { clearSavedSearches, SAVED_MAX_AGE, savedKey } from "./saved-search";
 import { StartSiteButton } from "./StartSiteButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 // o mapa (Leaflet) só carrega para quem escolhe área no mapa
 const ProspectMap = dynamic(() => import("./ProspectMap"), {
@@ -217,7 +218,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
     </label>
   );
   const hint = (
-    <p className="text-[0.8125rem] leading-relaxed text-ink-500 md:col-span-full">
+    <p className="text-[0.8125rem] leading-relaxed text-ink-400 md:col-span-full">
       Raio de {km(limits.radius)} a partir do {withMap ? "ponto escolhido" : "centro do local"} · cada busca usa 1 requisição.
       {free && " Fora da lista, a busca mostra só as empresas mais próximas do centro."}
     </p>
@@ -297,7 +298,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
         <div className="mt-2">
           <p aria-live="polite" className="text-[0.9375rem] text-ink-200">
             <span className="font-medium text-ink-50">{result.leads.length} empresas</span> perto de {result.area}
-            <span className="text-ink-500">
+            <span className="text-ink-400">
               {" "}
               · usou {result.requests} {result.requests === 1 ? "requisição" : "requisições"}
               {result.cached > 0 && ` (${result.cached === result.requests ? "do cache" : `${result.cached} do cache`})`}
@@ -362,7 +363,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                 <input type="checkbox" checked={noSite} onChange={(e) => setNoSite(e.target.checked)} className="accent-[#2dff85]" />
                 Sem site
               </label>
-              <span className="font-mono text-[0.6875rem] text-ink-500">
+              <span className="font-mono text-[0.6875rem] text-ink-400">
                 {shown.length} de {result.leads.length}
               </span>
             </div>
@@ -388,7 +389,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                   >
                     <span className="flex items-start justify-between gap-3">
                       <span className="min-w-0 text-[0.9375rem] font-medium text-ink-50">{lead.name}</span>
-                      <span className="shrink-0 font-mono text-[0.6875rem] text-ink-500">{km(lead.distance)}</span>
+                      <span className="shrink-0 font-mono text-[0.6875rem] text-ink-400">{km(lead.distance)}</span>
                     </span>
                     {lead.category && <Tag className="self-start">{lead.category}</Tag>}
                     {lead.address && <span className="text-[0.8125rem] leading-relaxed text-ink-400">{lead.address}</span>}
@@ -425,18 +426,24 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                           Ligar
                         </a>
                       ) : (
-                        <span className="inline-flex h-11 items-center justify-center rounded-full border border-white/[0.06] px-4 text-[0.8125rem] text-ink-500">
+                        <span className="inline-flex h-11 items-center justify-center rounded-full border border-white/[0.06] px-4 text-[0.8125rem] text-ink-400">
                           Sem telefone: vá pessoalmente
                         </span>
                       )}
                       <StartSiteButton name={lead.name} niche={result.categoryId} />
-                      {!wa && tel && <p className="text-[0.75rem] text-ink-500 sm:col-span-2">Número fixo: sem WhatsApp, ligue.</p>}
+                      {!wa && tel && <p className="text-[0.75rem] text-ink-400 sm:col-span-2">Número fixo: sem WhatsApp, ligue.</p>}
                     </div>
                   )}
                 </li>
               );
             })}
-            {shown.length === 0 && <li className="card-glass rounded-[22px] p-5 text-[0.875rem] text-ink-400 md:col-span-2">Nenhuma empresa com esses filtros.</li>}
+            {shown.length === 0 && (
+              <li className="card-glass rounded-[22px] p-5 md:col-span-2">
+                <EmptyState inline pose="search" title="Nenhuma empresa com esses filtros.">
+                  Tire um filtro ou procure por outro nome ou rua.
+                </EmptyState>
+              </li>
+            )}
           </ul>
           {shown.length > visible && (
             <div className="mt-4">
@@ -446,7 +453,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
             </div>
           )}
 
-          <p className="mt-6 text-xs leading-relaxed text-ink-500">
+          <p className="mt-6 text-xs leading-relaxed text-ink-400">
             Dados de estabelecimentos: {result.attribution}.{" "}
             {cacheOn
               ? "Resultados podem ser reaproveitados por até 30 dias em buscas iguais."

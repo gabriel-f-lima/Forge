@@ -102,7 +102,7 @@ function Field({
         <label htmlFor={id} className="text-[0.8125rem] font-medium text-ink-100">
           {label}
         </label>
-        {hint && <span className="text-right text-[0.6875rem] text-ink-500">{hint}</span>}
+        {hint && <span className="text-right text-[0.6875rem] text-ink-400">{hint}</span>}
       </div>
       <div
         className={cn(
@@ -191,7 +191,7 @@ function Rail({ step, reached, go }: { step: Step; reached: number; go: (s: Step
           </>
         );
         return (
-          <li key={label} className={cn("flex min-w-0 items-center gap-2", active || done ? "text-ink-100" : "text-ink-500", i < 3 && "flex-1")}>
+          <li key={label} className={cn("flex min-w-0 items-center gap-2", active || done ? "text-ink-100" : "text-ink-400", i < 3 && "flex-1")}>
             {canGo ? (
               <button type="button" onClick={() => go(n)} className="flex items-center gap-2 rounded-full tracking-[inherit] uppercase hover:text-signal" aria-label={`Voltar para a etapa ${n}: ${label}`}>
                 {dot}
@@ -602,7 +602,7 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
                     ).map(([term, value, s]) => (
                       <div key={term} className="flex items-center gap-3 px-4 py-3">
                         <div className="min-w-0 flex-1">
-                          <dt className="font-mono text-[0.625rem] tracking-[0.14em] text-ink-500 uppercase">{term}</dt>
+                          <dt className="font-mono text-[0.625rem] tracking-[0.14em] text-ink-400 uppercase">{term}</dt>
                           <dd className="mt-0.5 truncate text-[0.875rem] text-ink-50">{value}</dd>
                         </div>
                         <button type="button" onClick={() => go(s)} className="shrink-0 rounded-full px-2.5 py-1 text-[0.75rem] text-ink-400 hover:bg-white/[0.05] hover:text-ink-50" aria-label={`Alterar ${term.toLowerCase()}`}>
@@ -698,14 +698,14 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
                       <span>Textos prontos</span>
                     </Link>
                   </div>
-                  <p className="text-[0.75rem] leading-relaxed text-ink-500">Pagamentos por PIX nos dias 1 e 15. Cada comissão espera 7 dias de garantia antes do repasse.</p>
+                  <p className="text-[0.75rem] leading-relaxed text-ink-400">Pagamentos por PIX nos dias 1 e 15. Cada comissão espera 7 dias de garantia antes do repasse.</p>
                 </div>
               )}
             </div>
           </div>
         </div>
 
-        <p className="relative mx-auto max-w-[30rem] text-center text-[0.75rem] leading-relaxed text-ink-500">
+        <p className="relative mx-auto max-w-[30rem] text-center text-[0.75rem] leading-relaxed text-ink-400">
           Nome e chave PIX não ficam salvos neste navegador. Regras completas nos{" "}
           <Link href={legalRoutes.affiliates} className="text-ink-300 underline underline-offset-2 hover:text-ink-50">
             termos do programa

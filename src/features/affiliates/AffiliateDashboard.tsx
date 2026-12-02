@@ -4,6 +4,7 @@ import { brl, formatPhone, PIX_TYPES, SOCIAL_NETWORKS, TIERS, type SocialNetwork
 import { AffiliateMaterials } from "./AffiliateMaterials";
 import { CopyButton } from "./CopyButton";
 import { EditPayout } from "./EditPayout";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export interface Counts {
   today: number;
@@ -48,7 +49,7 @@ export function Period({ label, counts, money = false }: { label: string; counts
   const f = (n: number) => (money ? brl(n) : n.toLocaleString("pt-BR"));
   return (
     <div className="bg-ink-950 p-4 md:p-5">
-      <p className="label-sys text-[0.5625rem] text-ink-500">{label}</p>
+      <p className="label-sys text-[0.625rem] text-ink-400">{label}</p>
       <p className={cn("font-display mt-3 text-3xl", money ? "text-signal" : "text-ink-50")}>{f(counts.total)}</p>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-[0.75rem]">
         {(
@@ -59,7 +60,7 @@ export function Period({ label, counts, money = false }: { label: string; counts
           ] as const
         ).map(([k, v]) => (
           <div key={k}>
-            <dt className="text-ink-500">{k}</dt>
+            <dt className="text-ink-400">{k}</dt>
             <dd className="mt-0.5 font-mono text-ink-200">{f(v)}</dd>
           </div>
         ))}
@@ -72,7 +73,7 @@ export function PlanTable({ subs }: { subs: AffiliateSummary["subscriptions"] })
   return (
     <table className="w-full text-left text-sm">
       <thead>
-        <tr className="label-sys text-[0.5625rem] text-ink-500">
+        <tr className="label-sys text-[0.625rem] text-ink-400">
           <th className="py-2 font-normal">Plano</th>
           <th className="py-2 font-normal">Ativos</th>
           <th className="py-2 font-normal">Pagamento pendente</th>
@@ -126,7 +127,7 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
 
       <section aria-labelledby="ganho" className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-3">
         <div className="bg-ink-950 p-5">
-          <h2 id="ganho" className="label-sys text-[0.5625rem] text-ink-500">
+          <h2 id="ganho" className="label-sys text-[0.625rem] text-ink-400">
             Sua porcentagem
           </h2>
           <p className="font-display mt-3 text-5xl text-signal">{s.rate}%</p>
@@ -136,21 +137,21 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
           </p>
           <ol aria-label="Degraus" className="mt-4 flex gap-1">
             {TIERS.map((t) => (
-              <li key={t.rate} className={cn("flex-1 border px-2 py-1.5 text-center text-[0.6875rem]", s.rate >= t.rate ? "border-signal text-signal" : "border-ink-700 text-ink-500")}>
+              <li key={t.rate} className={cn("flex-1 border px-2 py-1.5 text-center text-[0.6875rem]", s.rate >= t.rate ? "border-signal text-signal" : "border-ink-700 text-ink-400")}>
                 {t.rate}%{t.min ? ` · ${t.min}+` : ""}
               </li>
             ))}
           </ol>
         </div>
         <div className="bg-ink-950 p-5">
-          <p className="label-sys text-[0.5625rem] text-ink-500">Próximo repasse · {day(s.period)}</p>
+          <p className="label-sys text-[0.625rem] text-ink-400">Próximo repasse · {day(s.period)}</p>
           <p className="font-display mt-3 text-4xl text-ink-50">{brl(Math.max(0, s.due_cents))}</p>
           <p className="mt-2 text-[0.8125rem] text-ink-400">
             {s.due_cents < 0 ? `Há ${brl(-s.due_cents)} de estornos a descontar dos próximos ganhos.` : "Pago por PIX nos dias 1 e 15."}
           </p>
         </div>
         <div className="bg-ink-950 p-5">
-          <p className="label-sys text-[0.5625rem] text-ink-500">Em carência (7 dias)</p>
+          <p className="label-sys text-[0.625rem] text-ink-400">Em carência (7 dias)</p>
           <p className="font-display mt-3 text-4xl text-ink-200">{brl(s.pending_cents)}</p>
           <p className="mt-2 text-[0.8125rem] text-ink-400">Já recebido: {brl(s.paid_cents)}</p>
         </div>
@@ -174,7 +175,9 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
           Repasses recebidos
         </h2>
         {data.payouts.length === 0 ? (
-          <p className="text-[0.875rem] text-ink-500">Nenhum repasse ainda.</p>
+          <EmptyState inline pose="coin" title="Nenhum repasse ainda.">
+            Os repasses saem por PIX nos dias 1 e 15, depois da carência de 7 dias de cada comissão.
+          </EmptyState>
         ) : (
           <ul className="grid gap-2 text-[0.875rem]">
             {data.payouts.map((p) => (
@@ -200,7 +203,7 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
             ["Rede social", `${network?.label ?? ""} · ${data.social_url}`],
           ].map(([k, v]) => (
             <div key={k}>
-              <dt className="label-sys text-[0.5625rem] text-ink-500">{k}</dt>
+              <dt className="label-sys text-[0.625rem] text-ink-400">{k}</dt>
               <dd className="mt-1 break-all text-ink-100">{v}</dd>
             </div>
           ))}

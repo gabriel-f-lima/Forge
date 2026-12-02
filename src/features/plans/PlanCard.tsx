@@ -53,11 +53,11 @@ export function PlanCard({ plan }: { plan: PlanDefinition }) {
         <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-300 md:text-[0.9375rem]">{plan.tagline}</p>
 
         <div className={cn("mt-7 border p-4", top ? "border-signal/40 bg-signal-ghost/60" : "border-ink-700 bg-ink-900")}>
-          <p className="label-sys text-[0.5625rem] text-ink-400">IA da FORGE</p>
+          <p className="label-sys text-[0.625rem] text-ink-400">IA da FORGE</p>
           <p className={cn("font-display mt-2 text-2xl", top ? "text-signal" : "text-ink-50")}>{plan.ai}</p>
         </div>
 
-        <p className="label-sys mt-8 mb-3 text-[0.5625rem] text-ink-500">Ferramentas incluídas</p>
+        <p className="label-sys mt-8 mb-3 text-[0.625rem] text-ink-400">Ferramentas incluídas</p>
         <ul className="border-t border-ink-700">
           {plan.tools.map((t) => (
             <li key={t.name} className="flex items-baseline justify-between gap-4 border-b border-ink-700 py-3">
@@ -78,7 +78,7 @@ export function PlanCard({ plan }: { plan: PlanDefinition }) {
 
         <div className="mt-10 grid gap-4">
           <div>
-            <p className="label-sys text-[0.5625rem] text-ink-500">Investimento</p>
+            <p className="label-sys text-[0.625rem] text-ink-400">Investimento</p>
             {first ? (
               <>
                 <p className={cn("font-display mt-1 text-ink-50", top ? "text-4xl" : "text-3xl")}>{first}</p>

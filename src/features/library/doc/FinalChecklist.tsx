@@ -15,7 +15,7 @@ export function FinalChecklist({ slug, items }: { slug: string; items: Rich[] })
   return (
     <div className="border border-ink-700 bg-ink-950">
       <div className="flex items-center justify-between gap-4 border-b border-ink-700 px-4 py-3">
-        <p className="label-sys text-[0.5625rem] text-ink-400" aria-live="polite">
+        <p className="label-sys text-[0.625rem] text-ink-400" aria-live="polite">
           {done}/{items.length} concluídos
         </p>
         <span aria-hidden="true" className="flex gap-[3px]">
@@ -51,7 +51,7 @@ export function FinalChecklist({ slug, items }: { slug: string; items: Rich[] })
       {complete && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-signal/40 bg-signal/[0.06] px-4 py-3">
           <p className="text-[0.875rem] text-signal">Tudo pronto. Você concluiu este conteúdo.</p>
-          <button type="button" onClick={state.clear} className="label-sys text-[0.5625rem] text-ink-400 hover:text-ink-50">
+          <button type="button" onClick={state.clear} className="label-sys text-[0.625rem] text-ink-400 hover:text-ink-50">
             Recomeçar
           </button>
         </div>

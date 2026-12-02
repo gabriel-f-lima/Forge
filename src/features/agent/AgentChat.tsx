@@ -275,7 +275,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
         <span aria-hidden="true">+</span> Nova conversa
       </button>
       {conversations.length === 0 ? (
-        <p className="px-1 py-3 text-[0.8125rem] text-ink-500">Suas conversas aparecem aqui.</p>
+        <p className="px-1 py-3 text-[0.8125rem] text-ink-400">Suas conversas aparecem aqui.</p>
       ) : (
         <ul className="grid grid-cols-1 gap-1">
           {conversations.slice(0, listSize).map((c) => (
@@ -291,7 +291,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
                 )}
               >
                 <span className="min-w-0 truncate text-[0.8125rem]">{c.title}</span>
-                <span suppressHydrationWarning className="shrink-0 font-mono text-[0.625rem] text-ink-500">
+                <span suppressHydrationWarning className="shrink-0 font-mono text-[0.625rem] text-ink-400">
                   {when(c.updated_at)}
                 </span>
               </button>
@@ -439,7 +439,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
               </button>
             </div>
           )}
-          <p className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[0.6875rem] text-ink-500">
+          <p className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[0.6875rem] text-ink-400">
             <span>Não cole senhas nem chaves de API. Enter envia; Shift+Enter quebra a linha.</span>
             {input.length > MAX_CHARS - 1000 && <span className={input.length >= MAX_CHARS ? "text-danger" : ""}>{input.length.toLocaleString("pt-BR")} / 8.000</span>}
           </p>
@@ -453,7 +453,7 @@ function Usage({ used, limit, effort }: { used: number; limit: number; effort: "
   const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
   return (
     <div className="flex items-center gap-3" title={effort === "high" ? "Modo profundo: o Agente pensa mais antes de responder" : "Modo rápido: respostas diretas"}>
-      <span className={cn("label-sys text-[0.5625rem]", effort === "high" ? "text-signal" : "text-ink-400")}>{effort === "high" ? "Modo profundo" : "Modo rápido"}</span>
+      <span className={cn("label-sys text-[0.625rem]", effort === "high" ? "text-signal" : "text-ink-400")}>{effort === "high" ? "Modo profundo" : "Modo rápido"}</span>
       <span className="grid gap-1">
         <span className="font-mono text-[0.6875rem] text-ink-300">
           {used}/{limit} hoje
@@ -485,7 +485,7 @@ function Welcome({ effort, onPick }: { effort: "low" | "high"; onPick: (text: st
               className="grid h-full w-full gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-left transition-colors hover:border-signal/50 hover:bg-signal/[0.05]"
             >
               <span className="text-[0.8125rem] font-semibold text-ink-50">{s.title}</span>
-              <span className="line-clamp-2 text-[0.75rem] text-ink-500">{s.text}</span>
+              <span className="line-clamp-2 text-[0.75rem] text-ink-400">{s.text}</span>
             </button>
           </li>
         ))}
@@ -505,7 +505,7 @@ function UserBubble({ text }: { text: string }) {
 function AssistantBubble({ text, live = false, tool = null, effort }: { text: string; live?: boolean; tool?: string | null; effort?: "low" | "high" }) {
   return (
     <div className="grid min-w-0 gap-2">
-      <p className="label-sys flex items-center gap-2 text-[0.5625rem] text-signal">
+      <p className="label-sys flex items-center gap-2 text-[0.625rem] text-signal">
         <i aria-hidden="true" className={cn("block size-1.5 rounded-full bg-signal", live && "animate-pulse")} />
         Agente FORGE
       </p>
@@ -513,7 +513,7 @@ function AssistantBubble({ text, live = false, tool = null, effort }: { text: st
       {text ? (
         <Markdown text={text} />
       ) : (
-        live && <p className="text-[0.875rem] text-ink-500">{effort === "high" ? "Pensando…" : "Escrevendo…"}</p>
+        live && <p className="text-[0.875rem] text-ink-400">{effort === "high" ? "Pensando…" : "Escrevendo…"}</p>
       )}
       {!live && text && (
         <div>

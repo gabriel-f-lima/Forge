@@ -3,7 +3,6 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Select } from "@/components/ui/Select";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MatrixGlyph } from "@/components/matrix/MatrixGlyph";
 import { categories, formats, levels, objectives, technologies, timeBuckets, tools } from "@/content/taxonomy";
 import {
   activeFilterCount,
@@ -21,6 +20,7 @@ import { cn } from "@/lib/utils/cn";
 import type { LibraryIndexEntry } from "@/types/library";
 import { DocRow } from "../shared";
 import { useFavorites } from "../state/local-store";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const facetMeta: Record<FacetKey, { label: string; options: Record<string, { label: string }>; collapsed?: number }> = {
   format: { label: "Formato", options: formats },
@@ -111,7 +111,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
           Meus favoritos
         </span>
         <span className="flex items-center gap-2">
-          <span className="font-mono text-[0.6875rem] text-ink-500">{favorites.values.length}</span>
+          <span className="font-mono text-[0.6875rem] text-ink-400">{favorites.values.length}</span>
           <input type="checkbox" className="peer sr-only" checked={query.favorites} onChange={() => commit({ ...query, favorites: !query.favorites })} />
           <span aria-hidden="true" className={cn("flex h-4 w-7 items-center rounded-full p-0.5 transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-signal", query.favorites ? "justify-end bg-signal" : "bg-ink-700")}>
             <i className="block size-3 rounded-full bg-ink-950" />
@@ -145,7 +145,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
           autoComplete="off"
           className="h-14 w-full rounded-full border border-white/12 bg-white/[0.03] pr-14 pl-12 text-[0.9375rem] text-ink-50 outline-none backdrop-blur-md transition-colors placeholder:text-ink-500 focus:border-signal/70 md:h-16 md:text-base"
         />
-        <kbd className="pointer-events-none absolute top-1/2 right-5 hidden -translate-y-1/2 rounded-md border border-white/12 px-1.5 font-mono text-[0.6875rem] text-ink-500 md:block">/</kbd>
+        <kbd className="pointer-events-none absolute top-1/2 right-5 hidden -translate-y-1/2 rounded-md border border-white/12 px-1.5 font-mono text-[0.6875rem] text-ink-400 md:block">/</kbd>
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-14">
@@ -157,7 +157,7 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
         <div className="min-w-0">
           {/* barra de resultados */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
-            <p className="label-sys text-[0.5625rem] text-ink-400" aria-live="polite">
+            <p className="label-sys text-[0.625rem] text-ink-400" aria-live="polite">
               <span className="text-ink-50">{results.length}</span> {results.length === 1 ? "conteúdo" : "conteúdos"}
             </p>
             <div className="flex items-center gap-2">
@@ -189,30 +189,31 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
               {facets.flatMap((key) =>
                 (query[key] as string[]).map((v) => <Chip key={`${key}-${v}`} label={facetMeta[key].options[v]?.label ?? v} onRemove={() => toggle(key, v)} />),
               )}
-              <button type="button" onClick={clearAll} className="label-sys ml-1 text-[0.5625rem] text-ink-400 hover:text-ink-50">
+              <button type="button" onClick={clearAll} className="label-sys ml-1 text-[0.625rem] text-ink-400 hover:text-ink-50">
                 Limpar tudo
               </button>
             </div>
           )}
 
           {results.length === 0 ? (
-            <div className="flex flex-col items-center gap-5 border-b border-white/[0.06] py-20 text-center">
-              <MatrixGlyph glyph="explore" cell={6} gap={2} />
-              <div>
-                <p className="font-display text-2xl text-ink-50">Nada encontrado.</p>
-                <p className="mt-2 text-sm text-ink-400">
-                  {query.favorites && !favorites.values.length ? "Você ainda não favoritou nenhum conteúdo." : "Tente outros termos ou remova alguns filtros."}
-                </p>
-              </div>
-              <button type="button" onClick={clearAll} className="btn-forge btn-line h-9 px-4 text-[0.8125rem] font-medium [--cut:7px]">
-                Limpar filtros
-              </button>
+            <div className="border-b border-white/[0.06] py-10">
+              <EmptyState
+                pose="read"
+                title="Nada encontrado."
+                action={
+                  <button type="button" onClick={clearAll} className="btn-forge btn-line h-9 px-4 text-[0.8125rem] font-medium [--cut:7px]">
+                    Limpar filtros
+                  </button>
+                }
+              >
+                {query.favorites && !favorites.values.length ? "Você ainda não favoritou nenhum conteúdo." : "Tente outros termos ou remova alguns filtros."}
+              </EmptyState>
             </div>
           ) : (
             <div>
               {pristine && featured ? (
                 <>
-                  <p className="label-sys pt-5 text-[0.5625rem] text-signal">Comece por aqui</p>
+                  <p className="label-sys pt-5 text-[0.625rem] text-signal">Comece por aqui</p>
                   <DocRow entry={featured} featured badge={badges[featured.slug]} />
                   {rest.map((e) => (
                     <DocRow key={e.slug} entry={e} badge={badges[e.slug]} />
@@ -243,8 +244,8 @@ export function LibraryCatalog({ entries, badges = {} }: LibraryCatalogProps) {
         )}
       >
         <div className="flex items-center justify-between border-b border-ink-700 px-(--gutter) py-3">
-          <p className="label-sys text-[0.5625rem] text-ink-300">Filtros</p>
-          <button type="button" onClick={clearAll} className="label-sys text-[0.5625rem] text-ink-400">
+          <p className="label-sys text-[0.625rem] text-ink-300">Filtros</p>
+          <button type="button" onClick={clearAll} className="label-sys text-[0.625rem] text-ink-400">
             Limpar
           </button>
         </div>
@@ -268,7 +269,7 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
       aria-label={`Remover filtro ${label}`}
     >
       {label}
-      <span aria-hidden="true" className="text-ink-500 group-hover:text-ink-50">
+      <span aria-hidden="true" className="text-ink-400 group-hover:text-ink-50">
         ×
       </span>
     </button>
@@ -297,7 +298,7 @@ function FacetGroup({
 
   return (
     <fieldset>
-      <legend className="label-sys mb-2.5 text-[0.5625rem] text-ink-500">{meta.label}</legend>
+      <legend className="label-sys mb-2.5 text-[0.625rem] text-ink-400">{meta.label}</legend>
       <ul className="space-y-px">
         {visible.map((o) => (
           <li key={o.id}>
@@ -319,7 +320,7 @@ function FacetGroup({
         ))}
       </ul>
       {options.length > limit && (
-        <button type="button" onClick={() => setExpanded((v) => !v)} className="label-sys mt-1.5 text-[0.5625rem] text-ink-500 hover:text-ink-100">
+        <button type="button" onClick={() => setExpanded((v) => !v)} className="label-sys mt-1.5 text-[0.625rem] text-ink-400 hover:text-ink-100">
           {expanded ? "Mostrar menos" : `Mostrar mais (${options.length - limit})`}
         </button>
       )}

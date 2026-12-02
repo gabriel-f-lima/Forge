@@ -14,7 +14,7 @@ function Tile({ href, tag, title, text, className, children }: { href: string; t
     <Link href={href} className={cn("card-glass group relative flex flex-col overflow-hidden rounded-[28px] p-6 transition-colors hover:border-white/15 md:p-8", className)}>
       <div className="flex items-start justify-between gap-4">
         <p className="eyebrow text-signal">{tag}</p>
-        <span className="grid h-9 shrink-0 place-items-center px-1 text-ink-500 transition-colors group-hover:text-signal">
+        <span className="grid h-9 shrink-0 place-items-center px-1 text-ink-400 transition-colors group-hover:text-signal">
           <SlideArrow className="[&_svg]:size-[15px]" />
         </span>
       </div>
@@ -58,7 +58,7 @@ function LibraryVisual() {
       {docs.map((d, i) => (
         <li key={d.slug} className={cn("flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/8 px-3.5 py-3", i === 0 ? "bg-white/[0.05]" : "bg-void/40")}>
           <span className="min-w-0 truncate text-[0.8125rem] text-ink-100">{d.title}</span>
-          <span className="shrink-0 font-mono text-[0.625rem] text-ink-500">{d.minutes} min</span>
+          <span className="shrink-0 font-mono text-[0.625rem] text-ink-400">{d.minutes} min</span>
         </li>
       ))}
     </ul>
@@ -68,7 +68,7 @@ function LibraryVisual() {
 function StackVisual() {
   const col = (title: string, items: string[], hi = false) => (
     <div className="grid content-center gap-2">
-      <p className="font-mono text-[0.5rem] tracking-[0.14em] text-ink-500 uppercase">{title}</p>
+      <p className="font-mono text-[0.625rem] tracking-[0.14em] text-ink-400 uppercase">{title}</p>
       {items.map((i) => (
         <span key={i} className={cn("rounded-lg border px-2 py-1.5 text-center text-[0.6875rem]", hi ? "border-signal/50 bg-signal/10 text-ink-50" : "border-white/10 bg-void/50 text-ink-200")}>
           {i}
@@ -97,7 +97,7 @@ function ToolsVisual() {
           {n}
         </span>
       ))}
-      <span className="rounded-full px-3 py-1 text-[0.75rem] text-ink-500">+{CATALOG.length - 14}</span>
+      <span className="rounded-full px-3 py-1 text-[0.75rem] text-ink-400">+{CATALOG.length - 14}</span>
     </div>
   );
 }

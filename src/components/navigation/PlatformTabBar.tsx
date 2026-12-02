@@ -5,13 +5,16 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AreaIcon } from "@/components/ui/AreaIcon";
 import { getArea } from "@/config/areas";
-import { mobileTabs, platformNav } from "@/config/navigation";
+import { areaHints, mobileTabs, platformNav } from "@/config/navigation";
 import { routes } from "@/config/site";
+import { signOut } from "@/auth/actions";
+import { clearSavedSearches } from "@/features/prospect/saved-search";
 import { cn } from "@/lib/utils/cn";
 
 /**
  * Navegação mobile da plataforma: barra flutuante de vidro (alcance do polegar)
- * com 4 destinos fixos e uma folha "Mais" com todas as áreas.
+ * com 4 destinos fixos e uma folha "Mais": todas as áreas por grupo, com uma
+ * linha do que cada uma faz, e os atalhos da conta (inclusive sair).
  */
 export function PlatformTabBar() {
   const pathname = usePathname();
@@ -31,11 +34,11 @@ export function PlatformTabBar() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const moreActive = !mobileTabs.some((id) => isActive(getArea(id).href));
-  const extra = [
-    { href: routes.account, label: "Sua conta", icon: "conta" as const },
-    { href: routes.plans, label: "Planos", icon: "planos" as const },
-    { href: routes.explore, label: "Explorar", icon: "explorar" as const },
-    { href: routes.home, label: "Site da FORGE", icon: "home" as const },
+  const account = [
+    { href: routes.account, label: "Sua conta", hint: "Plano, pagamentos e dados", icon: "conta" as const },
+    { href: routes.affiliatePanel, label: "Afiliados", hint: "Seu link e comissões", icon: "planos" as const },
+    { href: routes.plans, label: "Planos", hint: "Compare e assine", icon: "planos" as const },
+    { href: routes.explore, label: "Explorar", hint: "Tudo o que a FORGE faz", icon: "explorar" as const },
   ];
 
   return (
@@ -59,10 +62,23 @@ export function PlatformTabBar() {
           sheet ? "translate-y-0" : "translate-y-full",
         )}
       >
-        <span aria-hidden="true" className="mx-auto mb-5 block h-1 w-10 rounded-full bg-white/15" />
+        <span aria-hidden="true" className="mx-auto mb-4 block h-1 w-10 rounded-full bg-white/15" />
+        <div className="mb-5 flex items-center justify-between gap-3 px-1">
+          <p className="text-[1.0625rem] font-semibold text-ink-50">Todas as áreas</p>
+          <button
+            type="button"
+            onClick={() => setSheet(false)}
+            className="grid size-10 place-items-center rounded-full border border-white/10 text-ink-300 transition-colors hover:text-ink-50"
+            aria-label="Fechar"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="m3.5 3.5 9 9m0-9-9 9" />
+            </svg>
+          </button>
+        </div>
         {platformNav.map((g) => (
           <div key={g.label} className="mb-5">
-            <p className="mb-2 px-1 text-[0.6875rem] font-semibold tracking-[0.16em] text-ink-500 uppercase">{g.label}</p>
+            <p className="mb-2 px-1 text-[0.75rem] font-semibold tracking-[0.14em] text-ink-300 uppercase">{g.label}</p>
             <ul className="grid grid-cols-2 gap-2">
               {g.items.map((id) => {
                 const a = getArea(id);
@@ -72,10 +88,16 @@ export function PlatformTabBar() {
                     <Link
                       href={a.href}
                       aria-current={active ? "page" : undefined}
-                      className={cn("flex h-14 items-center gap-3 rounded-2xl border px-3.5", active ? "border-signal/40 bg-signal/[0.08]" : "border-white/[0.07] bg-white/[0.03]")}
+                      className={cn(
+                        "flex min-h-[4.25rem] items-start gap-3 rounded-2xl border p-3",
+                        active ? "border-signal/40 bg-signal/[0.08]" : "border-white/[0.07] bg-white/[0.03]",
+                      )}
                     >
-                      <AreaIcon name={id} size={18} className={active ? "text-signal" : "text-ink-300"} />
-                      <span className="min-w-0 truncate text-[0.875rem] text-ink-50">{a.title}</span>
+                      <AreaIcon name={id} size={18} className={cn("mt-0.5 shrink-0", active ? "text-signal" : "text-ink-300")} />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[0.875rem] font-medium text-ink-50">{a.title}</span>
+                        {areaHints[id] && <span className="mt-0.5 block text-[0.75rem] leading-snug text-ink-300">{areaHints[id]}</span>}
+                      </span>
                     </Link>
                   </li>
                 );
@@ -83,16 +105,35 @@ export function PlatformTabBar() {
             </ul>
           </div>
         ))}
-        <ul className="grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-4">
-          {extra.map((l) => (
+        <p className="mb-2 px-1 text-[0.75rem] font-semibold tracking-[0.14em] text-ink-300 uppercase">Sua conta</p>
+        <ul className="divide-y divide-white/[0.06] overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.03]">
+          {account.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="flex h-11 items-center gap-2.5 rounded-xl px-3 text-[0.8125rem] text-ink-300">
-                <AreaIcon name={l.icon} size={16} />
-                {l.label}
+              <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined} className="flex min-h-12 items-center gap-3 px-3.5 py-2.5">
+                <AreaIcon name={l.icon} size={17} className="shrink-0 text-ink-300" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.875rem] text-ink-50">{l.label}</span>
+                  <span className="block text-[0.75rem] text-ink-300">{l.hint}</span>
+                </span>
+                <span aria-hidden="true" className="text-ink-400">
+                  ›
+                </span>
               </Link>
             </li>
           ))}
+          <li>
+            <form action={signOut} onSubmit={() => clearSavedSearches()}>
+              <button type="submit" className="flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 text-left text-[0.875rem] text-[#ff8f8f]">
+                <AreaIcon name="sair" size={17} className="shrink-0" />
+                Sair da conta
+              </button>
+            </form>
+          </li>
         </ul>
+        <Link href={routes.home} className="mt-4 flex h-11 items-center justify-center gap-2 text-[0.8125rem] text-ink-300">
+          <AreaIcon name="home" size={15} />
+          Ir para o site da FORGE
+        </Link>
       </div>
 
       <nav

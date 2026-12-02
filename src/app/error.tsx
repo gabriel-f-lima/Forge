@@ -16,7 +16,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         <Logo />
       </div>
       <div className="container-forge mt-auto pb-12 md:pb-16">
-        <p className="label-sys text-ink-500">erro · algo saiu do esperado</p>
+        <p className="label-sys text-ink-400">erro · algo saiu do esperado</p>
         <h1 className="font-display mt-4 max-w-2xl text-display-md text-ink-50">Não foi possível abrir esta página agora.</h1>
         <p className="mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-ink-300">
           Tente de novo em instantes. Se continuar, fale com a gente em contato@forgebuild.com.br

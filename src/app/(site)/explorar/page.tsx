@@ -32,7 +32,7 @@ export default async function ExplorePage() {
             {areas.length} áreas organizadas em {modules.length} módulos. Algumas já estão no ar; as outras estão sendo
             construídas — e você pode acompanhar cada uma.
           </p>
-          <p className="label-sys mt-6 text-ink-500">
+          <p className="label-sys mt-6 text-ink-400">
             <span className="text-signal">{available}</span> disponíveis · {areas.length - available} em construção
           </p>
         </div>

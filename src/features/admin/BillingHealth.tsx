@@ -29,7 +29,7 @@ export async function BillingHealth() {
         ))}
       </ul>
       {h.status && (
-        <p className="mt-4 text-[0.8125rem] text-ink-500">
+        <p className="mt-4 text-[0.8125rem] text-ink-400">
           Último aviso do Asaas: {h.status.last_event_type ? `${h.status.last_event_type} · ${when(h.status.last_event_at)}` : "nenhum ainda"} · avisos recebidos:{" "}
           {h.status.events_total} · último pagamento aplicado: {when(h.status.last_payment_at)} · pedidos pendentes: {h.status.orders_pending} · ativos:{" "}
           {h.status.orders_active}

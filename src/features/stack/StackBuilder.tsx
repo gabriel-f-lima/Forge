@@ -51,7 +51,7 @@ function Options<T extends string>({
             </span>
             <span className="min-w-0">
               <span className="block text-[0.8125rem] leading-tight text-ink-50">{o.label}</span>
-              {o.hint && <span className="mt-0.5 block text-[0.6875rem] text-ink-500">{o.hint}</span>}
+              {o.hint && <span className="mt-0.5 block text-[0.6875rem] text-ink-400">{o.hint}</span>}
             </span>
           </label>
         ))}
@@ -63,10 +63,10 @@ function Options<T extends string>({
 function Stat({ label, value, hint, children }: { label: string; value: string; hint?: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2 bg-ink-950 p-4 md:p-5">
-      <p className="label-sys text-[0.5625rem] text-ink-500">{label}</p>
+      <p className="label-sys text-[0.625rem] text-ink-400">{label}</p>
       <p className="font-display text-2xl text-ink-50">{value}</p>
       {children}
-      {hint && <p className="text-[0.75rem] text-ink-500">{hint}</p>}
+      {hint && <p className="text-[0.75rem] text-ink-400">{hint}</p>}
     </div>
   );
 }
@@ -162,10 +162,10 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
               const t = TOOLS[p.tool] as { name: string; docs?: string; pricing?: string };
               return (
                 <li key={p.layer} className="flex flex-col gap-2 bg-ink-950 p-4">
-                  <p className="label-sys text-[0.5625rem] text-ink-500">{LAYERS[p.layer]}</p>
+                  <p className="label-sys text-[0.625rem] text-ink-400">{LAYERS[p.layer]}</p>
                   <p className="text-[1rem] font-semibold text-ink-50">{t.name}</p>
                   <p className="text-[0.8125rem] leading-relaxed text-ink-300">{p.why}</p>
-                  {p.alternatives.length > 0 && <p className="text-[0.75rem] text-ink-500">Alternativas: {p.alternatives.map((a) => TOOLS[a].name).join(", ")}</p>}
+                  {p.alternatives.length > 0 && <p className="text-[0.75rem] text-ink-400">Alternativas: {p.alternatives.map((a) => TOOLS[a].name).join(", ")}</p>}
                   {(t.docs || t.pricing) && (
                     <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[0.75rem]">
                       {t.docs && (
@@ -197,7 +197,7 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
           <div className="overflow-hidden rounded-[22px] border border-white/[0.08] bg-ink-950">
             <table className="w-full text-[0.8125rem]">
               <thead>
-                <tr className="text-left text-ink-500">
+                <tr className="text-left text-ink-400">
                   <th className="px-3 py-2.5 font-normal sm:px-4">Ferramenta</th>
                   <th className="hidden px-4 py-2.5 font-normal sm:table-cell">Como cobra</th>
                   <th className="px-3 py-2.5 text-right font-normal sm:px-4">Por mês</th>
@@ -228,14 +228,14 @@ export function StackBuilder({ initial }: { initial: Answers | null }) {
                     </td>
                     <td className="hidden sm:table-cell" />
                     <td className="px-3 py-2.5 text-right font-mono text-ink-100 sm:px-4">
-                      <span className="whitespace-nowrap">{brl(o.brl)}</span> <span className="block font-sans text-ink-500 sm:inline">{o.period}</span>
+                      <span className="whitespace-nowrap">{brl(o.brl)}</span> <span className="block font-sans text-ink-400 sm:inline">{o.period}</span>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-[0.75rem] leading-relaxed text-ink-500">
+          <p className="text-[0.75rem] leading-relaxed text-ink-400">
             Valores de referência dos planos públicos ({PRICES_CHECKED}), com US$ 1 ≈ R$ {USD_BRL.toFixed(2).replace(".", ",")}. Preços mudam: confira na página de
             preços de cada ferramenta. Pagamentos cobram uma taxa por venda, fora desta conta.
           </p>

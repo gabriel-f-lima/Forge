@@ -60,7 +60,7 @@ export default function AffiliatesPage() {
         <ol className="grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-3">
           {TIERS.map((t, i) => (
             <li key={t.rate} className="bg-void p-6 md:p-8">
-              <span className="font-mono text-[0.6875rem] text-ink-500">0{i + 1}</span>
+              <span className="font-mono text-[0.6875rem] text-ink-400">0{i + 1}</span>
               <p className="font-display mt-3 text-6xl text-signal">{t.rate}%</p>
               <p className="mt-3 text-[0.9375rem] text-ink-200">
                 {t.min ? `a partir de ${t.min} assinaturas ativas no seu link` : "desde a primeira assinatura"}
@@ -88,7 +88,7 @@ export default function AffiliatesPage() {
           <ol className="mt-10 grid grid-cols-1 gap-px border border-ink-700 bg-ink-700 md:grid-cols-2 lg:grid-cols-4">
             {steps.map(([title, text], i) => (
               <li key={title} className="bg-void p-5 md:p-6">
-                <span className="font-mono text-[0.6875rem] text-ink-500">0{i + 1}</span>
+                <span className="font-mono text-[0.6875rem] text-ink-400">0{i + 1}</span>
                 <h3 className="mt-3 text-lg font-medium text-ink-50">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-300">{text}</p>
               </li>

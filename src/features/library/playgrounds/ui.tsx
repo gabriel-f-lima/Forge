@@ -10,7 +10,7 @@ export const fieldClass =
 export function Field({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="label-sys mb-1.5 flex items-center justify-between gap-3 text-[0.5625rem] text-ink-400">
+      <label htmlFor={htmlFor} className="label-sys mb-1.5 flex items-center justify-between gap-3 text-[0.625rem] text-ink-400">
         <span>{label}</span>
         {hint && <span className="normal-case tracking-normal text-ink-600">{hint}</span>}
       </label>
@@ -23,7 +23,7 @@ export function Panel({ title, aside, children, className }: { title: string; as
   return (
     <section className={cn("flex min-w-0 flex-col border border-ink-700 bg-ink-950", className)}>
       <header className="flex min-h-10 items-center justify-between gap-3 border-b border-ink-700 px-4">
-        <h4 className="label-sys text-[0.5625rem] text-ink-400">{title}</h4>
+        <h4 className="label-sys text-[0.625rem] text-ink-400">{title}</h4>
         {aside}
       </header>
       <div className="min-w-0 flex-1">{children}</div>
@@ -53,7 +53,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.id)}
           className={cn(
             "relative h-10 shrink-0 px-3 font-mono text-[0.6875rem] transition-colors",
-            value === o.id ? "text-ink-50" : "text-ink-500 hover:text-ink-200",
+            value === o.id ? "text-ink-50" : "text-ink-400 hover:text-ink-200",
           )}
         >
           {o.label}
@@ -73,7 +73,7 @@ export function Working({ label }: { label: string }) {
           <i key={i} className="block size-2 animate-pulse bg-signal" style={{ animationDelay: `${(i % 5) * 120 + Math.floor(i / 5) * 60}ms` }} />
         ))}
       </span>
-      <span className="label-sys text-[0.5625rem] text-ink-400">{label}</span>
+      <span className="label-sys text-[0.625rem] text-ink-400">{label}</span>
     </div>
   );
 }

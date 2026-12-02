@@ -92,7 +92,7 @@ export default function RlsPolicyPlayground() {
                 className={cn("flex flex-col items-start gap-1 px-3 py-3 text-left transition-colors", user === u.id ? "bg-ink-800" : "bg-ink-950 hover:bg-ink-900")}
               >
                 <span className={cn("text-[0.8125rem]", user === u.id ? "text-ink-50" : "text-ink-300")}>{u.label}</span>
-                <span className="font-mono text-[0.5625rem] text-ink-500">auth.uid() = {u.uid ?? "null"}</span>
+                <span className="font-mono text-[0.625rem] text-ink-400">auth.uid() = {u.uid ?? "null"}</span>
               </button>
             ))}
           </div>
@@ -102,7 +102,7 @@ export default function RlsPolicyPlayground() {
       <div className="flex flex-col gap-px bg-ink-700">
         <Panel title={`select * from projetos · ${visible.length} linha(s)`} className="border-0">
           <table className="w-full text-left text-[0.8125rem]">
-            <thead className="label-sys text-[0.5rem] text-ink-500">
+            <thead className="label-sys text-[0.625rem] text-ink-400">
               <tr>
                 <th className="border-b border-ink-800 px-4 py-2 font-normal">id</th>
                 <th className="border-b border-ink-800 px-4 py-2 font-normal">nome</th>

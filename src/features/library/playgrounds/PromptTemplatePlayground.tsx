@@ -51,14 +51,14 @@ export default function PromptTemplatePlayground({ preset }: { preset?: Playgrou
         </Field>
 
         <div>
-          <p className="label-sys mb-2 flex items-center justify-between text-[0.5625rem] text-ink-400">
+          <p className="label-sys mb-2 flex items-center justify-between text-[0.625rem] text-ink-400">
             <span>Variáveis detectadas</span>
             <span className={missing.length ? "text-warn" : "text-signal"}>
               {variables.length - missing.length}/{variables.length} preenchidas
             </span>
           </p>
           {variables.length === 0 ? (
-            <p className="border border-dashed border-ink-700 p-3 text-[0.75rem] text-ink-500">Nenhuma variável. Escreva algo como {"{{cliente}}"} no template.</p>
+            <p className="border border-dashed border-ink-700 p-3 text-[0.75rem] text-ink-400">Nenhuma variável. Escreva algo como {"{{cliente}}"} no template.</p>
           ) : (
             <div className="space-y-3">
               {variables.map((v) => (
@@ -79,7 +79,7 @@ export default function PromptTemplatePlayground({ preset }: { preset?: Playgrou
       </div>
 
       <Panel title="Prompt final" aside={<CopyButton text={rendered} label="Copiar prompt" id="prompt-template" />} className="border-0">
-        <div className="flex flex-wrap gap-x-4 gap-y-1 border-b border-ink-800 px-4 py-2.5 font-mono text-[0.6875rem] text-ink-500">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 border-b border-ink-800 px-4 py-2.5 font-mono text-[0.6875rem] text-ink-400">
           <span>{rendered.length} caracteres</span>
           <span>≈ {estimateTokens(rendered)} tokens</span>
         </div>

@@ -119,7 +119,7 @@ export function Select<T extends string>({ value, onChange, options, groups, id,
           className,
         )}
       >
-        <span className={cn("truncate", !selected && "text-ink-500")} style={selected?.style}>
+        <span className={cn("truncate", !selected && "text-ink-400")} style={selected?.style}>
           {selected?.label ?? placeholder}
         </span>
         <span
@@ -168,7 +168,7 @@ export function Select<T extends string>({ value, onChange, options, groups, id,
             });
             return g.label ? (
               <li key={g.label} role="presentation">
-                <p className="label-sys px-3 pb-1 pt-2.5 text-[0.5625rem] text-ink-500">{g.label}</p>
+                <p className="label-sys px-3 pb-1 pt-2.5 text-[0.625rem] text-ink-400">{g.label}</p>
                 <ul role="group" aria-label={g.label}>
                   {items}
                 </ul>

@@ -30,7 +30,7 @@ export default async function AffiliatePanelPage() {
         <SectionLabel>Afiliados</SectionLabel>
         <h1 className="font-display mt-6 text-display-lg text-ink-50">Seu painel</h1>
         <AffiliateDashboard data={affiliate} />
-        <p className="mt-8 text-[0.8125rem] text-ink-500">
+        <p className="mt-8 text-[0.8125rem] text-ink-400">
           Regras do programa:{" "}
           <Link href={legalRoutes.affiliates} className="text-ink-300 underline underline-offset-2 hover:text-signal">
             termos do programa de afiliados

@@ -22,9 +22,9 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 function Card({ label, value, hint, accent }: { label: string; value: string | number; hint?: string; accent?: boolean }) {
   return (
     <div className="bg-ink-950 p-4 md:p-5">
-      <p className="label-sys text-[0.5625rem] text-ink-500">{label}</p>
+      <p className="label-sys text-[0.625rem] text-ink-400">{label}</p>
       <p className={cn("font-display mt-3 text-3xl", accent ? "text-signal" : "text-ink-50")}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
     </div>
   );
 }
@@ -55,7 +55,7 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
             {a.full_name}
           </Link>
           <span className="font-mono text-[0.8125rem] text-ink-400">/r/{a.code}</span>
-          <span className={cn("label-sys border px-1.5 py-0.5 text-[0.5625rem]", a.status === "active" ? "border-signal/40 text-signal" : "border-danger/60 text-danger")}>
+          <span className={cn("label-sys border px-1.5 py-0.5 text-[0.625rem]", a.status === "active" ? "border-signal/40 text-signal" : "border-danger/60 text-danger")}>
             {statusLabel[a.status]}
           </span>
           <span className="font-mono text-[0.8125rem] text-ink-300">{a.rate}%</span>
@@ -72,9 +72,9 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
             ] as const
           ).map(([k, v, hint]) => (
             <div key={k}>
-              <dt className="text-ink-500">{k}</dt>
+              <dt className="text-ink-400">{k}</dt>
               <dd className="mt-0.5 font-mono text-ink-100">{v}</dd>
-              <dd className="text-[0.6875rem] text-ink-500">{hint}</dd>
+              <dd className="text-[0.6875rem] text-ink-400">{hint}</dd>
             </div>
           ))}
         </dl>
@@ -93,7 +93,7 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
           <CopyButton value={a.email} label="Copiar e-mail" />
         </div>
         <div className="border border-ink-700 p-3">
-          <p className="label-sys text-[0.5625rem] text-ink-500">PIX · {pixLabel}</p>
+          <p className="label-sys text-[0.625rem] text-ink-400">PIX · {pixLabel}</p>
           <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-2">
             <code className="min-w-0 break-all font-mono text-ink-50">{a.pix_key}</code>
             <CopyButton value={a.pix_key} label="Copiar PIX" />
@@ -107,13 +107,13 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
 
       <div className="grid content-start gap-3">
         <div>
-          <p className="label-sys text-[0.5625rem] text-ink-500">
+          <p className="label-sys text-[0.625rem] text-ink-400">
             {future ? "Previsão" : "A pagar"} · {periodLabel}
           </p>
           <p className={cn("font-display mt-2 text-4xl", a.due_cents > 0 && !a.payout ? "text-signal" : "text-ink-300")}>
             {brl(a.payout ? a.payout.amount_cents : Math.max(0, a.due_cents))}
           </p>
-          <p className="mt-1 text-[0.75rem] text-ink-500">
+          <p className="mt-1 text-[0.75rem] text-ink-400">
             Em carência: {brl(a.pending_cents)} · Já pago: {brl(a.paid_cents)}
           </p>
         </div>
@@ -186,13 +186,13 @@ export default async function AdminAffiliatesPage({ searchParams }: Props) {
         <Card label="Receita líquida · 30 dias" value={brl(data.finance.net_30d)} hint={`Comissões ${brl(data.finance.commissions_30d)} · Reembolsos ${brl(data.finance.refunded_30d)}`} />
         <Card label="Contas novas · 30 dias" value={data.origins.dono_30d + data.origins.affiliates_30d} hint={`${data.origins.affiliates_30d} por afiliados · ${data.origins.dono_30d} diretas`} />
       </section>
-      <p className="mt-3 text-[0.8125rem] text-ink-500">
+      <p className="mt-3 text-[0.8125rem] text-ink-400">
         O valor a pagar soma as comissões e estornos disponíveis até 00:00 de {day(data.period)} (horário de Brasília) que ainda não
         foram pagos. Ao marcar como pago, o banco confere se o valor é o mesmo da tela.
       </p>
 
       {rows.length === 0 ? (
-        <p className="mt-10 text-ink-500">Nenhum afiliado ainda.</p>
+        <p className="mt-10 text-ink-400">Nenhum afiliado ainda.</p>
       ) : (
         <ul className="mt-8 grid gap-4">
           {rows.map((a) => (

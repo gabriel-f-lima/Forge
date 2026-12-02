@@ -24,7 +24,7 @@ export function PlatformTopbar() {
         <nav aria-label="Você está em" className="flex min-w-0 items-center gap-2 text-[0.875rem]">
           {group && (
             <>
-              <span className="hidden text-ink-500 sm:inline">{group}</span>
+              <span className="hidden text-ink-400 sm:inline">{group}</span>
               <svg viewBox="0 0 16 16" aria-hidden="true" className="hidden size-3 text-ink-600 sm:block">
                 <path d="m6 4 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils/cn";
 import { brl, brlShort, delta, monthLabel, niceTop } from "./format";
 import type { PayMonth } from "./types";
+import { Delta } from "@/components/ui/Tone";
 
 /**
  * Vendas por mês: barras empilhadas (recebido embaixo, a receber, vencido em cima), 6 ou 12 meses.
@@ -83,7 +84,7 @@ export function SalesChart({ months }: { months: PayMonth[] }) {
                   onClick={() => toggle(s.key)}
                   className={cn(
                     "flex items-center gap-2 rounded-full border px-3 py-1 text-[0.8125rem] transition-colors",
-                    on ? "border-white/12 text-ink-100" : "border-white/[0.06] text-ink-500 line-through decoration-ink-600",
+                    on ? "border-white/12 text-ink-100" : "border-white/[0.06] text-ink-400 line-through decoration-ink-600",
                   )}
                 >
                   <span aria-hidden="true" className={cn("size-2.5 rounded-[3px] transition-opacity", s.swatch, !on && "opacity-30")} />
@@ -94,7 +95,7 @@ export function SalesChart({ months }: { months: PayMonth[] }) {
           })}
         </ul>
         {!empty && best.received > 0 && (
-          <p className="text-[0.75rem] text-ink-500">
+          <p className="text-[0.75rem] text-ink-400">
             Média {brl(avg)}/mês · melhor mês <span className="text-ink-300 capitalize">{monthLabel(best.month, true)}</span>
           </p>
         )}
@@ -103,7 +104,7 @@ export function SalesChart({ months }: { months: PayMonth[] }) {
       <div className="relative">
         <div className="flex items-stretch gap-3">
           {/* eixo: 4 degraus redondos */}
-          <div aria-hidden="true" className="relative h-52 w-[3.75rem] shrink-0 text-right text-[0.6875rem] whitespace-nowrap text-ink-500 md:h-60">
+          <div aria-hidden="true" className="relative h-52 w-[3.75rem] shrink-0 text-right text-[0.6875rem] whitespace-nowrap text-ink-400 md:h-60">
             {[1, 0.75, 0.5, 0.25, 0].map((f) => (
               <span key={f} className="absolute right-0 -translate-y-1/2" style={{ top: `${(1 - f) * 100}%` }}>
                 {f === 0 ? "R$ 0" : empty ? "" : brlShort(top * f)}
@@ -166,9 +167,7 @@ export function SalesChart({ months }: { months: PayMonth[] }) {
                       <span className="flex items-baseline justify-between gap-3">
                         <span className="font-semibold text-ink-50 capitalize">{monthLabel(m.month, true)}</span>
                         {change !== null && (
-                          <span className={cn("text-[0.6875rem]", change >= 0 ? "text-signal" : "text-[#ff8f8f]")}>
-                            {change >= 0 ? "▲" : "▼"} {Math.abs(change)}% no recebido
-                          </span>
+                          <Delta value={change} label="no recebido" className="text-[0.6875rem]" />
                         )}
                       </span>
                       {SERIES.map((s) => (
@@ -210,7 +209,7 @@ export function SalesChart({ months }: { months: PayMonth[] }) {
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px]">
             <thead>
-              <tr className="text-left text-ink-500">
+              <tr className="text-left text-ink-400">
                 <th className="py-1.5 font-normal">Mês</th>
                 {SERIES.map((s) => (
                   <th key={s.key} className="py-1.5 text-right font-normal">

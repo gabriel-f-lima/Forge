@@ -11,11 +11,12 @@ import {
   dateBr,
   initials,
   statusInfo,
-  type Tone,
   whatsappMessage,
   whatsappUrl,
 } from "./format";
 import type { PayCharge } from "./types";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { TONE_CHIP } from "@/components/ui/Tone";
 
 type Filter = "all" | "open" | "paid" | "subs";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -27,12 +28,6 @@ const FILTERS: { id: Filter; label: string }[] = [
 const OPEN = new Set(["PENDING", "OVERDUE", "AWAITING_RISK_ANALYSIS"]);
 const PAID = new Set(["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"]);
 
-const TONE: Record<Tone, string> = {
-  ok: "bg-signal/12 text-signal",
-  wait: "bg-[#5b8def]/15 text-[#9db8f7]",
-  late: "bg-danger/15 text-[#ff8f8f]",
-  off: "bg-white/[0.06] text-ink-400",
-};
 
 function Row({ c }: { c: PayCharge }) {
   const [pix, setPix] = useState<string | null>(null);
@@ -81,7 +76,7 @@ function Row({ c }: { c: PayCharge }) {
             <span
               className={cn(
                 "rounded-full px-2 py-0.5 text-[0.6875rem] font-medium",
-                TONE[status.tone],
+                TONE_CHIP[status.tone],
               )}
             >
               {status.label}
@@ -92,7 +87,7 @@ function Row({ c }: { c: PayCharge }) {
               </span>
             )}
             {c.subscription_ref && !monthly && (
-              <span className="text-[0.6875rem] text-ink-500">
+              <span className="text-[0.6875rem] text-ink-400">
                 da assinatura
               </span>
             )}
@@ -118,7 +113,7 @@ function Row({ c }: { c: PayCharge }) {
               </span>
             )}
           </p>
-          <p className="text-[0.75rem] text-ink-500">
+          <p className="text-[0.75rem] text-ink-400">
             {c.paid_on && PAID.has(c.status)
               ? `pago ${dateBr(c.paid_on)}`
               : c.due_date
@@ -260,7 +255,7 @@ export function ChargeList({
           className="text-[1rem] font-semibold text-ink-50"
         >
           Cobranças{" "}
-          <span className="font-normal text-ink-500">· {charges.length}</span>
+          <span className="font-normal text-ink-400">· {charges.length}</span>
         </h2>
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
           <label className="relative flex w-full min-w-0 items-center sm:w-auto">
@@ -268,7 +263,7 @@ export function ChargeList({
             <svg
               viewBox="0 0 16 16"
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 size-3.5 text-ink-500"
+              className="pointer-events-none absolute left-3 size-3.5 text-ink-400"
             >
               <circle
                 cx="7"
@@ -318,22 +313,24 @@ export function ChargeList({
         </div>
       </div>
       {shown.length === 0 ? (
-        <div className="grid justify-items-center gap-3 py-8 text-center">
-          <p className="text-[0.875rem] text-ink-400">
-            {charges.length === 0
-              ? "Nenhuma cobrança ainda."
-              : "Nada por aqui com essa busca ou filtro."}
-          </p>
-          {charges.length === 0 && onNew && (
-            <button
-              type="button"
-              onClick={onNew}
-              className="rounded-full border border-signal/40 px-4 py-1.5 text-[0.8125rem] text-signal transition-colors hover:bg-signal/10"
-            >
-              Criar a primeira cobrança
-            </button>
-          )}
-        </div>
+        <EmptyState
+          pose={charges.length === 0 ? "coin" : "sleep"}
+          title={charges.length === 0 ? "Nenhuma cobrança ainda." : "Nada por aqui com essa busca ou filtro."}
+          action={
+            charges.length === 0 &&
+            onNew && (
+              <button
+                type="button"
+                onClick={onNew}
+                className="rounded-full border border-signal/40 px-4 py-1.5 text-[0.8125rem] text-signal transition-colors hover:bg-signal/10"
+              >
+                Criar a primeira cobrança
+              </button>
+            )
+          }
+        >
+          {charges.length === 0 ? "Crie uma cobrança e mande o link pelo WhatsApp. O que for pago aparece aqui sozinho." : "Troque o filtro ou limpe a busca."}
+        </EmptyState>
       ) : (
         <ul className="grid min-w-0">
           {shown.slice(0, limit).map((c) => (
@@ -350,7 +347,7 @@ export function ChargeList({
           Mostrar mais ({shown.length - limit})
         </button>
       )}
-      <p className="text-[0.75rem] text-ink-500">
+      <p className="text-[0.75rem] text-ink-400">
         Mostra as 100 mais recentes. Vendas feitas direto no Asaas também
         aparecem aqui, depois da conexão.
       </p>

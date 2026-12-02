@@ -88,7 +88,7 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: DiagramNode[]; ed
         <div className="grid gap-6 sm:grid-cols-3 sm:gap-16">
           {COLUMNS.map((title, col) => (
             <div key={title} className="grid content-center gap-4">
-              <p className="label-sys text-[0.5625rem] text-ink-500">{title}</p>
+              <p className="label-sys text-[0.625rem] text-ink-400">{title}</p>
               {nodes
                 .filter((n) => n.column === col)
                 .map((n) => (
@@ -108,7 +108,7 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: DiagramNode[]; ed
           ))}
         </div>
         {lines.length > 0 && (
-          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink-500" width={size.w} height={size.h}>
+          <svg aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink-400" width={size.w} height={size.h}>
             <defs>
               <marker id="seta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
@@ -139,7 +139,7 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: DiagramNode[]; ed
               <span className="min-w-0">
                 <strong className="font-medium text-ink-100">{byId.get(m.from)?.label}</strong> {m.both ? "↔" : "→"}{" "}
                 <strong className="font-medium text-ink-100">{byId.get(m.to)?.label}</strong>
-                <span className="text-ink-500">: {m.labels.join(" · ")}</span>
+                <span className="text-ink-400">: {m.labels.join(" · ")}</span>
               </span>
             </li>
           ))}

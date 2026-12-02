@@ -92,7 +92,7 @@ export default function AiRequestPlayground() {
         </div>
 
         <fieldset>
-          <legend className="label-sys mb-1.5 text-[0.5625rem] text-ink-400">Simular</legend>
+          <legend className="label-sys mb-1.5 text-[0.625rem] text-ink-400">Simular</legend>
           <div className="grid grid-cols-3 gap-px border border-ink-700 bg-ink-700">
             {(
               [
@@ -112,7 +112,7 @@ export default function AiRequestPlayground() {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-500">
+          <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-400">
             Dica: deixe a mensagem vazia para ver um erro 400, ou use <code className="font-mono text-ink-300">max_tokens</code> abaixo de 120 para ver uma resposta cortada.
           </p>
         </fieldset>
@@ -126,7 +126,7 @@ export default function AiRequestPlayground() {
           {pending ? "Enviando…" : "Enviar requisição"}
           <span aria-hidden="true" className="font-mono">→</span>
         </button>
-        <p className="flex items-start gap-2 text-[0.6875rem] leading-relaxed text-ink-500">
+        <p className="flex items-start gap-2 text-[0.6875rem] leading-relaxed text-ink-400">
           <i aria-hidden="true" className="mt-1 block size-1.5 shrink-0 bg-warn" />
           Modo simulação: nenhuma requisição real é enviada e nenhuma chave é necessária. Os formatos de resposta e de erro seguem a API real; o texto da resposta é ilustrativo.
         </p>
@@ -157,18 +157,18 @@ export default function AiRequestPlayground() {
                 <i aria-hidden="true" className={cn("block size-1.5", ok ? "bg-signal" : "bg-danger")} />
                 {result.status} {result.statusText}
               </span>
-              <span className="text-ink-500">{result.latencyMs} ms</span>
+              <span className="text-ink-400">{result.latencyMs} ms</span>
               {Object.entries(result.headers)
                 .filter(([k]) => k !== "content-type")
                 .map(([k, v]) => (
-                  <span key={k} className="text-ink-500">
+                  <span key={k} className="text-ink-400">
                     {k}: <span className={k === "retry-after" ? "text-warn" : "text-ink-300"}>{v}</span>
                   </span>
                 ))}
             </div>
             {ok && result.text && (
               <div className="border-b border-ink-800 px-4 py-3">
-                <p className="label-sys mb-1 text-[0.5625rem] text-ink-500">O que seu código imprimiria</p>
+                <p className="label-sys mb-1 text-[0.625rem] text-ink-400">O que seu código imprimiria</p>
                 <p className="text-[0.8125rem] leading-relaxed text-ink-100">{result.text}</p>
               </div>
             )}
@@ -177,7 +177,7 @@ export default function AiRequestPlayground() {
             </div>
           </div>
         ) : (
-          <div className="flex min-h-48 items-center justify-center p-6 text-center text-[0.8125rem] text-ink-500">Envie a requisição para ver a resposta.</div>
+          <div className="flex min-h-48 items-center justify-center p-6 text-center text-[0.8125rem] text-ink-400">Envie a requisição para ver a resposta.</div>
         )}
       </Panel>
     </div>

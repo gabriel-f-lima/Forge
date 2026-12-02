@@ -215,14 +215,14 @@ export function GenerationOverlay() {
                     "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border text-[0.6875rem]",
                     state === "done" && "border-signal bg-signal text-void",
                     state === "active" && "border-signal text-signal",
-                    state === "todo" && "border-ink-700 text-ink-500",
+                    state === "todo" && "border-ink-700 text-ink-400",
                     state === "error" && "border-danger text-danger",
                   )}
                 >
                   {state === "done" ? <Icon name="check" size={13} /> : state === "active" ? <span className="size-2.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : state === "error" ? "!" : ""}
                 </span>
                 <div className="min-w-0">
-                  <p className={cn("text-[0.875rem] font-medium", state === "todo" ? "text-ink-500" : "text-ink-50")}>
+                  <p className={cn("text-[0.875rem] font-medium", state === "todo" ? "text-ink-400" : "text-ink-50")}>
                     {step.label}
                     {step.id[0] === "images" && s.images.total > 0 && ` · ${s.images.done} de ${s.images.total}`}
                   </p>
@@ -237,7 +237,7 @@ export function GenerationOverlay() {
           <div className="mt-6 border-l-2 border-signal/60 bg-ink-900 px-4 py-3">
             <p className="text-[0.6875rem] font-medium text-ink-400">Direção criativa</p>
             <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-100">“{s.concept}”</p>
-            {(s.palette || s.fonts) && <p className="mt-2 text-[0.6875rem] text-ink-500">{[s.palette && `Paleta ${s.palette}`, s.fonts && `Fontes ${s.fonts}`].filter(Boolean).join(" · ")}</p>}
+            {(s.palette || s.fonts) && <p className="mt-2 text-[0.6875rem] text-ink-400">{[s.palette && `Paleta ${s.palette}`, s.fonts && `Fontes ${s.fonts}`].filter(Boolean).join(" · ")}</p>}
           </div>
         )}
 
@@ -333,7 +333,7 @@ export function GenerateDialog() {
             Substitui as seções atuais. Os dados do negócio continuam e dá para desfazer.
           </li>
         </ul>
-        <p className="mt-4 text-[0.75rem] text-ink-500">
+        <p className="mt-4 text-[0.75rem] text-ink-400">
           {left > 0 ? `${left} de ${site.limits.ai_text_per_site} gerações restantes neste site.` : "Você já usou todas as gerações deste site."}
         </p>
       </Field>

@@ -40,7 +40,7 @@ export function AreaDirectory({ areas, modules }: AreaDirectoryProps) {
       </div>
 
       <div className="mt-8 border-t border-ink-700">
-        <div className="label-sys hidden grid-cols-[4rem_1fr_9rem_9rem_2rem] gap-6 border-b border-ink-700 py-3 text-[0.5625rem] text-ink-500 md:grid">
+        <div className="label-sys hidden grid-cols-[4rem_1fr_9rem_9rem_2rem] gap-6 border-b border-ink-700 py-3 text-[0.625rem] text-ink-400 md:grid">
           <span>Índice</span>
           <span>Área</span>
           <span>Módulo</span>
@@ -57,7 +57,7 @@ export function AreaDirectory({ areas, modules }: AreaDirectoryProps) {
                   className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 py-5 transition-colors hover:bg-ink-950 md:grid-cols-[4rem_1fr_9rem_9rem_2rem] md:gap-6 md:py-6"
                 >
                   <span className="flex items-center gap-3 md:block">
-                    <span className="font-mono text-[0.6875rem] text-ink-500">{pad(a.index)}</span>
+                    <span className="font-mono text-[0.6875rem] text-ink-400">{pad(a.index)}</span>
                   </span>
                   <span className="flex min-w-0 items-center gap-4">
                     <MatrixGlyph glyph={a.glyph} cell={4} gap={1} hover className="hidden sm:grid" />
@@ -68,7 +68,7 @@ export function AreaDirectory({ areas, modules }: AreaDirectoryProps) {
                       <span className="mt-2 block max-w-xl text-sm leading-relaxed text-ink-400">{a.summary}</span>
                     </span>
                   </span>
-                  <PixelArrow className="size-3 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-signal md:hidden" />
+                  <PixelArrow className="size-3 text-ink-400 transition-transform group-hover:translate-x-1 group-hover:text-signal md:hidden" />
                   <span className="label-sys col-start-2 text-[0.625rem] text-ink-400 md:col-start-auto">
                     {mod ? `${mod.code} · ${mod.name}` : "Site"}
                     <span className="md:hidden"> · {statusLabels[a.status]}</span>
@@ -77,7 +77,7 @@ export function AreaDirectory({ areas, modules }: AreaDirectoryProps) {
                     <i aria-hidden="true" className={cn("block size-1.5", a.status === "available" ? "bg-signal" : "bg-warn")} />
                     <span className={a.status === "available" ? "text-ink-100" : "text-ink-400"}>{statusLabels[a.status]}</span>
                   </span>
-                  <PixelArrow className="hidden size-3 text-ink-500 transition-transform group-hover:translate-x-1 group-hover:text-signal md:block" />
+                  <PixelArrow className="hidden size-3 text-ink-400 transition-transform group-hover:translate-x-1 group-hover:text-signal md:block" />
                 </Link>
               </li>
             );

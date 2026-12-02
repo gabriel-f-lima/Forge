@@ -29,9 +29,9 @@ const statusLabel: Record<string, string> = { active: "Ativa", past_due: "Pagame
 function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
   return (
     <div className="bg-ink-950 p-4 md:p-5">
-      <p className="label-sys text-[0.625rem] text-ink-500">{label}</p>
+      <p className="label-sys text-[0.625rem] text-ink-400">{label}</p>
       <p className="font-display mt-3 text-3xl text-ink-50">{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
     </div>
   );
 }
@@ -81,7 +81,7 @@ export default async function AdminPage() {
                   Forma de entrada
                 </h2>
                 <dl className="mt-4 grid gap-2 text-sm">
-                  {Object.entries(overview.providers).length === 0 && <p className="text-ink-500">Nenhum usuário ainda.</p>}
+                  {Object.entries(overview.providers).length === 0 && <p className="text-ink-400">Nenhum usuário ainda.</p>}
                   {Object.entries(overview.providers).map(([provider, n]) => (
                     <div key={provider} className="flex justify-between border-b border-ink-800 pb-2 last:border-0">
                       <dt className="text-ink-300">{providerLabel(provider)}</dt>
@@ -96,7 +96,7 @@ export default async function AdminPage() {
                   Assinaturas
                 </h2>
                 {overview.subscriptions.length === 0 ? (
-                  <p className="mt-4 text-sm text-ink-500">Nenhuma assinatura ainda.</p>
+                  <p className="mt-4 text-sm text-ink-400">Nenhuma assinatura ainda.</p>
                 ) : (
                   <dl className="mt-4 grid gap-2 text-sm">
                     {overview.subscriptions.map((s) => (
@@ -139,7 +139,7 @@ export default async function AdminPage() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[44rem] text-left text-sm">
                 <thead>
-                  <tr className="label-sys text-[0.625rem] text-ink-500">
+                  <tr className="label-sys text-[0.625rem] text-ink-400">
                     {["E-mail", "Entrada", "Cadastro", "Último acesso", "Plano", "Conta"].map((h) => (
                       <th key={h} className="px-5 py-3 font-normal">
                         {h}
@@ -162,7 +162,7 @@ export default async function AdminPage() {
                   ))}
                   {overview.recent_users.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-5 py-6 text-ink-500">
+                      <td colSpan={6} className="px-5 py-6 text-ink-400">
                         Nenhum usuário ainda.
                       </td>
                     </tr>
@@ -181,7 +181,7 @@ export default async function AdminPage() {
               <Stat label="Afiliados" value={affiliates.affiliates.length} hint={`${affiliates.affiliates.filter((a) => a.status === "active").length} ativos`} />
               <Stat label="Contas por afiliados · 30 dias" value={affiliates.origins.affiliates_30d} hint={`${affiliates.origins.dono_30d} diretas`} />
               <Link href={`${routes.admin}/afiliados`} className="group flex flex-col justify-between bg-ink-950 p-4 hover:bg-ink-900 md:p-5">
-                <span className="label-sys text-[0.625rem] text-ink-500">Repasses</span>
+                <span className="label-sys text-[0.625rem] text-ink-400">Repasses</span>
                 <span className="mt-3 text-lg text-ink-50 group-hover:text-signal">Ver afiliados →</span>
               </Link>
             </section>

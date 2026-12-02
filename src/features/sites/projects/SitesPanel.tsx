@@ -8,6 +8,7 @@ import { getSitesOverview, type SiteLimits } from "../overview/data";
 import { SiteCard } from "../overview/SiteCard";
 import { imageBase } from "../server";
 import { NewSiteForm } from "./SiteForms";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const PACKAGE = { essencial: "Essencial", crescimento: "Crescimento", negocios: "Negócios" } as const;
 const FILTERS = [
@@ -116,15 +117,17 @@ export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
           )}
         </div>
         {rows.length === 0 ? (
-          <div className="rounded-[24px] border border-dashed border-white/12 p-8 text-center md:p-10">
-            <span className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-white/[0.05] text-ink-300">
-              <AreaIcon name="projetos" size={22} />
-            </span>
-            <p className="text-[1.25rem] font-semibold tracking-tight text-ink-50">Nenhum site ainda.</p>
-            <p className="mx-auto mt-2 max-w-md text-[0.875rem] text-ink-400">Crie o primeiro acima ou comece pela Prospecção, escolhendo um negócio sem site.</p>
+          <div className="rounded-[24px] border border-dashed border-white/12 p-6 md:p-8">
+            <EmptyState pose="build" title="Nenhum site ainda.">
+              Crie o primeiro acima ou comece pela Prospecção, escolhendo um negócio sem site.
+            </EmptyState>
           </div>
         ) : shown.length === 0 ? (
-          <p className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 text-[0.9375rem] text-ink-400">Nenhum site neste filtro.</p>
+          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+            <EmptyState inline pose="sleep" title="Nenhum site neste filtro.">
+              Troque o filtro acima para ver os outros.
+            </EmptyState>
+          </div>
         ) : (
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {shown.map((s) => (

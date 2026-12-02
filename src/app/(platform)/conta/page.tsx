@@ -69,7 +69,7 @@ export default async function AccountPage({ searchParams }: Props) {
           <dl>
             {rows.map(([label, value]) => (
               <div key={label} className="grid grid-cols-1 gap-1 border-b border-white/[0.06] px-5 py-4 last:border-b-0 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4 md:px-6">
-                <dt className="text-[0.8125rem] text-ink-500">{label}</dt>
+                <dt className="text-[0.8125rem] text-ink-400">{label}</dt>
                 <dd className="truncate text-[0.9375rem] text-ink-100">{value}</dd>
               </div>
             ))}

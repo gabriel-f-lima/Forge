@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils/cn";
 import { brl, delta } from "./format";
 import type { PayMonth, PayTotals } from "./types";
+import { Delta } from "@/components/ui/Tone";
 
 /** Linha fina do recebido nos 12 meses (uma série: o título do cartão a nomeia). */
 function Sparkline({ values, className }: { values: number[]; className?: string }) {
@@ -46,15 +47,12 @@ export function Kpis({ totals, months, upcomingTotal, upcomingCount, lateCount }
     <section aria-label="Resumo das vendas" className="grid min-w-0 grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
       <Card label="Recebido este mês" value={brl(totals.received_month)} tone="ok" className="col-span-2 xl:col-span-1">
         <div className="flex items-end justify-between gap-3">
-          <p className="text-[0.75rem] leading-snug text-ink-500 md:text-[0.8125rem]">
+          <p className="text-[0.75rem] leading-snug text-ink-400 md:text-[0.8125rem]">
             {change === null ? (
               `${brl(totals.received_month_net)} líquido`
             ) : (
               <>
-                <span className={cn("font-medium", change >= 0 ? "text-signal" : "text-[#ff8f8f]")}>
-                  {change >= 0 ? "▲" : "▼"} {Math.abs(change)}%
-                </span>{" "}
-                vs. mês passado · {brl(totals.received_month_net)} líquido
+                <Delta value={change} label="vs. mês passado" /> · {brl(totals.received_month_net)} líquido
               </>
             )}
           </p>
@@ -62,18 +60,18 @@ export function Kpis({ totals, months, upcomingTotal, upcomingCount, lateCount }
         </div>
       </Card>
       <Card label="Próximos 30 dias" value={brl(upcomingTotal)}>
-        <p className="mt-auto text-[0.75rem] leading-snug text-ink-500 md:text-[0.8125rem]">
+        <p className="mt-auto text-[0.75rem] leading-snug text-ink-400 md:text-[0.8125rem]">
           {upcomingCount ? `${upcomingCount} ${upcomingCount === 1 ? "cobrança vence" : "cobranças vencem"}` : "nada vencendo"}
           {totals.pending > upcomingTotal ? ` · ${brl(totals.pending)} em aberto no total` : ""}
         </p>
       </Card>
       <Card label="Vencido" value={brl(totals.overdue)} tone={totals.overdue > 0 ? "late" : undefined}>
-        <p className="mt-auto text-[0.75rem] leading-snug text-ink-500 md:text-[0.8125rem]">
+        <p className="mt-auto text-[0.75rem] leading-snug text-ink-400 md:text-[0.8125rem]">
           {lateCount ? `${lateCount} ${lateCount === 1 ? "cliente atrasado" : "clientes atrasados"}: mande um lembrete` : "nenhuma cobrança atrasada"}
         </p>
       </Card>
       <Card label="Receita mensal" value={brl(totals.mrr)}>
-        <p className="mt-auto text-[0.75rem] leading-snug text-ink-500 md:text-[0.8125rem]">
+        <p className="mt-auto text-[0.75rem] leading-snug text-ink-400 md:text-[0.8125rem]">
           {totals.active_subscriptions} {totals.active_subscriptions === 1 ? "assinatura ativa" : "assinaturas ativas"}
           {totals.mrr > 0 ? ` · ${brl(totals.mrr * 12)} por ano` : ""}
         </p>

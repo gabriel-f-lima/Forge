@@ -12,5 +12,18 @@ export function navGroupOf(id: AreaId): string | null {
   return platformNav.find((g) => g.items.includes(id))?.label ?? null;
 }
 
+/** Descrição curta de cada área (menu "Mais" do celular e outros atalhos). */
+export const areaHints: Partial<Record<AreaId, string>> = {
+  painel: "Resumo e próximo passo",
+  projetos: "Seus sites e versões",
+  prospeccao: "Ache clientes sem site",
+  cobrancas: "Receba pelo seu Asaas",
+  agente: "Pergunte à IA da FORGE",
+  biblioteca: "Guias e referências",
+  "stack-builder": "Monte a stack do projeto",
+  ferramentas: "Ferramentas e preços",
+  laboratorios: "Teste prompts e APIs",
+};
+
 /** Tab bar inferior no mobile: 4 destinos + "mais". */
 export const mobileTabs: AreaId[] = ["painel", "projetos", "prospeccao", "agente"];

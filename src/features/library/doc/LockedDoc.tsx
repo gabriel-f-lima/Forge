@@ -20,7 +20,7 @@ export function LockedDoc({ doc, signedIn, open }: { doc: LibraryDoc; signedIn: 
         </SectionLabel>
         <h1 className="font-display mt-6 text-[clamp(2rem,5vw,3.25rem)] leading-[1.05] text-ink-50">{doc.title}</h1>
         <p className="mt-5 text-lg leading-relaxed text-pretty text-ink-300">{doc.description}</p>
-        <p className="mt-4 font-mono text-[0.75rem] text-ink-500">{doc.minutes} min de leitura</p>
+        <p className="mt-4 font-mono text-[0.75rem] text-ink-400">{doc.minutes} min de leitura</p>
 
         {doc.learn.length > 0 && (
           <section aria-labelledby="aprender" className="mt-10 border border-ink-700 bg-ink-950 p-5 md:p-6">
@@ -69,7 +69,7 @@ export function LockedDoc({ doc, signedIn, open }: { doc: LibraryDoc; signedIn: 
                 <li key={e.slug} className="border-b border-ink-700">
                   <Link href={`/biblioteca/${e.slug}`} className="flex items-center justify-between gap-4 py-3.5 text-ink-100 hover:text-signal">
                     {e.title}
-                    <span className="font-mono text-[0.6875rem] text-ink-500">{e.minutes} min</span>
+                    <span className="font-mono text-[0.6875rem] text-ink-400">{e.minutes} min</span>
                   </Link>
                 </li>
               ))}

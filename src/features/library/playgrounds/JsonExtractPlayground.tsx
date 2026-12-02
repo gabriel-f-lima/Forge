@@ -60,7 +60,7 @@ export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundP
       <Panel
         title="Payload recebido"
         aside={
-          <button type="button" onClick={() => setSource(startSource)} className="label-sys text-[0.5625rem] text-ink-500 hover:text-ink-50">
+          <button type="button" onClick={() => setSource(startSource)} className="label-sys text-[0.625rem] text-ink-400 hover:text-ink-50">
             Restaurar exemplo
           </button>
         }
@@ -106,7 +106,7 @@ export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundP
                       type="button"
                       aria-label={`Remover ${m.name}`}
                       onClick={() => setMaps((cur) => cur.filter((x) => x.id !== m.id))}
-                      className="flex size-8 items-center justify-center text-ink-500 hover:text-danger"
+                      className="flex size-8 items-center justify-center text-ink-400 hover:text-danger"
                     >
                       ×
                     </button>
@@ -125,9 +125,9 @@ export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundP
                         </span>
                       )
                     ) : (
-                      <span className="text-ink-500">Corrija o JSON para avaliar</span>
+                      <span className="text-ink-400">Corrija o JSON para avaliar</span>
                     )}
-                    <code className="truncate text-ink-500">{expression(m.path)}</code>
+                    <code className="truncate text-ink-400">{expression(m.path)}</code>
                   </div>
                 </li>
               );
@@ -140,7 +140,7 @@ export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundP
                 setMaps((cur) => [...cur, { id: nextId, name: `campo${nextId}`, path: "" }]);
                 setNextId((n) => n + 1);
               }}
-              className="label-sys h-9 w-full border border-dashed border-ink-600 text-[0.5625rem] text-ink-300 transition-colors hover:border-signal hover:text-signal"
+              className="label-sys h-9 w-full border border-dashed border-ink-600 text-[0.625rem] text-ink-300 transition-colors hover:border-signal hover:text-signal"
             >
               + Adicionar campo
             </button>

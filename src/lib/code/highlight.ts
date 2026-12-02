@@ -130,7 +130,7 @@ export function tokenizeLines(code: string, language: CodeLanguage): Token[][] {
 
 export const tokenClass: Record<TokenKind, string> = {
   plain: "text-ink-100",
-  comment: "text-ink-500 italic",
+  comment: "text-ink-400 italic",
   string: "text-signal-bright",
   keyword: "text-signal",
   number: "text-[#ffc94d]",

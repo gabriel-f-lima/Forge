@@ -22,7 +22,7 @@ export function OutputCard({ output, graded = false }: { output: LabOutput; grad
       </header>
       {output.input && (
         <p className="rounded-xl bg-white/[0.03] px-3 py-2 text-[0.75rem] leading-relaxed text-ink-400">
-          <span className="text-ink-500">Mensagem: </span>
+          <span className="text-ink-400">Mensagem: </span>
           {output.input}
         </p>
       )}
@@ -39,7 +39,7 @@ export function OutputCard({ output, graded = false }: { output: LabOutput; grad
         )
       )}
       {!output.error && (
-        <p className="flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-ink-500">
+        <p className="flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] text-ink-400">
           <span>{output.tokens_in} tokens de entrada</span>
           <span>{output.tokens_out} de saída</span>
           <span>{seconds(output.ms)}</span>

@@ -35,7 +35,7 @@ export function StatCard({
       </div>
       <p className="font-headline text-[2.5rem] text-ink-50">
         {value}
-        {max !== undefined && <span className="text-[1.375rem] text-ink-500"> / {max}</span>}
+        {max !== undefined && <span className="text-[1.375rem] text-ink-400"> / {max}</span>}
       </p>
       {pct !== null && (
         <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
@@ -46,7 +46,7 @@ export function StatCard({
         </span>
       )}
       {(hint || link) && (
-        <p className="mt-auto text-[0.8125rem] text-ink-500">
+        <p className="mt-auto text-[0.8125rem] text-ink-400">
           {hint}
           {link && (
             <>

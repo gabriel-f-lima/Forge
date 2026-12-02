@@ -185,7 +185,7 @@ export function Field({ label, hint, children, className }: { label?: string; hi
     <div className={cn("px-4 py-4", className)}>
       {label && <p className="mb-2.5 text-[0.75rem] font-medium text-ink-300">{label}</p>}
       {children}
-      {hint && <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-500">{hint}</p>}
+      {hint && <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-400">{hint}</p>}
     </div>
   );
 }

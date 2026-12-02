@@ -57,12 +57,12 @@ export function DocToc({ items, variant }: { items: TocItem[]; variant: "desktop
               aria-current={on ? "location" : undefined}
               className={cn(
                 "group flex items-baseline gap-3 py-1.5 pr-2 pl-3 text-[0.8125rem] leading-snug transition-colors",
-                on ? "text-ink-50" : i < idx ? "text-ink-400 hover:text-ink-100" : "text-ink-500 hover:text-ink-100",
+                on ? "text-ink-50" : i < idx ? "text-ink-400 hover:text-ink-100" : "text-ink-400 hover:text-ink-100",
               )}
             >
               <span aria-hidden="true" className={cn("relative top-[-1px] block size-1.5 shrink-0 transition-colors", on ? "bg-signal" : i < idx ? "bg-signal-deep" : "bg-ink-700")} />
               <span className="min-w-0 flex-1">{item.title}</span>
-              {item.phase && <span className="font-mono text-[0.5625rem] tracking-wider text-ink-600 uppercase">{phases[item.phase].label}</span>}
+              {item.phase && <span className="font-mono text-[0.625rem] tracking-wider text-ink-600 uppercase">{phases[item.phase].label}</span>}
             </a>
           </li>
         );
@@ -81,7 +81,7 @@ export function DocToc({ items, variant }: { items: TocItem[]; variant: "desktop
   if (variant === "desktop") {
     return (
       <nav aria-label="Nesta página" className="sticky top-[calc(var(--header-h)+2rem)] hidden lg:block">
-        <p className="label-sys mb-3 flex items-center justify-between text-[0.5625rem] text-ink-500">
+        <p className="label-sys mb-3 flex items-center justify-between text-[0.625rem] text-ink-400">
           <span>Nesta página</span>
           <span>
             {pad(idx + 1)}/{pad(items.length)}
@@ -101,7 +101,7 @@ export function DocToc({ items, variant }: { items: TocItem[]; variant: "desktop
           aria-expanded={open}
           className="flex w-full items-center gap-3 px-(--gutter) py-3 text-left"
         >
-          <span className="label-sys shrink-0 text-[0.5625rem] text-ink-500">
+          <span className="label-sys shrink-0 text-[0.625rem] text-ink-400">
             {pad(idx + 1)}/{pad(items.length)}
           </span>
           <span className="min-w-0 flex-1 truncate text-[0.8125rem] text-ink-100">{currentItem?.title}</span>

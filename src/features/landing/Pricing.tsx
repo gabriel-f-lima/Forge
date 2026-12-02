@@ -47,7 +47,7 @@ function Plan({ plan }: { plan: PlanDefinition }) {
           <>
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="font-headline text-[3rem]">{first}</span>
-              <span className={cn("whitespace-nowrap", dark ? "text-ink-400" : "text-ink-500")}>no 1º pagamento</span>
+              <span className={cn("whitespace-nowrap", dark ? "text-ink-400" : "text-ink-400")}>no 1º pagamento</span>
             </p>
             <p className={cn("mt-1 text-[0.9375rem]", dark ? "text-ink-200" : "text-ink-700")}>
               A partir do 2º mês: <strong className="font-semibold">{formatPlanPrice(plan)}/mês</strong>
@@ -57,7 +57,7 @@ function Plan({ plan }: { plan: PlanDefinition }) {
         ) : (
           <p className="flex items-baseline gap-2">
             <span className="font-headline text-[3rem]">{formatPlanPrice(plan)}</span>
-            <span className={dark ? "text-ink-400" : "text-ink-500"}>/mês</span>
+            <span className={dark ? "text-ink-400" : "text-ink-400"}>/mês</span>
           </p>
         )}
       </div>
@@ -124,7 +124,7 @@ export function Pricing() {
                   R$ {h.price}
                   <span className="text-[0.6875rem] font-normal tracking-normal">/mês</span>
                 </span>
-                <span className={cn("text-[0.6875rem]", "highlight" in h && h.highlight ? "text-ink-400" : "text-ink-500")}>
+                <span className={cn("text-[0.6875rem]", "highlight" in h && h.highlight ? "text-ink-400" : "text-ink-400")}>
                   {h.sites} {h.sites === 1 ? "site" : "sites"}
                 </span>
               </li>

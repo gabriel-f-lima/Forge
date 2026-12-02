@@ -75,15 +75,15 @@ export default function RagChunksPlayground() {
               return (
                 <li key={r.chunk.index} className={cn("border-b border-ink-800 px-4 py-3", on && "bg-signal/[0.05]")}>
                   <div className="mb-1.5 flex items-center gap-3">
-                    <span className={cn("font-mono text-[0.625rem]", on ? "text-signal" : "text-ink-500")}>#{r.chunk.index + 1}</span>
+                    <span className={cn("font-mono text-[0.625rem]", on ? "text-signal" : "text-ink-400")}>#{r.chunk.index + 1}</span>
                     <span aria-hidden="true" className="flex flex-1 gap-[2px]">
                       {Array.from({ length: 10 }, (_, k) => (
                         <i key={k} className={cn("block h-1 flex-1", k < Math.round((r.score / maxScore) * 10) ? (on ? "bg-signal" : "bg-ink-500") : "bg-ink-800")} />
                       ))}
                     </span>
-                    <span className="font-mono text-[0.625rem] text-ink-500">{r.score.toFixed(2)}</span>
+                    <span className="font-mono text-[0.625rem] text-ink-400">{r.score.toFixed(2)}</span>
                   </div>
-                  <p className={cn("text-[0.75rem] leading-relaxed", on ? "text-ink-100" : "text-ink-500")}>{highlight(r.chunk.text, r.matched)}</p>
+                  <p className={cn("text-[0.75rem] leading-relaxed", on ? "text-ink-100" : "text-ink-400")}>{highlight(r.chunk.text, r.matched)}</p>
                 </li>
               );
             })}

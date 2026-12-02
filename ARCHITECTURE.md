@@ -258,6 +258,19 @@ O elemento central da identidade. Três camadas:
 
 Presets em `lib/matrix/presets.ts` (`hero`, `stage`, `field`, `signature`, `still`) mantêm a linguagem consistente.
 
+## Mascote e peças base
+
+- **Bit (`components/mascot/`)**: mascote em pixel art feito dos quadrados brancos do logo, com o núcleo verde no peito
+  e nos olhos. `sprites.ts` desenha em grade 24 × 24 (corpo, olhos, camada fixa e dois quadros por pose) e junta pixels
+  vizinhos em retângulos; `Mascot.tsx` é só SVG + CSS (piscar, balançar, faísca da antena e a troca de quadros em degrau),
+  parado com "menos movimento". Poses: `idle`, `wave`, `think`, `search`, `build`, `coin`, `read`, `celebrate`, `sleep`;
+  `AREA_POSE` liga cada área à sua pose. Tamanhos múltiplos de 24 para os pixels ficarem nítidos.
+- **Peças (`components/ui/`)**: `EmptyState` (Bit + frase + próxima ação), `Toggle` (interruptor que escreve
+  "Ligado/Desligado"), `ReasonButton` (botão travado diz o motivo), `Tone.tsx` (cores com sentido: ok, em andamento,
+  problema, neutro; vermelho só em problema; `Delta` e `Ratio` sempre com rótulo).
+- **Leitura**: tons de texto secundários com contraste de pelo menos 4,5:1 sobre o fundo escuro (`--color-ink-400`,
+  `--color-ink-300`) e nada menor que 10 px.
+
 ## Produção
 
 - `app/robots.ts`: libera as páginas públicas e os sites publicados; bloqueia API, login, editor, admin e áreas logadas.
@@ -276,7 +289,8 @@ Não é o desktop encolhido:
 - Página inicial: cartões flutuantes ao redor do site no desktop; no celular, dois cartões em camadas abaixo da
   moldura. Abas da plataforma viram grade 2×2; telas de três colunas mostram só o essencial; nada rola de lado.
 - Plataforma: menu lateral por tarefa no desktop (Seu espaço, Clientes, Aprender e construir; `config/navigation.ts`),
-  barra flutuante de vidro + folha "Mais" por grupos no celular. Ícones de traço em `components/ui/AreaIcon.tsx`;
+  barra flutuante de vidro + folha "Mais" no celular (áreas por grupo com uma linha do que cada uma faz, atalhos da conta
+  e "Sair da conta"). Ícones de traço em `components/ui/AreaIcon.tsx`;
   peças comuns das telas (cartão de uso, títulos, rótulo) em `features/platform/ui.tsx`.
 
 ## Biblioteca
