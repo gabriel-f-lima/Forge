@@ -47,7 +47,7 @@ try {
 }
 ok(threw, "sem segredo não cifra nada");
 process.env.INTEGRATIONS_SECRET = "teste-segredo-com-mais-de-32-caracteres-123";
-const key = "$aact_prod_000MzkwODA2MWY2OGM3MWRlMDU2NWM3MzJlNzZmNGZhZGY6OmEx";
+const key = "$aact_prod_000_CHAVE_FALSA_SO_PARA_TESTE_0000000000000000";
 const box = await seal(key, "asaas-key:user-a");
 ok(box.startsWith("v1.") && !box.includes(key) && !box.includes("aact"), "chave cifrada não aparece no texto guardado");
 ok((await open(box, "asaas-key:user-a")) === key, "abre com o mesmo contexto");
