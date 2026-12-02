@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Reveal, RevealWords } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { legalRoutes } from "@/config/legal";
+import { routes } from "@/config/site";
 import { TIERS } from "@/features/affiliates/config";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/afiliados" },
 };
 
-const PANEL = "/afiliados/painel";
+const SIGNUP = routes.affiliateSignup;
 
 const steps = [
   ["Crie sua conta", "Entre na FORGE e preencha o cadastro de afiliado: nome do titular, contatos, chave PIX e a rede social onde você divulga."],
@@ -43,7 +44,7 @@ export default function AffiliatesPage() {
               Indique a FORGE com o seu link e receba parte do lucro de cada mensalidade das assinaturas que vierem de você, por
               PIX, duas vezes por mês.
             </p>
-            <Button href={signInPath(PANEL)} arrow className="mt-6">
+            <Button href={signInPath(SIGNUP)} arrow className="mt-6">
               Quero ser afiliado
             </Button>
           </Reveal>
@@ -133,7 +134,7 @@ export default function AffiliatesPage() {
             </p>
           </div>
           <div className="mt-10 flex justify-center">
-            <Button href={signInPath(PANEL)} arrow size="lg">
+            <Button href={signInPath(SIGNUP)} arrow size="lg">
               Criar conta de afiliado
             </Button>
           </div>

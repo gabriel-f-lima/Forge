@@ -22,6 +22,7 @@ export const routes = {
   checkout: "/assinar",
   affiliates: "/afiliados",
   affiliatePanel: "/afiliados/painel",
+  affiliateSignup: "/afiliados/cadastro",
   system: "/sistema",
   buildSelector: "/#construir",
   prospect: "/prospeccao",

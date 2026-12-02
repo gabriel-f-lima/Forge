@@ -111,3 +111,17 @@ export async function updateAffiliateAction(input: PayoutFields): Promise<Result
   });
   return error ? fail(error.message) : { ok: true };
 }
+
+export type CodeStatus = "free" | "taken" | "reserved" | "invalid" | "limited" | "error";
+
+/** Confere na hora se o tópico está livre (formato e reservados sem ir ao banco). */
+export async function checkAffiliateCodeAction(input: unknown): Promise<CodeStatus> {
+  const raw = typeof input === "string" ? input.trim().toLowerCase() : "";
+  if (!/^[a-z0-9][a-z0-9-]{1,22}[a-z0-9]$/.test(raw) || raw.includes("--")) return "invalid";
+  if (!normalizeCode(raw)) return "reserved";
+  const supabase = await createClient();
+  if (!supabase) return "error";
+  const { data, error } = await supabase.rpc("affiliate_code_status", { p_code: raw });
+  if (error) return /rate_limited/.test(error.message) ? "limited" : "error";
+  return data === "free" || data === "taken" || data === "reserved" || data === "invalid" ? data : "error";
+}

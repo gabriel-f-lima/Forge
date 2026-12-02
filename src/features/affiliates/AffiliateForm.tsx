@@ -6,9 +6,9 @@ import { useState, useTransition } from "react";
 import { maskCpf, maskEmail, maskPhone, maskUrl, maskUuid } from "@/lib/utils/masks";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
-import { registerAffiliateAction, updateAffiliateAction } from "./actions";
+import { updateAffiliateAction } from "./actions";
 import {
-  normalizeCode,
+  AFFILIATE_CONFIRMATIONS as CONFIRMATIONS,
   normalizePhone,
   normalizePix,
   normalizeSocial,
@@ -24,22 +24,6 @@ const field =
   "h-11 w-full border border-ink-600 bg-void px-3 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-signal aria-invalid:border-danger";
 const labelCls = "grid gap-1.5 text-[0.8125rem] text-ink-300";
 
-const CONFIRMATIONS = [
-  {
-    id: "nome_titular",
-    text: "O nome completo informado é exatamente igual ao do titular da conta bancária da chave PIX. Sei que, se o nome for diferente, o pagamento NÃO será confirmado.",
-  },
-  {
-    id: "pix_correto",
-    text: "Conferi o tipo e a chave PIX. Pagamentos enviados para uma chave errada informada por mim não podem ser recuperados.",
-  },
-  { id: "rede_social", text: "O perfil informado é meu e é onde vou divulgar a FORGE." },
-  {
-    id: "regras",
-    text: "Li e aceito os Termos do Programa de Afiliados, inclusive as proibições (uso indevido da marca e promessas de dinheiro fácil) e as penalidades, que podem cancelar a conta e barrar pagamentos.",
-    registerOnly: true,
-  },
-] as const;
 
 interface Defaults {
   name?: string;
@@ -74,10 +58,10 @@ function Chips<T extends string>({ value, options, onChange, label }: { value: T
 /** Formatação da chave PIX enquanto digita, conforme o tipo escolhido. */
 const PIX_MASK: Record<PixType, (v: string) => string> = { cpf: maskCpf, phone: maskPhone, email: maskEmail, random: maskUuid };
 
-export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register" | "edit"; defaults?: Defaults; onDone?: () => void }) {
+/** Edição dos dados de pagamento (o cadastro novo fica em `signup/`). */
+export function AffiliateForm({ defaults = {}, onDone }: { mode?: "edit"; defaults?: Defaults; onDone?: () => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [code, setCode] = useState("");
   const [name, setName] = useState(defaults.name ?? "");
   const [phone, setPhone] = useState(defaults.phone ?? "");
   const [email, setEmail] = useState(defaults.email ?? "");
@@ -89,9 +73,8 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
   const [review, setReview] = useState(false);
   const [error, setError] = useState<{ text: string; field?: string } | null>(null);
 
-  const confirmations = CONFIRMATIONS.filter((c) => mode === "register" || !("registerOnly" in c));
+  const confirmations = CONFIRMATIONS.filter((c) => !("registerOnly" in c));
   const problems: Record<string, string | null> = {
-    code: mode === "register" && !normalizeCode(code) ? "De 3 a 24 letras minúsculas, números ou hífens." : null,
     name: !validFullName(name) ? "Nome e sobrenome, como no banco." : null,
     phone: !normalizePhone(phone) ? "Telefone com DDD." : null,
     email: !validEmail(email.trim()) ? "E-mail válido." : null,
@@ -108,7 +91,7 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
   const submit = () =>
     start(async () => {
       const payload = { name, phone, email, pixType, pix, network, social, confirmations: checked };
-      const res = mode === "register" ? await registerAffiliateAction({ ...payload, code }) : await updateAffiliateAction(payload);
+      const res = await updateAffiliateAction(payload);
       setReview(false);
       if (!res.ok) {
         setError({ text: res.error, field: res.field });
@@ -129,14 +112,6 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
       }}
       className="grid gap-6"
     >
-      {mode === "register" && (
-        <label className={labelCls}>
-          Seu tópico (aparece no seu link)
-          <input value={code} onChange={(e) => setCode(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} maxLength={24} placeholder="joaosilva" aria-invalid={!!show("code")} className={field} />
-          <span className="font-mono text-[0.75rem] text-ink-500">forgebuild.com.br/r/{code || "seutopico"}</span>
-          {show("code") && <span className="text-[0.75rem] text-danger">{problems.code}</span>}
-        </label>
-      )}
 
       <fieldset className="grid gap-4 border border-warn/40 bg-warn/5 p-4">
         <legend className="label-sys px-1 text-[0.625rem] text-warn">Atenção ao nome</legend>
@@ -222,7 +197,7 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
       {touched && !ready && !error && <p className="text-[0.8125rem] text-danger">Confira os campos marcados e todas as confirmações.</p>}
 
       <Button type="submit" disabled={pending} className="h-12 md:w-72">
-        {mode === "register" ? "Revisar e cadastrar" : "Revisar e salvar"}
+        Revisar e salvar
       </Button>
 
       {review && (
@@ -233,7 +208,6 @@ export function AffiliateForm({ mode, defaults = {}, onDone }: { mode: "register
             </h2>
             <dl className="mt-5 grid gap-3 text-[0.875rem]">
               {[
-                ...(mode === "register" ? [["Seu link", `forgebuild.com.br/r/${normalizeCode(code)}`]] : []),
                 ["Nome do titular", name.trim().replace(/\s+/g, " ")],
                 ["Chave PIX", `${pixInfo.label}: ${normalizePix(pixType, pix)}`],
                 ["Telefone", phone],

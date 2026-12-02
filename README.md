@@ -52,7 +52,7 @@ animação — o motor de quadrados é próprio.
 | `/termos`, `/privacidade`, `/compras` | Termos de uso, política de privacidade (LGPD) e termos de compra e reembolso. Dados do responsável em `src/config/legal.ts` |
 | `/admin` | Panorama para administradores (exige o código do app autenticador): usuários, cadastros por dia, formas de entrada, assinaturas, exclusões pendentes, últimos cadastros, conteúdo, resumo dos afiliados e sites no ar (só leitura). Para quem não é admin, responde 404 |
 | `/admin/afiliados` | Repasses dos dias 1 e 15: valor a pagar de cada afiliado, resumos, WhatsApp, e-mail e PIX para copiar. Única ação: pago / não pago. Detalhes em `/admin/afiliados/<id>` |
-| `/afiliados`, `/afiliados/termos`, `/afiliados/painel` | Programa de afiliados: apresentação, termos e painel do afiliado (link, cadastro, ganhos) |
+| `/afiliados`, `/afiliados/termos`, `/afiliados/cadastro`, `/afiliados/painel` | Programa de afiliados: apresentação, termos, cadastro em 4 etapas (tela cheia, cartão ao vivo com QR Code) e painel do afiliado (link, ganhos) |
 | `/assinar?produto=…` | Assinatura de plano ou pacote de hospedagem: resumo do preço, cartão ou Pix, e vai para a página de pagamento do Asaas |
 | `/conta` | Nome, e-mail, plano, assinatura (até quando vale, renovação e "Cancelar renovação"), "Sair" e exclusão da conta (código no e-mail; desativada por 15 dias, cancelada se a pessoa entrar de novo) |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
@@ -70,7 +70,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql` e `20261216000000_cobrancas_v2.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql` e `20261217000000_affiliate_signup.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -212,8 +212,13 @@ conta sem o código é tratada como conta comum. O banco confere isso em toda fu
 
 ## Programa de afiliados
 
-Apresentação em `/afiliados`, termos em `/afiliados/termos` e painel em `/afiliados/painel`. O link de cada afiliado é
-`forgebuild.com.br/r/<tópico>`.
+Apresentação em `/afiliados`, termos em `/afiliados/termos`, cadastro em `/afiliados/cadastro` e painel em
+`/afiliados/painel` (quem ainda não é afiliado é levado ao cadastro). O link de cada afiliado é `forgebuild.com.br/r/<tópico>`.
+
+- **Cadastro em 4 etapas:** link (o tópico é conferido na hora com `affiliate_code_status`, até 120 consultas por hora;
+  rode `20261217000000_affiliate_signup.sql`), quem recebe (titular e PIX), onde divulga (aceita "@usuario") e revisão
+  com as 4 confirmações. O envio usa a mesma `affiliate_register` de antes. O navegador guarda só tópico, rede e perfil
+  como rascunho; nome e PIX nunca. Depois do cadastro, a tela "link no ar" tem QR Code para baixar.
 
 - **Banco:** rode `supabase/migrations/20261203000000_affiliates.sql`. Toda conta passa a ter uma origem: `dono`
   (direta, padrão) ou o tópico do afiliado cujo link criou a conta (só contas novas, até 2 h depois de criadas).

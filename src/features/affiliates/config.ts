@@ -32,6 +32,24 @@ export const SOCIAL_NETWORKS = [
 ] as const;
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number]["id"];
 
+/** As quatro confirmações obrigatórias (o banco exige todas no cadastro). */
+export const AFFILIATE_CONFIRMATIONS = [
+  {
+    id: "nome_titular",
+    text: "O nome completo informado é exatamente igual ao do titular da conta bancária da chave PIX. Sei que, se o nome for diferente, o pagamento NÃO será confirmado.",
+  },
+  {
+    id: "pix_correto",
+    text: "Conferi o tipo e a chave PIX. Pagamentos enviados para uma chave errada informada por mim não podem ser recuperados.",
+  },
+  { id: "rede_social", text: "O perfil informado é meu e é onde vou divulgar a FORGE." },
+  {
+    id: "regras",
+    text: "Li e aceito os Termos do Programa de Afiliados, inclusive as proibições (uso indevido da marca e promessas de dinheiro fácil) e as penalidades, que podem cancelar a conta e barrar pagamentos.",
+    registerOnly: true,
+  },
+] as const;
+
 export const RESERVED_CODES = ["dono", "admin", "forge", "api", "www", "suporte", "contato", "oficial", "afiliados", "planos"];
 
 // ── validação e normalização ─────────────────────────────────────────────
@@ -108,3 +126,65 @@ export const formatPhone = (p: string) => {
 };
 
 export const brl = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+// ── cadastro em etapas ──────────────────────────────────────────────────
+
+/** Link de indicação de um tópico (mesmo formato do painel). */
+export const refLink = (base: string, code: string) => `${base.replace(/\/$/, "")}/r/${code}`;
+
+const PROFILE_URL: Partial<Record<SocialNetwork, (user: string) => string>> = {
+  instagram: (u) => `https://instagram.com/${u}`,
+  tiktok: (u) => `https://www.tiktok.com/@${u}`,
+  youtube: (u) => `https://youtube.com/@${u}`,
+  facebook: (u) => `https://facebook.com/${u}`,
+  x: (u) => `https://x.com/${u}`,
+  kwai: (u) => `https://kwai.com/@${u}`,
+  linkedin: (u) => `https://linkedin.com/in/${u}`,
+};
+
+/** Aceita "@usuario", "usuario" ou o link do perfil e devolve o link certo da rede (ou null). */
+export function profileToUrl(network: SocialNetwork, raw: string): string | null {
+  const v = raw.trim();
+  if (!v) return null;
+  const looksLikeUrl = /^https?:\/\//i.test(v) || v.includes("/") || /^(www\.)?[a-z0-9-]+\.(com|com\.br|be|ai|net|org|tv|me)(\/|$)/i.test(v);
+  if (!looksLikeUrl) {
+    const user = v.replace(/^@/, "");
+    const build = PROFILE_URL[network];
+    if (!build || !/^[A-Za-z0-9._-]{2,60}$/.test(user)) return null;
+    return normalizeSocial(network, build(user));
+  }
+  return normalizeSocial(network, v);
+}
+
+/** "@joao" a partir do link do perfil (só para mostrar). */
+export function handleFromUrl(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    const path = u.pathname.replace(/^\/(in\/)?/, "").replace(/\/$/, "");
+    if (!path) return u.hostname.replace(/^www\./, "");
+    return path.startsWith("@") ? path : `@${path}`;
+  } catch {
+    return null;
+  }
+}
+
+const slug = (v: string) =>
+  v
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+/** Sugestões de tópico a partir do nome e do e-mail (só as que passam no formato). */
+export function codeSuggestions(name: string, email: string): string[] {
+  const words = slug(name).filter((w) => !["da", "de", "do", "das", "dos", "e"].includes(w));
+  const first = words[0] ?? "";
+  const last = words.length > 1 ? words[words.length - 1] : "";
+  const local = slug(email.split("@")[0]?.replace(/[._]/g, " ") ?? "").join("");
+  const list = [first && last ? `${first}${last}` : "", first && last ? `${first}-${last}` : "", first, local, first ? `${first}site` : ""];
+  return [...new Set(list.map((c) => c.slice(0, 24)).filter((c) => normalizeCode(c)))].slice(0, 4);
+}

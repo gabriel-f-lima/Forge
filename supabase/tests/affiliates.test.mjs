@@ -53,6 +53,14 @@ const reg = (u, o = {}) =>
     o.terms ?? TERMS,
     o.conf ?? ALL,
   ]);
+// ── tópico do link conferido na hora (cadastro em etapas) ──
+const codeStatus = async (u, c) => (await as(db, u, "select public.affiliate_code_status($1) s", [c]))[0].s;
+ok((await codeStatus(A, "joao")) === "free", "tópico livre aparece como livre");
+ok((await codeStatus(A, "dono")) === "reserved", "tópico reservado aparece como reservado");
+ok((await codeStatus(A, "a")) === "invalid" && (await codeStatus(A, "ab--cd")) === "invalid" && (await codeStatus(A, "-ab")) === "invalid", "formato inválido não consulta a tabela");
+ok((await codeStatus(A, "  JOAO ")) === "free", "maiúsculas e espaços são normalizados");
+ok(/permission denied/.test(await err(as(db, null, "select public.affiliate_code_status('joao')"))), "sem login não confere tópico");
+
 ok(/invalid_name/.test(await err(reg(A, { name: "João" }))), "nome completo obrigatório (nome e sobrenome)");
 ok(/invalid_pix/.test(await err(reg(A, { pix: "12345678900" }))), "CPF inválido é recusado (dígito verificador)");
 ok(/invalid_pix/.test(await err(reg(A, { pixType: "phone", pix: "19999990000" }))), "telefone PIX precisa do +55");
@@ -63,6 +71,13 @@ ok(/terms_outdated/.test(await err(reg(A, { terms: "2020-01-01" }))), "termos de
 ok(/invalid_code/.test(await err(reg(A, { code: "dono" }))), "tópico reservado (dono) é recusado");
 await reg(A);
 ok(/already_affiliate/.test(await err(reg(A, { code: "outro" }))), "não cadastra duas vezes");
+ok((await codeStatus(B, "joao")) === "taken", "tópico já cadastrado aparece como em uso");
+{
+  const L = await newUser("limite@teste.com");
+  await db.query("insert into public.rate_limits (user_id, bucket, window_start, hits) values ($1, 'affiliate_code_check', now(), 120)", [L.id]);
+  ok(/rate_limited/.test(await err(codeStatus(L, "qualquer"))), "conferir tópico tem limite de 120 por hora");
+  ok((await codeStatus(L, "dono")) === "reserved", "formato e reservados respondem mesmo no limite (não consultam a tabela)");
+}
 ok(/code_taken/.test(await err(reg(B, { code: "joao", email: "maria@teste.com" }))), "tópico já usado é recusado");
 await reg(B, { code: "maria", name: "Maria Souza", email: "maria@teste.com", pixType: "email", pix: "maria@teste.com", network: "tiktok", social: "https://www.tiktok.com/@maria" });
 
