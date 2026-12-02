@@ -11,6 +11,7 @@ import { cleanText, findNode, LAYOUTS, MAX, SECTION_LABELS, type SiteDoc } from 
 import { SiteView } from "../SiteView";
 import { siteFontVariables } from "../fonts";
 import { AddSectionDialog, LibraryDialog, PublishDialog, SettingsDialog } from "./dialogs";
+import { StylesDialog } from "./StylesDialog";
 import { GenerateDialog, GenerationOverlay, useGeneration, type Generation } from "./Generate";
 import { Inspector } from "./Inspector";
 import { LeftPanel } from "./LeftPanel";
@@ -31,7 +32,7 @@ export interface EditorSite {
   limits: { ai_images_per_site: number; ai_text_per_site: number; max_published: number };
 }
 
-export type DialogName = "add" | "settings" | "publish" | "library" | "generate";
+export type DialogName = "add" | "settings" | "publish" | "library" | "generate" | "styles";
 export type SettingsTab = "business" | "team" | "versions";
 type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
 type ToastAction = { label: string; run: () => void };
@@ -56,6 +57,7 @@ interface EditorApi {
   images: SiteImage[] | null;
   reloadImages: () => Promise<void>;
   /** Nó de imagem esperando uma imagem da biblioteca. */
+  /** Alvo do diálogo aberto: a imagem a trocar (biblioteca) ou o estilo já escolhido (estilos). */
   pickTarget: string | null;
   openDialog: (name: DialogName, opts?: { pickTarget?: string; tab?: SettingsTab }) => void;
   closeDialog: () => void;
@@ -578,6 +580,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
         {dialog === "publish" && <PublishDialog />}
         {dialog === "library" && <LibraryDialog />}
         {dialog === "generate" && <GenerateDialog />}
+        {dialog === "styles" && <StylesDialog />}
 
         {toast && (
           <p

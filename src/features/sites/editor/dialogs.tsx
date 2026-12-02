@@ -26,6 +26,7 @@ import { newSection } from "../templates";
 import { prepareImage } from "./compress";
 import { LayoutThumb } from "./LayoutThumb";
 import { insertSection, slugify } from "./mutations";
+import { toggleFavorite, useFavorites } from "./favorites";
 import { useEditor, type SettingsTab } from "./SiteEditor";
 import { Button, Dialog, Field, Icon, inputClass, Note } from "./ui";
 
@@ -47,9 +48,10 @@ const SECTION_HINT: Record<SectionType, string> = {
 
 export function AddSectionDialog() {
   const { doc, update, select, site, notify, selectedId, closeDialog } = useEditor();
-  const [type, setType] = useState<SectionType>("about");
+  const favorites = useFavorites();
+  const [tab, setTab] = useState<SectionType | "fav">(favorites.length ? "fav" : "about");
   const current = doc.sections.find((s) => s.id === selectedId || [...walk(s)].some((n) => n.id === selectedId));
-  const add = (layout: string) => {
+  const add = (type: SectionType, layout: string) => {
     const section = newSection(type, layout, doc, site.niche);
     let ok = false;
     update((d) => (ok = insertSection(d, section, current?.id ?? null)));
@@ -57,33 +59,68 @@ export function AddSectionDialog() {
     closeDialog();
     select(section.id, true);
   };
+  const items: { type: SectionType; id: string; label: string }[] =
+    tab === "fav"
+      ? favorites.map((f) => {
+          const [type, id] = f.split(":") as [SectionType, string];
+          return { type, id, label: `${SECTION_LABELS[type]}: ${LAYOUTS[type].find((l) => l.id === id)?.label.toLowerCase() ?? id}` };
+        })
+      : LAYOUTS[tab].map((l) => ({ type: tab, id: l.id, label: l.label }));
+  const tabs: { id: SectionType | "fav"; label: string }[] = [
+    { id: "fav", label: `Favoritos${favorites.length ? ` · ${favorites.length}` : ""}` },
+    ...SECTION_TYPES.filter((t) => t !== "hero" && t !== "footer").map((t) => ({ id: t, label: SECTION_LABELS[t] })),
+  ];
   return (
     <Dialog title="Adicionar seção" onClose={closeDialog} width="max-w-3xl">
       <div className="grid min-h-[22rem] md:grid-cols-[13rem_1fr]">
         <div role="tablist" aria-label="Tipo de seção" className="flex gap-1 overflow-x-auto border-b border-ink-800 p-2 md:flex-col md:border-r md:border-b-0">
-          {SECTION_TYPES.filter((t) => t !== "hero" && t !== "footer").map((t) => (
+          {tabs.map((t) => (
             <button
-              key={t}
+              key={t.id}
               type="button"
               role="tab"
-              aria-selected={type === t}
-              onClick={() => setType(t)}
-              className={cn("shrink-0 px-3 py-2 text-left text-[0.8125rem]", type === t ? "bg-ink-800 text-ink-50" : "text-ink-300 hover:bg-ink-900 hover:text-ink-50")}
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={cn("shrink-0 px-3 py-2 text-left text-[0.8125rem]", tab === t.id ? "bg-ink-800 text-ink-50" : "text-ink-300 hover:bg-ink-900 hover:text-ink-50", t.id === "fav" && "flex items-center gap-1.5")}
             >
-              {SECTION_LABELS[t]}
+              {t.id === "fav" && <span aria-hidden="true" className="text-warn">★</span>}
+              {t.label}
             </button>
           ))}
         </div>
         <div className="p-4">
-          <p className="text-[0.8125rem] text-ink-300">{SECTION_HINT[type]} Escolha um layout:</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {LAYOUTS[type].map((l) => (
-              <button key={l.id} type="button" onClick={() => add(l.id)} className="group border border-ink-700 p-3 text-left transition-colors hover:border-signal">
-                <LayoutThumb type={type} layout={l.id} className="h-16 w-full text-ink-400 group-hover:text-signal" />
-                <span className="mt-2 block text-[0.75rem] text-ink-100">{l.label}</span>
-              </button>
-            ))}
-          </div>
+          <p className="text-[0.8125rem] text-ink-300">
+            {tab === "fav" ? "Seus blocos marcados com a estrela, de qualquer tipo de seção." : `${SECTION_HINT[tab]} Escolha um layout:`}
+          </p>
+          {tab === "fav" && !favorites.length ? (
+            <p className="mt-6 border border-dashed border-ink-700 p-5 text-center text-[0.8125rem] text-ink-300">
+              Nenhum favorito ainda. Abra um tipo de seção e toque na estrela do layout que você mais usa.
+            </p>
+          ) : (
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {items.map((l) => {
+                const fav = favorites.includes(`${l.type}:${l.id}`);
+                return (
+                  <div key={`${l.type}:${l.id}`} className="group relative border border-ink-700 transition-colors hover:border-signal">
+                    <button type="button" onClick={() => add(l.type, l.id)} className="block w-full p-3 text-left">
+                      <LayoutThumb type={l.type} layout={l.id} className="h-16 w-full text-ink-400 group-hover:text-signal" />
+                      <span className="mt-2 block pr-6 text-[0.75rem] text-ink-100">{l.label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={fav}
+                      aria-label={`${fav ? "Tirar dos favoritos" : "Favoritar"}: ${l.label}`}
+                      title={fav ? "Tirar dos favoritos" : "Favoritar"}
+                      onClick={() => toggleFavorite(favorites, `${l.type}:${l.id}`)}
+                      className={cn("absolute right-1.5 bottom-1.5 grid size-7 place-items-center text-[0.9375rem]", fav ? "text-warn" : "text-ink-500 hover:text-ink-100")}
+                    >
+                      {fav ? "★" : "☆"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <p className="mt-4 text-[0.6875rem] text-ink-400">{current ? "Entra logo depois da seção selecionada." : "Entra antes do rodapé."}</p>
         </div>
       </div>

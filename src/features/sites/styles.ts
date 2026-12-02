@@ -1,0 +1,262 @@
+import { contrast } from "./color";
+import { FONTS, LAYOUTS, SECTION_LABELS, TEXT_SIZES, PADDINGS, type ButtonStyle, type FontId, type SectionType, type SiteDoc, type SiteTheme } from "./doc";
+import { applyLayout, nicheInfo, PALETTES } from "./templates";
+
+/**
+ * Estilos FORGE: combinações prontas de paleta, fontes, forma dos botões, cantos e o layout
+ * de cada seção, pensadas para os nichos da Prospecção. Sem foto: o estilo muda o visual e
+ * mantém os textos e imagens que o site já tem.
+ */
+export type NicheGroup = "Comida" | "Beleza" | "Moda e casa" | "Eventos e serviços" | "Geral";
+
+export interface SiteStyle {
+  id: string;
+  name: string;
+  mood: string;
+  groups: NicheGroup[];
+  palette: string;
+  fontHeading: FontId;
+  fontBody: FontId;
+  buttons: ButtonStyle;
+  radius: SiteTheme["radius"];
+  layouts: Partial<Record<SectionType, string>>;
+}
+
+export const SITE_STYLES: SiteStyle[] = [
+  {
+    id: "cantina",
+    name: "Cantina aconchegante",
+    mood: "Quente e caseiro: cores de terra, títulos com serifa macia e cardápio em lista.",
+    groups: ["Comida"],
+    palette: "terra",
+    fontHeading: "fraunces",
+    fontBody: "dmsans",
+    buttons: "pill",
+    radius: "md",
+    layouts: { hero: "immersive", about: "overlap", menu: "list", gallery: "mosaic", features: "lines", testimonials: "cards", contact: "split", cta: "band", footer: "columns" },
+  },
+  {
+    id: "cafe",
+    name: "Café de bairro",
+    mood: "Claro e tranquilo: creme, letra literária e tudo centralizado.",
+    groups: ["Comida"],
+    palette: "creme",
+    fontHeading: "lora",
+    fontBody: "dmsans",
+    buttons: "rounded",
+    radius: "lg",
+    layouts: { hero: "center", about: "split-right", menu: "center", gallery: "grid", features: "cards", testimonials: "quote", contact: "card", cta: "card", footer: "simple" },
+  },
+  {
+    id: "noite",
+    name: "Noite urbana",
+    mood: "Escuro e marcante: para hamburguerias, japoneses e bares.",
+    groups: ["Comida", "Geral"],
+    palette: "noite",
+    fontHeading: "bricolage",
+    fontBody: "inter",
+    buttons: "pill",
+    radius: "md",
+    layouts: { hero: "cover", about: "quote", menu: "cards", gallery: "strip", features: "cards", testimonials: "cards", contact: "center", cta: "band", footer: "columns" },
+  },
+  {
+    id: "salao",
+    name: "Salão leve",
+    mood: "Delicado e elegante: rosa, serifa clássica e cantos bem redondos.",
+    groups: ["Beleza"],
+    palette: "rosa",
+    fontHeading: "playfair",
+    fontBody: "manrope",
+    buttons: "pill",
+    radius: "lg",
+    layouts: { hero: "split-left", features: "cards", about: "split-right", menu: "center", gallery: "strip", testimonials: "quote", contact: "card", cta: "card", footer: "simple" },
+  },
+  {
+    id: "barbearia",
+    name: "Barbearia clássica",
+    mood: "Grafite e dourado, cantos retos e preços em lista.",
+    groups: ["Beleza"],
+    palette: "grafite",
+    fontHeading: "dmserif",
+    fontBody: "inter",
+    buttons: "square",
+    radius: "none",
+    layouts: { hero: "cover", features: "lines", menu: "list", gallery: "mosaic", about: "split", testimonials: "quote", contact: "split", cta: "split", footer: "columns" },
+  },
+  {
+    id: "clinica",
+    name: "Clínica serena",
+    mood: "Verde-menta, letra limpa e muito respiro: passa cuidado e confiança.",
+    groups: ["Beleza", "Geral"],
+    palette: "menta",
+    fontHeading: "outfit",
+    fontBody: "manrope",
+    buttons: "rounded",
+    radius: "lg",
+    layouts: { hero: "split", features: "cards", about: "split-right", menu: "center", gallery: "grid", testimonials: "cards", contact: "card", cta: "card", footer: "simple" },
+  },
+  {
+    id: "boutique",
+    name: "Boutique editorial",
+    mood: "Cara de revista: areia, serifa fina, cantos retos e fotos em faixa.",
+    groups: ["Moda e casa"],
+    palette: "areia",
+    fontHeading: "cormorant",
+    fontBody: "inter",
+    buttons: "square",
+    radius: "none",
+    layouts: { hero: "immersive", gallery: "strip", about: "split", features: "split", menu: "cards", testimonials: "cards", contact: "split", cta: "split", footer: "columns" },
+  },
+  {
+    id: "atelie",
+    name: "Ateliê colorido",
+    mood: "Alegre e criativo: coral, letra divertida e galeria em mosaico.",
+    groups: ["Moda e casa", "Eventos e serviços"],
+    palette: "coral",
+    fontHeading: "bricolage",
+    fontBody: "nunito",
+    buttons: "pill",
+    radius: "lg",
+    layouts: { hero: "center", gallery: "mosaic", features: "cards", about: "overlap", menu: "cards", testimonials: "cards", contact: "card", cta: "band", footer: "simple" },
+  },
+  {
+    id: "confianca",
+    name: "Serviço de confiança",
+    mood: "Azul, letra técnica e informação direta: para prestadores de serviço.",
+    groups: ["Eventos e serviços", "Geral"],
+    palette: "oceano",
+    fontHeading: "spacegrotesk",
+    fontBody: "dmsans",
+    buttons: "rounded",
+    radius: "md",
+    layouts: { hero: "split", features: "cards", about: "split-right", menu: "list", gallery: "grid", testimonials: "cards", contact: "center", cta: "band", footer: "columns" },
+  },
+  {
+    id: "pousada",
+    name: "Pousada natural",
+    mood: "Verde-floresta e dourado, foto grande na abertura: hotéis, pousadas e pet shops.",
+    groups: ["Eventos e serviços"],
+    palette: "floresta",
+    fontHeading: "fraunces",
+    fontBody: "manrope",
+    buttons: "rounded",
+    radius: "md",
+    layouts: { hero: "cover", about: "overlap", gallery: "mosaic", features: "lines", menu: "cards", testimonials: "quote", contact: "split", cta: "card", footer: "columns" },
+  },
+];
+
+/** Estilos com os do nicho do site primeiro (e se cada um é recomendado). */
+export function stylesFor(niche: string | null): { style: SiteStyle; recommended: boolean }[] {
+  const group = nicheInfo(niche).group as NicheGroup;
+  return SITE_STYLES.map((style) => ({ style, recommended: style.groups.includes(group) })).sort((a, b) => Number(b.recommended) - Number(a.recommended));
+}
+
+/** O site com o estilo aplicado (cópia): tema novo e o layout de cada seção; textos e fotos ficam. */
+export function applyStyle(doc: SiteDoc, style: SiteStyle): SiteDoc {
+  const next: SiteDoc = structuredClone(doc);
+  const palette = PALETTES[style.palette];
+  next.theme = {
+    palette: palette ? style.palette : doc.theme.palette,
+    colors: palette ? { ...palette.colors } : { ...doc.theme.colors },
+    fontHeading: style.fontHeading,
+    fontBody: style.fontBody,
+    buttons: style.buttons,
+    radius: style.radius,
+  };
+  for (const section of next.sections) {
+    const layout = style.layouts[section.type];
+    if (layout) applyLayout(section, layout);
+  }
+  return next;
+}
+
+const FAMILY: Record<FontId, string> = {
+  fraunces: "Fraunces",
+  playfair: "Playfair Display",
+  cormorant: "Cormorant Garamond",
+  dmserif: "DM Serif Display",
+  lora: "Lora",
+  bricolage: "Bricolage Grotesque",
+  spacegrotesk: "Space Grotesk",
+  outfit: "Outfit",
+  archivo: "Archivo",
+  inter: "Inter",
+  dmsans: "DM Sans",
+  manrope: "Manrope",
+  nunito: "Nunito",
+};
+export const fontName = (id: FontId) => `${FAMILY[id]} (${FONTS[id].label.toLowerCase()})`;
+const BUTTONS: Record<ButtonStyle, string> = { pill: "pílula (cantos totalmente redondos, 999px)", rounded: "arredondados (mesmo canto dos cartões)", square: "retos (0px)" };
+const RADIUS: Record<SiteTheme["radius"], string> = { none: "retos (0px)", sm: "leves (6px)", md: "médios (14px)", lg: "redondos (26px)" };
+const layoutLabel = (type: SectionType, id: string) => LAYOUTS[type].find((l) => l.id === id)?.label ?? id;
+
+/** Seções do estilo em uma linha ("Abertura: Imersiva · Cardápio: Lista com preços…"). */
+export function styleSections(style: SiteStyle): string {
+  return (Object.entries(style.layouts) as [SectionType, string][])
+    .filter(([t]) => t !== "footer")
+    .slice(0, 4)
+    .map(([t, l]) => `${SECTION_LABELS[t]}: ${layoutLabel(t, l).toLowerCase()}`)
+    .join(" · ");
+}
+
+/**
+ * DESIGN.md do site: a direção visual em texto (cores, fontes, formas e seções) para usar
+ * com outra IA ou ferramenta. Só o visual: nenhum dado do negócio além do nome.
+ */
+export function designMd(doc: SiteDoc, opts: { name: string; style?: SiteStyle | null }): string {
+  const t = doc.theme;
+  const c = t.colors;
+  const ratio = (a: string, b: string) => `${contrast(a, b).toFixed(1).replace(".", ",")}:1`;
+  const rows: [string, string, string][] = [
+    ["Fundo", c.bg, "fundo das seções"],
+    ["Superfície", c.surface, "cartões e faixas"],
+    ["Texto", c.text, "títulos e textos principais"],
+    ["Texto suave", c.muted, "legendas e textos de apoio"],
+    ["Principal", c.primary, "botões e destaques (uma por tela)"],
+    ["Destaque", c.accent, "detalhes e fundos de apoio"],
+    ["Texto no principal", c.onPrimary, "texto dentro dos botões"],
+  ];
+  const sections = doc.sections.filter((s) => !s.hidden);
+  return [
+    `# DESIGN.md · ${opts.name.trim() || "Site"}`,
+    "",
+    "Direção visual gerada pela FORGE. Use como guia ao pedir telas para outra IA ou ferramenta: siga as cores, as fontes e as formas abaixo.",
+    "",
+    "## Estilo",
+    "",
+    `- Nome: ${opts.style?.name ?? "Personalizado"}`,
+    ...(opts.style ? [`- Clima: ${opts.style.mood}`] : []),
+    "",
+    "## Cores",
+    "",
+    "| Papel | Cor | Uso |",
+    "| --- | --- | --- |",
+    ...rows.map(([role, hex, use]) => `| ${role} | \`${hex}\` | ${use} |`),
+    "",
+    `Contraste: texto sobre fundo ${ratio(c.text, c.bg)}; texto do botão ${ratio(c.onPrimary, c.primary)} (o mínimo para leitura é 4,5:1).`,
+    "",
+    "## Tipografia",
+    "",
+    `- Títulos: ${fontName(t.fontHeading)}, peso ${FONTS[t.fontHeading].bold}, espaçamento ${FONTS[t.fontHeading].tracking}.`,
+    `- Textos: ${fontName(t.fontBody)}, peso 400.`,
+    `- Escala (px): ${Object.values(TEXT_SIZES).join(" / ")}.`,
+    "",
+    "## Formas",
+    "",
+    `- Botões: ${BUTTONS[t.buttons]}.`,
+    `- Cantos de fotos e cartões: ${RADIUS[t.radius]}.`,
+    `- Espaço vertical das seções (px): ${Object.values(PADDINGS).join(" / ")}.`,
+    "",
+    "## Seções (na ordem)",
+    "",
+    ...sections.map((s, i) => `${i + 1}. ${SECTION_LABELS[s.type]}: ${layoutLabel(s.type, s.variant).toLowerCase()}`),
+    "",
+    "## Regras",
+    "",
+    "- Site em português, frases curtas e diretas.",
+    "- Telefone e WhatsApp sempre fáceis de achar; botão principal sempre na cor Principal.",
+    "- Fotos reais do negócio; texto sobre foto só com a foto escurecida.",
+    "- Respeite o contraste mínimo de 4,5:1 em todo texto.",
+    "",
+  ].join("\n");
+}

@@ -4,7 +4,9 @@ import { useState } from "react";
 import { cn } from "@/lib/utils/cn";
 import { contrast } from "../color";
 import { BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONTS, LAYOUTS, SECTION_LABELS, THEME_RADII, walk, type FontId } from "../doc";
+import { designMd, stylesFor } from "../styles";
 import { PALETTES } from "../templates";
+import { downloadText, StyleSwatch } from "./StylesDialog";
 import { moveSection } from "./mutations";
 import { LayoutThumb } from "./LayoutThumb";
 import { useEditor } from "./SiteEditor";
@@ -74,12 +76,36 @@ const BUTTON_LABEL = { pill: "Pílula", rounded: "Arredondado", square: "Reto" }
 const BUTTON_RADIUS = { pill: "999px", rounded: "6px", square: "0px" } as const;
 
 function StyleTab() {
-  const { doc, update } = useEditor();
+  const { doc, update, site, openDialog } = useEditor();
   const [custom, setCustom] = useState(false);
   const t = doc.theme;
   const lowContrast = contrast(t.colors.text, t.colors.bg) < 4.5 || contrast(t.colors.onPrimary, t.colors.primary) < 4.5;
+  const suggested = stylesFor(site.niche).slice(0, 3);
   return (
     <div>
+      <Field label="Estilos prontos">
+        <p className="mb-2 text-[0.6875rem] leading-relaxed text-ink-400">Paleta, fontes, botões e o layout de cada seção de uma vez. Seus textos e fotos ficam.</p>
+        <div className="grid gap-1.5">
+          {suggested.map(({ style, recommended }) => (
+            <button
+              key={style.id}
+              type="button"
+              onClick={() => openDialog("styles", { pickTarget: style.id })}
+              className="flex items-center gap-2.5 border border-ink-700 p-1.5 text-left transition-colors hover:border-signal"
+            >
+              <StyleSwatch style={style} className="h-8 w-14 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[0.75rem] text-ink-50">{style.name}</span>
+                {recommended && <span className="block text-[0.625rem] text-signal">para o seu nicho</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+        <Button size="sm" icon="palette" onClick={() => openDialog("styles")} className="mt-2 w-full">
+          Ver todos os estilos
+        </Button>
+      </Field>
+      <Divider />
       <Field label="Paleta de cores">
         <div className="grid grid-cols-3 gap-2">
           {Object.entries(PALETTES).map(([id, p]) => (
@@ -155,6 +181,13 @@ function StyleTab() {
       </Field>
       <Field label="Cantos de fotos e cartões">
         <Segmented label="Cantos" value={t.radius} options={THEME_RADII.map((r) => ({ value: r, label: RADIUS_LABEL[r] }))} onChange={(v) => update((d) => (d.theme.radius = v))} />
+      </Field>
+      <Divider />
+      <Field label="DESIGN.md">
+        <p className="mb-2 text-[0.6875rem] leading-relaxed text-ink-400">A direção visual deste site em texto (cores, fontes, formas e seções), para usar com outra IA ou ferramenta.</p>
+        <Button size="sm" icon="download" onClick={() => downloadText("DESIGN.md", designMd(doc, { name: doc.business.name }))} className="w-full">
+          Baixar DESIGN.md do site
+        </Button>
       </Field>
     </div>
   );

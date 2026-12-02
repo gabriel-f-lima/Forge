@@ -130,6 +130,10 @@ Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no ser
 Ao criar um site (em **Projetos** ou em "Começar a produzir" na prospecção), a IA monta o site sozinha em duas
 etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na página (`/editor/<id>`).
 
+- **Estilos prontos:** na aba Estilo do editor, 10 combinações (paleta, fontes, botões, cantos e layout de cada
+  seção) com prévia do próprio site; aplicar mantém textos e fotos e Ctrl+Z desfaz. "Baixar DESIGN.md" leva a
+  direção visual em texto para outra ferramenta. Blocos favoritos ficam em "Adicionar seção".
+
 - **Geração em duas etapas (Claude Haiku 5.5 nas duas):** 1) o diretor de arte escreve o plano do site (conceito,
   paleta, fontes, ordem e layout das seções, instruções para o redator e os pedidos das fotos); 2) o redator escreve
   todos os textos seguindo esse plano. O servidor monta e valida o site, corrige o contraste das cores e salva; depois
