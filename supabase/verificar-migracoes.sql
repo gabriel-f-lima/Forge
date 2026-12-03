@@ -31,6 +31,8 @@ from (values
   (22, '20261217000000_affiliate_signup.sql',      to_regprocedure('public.affiliate_code_status(text)') is not null),
   (23, '20261218000000_prospect_saved.sql',        to_regclass('public.prospect_saved_queries') is not null),
   (24, '20261219000000_cobrancas_v3.sql',          to_regclass('public.push_subscriptions') is not null),
-  (25, '20261220000000_funil.sql',                 to_regclass('public.crm_leads') is not null)
+  (25, '20261220000000_funil.sql',                 to_regclass('public.crm_leads') is not null),
+  (26, '20261221000000_configuracoes.sql',         to_regclass('public.billing_withdrawals') is not null
+                                                    and to_regprocedure('public.settings_plan()') is not null)
 ) as m(ordem, arquivo, aplicada)
 order by ordem;

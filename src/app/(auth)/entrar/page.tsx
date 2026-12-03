@@ -35,7 +35,12 @@ export default async function SignInPage({ searchParams }: Props) {
         : null;
   // código técnico já filtrado no retorno do Google (só [a-z_])
   const reason = typeof params.motivo === "string" && /^[a-z_]{1,40}$/.test(params.motivo) ? params.motivo : null;
-  const notice = params.aviso === "exclusao" ? "Sua conta foi desativada e será excluída em 15 dias. Para cancelar a exclusão, basta entrar novamente." : null;
+  const notice =
+    params.aviso === "exclusao"
+      ? "Sua conta foi desativada e será excluída em 15 dias. Para cancelar a exclusão, basta entrar novamente."
+      : params.aviso === "saiu"
+        ? "Pronto: você saiu da conta em todos os aparelhos."
+        : null;
   const siteKey = turnstileEnabled() ? turnstileSiteKey() : null;
 
   return (

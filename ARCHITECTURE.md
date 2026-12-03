@@ -269,6 +269,21 @@ Gatilhos: `crm_on_site_created` (site novo → cartão), `crm_on_site_published`
 `crm_on_charge` em `pay_charges` (cobrança de um site paga → Fechado e soma o recebido; estorno desconta). O histórico
 só recebe linhas desses caminhos, nunca do cliente: não dá para escrever um fato que não aconteceu.
 
+## Configurações
+
+`20261221000000_configuracoes.sql`: `profiles` (nome de exibição), `account_signins` (entradas: navegador, IP pela
+metade, id da sessão do JWT), `notify_prefs`, `support_tickets` e `billing_withdrawals` (arrependimento). Mesma regra
+do resto: RLS sem políticas, tudo por função `security definer`.
+
+| Peça | Onde | O que faz |
+| --- | --- | --- |
+| Entradas | `auth/signin-log.ts`, `signin_record` | Chamado depois do `verifyOtp` e do `exchangeCodeForSession`; lê `user-agent` e `cf-connecting-ip`/`x-forwarded-for` (mascarado em `auth/ip.ts`). `settings_sessions()` cruza com `auth.sessions` para dizer quais continuam conectadas |
+| Plano | `settings_plan()` | Status da assinatura, uso do mês (prospecção, Agente, laboratórios, sites), 36 recibos e se o arrependimento está aberto |
+| Arrependimento | `features/settings/actions.ts`, `billing_server` (`withdrawal_start`/`withdrawal_done`) | Linha pendente com trava → estorno de cada pagamento no Asaas → apaga a assinatura → `billing_refund` em cada um (plano acaba, comissão desfeita). Repetir é seguro: estorno já feito é reconhecido |
+| Recibo | `app/api/conta/recibo/[id]` | `my_receipt` confere o dono; só redireciona para `*.asaas.com` |
+| Meus dados | `app/api/conta/dados`, `my_data_export()` | POST da mesma origem; JSON sem cifras, tokens, endpoints de push nem ids do Asaas |
+| Suporte | `support_*`, `admin_support_*` | Pedido com página (só o caminho) e navegador opcionais; admin responde com 2 fatores e vê o nome de exibição |
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:

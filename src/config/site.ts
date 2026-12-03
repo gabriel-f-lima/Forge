@@ -15,7 +15,9 @@ export const routes = {
   /** CTA de entrada: vai direto ao login, que segue para o painel (quem já entrou cai no painel). */
   getStarted: "/entrar?next=%2Fpainel",
   signIn: "/entrar",
-  account: "/conta",
+  /** Configurações (perfil, segurança, avisos, privacidade, plano, integrações, suporte). */
+  account: "/configuracoes",
+  accountPlan: "/configuracoes/plano",
   admin: "/admin",
   explore: "/explorar",
   plans: "/planos",

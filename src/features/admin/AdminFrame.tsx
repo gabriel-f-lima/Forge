@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils/cn";
 const tabs = [
   { href: routes.admin, label: "Panorama" },
   { href: `${routes.admin}/afiliados`, label: "Afiliados" },
+  { href: `${routes.admin}/suporte`, label: "Suporte" },
 ] as const;
 
 /** Cabeçalho comum do admin. Sem os 2 fatores, as abas não aparecem. */

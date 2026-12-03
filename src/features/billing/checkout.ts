@@ -174,7 +174,7 @@ export async function startCheckout(input: CheckoutInput) {
       cents: product.firstCents,
       name: product.name,
       reference: order,
-      urls: { success: `${base}/conta?pagamento=ok`, cancel: back, expired: back },
+      urls: { success: `${base}/configuracoes/plano?pagamento=ok`, cancel: back, expired: back },
     });
     db("order_link", await bill("order_link", { order, checkout: checkout.id, subscription: null }));
     // o Asaas aceitou o cadastro: nas próximas compras no cartão, não pede de novo

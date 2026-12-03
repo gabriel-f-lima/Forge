@@ -68,7 +68,7 @@ export function PaymentNotice({ status }: { status: BillingStatusData | null }) 
 }
 
 /** Assinatura e hospedagem: até quando vale, quanto e como renova, e cancelar a renovação. */
-export function BillingStatus({ status: s }: { status: BillingStatusData | null }) {
+export function BillingStatus({ status: s, className = "mt-10" }: { status: BillingStatusData | null; className?: string }) {
   if (!s) return null;
   const items = [
     s.plan && { key: s.plan.plan, line: s.plan as Line },
@@ -77,7 +77,7 @@ export function BillingStatus({ status: s }: { status: BillingStatusData | null 
   if (!items.length) return null;
 
   return (
-    <section aria-labelledby="assinatura" className="mt-10">
+    <section aria-labelledby="assinatura" className={className}>
       <h2 id="assinatura" className="mb-4 text-[1.125rem] font-semibold tracking-tight text-ink-50">
         Assinatura
       </h2>

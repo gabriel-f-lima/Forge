@@ -10,6 +10,8 @@ create role anon nologin; create role authenticated nologin; create role service
 create schema auth; create schema storage; create schema cron;
 create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz default now(),
   created_at timestamptz default now(), last_sign_in_at timestamptz, raw_app_meta_data jsonb default '{}');
+create table auth.sessions (id uuid primary key, user_id uuid, created_at timestamptz default now(), updated_at timestamptz default now(),
+  refreshed_at timestamp, not_after timestamptz, user_agent text, ip inet);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as
@@ -53,7 +55,7 @@ export async function asService(db, sql, params = []) {
 /** Executa como um usuário (claims do JWT) ou como anon. */
 export async function as(db, user, sql, params = []) {
   return db.transaction(async (tx) => {
-    const claims = user ? { sub: user.id, email: user.email, role: "authenticated", aal: user.aal ?? "aal1", amr: user.amr ?? [] } : null;
+    const claims = user ? { sub: user.id, email: user.email, role: "authenticated", aal: user.aal ?? "aal1", amr: user.amr ?? [], session_id: user.session_id } : null;
     await tx.query("select set_config('request.jwt.claims', $1, true)", [claims ? JSON.stringify(claims) : ""]);
     await tx.query(user ? "set local role authenticated" : "set local role anon");
     return (await tx.query(sql, params)).rows;

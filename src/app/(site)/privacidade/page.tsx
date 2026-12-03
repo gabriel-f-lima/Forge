@@ -86,6 +86,19 @@ export default function PrivacyPage() {
           apaga as tarefas, as notas e o histórico dele.
         </li>
         <li>
+          <strong>Configurações:</strong> o nome de exibição que você escolher (nunca usamos o e-mail no lugar do nome), as
+          escolhas de avisos no celular e as 20 últimas entradas na conta, com o navegador e só o começo do endereço IP (por
+          exemplo, 189.45.x.x), para você reconhecer onde sua conta foi aberta.
+        </li>
+        <li>
+          <strong>Suporte:</strong> o assunto e a mensagem que você envia e a resposta da equipe. Se você deixar marcado,
+          também a tela em que estava (só o caminho, como /funil) e um resumo do navegador e do tamanho da tela.
+        </li>
+        <li>
+          <strong>Arrependimento:</strong> quando você desiste em até 7 dias, registramos o pedido, os pagamentos estornados e
+          a data.
+        </li>
+        <li>
           <strong>Colaboração:</strong> se você convidar alguém para editar um site, guardamos o e-mail convidado. Quem tem
           acesso ao site vê os e-mails do dono e dos colaboradores.
         </li>
@@ -129,7 +142,9 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Não vendemos seus dados, não os usamos para publicidade e não usamos ferramentas de rastreamento de terceiros.
+        Não vendemos seus dados, não os usamos para publicidade e não usamos ferramentas de rastreamento de terceiros.{" "}
+        <strong>Dentro da plataforma não há rastreador de anúncio</strong>: nenhum pixel ou script de redes sociais, Google Ads,
+        TikTok ou similares.
       </p>
 
       <h2>4. Com quem compartilhamos</h2>
@@ -196,6 +211,10 @@ export default function PrivacyPage() {
           apagar a conta. As cobranças continuam na sua conta Asaas.
         </li>
         <li>
+          <strong>Entradas na conta:</strong> só as 20 últimas; as mais antigas saem sozinhas. <strong>Pedidos de suporte:</strong>{" "}
+          até você apagar a conta.
+        </li>
+        <li>
           <strong>Exclusão da conta:</strong> ao pedir a exclusão, a conta é desativada imediatamente e apagada de forma
           definitiva após 15 dias. Se você entrar novamente nesse período, a exclusão é cancelada.
         </li>
@@ -230,12 +249,15 @@ export default function PrivacyPage() {
       <h2>9. Seus direitos</h2>
       <p>Pela LGPD (art. 18), você pode, a qualquer momento:</p>
       <ul>
-        <li>confirmar se tratamos seus dados e acessá-los;</li>
+        <li>
+          confirmar se tratamos seus dados e acessá-los: em <Link href="/configuracoes/privacidade">Configurações → Privacidade</Link>,
+          “Baixar meus dados” gera na hora um arquivo com tudo o que guardamos sobre você (sem chaves e segredos);
+        </li>
         <li>corrigir dados incompletos, inexatos ou desatualizados;</li>
         <li>pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários ou tratados em desconformidade;</li>
         <li>pedir a portabilidade dos seus dados;</li>
         <li>saber com quem compartilhamos seus dados;</li>
-        <li>excluir sua conta, diretamente na página <Link href="/conta">Sua conta</Link>.</li>
+        <li>excluir sua conta, diretamente na página <Link href="/configuracoes/privacidade">Configurações → Privacidade</Link>.</li>
       </ul>
       <p>
         Para os demais pedidos, escreva para <a href={`mailto:${legal.privacyEmail}`}>{legal.privacyEmail}</a>. Respondemos em

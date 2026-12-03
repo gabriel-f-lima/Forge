@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/auth/paths";
 import { destinationAfterSignIn } from "@/auth/reactivate";
+import { recordSignIn } from "@/auth/signin-log";
 import { createClient } from "@/lib/supabase/server";
 
 /** Só códigos curtos e previsíveis (ex.: "server_error") seguem para a tela de login. */
@@ -16,6 +17,7 @@ export async function GET(request: NextRequest) {
   if (code && supabase) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      await recordSignIn(supabase, "google");
       const destination = await destinationAfterSignIn(supabase, safeNext(searchParams.get("next")));
       return NextResponse.redirect(new URL(destination, origin));
     }

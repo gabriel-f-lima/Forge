@@ -172,7 +172,7 @@ export default function TermsPage() {
           Podemos suspender ou encerrar contas que violem estes termos, com aviso prévio sempre que a situação permitir.
         </li>
         <li>
-          Você pode excluir sua conta a qualquer momento na página <Link href="/conta">Sua conta</Link>. A conta fica
+          Você pode excluir sua conta a qualquer momento na página <Link href="/configuracoes/privacidade">Configurações → Privacidade</Link>. A conta fica
           desativada por 15 dias e depois é apagada; entrar novamente nesse período cancela a exclusão. Se houver assinatura
           ativa, é preciso cancelá-la antes.
         </li>

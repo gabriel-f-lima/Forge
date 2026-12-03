@@ -15,7 +15,7 @@ export function PlatformTopbar() {
   const pathname = usePathname();
   const area = areaFromPath(pathname);
   const group = area ? navGroupOf(area.id) : null;
-  const title = area?.title ?? (pathname === routes.account ? "Conta" : pathname.startsWith(routes.admin) ? "Administração" : "Plataforma");
+  const title = area?.title ?? (pathname.startsWith(routes.account) ? "Configurações" : pathname.startsWith(routes.admin) ? "Administração" : "Plataforma");
 
   return (
     <div className="sticky top-0 z-30 flex h-(--header-h) items-center justify-between gap-4 border-b border-white/[0.05] bg-void/75 px-(--gutter) backdrop-blur-xl">
@@ -40,10 +40,10 @@ export function PlatformTopbar() {
         <PrivacyToggle />
         <Link
           href={routes.account}
-          aria-label="Sua conta"
+          aria-label="Configurações"
           className={cn(
             "grid size-9 place-items-center rounded-full border transition-colors lg:hidden",
-            pathname === routes.account ? "border-signal/50 text-signal" : "border-white/10 text-ink-200 hover:text-ink-50",
+            pathname.startsWith(routes.account) ? "border-signal/50 text-signal" : "border-white/10 text-ink-200 hover:text-ink-50",
           )}
         >
           <AreaIcon name="conta" size={17} />

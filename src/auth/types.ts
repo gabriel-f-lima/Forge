@@ -2,7 +2,10 @@ import type { AccessLevel, PlanDefinition } from "@/types/forge";
 
 export interface ForgeUser {
   id: string;
+  /** Nome para mostrar: o de exibição (Configurações → Perfil) ou o da conta Google. Nunca o e-mail; vazio quando não há. */
   name: string;
+  /** Nome de exibição escolhido pela pessoa (null = não escolheu). */
+  displayName: string | null;
   email: string;
 }
 

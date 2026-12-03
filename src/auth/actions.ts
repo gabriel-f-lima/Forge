@@ -6,6 +6,7 @@ import { turnstileEnabled, verifyTurnstile } from "@/lib/security/turnstile";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "./paths";
 import { destinationAfterSignIn } from "./reactivate";
+import { recordSignIn } from "./signin-log";
 
 export interface EmailSignInState {
   email?: string;
@@ -54,6 +55,7 @@ export async function emailSignIn(_: EmailSignInState, form: FormData): Promise<
 
   const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
   if (error) return { email, sent: true, error: error.status === 429 ? TOO_MANY : "Código inválido ou expirado." };
+  await recordSignIn(supabase, "email");
 
   redirect(await destinationAfterSignIn(supabase, safeNext(form.get("next"))));
 }
@@ -102,8 +104,9 @@ export async function deleteAccount(_: DeleteAccountState, form: FormData): Prom
   redirect("/entrar?aviso=exclusao");
 }
 
+/** Sai só deste aparelho (os outros continuam conectados; para sair de todos, Configurações → Segurança). */
 export async function signOut() {
   const supabase = await createClient();
-  await supabase?.auth.signOut();
+  await supabase?.auth.signOut({ scope: "local" });
   redirect("/");
 }

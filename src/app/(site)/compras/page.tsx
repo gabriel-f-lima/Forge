@@ -57,19 +57,24 @@ export default function PurchasesPage() {
       </p>
       <ul>
         <li>
-          Para pedir, escreva para <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a> com o e-mail da sua
-          conta, dentro do prazo.
+          Para pedir, use o botão em <strong>Configurações → Plano</strong>, que aparece enquanto o prazo estiver aberto. Se
+          preferir, escreva para <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a> com o e-mail da sua conta,
+          dentro do prazo.
         </li>
         <li>
-          O estorno é feito no mesmo cartão. O prazo para o valor aparecer na fatura depende da operadora do cartão e pode
-          levar até duas faturas.
+          No cartão, o estorno volta no mesmo cartão; o prazo para aparecer na fatura depende da operadora e pode levar até
+          duas faturas. No Pix, o valor volta para a conta que pagou.
+        </li>
+        <li>
+          Pelo painel, o arrependimento pode ser usado uma vez a cada 12 meses. Fora disso, fale com o suporte: o direito
+          continua garantido.
         </li>
         <li>Ao desistir, o plano é encerrado e sua conta volta ao acesso gratuito.</li>
       </ul>
 
       <h2>4. Cancelamento após 7 dias</h2>
       <ul>
-        <li>Você pode cancelar a qualquer momento, sem multa nem fidelidade, em “Sua conta” → Cancelar renovação.</li>
+        <li>Você pode cancelar a qualquer momento, sem multa nem fidelidade, em Configurações → Plano → Cancelar renovação.</li>
         <li>
           O cancelamento interrompe as próximas cobranças. Você continua com acesso ao plano até o fim do período já pago.
         </li>

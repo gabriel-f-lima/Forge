@@ -23,6 +23,6 @@ export async function cancelRenewalAction(orderId: string): Promise<{ ok: true }
     if (!(e instanceof AsaasError && e.status === 404)) return { ok: false, error: "Não foi possível cancelar agora. Tente de novo em instantes." };
   }
   await bill("subscription_ended", { subscription });
-  revalidatePath(routes.account);
+  revalidatePath(routes.accountPlan);
   return { ok: true };
 }

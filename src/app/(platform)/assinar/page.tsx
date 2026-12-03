@@ -47,8 +47,8 @@ export default async function CheckoutPage({ searchParams }: Props) {
       </ul>
       <p className="border-t border-ink-800 px-5 py-4 text-[0.75rem] leading-relaxed text-ink-400">
         O acesso começa assim que o pagamento é confirmado e vale até o fim do período pago. A renovação é gerenciada em{" "}
-        <Link href={routes.account} className="text-signal underline underline-offset-2">
-          Sua conta
+        <Link href={routes.accountPlan} className="text-signal underline underline-offset-2">
+          Configurações → Plano
         </Link>
         .
       </p>

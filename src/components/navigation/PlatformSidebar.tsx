@@ -82,18 +82,18 @@ export function PlatformSidebar() {
         </ul>
         <Link
           href={routes.account}
-          aria-current={pathname === routes.account ? "page" : undefined}
+          aria-current={pathname.startsWith(routes.account) ? "page" : undefined}
           className={cn(
             "group flex items-center gap-3 rounded-2xl border p-2.5 transition-colors",
-            pathname === routes.account ? "border-white/15 bg-white/[0.07]" : "border-white/[0.07] bg-white/[0.03] hover:border-white/15",
+            pathname.startsWith(routes.account) ? "border-white/15 bg-white/[0.07]" : "border-white/[0.07] bg-white/[0.03] hover:border-white/15",
           )}
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink-800 text-ink-200 transition-colors group-hover:text-signal">
             <AreaIcon name="conta" size={18} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[0.875rem] text-ink-50">Sua conta</span>
-            <span className="block text-[0.75rem] text-ink-400">Plano, pagamentos e sair</span>
+            <span className="block text-[0.875rem] text-ink-50">Configurações</span>
+            <span className="block text-[0.75rem] text-ink-400">Perfil, plano, privacidade e suporte</span>
           </span>
         </Link>
       </div>

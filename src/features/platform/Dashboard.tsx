@@ -85,12 +85,17 @@ export async function Dashboard() {
               {day}
             </p>
             <h1 className="font-headline mt-4 text-[clamp(2.2rem,4.4vw,3.4rem)] text-ink-50">
-              {word}, {hello}.
+              {hello ? `${word}, ${hello}.` : `${word}!`}
             </h1>
             <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-300">
               {session.isAdmin ? "Administrador · acesso total." : plan ? `Plano ${plan.name} · IA ${plan.ai}.` : "Você ainda não tem um plano."}{" "}
               {next ? `Próximo passo: ${next.label.toLowerCase()}.` : "Tudo em dia: bora fechar o próximo cliente."}
             </p>
+            {!hello && (
+              <Link href="/configuracoes/perfil" className="mt-2 inline-block text-[0.875rem] text-signal underline decoration-signal/40 underline-offset-2 hover:decoration-signal">
+                Como você quer ser chamado? Escolher meu nome
+              </Link>
+            )}
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2.5">

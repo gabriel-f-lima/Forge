@@ -14,7 +14,7 @@ const FREE_DESTINATIONS = /^\/(projetos|editor|conta|biblioteca|afiliados|assina
 export async function destinationAfterSignIn(supabase: SupabaseClient, next: string): Promise<string> {
   await attributeReferral(supabase); // chegou por link de afiliado? liga a conta nova ao tópico
   const { data: reactivated } = await supabase.rpc("cancel_account_deletion");
-  if (reactivated === true) return "/conta?reativada=1";
+  if (reactivated === true) return "/configuracoes/privacidade?reativada=1";
   const { data: account } = await supabase.rpc("account_context");
   if (account?.is_admin === true) return next.startsWith(routes.admin) ? next : routes.admin;
   return FREE_DESTINATIONS.test(next) || account?.plan ? next : "/planos";

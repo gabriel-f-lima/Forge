@@ -55,7 +55,8 @@ animação — o motor de quadrados é próprio.
 | `/admin/afiliados` | Repasses dos dias 1 e 15: valor a pagar de cada afiliado, resumos, WhatsApp, e-mail e PIX para copiar. Única ação: pago / não pago. Detalhes em `/admin/afiliados/<id>` |
 | `/afiliados`, `/afiliados/termos`, `/afiliados/cadastro`, `/afiliados/painel` | Programa de afiliados: apresentação, termos, cadastro em 4 etapas (tela cheia, cartão ao vivo com QR Code) e painel do afiliado (link, ganhos) |
 | `/assinar?produto=…` | Assinatura de plano ou pacote de hospedagem: resumo do preço, cartão ou Pix, e vai para a página de pagamento do Asaas |
-| `/conta` | Nome, e-mail, plano, assinatura (até quando vale, renovação e "Cancelar renovação"), "Sair" e exclusão da conta (código no e-mail; desativada por 15 dias, cancelada se a pessoa entrar de novo) |
+| `/configuracoes` | Configurações em seções: Perfil (nome de exibição; o e-mail nunca aparece como nome), Segurança (entradas recentes com aparelho e IP pela metade, sair deste aparelho, dos outros ou de todos), Notificações, Privacidade (sem rastreador de anúncio, modo privado, baixar meus dados em JSON, excluir conta), Plano (o que inclui, uso do mês, próxima cobrança, recibos, cancelar renovação e arrependimento em 7 dias), Integrações e Suporte (formulário com a tela e o navegador, perguntas frequentes). `/conta` redireciona para cá |
+| `/admin/suporte` | Pedidos de suporte (nome de exibição, nunca o e-mail), resposta que aparece para a pessoa em Configurações → Suporte |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
 
 ## Login e banco (Supabase)
@@ -71,7 +72,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql` e `20261220000000_funil.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql` e `20261221000000_configuracoes.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -235,6 +236,28 @@ Em `/funil` (planos Builder e Forge) cada cliente vira um cartão, do primeiro c
 - **Prospecção:** não alimenta o funil. Os termos da TomTom não permitem guardar resultados sem acordo por escrito;
   sem ele, o cartão nasce ao criar o site ou digitando.
 - **Limites:** 2.000 cartões por conta, 100 tarefas e 200 notas por cartão, 600 mudanças por hora.
+
+## Configurações
+
+Em `/configuracoes` (qualquer conta logada). Banco: rode `supabase/migrations/20261221000000_configuracoes.sql`
+(depois do Funil).
+
+- **Nome de exibição:** guardado em `profiles`; aparece no Painel, no menu e no Agente. Recusa e-mail e endereço de
+  site. Sem nome, a saudação fica sem nome (nunca mostra o e-mail).
+- **Entradas recentes:** o login acontece no servidor (código por e-mail e retorno do Google), então o Supabase
+  guardaria o navegador e o IP do servidor. A FORGE grava a própria lista (`account_signins`): navegador da pessoa e
+  IP pela metade (`189.40.x.x`), as 20 últimas. "Sair dos outros aparelhos" e "Sair de todos" usam os escopos
+  `others` e `global` do Supabase; o botão "Sair" comum agora sai só deste aparelho.
+- **Notificações:** "Cliente pagou" (ligado) e "Cobrança venceu" (desligado) valem para os avisos no celular.
+- **Baixar meus dados:** JSON com tudo o que a conta tem, sem chaves cifradas, tokens nem identificadores do Asaas
+  (3 por hora).
+- **Arrependimento (art. 49 do CDC):** até 7 dias do primeiro pagamento de um plano ou pacote, uma vez a cada 12
+  meses. Estorna 100% no Asaas (`POST /payments/{id}/refund`), para a renovação e encerra o plano na hora; a
+  comissão do afiliado é desfeita. Se cair no meio, pedir de novo retoma de onde parou.
+- **Recibos:** "Ver recibo" confere que o pagamento é da pessoa e abre o comprovante do Asaas (só endereços
+  `asaas.com`).
+- **Suporte:** até 6 pedidos por dia; a pessoa escolhe se manda a página em que estava e o navegador. Respostas em
+  `/admin/suporte` (com os 2 fatores).
 
 ## Admin com 2 fatores
 

@@ -176,3 +176,20 @@ export async function setSubscriptionValue(subscription: string, cents: number):
 export async function deleteSubscription(subscription: string): Promise<void> {
   await call("DELETE", `/subscriptions/${encodeURIComponent(subscription)}`);
 }
+
+/** Estorno total de um pagamento (arrependimento). Cartão volta na fatura; Pix, para quem pagou. */
+export async function refundPayment(payment: string): Promise<void> {
+  await call("POST", `/payments/${encodeURIComponent(payment)}/refund`, {});
+}
+
+export interface AsaasPaymentInfo {
+  id: string;
+  status: string;
+  invoiceUrl?: string | null;
+  transactionReceiptUrl?: string | null;
+}
+
+/** Situação e links (fatura e comprovante) de um pagamento da FORGE. */
+export async function getPayment(payment: string): Promise<AsaasPaymentInfo> {
+  return call<AsaasPaymentInfo>("GET", `/payments/${encodeURIComponent(payment)}`);
+}

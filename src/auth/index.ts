@@ -32,8 +32,10 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   const email = text(claims.email) ?? "";
   const meta = claims.user_metadata ?? {};
+  const displayName = text(context?.display_name);
   return {
-    user: { id: claims.sub, email, name: text(meta.full_name) ?? text(meta.name) ?? email.split("@")[0] },
+    // o e-mail nunca vira nome: sem nome de exibição nem nome da conta Google, fica vazio
+    user: { id: claims.sub, email, displayName, name: displayName ?? text(meta.full_name) ?? text(meta.name) ?? "" },
     plan: plan?.id ?? null,
     access: isAdmin ? "pro" : (plan?.access ?? "member"),
     isAdmin,
