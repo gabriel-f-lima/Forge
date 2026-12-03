@@ -23,25 +23,27 @@ const field = "well-3d h-11 w-full min-w-0 rounded-xl px-3 text-[0.9375rem] text
  * assinante (IA de texto e imagens) e os custos fixos do mês, divididos entre quem pagou.
  */
 export function CostsForm({ costs }: { costs: AffiliateCosts }) {
+  const [explorer, setExplorer] = useState(toInput(costs.plan_costs.explorer ?? 1500));
   const [builder, setBuilder] = useState(toInput(costs.plan_costs.builder));
   const [forge, setForge] = useState(toInput(costs.plan_costs.forge));
   const [items, setItems] = useState(costs.fixed_items.map((i) => ({ name: i.name, value: toInput(i.cents) })));
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  const e = toCents(explorer);
   const b = toCents(builder);
   const f = toCents(forge);
   const parsed = items.map((i) => ({ name: i.name.trim(), cents: toCents(i.value) }));
-  const valid = b !== null && f !== null && parsed.every((i) => i.name && i.cents !== null);
+  const valid = e !== null && b !== null && f !== null && parsed.every((i) => i.name && i.cents !== null);
   const fixedTotal = parsed.reduce((s, i) => s + (i.cents ?? 0), 0);
   const scenarios = [...new Set([Math.max(costs.payers_31d, 1), 10, 30, 100])].sort((x, y) => x - y);
-  const price = (id: "builder" | "forge") => Math.round((plans.find((p) => p.id === id)?.price?.monthly ?? 0) * 100);
+  const price = (id: "explorer" | "builder" | "forge") => Math.round((plans.find((p) => p.id === id)?.price?.monthly ?? 0) * 100);
 
   const save = () => {
     if (!valid) return setMsg({ ok: false, text: "Confira os valores: use números como 150 ou 150,50 e dê nome a cada custo." });
     setMsg(null);
     start(async () => {
-      const r = await saveAffiliateCostsAction({ builder: b, forge: f }, parsed.map((i) => ({ name: i.name, cents: i.cents ?? 0 })));
+      const r = await saveAffiliateCostsAction({ explorer: e, builder: b, forge: f }, parsed.map((i) => ({ name: i.name, cents: i.cents ?? 0 })));
       setMsg(r.ok ? { ok: true, text: "Custos salvos. Valem para os próximos pagamentos; comissões já registradas não mudam." } : { ok: false, text: r.error });
     });
   };
@@ -60,7 +62,11 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="grid content-start gap-4">
           <p className="text-[0.8125rem] font-medium text-ink-200">Custo de cada plano por assinante (mês)</p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
+            <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
+              Explorer (R$)
+              <input value={explorer} onChange={(ev) => setExplorer(ev.target.value)} inputMode="decimal" className={cn(field, e === null && "border-danger/60")} />
+            </label>
             <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
               Builder (R$)
               <input value={builder} onChange={(e) => setBuilder(e.target.value)} inputMode="decimal" className={cn(field, b === null && "border-danger/60")} />
@@ -71,8 +77,9 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
             </label>
           </div>
           <p className="text-[0.75rem] leading-relaxed text-ink-400">
-            Estimativa no uso máximo do plano: Agente (Claude Haiku), textos dos sites (Claude Sonnet no Forge, Haiku no Builder) e fotos (OpenAI). Builder ≈ US$ 5,5 e Forge ≈ US$ 14 por mês
-            com US$ 1 = R$ 5,50.
+            Estimativa no uso máximo do plano, com US$ 1 = R$ 5,50: Agente (Claude Haiku), textos dos sites (Claude Sonnet no Forge, Haiku nos
+            outros), fotos (OpenAI) e prospecção (TomTom, cerca de R$ 0,10 por busca depois das 5 mil grátis do mês). Explorer ≈ R$ 15, Builder ≈
+            R$ 44 e Forge ≈ R$ 142 por mês.
           </p>
 
           <p className="mt-2 text-[0.8125rem] font-medium text-ink-200">Custos fixos do mês</p>
@@ -132,6 +139,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
               <thead>
                 <tr className="bg-white/[0.03] text-left text-ink-400">
                   <th className="px-3 py-2 font-normal">Clientes pagantes</th>
+                  <th className="px-3 py-2 text-right font-normal">Explorer</th>
                   <th className="px-3 py-2 text-right font-normal">Builder</th>
                   <th className="px-3 py-2 text-right font-normal">Forge</th>
                 </tr>
@@ -139,6 +147,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
               <tbody>
                 {scenarios.map((n) => {
                   const share = Math.ceil(fixedTotal / n);
+                  const pe = Math.max(0, price("explorer") - (e ?? 0) - share);
                   const pb = Math.max(0, price("builder") - (b ?? 0) - share);
                   const pf = Math.max(0, price("forge") - (f ?? 0) - share);
                   return (
@@ -146,6 +155,10 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
                       <td className="px-3 py-2 text-ink-200">
                         {n} {n === Math.max(costs.payers_31d, 1) && <span className="text-[0.6875rem] text-signal">· hoje</span>}
                         <span className="block text-[0.6875rem] text-ink-400">fixo {brl(share)} por cliente</span>
+                      </td>
+                      <td className="px-3 py-2 text-right font-mono text-ink-100">
+                        {brl(pe)}
+                        <span className="block text-[0.6875rem] text-ink-400">30%: {brl(Math.floor(pe * 0.3))}</span>
                       </td>
                       <td className="px-3 py-2 text-right font-mono text-ink-100">
                         {brl(pb)}
@@ -162,7 +175,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
             </table>
           </div>
           <p className="text-[0.75rem] leading-relaxed text-ink-400">
-            Preço cheio dos planos (Builder {brl(price("builder"))}, Forge {brl(price("forge"))}). No pagamento real ainda sai a taxa do Asaas e,
+            Preço cheio dos planos (Explorer {brl(price("explorer"))}, Builder {brl(price("builder"))}, Forge {brl(price("forge"))}). No pagamento real ainda sai a taxa do Asaas e,
             no 1º mês do Forge, vale o preço de lançamento.
           </p>
         </div>

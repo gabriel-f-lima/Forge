@@ -1,15 +1,39 @@
 import type { PlanDefinition } from "@/types/forge";
 
 /**
- * Dois planos, as mesmas três ferramentas: muda a IA por trás delas, o alcance
+ * Três planos, as mesmas três ferramentas: muda a IA por trás delas, o alcance
  * da prospecção e os limites. Preço `null` exibe "Em breve".
  * Forge com desconto só no 1º pagamento (últimas vagas); do 2º mês em diante, R$ 399,90.
  * Ao encerrar a promoção, apague `first` e `note` e desligue `scarcity`.
  */
 export const plans: PlanDefinition[] = [
   {
+    id: "explorer",
+    name: "Explorer",
+    kicker: "Para começar",
+    tagline: "Para começar: um site por dia com IA, prospecção e as áreas de estudo.",
+    price: { monthly: 89, currency: "BRL" },
+    access: "explorer",
+    ai: "Forge 4.5",
+    tools: [
+      { name: "IA de prompt", detail: "Forge 4.5" },
+      { name: "IA construtora de sites", detail: "Forge 4.5" },
+      { name: "Prospecção", detail: "3 km do centro" },
+    ],
+    features: [
+      "30 requisições de prospecção por mês",
+      "Editor visual de sites com IA: 1 site por dia, 3 imagens de IA por site",
+      "Sites no ar com um pacote de hospedagem (ou exporte para a Vercel ou a Cloudflare)",
+      "Agente FORGE: 10 mensagens por dia, respostas rápidas",
+      "Laboratórios: 15 chamadas por dia",
+      "Funil de clientes e Cobranças pelo seu Asaas",
+      "Biblioteca completa, Stack Builder e catálogo de ferramentas",
+    ],
+  },
+  {
     id: "builder",
     name: "Builder",
+    kicker: "Para crescer",
     tagline: "Para colocar o primeiro projeto de pé com as ferramentas certas.",
     price: { monthly: 249.9, currency: "BRL" },
     access: "builder",
@@ -32,6 +56,7 @@ export const plans: PlanDefinition[] = [
   {
     id: "forge",
     name: "Forge",
+    kicker: "O mais completo",
     tagline: "A IA mais avançada da FORGE e o maior alcance, para construir e vender em escala.",
     price: { monthly: 399.9, first: 299.9, note: "Desconto de lançamento só no 1º pagamento, enquanto durarem as últimas vagas.", currency: "BRL" },
     access: "pro",

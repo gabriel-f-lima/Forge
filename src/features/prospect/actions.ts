@@ -46,7 +46,7 @@ async function context(): Promise<Context> {
   if (!session) return { ok: false, error: "Sua sessão expirou. Entre novamente para buscar." };
   const limits = prospectLimits(session.access);
   if (!checkAreaAccess(getArea("prospeccao"), session).allowed || !limits) {
-    return { ok: false, error: "A prospecção faz parte dos planos Builder e Forge." };
+    return { ok: false, error: "A prospecção faz parte dos planos Explorer, Builder e Forge." };
   }
   const supabase = await createClient();
   if (!supabase || !tomtomConfigured()) return { ok: false, error: UNAVAILABLE };
@@ -171,7 +171,7 @@ export async function prospectSearch(input: {
 /**
  * Busca a área inteira dividindo-a em células menores (só com nicho da lista).
  * Cada célula é 1 requisição, reservada antes; células que saturam são
- * divididas de novo enquanto couber no limite do plano (Builder 4, Forge 10).
+ * divididas de novo enquanto couber no limite do plano (Explorer 2, Builder 4, Forge 10).
  */
 export async function prospectSplit(input: { center: unknown; categoryId: unknown; area?: unknown }): Promise<ProspectResponse> {
   const ctx = await context();

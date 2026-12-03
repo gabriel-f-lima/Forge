@@ -110,7 +110,7 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
                 <AreaIcon name="planos" size={20} />
               </span>
               <p className="max-w-md text-[0.9375rem] leading-relaxed text-[#d7ffe8]/90">
-                Esta área faz parte do plano <span className="font-medium text-white">{accessLabels[area.access]}</span>. Assine para liberar agora,
+                Esta área faz parte dos planos a partir do <span className="font-medium text-white">{accessLabels[area.access]}</span>. Assine para liberar agora,
                 com 7 dias para desistir.
               </p>
             </div>

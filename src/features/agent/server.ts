@@ -11,7 +11,7 @@ import { findSite, NEW_SITE_TOOL, runTool, SITE_TOOL, siteText, STACK_TOOL } fro
 /** Mensagens para os erros das funções do banco do agente. */
 const ERRORS: Record<string, string> = {
   not_authenticated: "Sua sessão expirou. Entre de novo.",
-  plan_required: "O Agente FORGE faz parte dos planos Builder e Forge.",
+  plan_required: "O Agente FORGE faz parte dos planos Explorer, Builder e Forge.",
   limit_agent_daily: "Você usou todas as mensagens do Agente de hoje. Amanhã (horário de Brasília) libera de novo.",
   rate_limited: "Muitas mensagens seguidas. Espere um minuto e envie de novo.",
   agent_busy: "A resposta anterior ainda está chegando. Espere terminar e envie de novo.",
@@ -74,7 +74,7 @@ export async function loadAgent(supabase: Supabase, session: Session): Promise<{
   const ctx: AgentContext = {
     // nome do perfil (nunca o e-mail ou parte dele)
     firstName: session.user.name.split(/\s+/)[0] ?? "",
-    plan: session.isAdmin ? "admin" : session.plan === "forge" ? "forge" : "builder",
+    plan: session.isAdmin ? "admin" : session.plan === "forge" ? "forge" : session.plan === "explorer" ? "explorer" : "builder",
     sites,
     today: today(),
   };

@@ -5,7 +5,7 @@ import type { ChatTurn } from "./prompt";
 /** Executa uma ferramenta pedida pela IA (a entrada vem da IA: quem executa valida). */
 export type ToolRunner = (name: string, input: unknown) => Promise<{ ok: boolean; content: string }> | { ok: boolean; content: string };
 
-/** Builder: low (rápido). Forge e admin: high (pensa mais antes de responder). */
+/** Explorer e Builder: low (rápido). Forge e admin: high (pensa mais antes de responder). */
 export type AgentEffort = "low" | "high";
 
 export interface TurnResult {

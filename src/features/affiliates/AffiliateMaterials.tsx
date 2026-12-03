@@ -33,7 +33,7 @@ function texts(link: string) {
 
 const pages = [
   { href: "/", title: "Página inicial", text: "Apresentação da FORGE e as áreas da plataforma." },
-  { href: "/planos", title: "Planos", text: "Builder e Forge, com os valores e a hospedagem dos sites." },
+  { href: "/planos", title: "Planos", text: "Explorer, Builder e Forge, com os valores e a hospedagem dos sites." },
   { href: "/afiliados", title: "Programa de afiliados", text: "Como funciona a indicação, a comissão e o repasse." },
 ];
 

@@ -29,15 +29,14 @@ export function PlanCard({ plan }: { plan: PlanDefinition }) {
 
       <div className={cn("relative flex items-center justify-between border-b px-5 py-3", top ? "border-signal/30" : "border-ink-700")}>
         <span className="label-sys flex items-center gap-3 text-[0.625rem] text-ink-400">
-          {top ? "Plano completo" : "Plano essencial"}
+          {plan.kicker}
           {top && scarcity.enabled && (
-            <span className="flex items-center gap-1.5 text-warn">
+            <span className="flex items-center gap-1.5 whitespace-nowrap text-warn">
               <i aria-hidden="true" className="block size-1.5 animate-pulse bg-warn" />
               {scarcity.badge}
             </span>
           )}
         </span>
-        {top && <span className="label-sys bg-signal px-2.5 py-1 text-[0.625rem] font-semibold text-void">O mais completo</span>}
       </div>
 
       {top && (

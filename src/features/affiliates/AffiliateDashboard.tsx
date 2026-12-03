@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { plans } from "@/data/plans";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LIST, ROW } from "@/components/ui/ListRow";
 import { QrCode } from "@/components/ui/QrCode";
@@ -25,7 +26,8 @@ export interface AffiliateSummary {
   rate: number;
   signups: Counts;
   plans: Counts;
-  subscriptions: { builder: PlanCounts; forge: PlanCounts };
+  /** explorer pode faltar se a migração do plano Explorer ainda não rodou */
+  subscriptions: { explorer?: PlanCounts; builder: PlanCounts; forge: PlanCounts };
   earnings: Counts;
   period: string;
   due_cents: number;
@@ -89,14 +91,17 @@ export function PlanTable({ subs }: { subs: AffiliateSummary["subscriptions"] })
           </tr>
         </thead>
         <tbody>
-          {(["builder", "forge"] as const).map((p) => (
-            <tr key={p} className="border-t border-white/[0.06]">
-              <td className="py-3 text-ink-100">{p === "builder" ? "Builder mensal" : "Forge mensal"}</td>
-              <td className="py-3 text-right font-medium text-signal tabular-nums">{subs[p].active}</td>
-              <td className="py-3 text-right font-medium text-warn tabular-nums">{subs[p].pending}</td>
-              <td className="py-3 text-right text-ink-400 tabular-nums">{subs[p].canceled}</td>
-            </tr>
-          ))}
+          {plans.map(({ id, name }) => {
+            const c = subs[id] ?? { active: 0, pending: 0, canceled: 0 };
+            return (
+              <tr key={id} className="border-t border-white/[0.06]">
+                <td className="py-3 text-ink-100">{name} mensal</td>
+                <td className="py-3 text-right font-medium text-signal tabular-nums">{c.active}</td>
+                <td className="py-3 text-right font-medium text-warn tabular-nums">{c.pending}</td>
+                <td className="py-3 text-right text-ink-400 tabular-nums">{c.canceled}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

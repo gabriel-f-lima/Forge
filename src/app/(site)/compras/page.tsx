@@ -17,7 +17,7 @@ export default function PurchasesPage() {
       <p>
         Os planos, os pacotes de hospedagem de sites, seus recursos, limites de uso e preços estão na página{" "}
         <Link href={routes.plans}>Planos</Link>. O preço cobrado é sempre o exibido no momento da contratação. A hospedagem é
-        contratada à parte dos planos Builder e Forge.
+        contratada à parte dos planos Explorer, Builder e Forge.
       </p>
       <p>
         <strong>Desconto no primeiro pagamento:</strong> quando a página de Planos anunciar um valor de entrada (por exemplo,
@@ -109,8 +109,8 @@ export default function PurchasesPage() {
       <h2>8. Hospedagem de sites e uso justo</h2>
       <ul>
         <li>
-          Cada site no ar fica em <code>forgebuild.com.br/sites/endereço</code>. O plano Builder não inclui sites no ar; o plano
-          Forge inclui 2. Para ter mais sites no ar, contrate um pacote de hospedagem (1, 3 ou 10 sites).
+          Cada site no ar fica em <code>forgebuild.com.br/sites/endereço</code>. Os planos Explorer e Builder não incluem sites no ar; o
+          plano Forge inclui 2. Para ter mais sites no ar, contrate um pacote de hospedagem (1, 3 ou 10 sites).
         </li>
         <li>
           Se a hospedagem for cancelada ou deixar de ser paga, os sites que passarem do limite saem do ar (os mais novos

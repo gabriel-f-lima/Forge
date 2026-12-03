@@ -35,7 +35,7 @@ export async function setCostAction(id: unknown, value: unknown): Promise<Result
   const cents = raw === "" ? null : parseBrl(raw);
   if (raw !== "" && (cents === null || cents > MAX_CENTS)) return { ok: false, error: "Use um valor como 120 ou 120,50." };
   const { error } = await ctx.db.rpc("pay_charge_cost", { p_id: id, p_cost: cents });
-  if (error) return fail(error.message, { invalid_cost: "Use um valor como 120 ou 120,50.", not_found: "Venda não encontrada.", plan_required: "Faz parte dos planos Builder e Forge." });
+  if (error) return fail(error.message, { invalid_cost: "Use um valor como 120 ou 120,50.", not_found: "Venda não encontrada.", plan_required: "Faz parte dos planos Explorer, Builder e Forge." });
   revalidatePath(PATH);
   return { ok: true };
 }
@@ -62,7 +62,7 @@ export async function addManualAction(input: { description: unknown; customer: u
       invalid_manual: "Confira os dados: a data vale até um ano para trás.",
       not_connected: "Conecte o Asaas primeiro.",
       rate_limited: "Muitas vendas lançadas em pouco tempo. Espere um pouco.",
-      plan_required: "Faz parte dos planos Builder e Forge.",
+      plan_required: "Faz parte dos planos Explorer, Builder e Forge.",
     });
   revalidatePath(PATH);
   return { ok: true };
@@ -86,7 +86,7 @@ export async function connectWatchAction(): Promise<{ ok: true; url: string; tok
   const cipher = await seal(token, tokenContext(ctx.session.user.id));
   const { data, error } = await ctx.db.rpc("pay_watch_connect", { p_webhook_cipher: cipher, p_webhook_hash: await sha256Hex(token) });
   if (error || !data) {
-    const r = fail(error?.message, { already_connected: "Você já está conectado.", rate_limited: "Muitas tentativas. Espere alguns minutos.", plan_required: "Faz parte dos planos Builder e Forge." }, "Não deu para conectar agora. Tente de novo.");
+    const r = fail(error?.message, { already_connected: "Você já está conectado.", rate_limited: "Muitas tentativas. Espere alguns minutos.", plan_required: "Faz parte dos planos Explorer, Builder e Forge." }, "Não deu para conectar agora. Tente de novo.");
     return r.ok ? { ok: false, error: "Tente de novo." } : r;
   }
   revalidatePath(PATH);

@@ -53,6 +53,7 @@ export interface ProspectLimits {
 export function prospectLimits(access: AccessLevel): ProspectLimits | null {
   if (access === "pro") return { radius: 15_000, splitBudget: 10, mapSelection: true };
   if (access === "builder") return { radius: 5_000, splitBudget: 4, mapSelection: false };
+  if (access === "explorer") return { radius: 3_000, splitBudget: 2, mapSelection: false };
   return null;
 }
 

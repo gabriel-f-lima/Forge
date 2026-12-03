@@ -86,7 +86,7 @@ export async function connectAsaasAction(_prev: ConnectState, form: FormData): P
     p_pix_ok: pix,
   });
   if (saved.error || !saved.data) {
-    if (/plan_required/.test(saved.error?.message ?? "")) return { ok: false, error: "Cobranças fazem parte dos planos Builder e Forge." };
+    if (/plan_required/.test(saved.error?.message ?? "")) return { ok: false, error: "Cobranças fazem parte dos planos Explorer, Builder e Forge." };
     console.error("[cobrancas] pay_connect", saved.error?.message);
     return { ok: false, error: "Não foi possível salvar a conexão agora. Tente de novo." };
   }

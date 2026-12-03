@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { plans } from "@/data/plans";
 import { AdminFrame } from "@/features/admin/AdminFrame";
 import { getAdminAffiliates, getAffiliateCosts, payable, statusLabel, whatsappLink, type AdminAffiliateRow } from "@/features/admin/affiliates";
 import { CostsForm } from "@/features/admin/CostsForm";
@@ -47,6 +48,10 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
     ? `Olá, ${first}! Aqui é da FORGE. O repasse de ${periodLabel} do programa de afiliados (${brl(a.payout.amount_cents)}) foi enviado por PIX para a sua chave ${pixLabel}. O comprovante vai para ${a.email}.`
     : `Olá, ${first}! Aqui é da FORGE, sobre o programa de afiliados.`;
   const subs = a.subscriptions;
+  const none = { active: 0, pending: 0, canceled: 0 };
+  const counts = plans.map((p) => ({ letter: p.name[0], c: subs[p.id] ?? none }));
+  const total = (k: keyof typeof none) => counts.reduce((n, x) => n + x.c[k], 0);
+  const byPlan = (k: keyof typeof none) => counts.map((x) => `${x.letter} ${x.c[k]}`).join(" · ");
 
   return (
     <li className="card-3d grid min-w-0 gap-6 rounded-[24px] p-5 md:p-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
@@ -70,9 +75,9 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
               ["Cadastros", `${a.signups.total}`, `${a.signups.month} em 30 dias`],
               ["Planos gerados", `${a.plans.total}`, `${a.plans.month} em 30 dias`],
               ["Receita gerada", brl(a.revenue_cents), "líquida, sem estornos"],
-              ["Builder ativos", `${subs.builder.active}`, `${subs.builder.pending} pendente${subs.builder.pending === 1 ? "" : "s"}`],
-              ["Forge ativos", `${subs.forge.active}`, `${subs.forge.pending} pendente${subs.forge.pending === 1 ? "" : "s"}`],
-              ["Cancelados", `${subs.builder.canceled + subs.forge.canceled}`, `B ${subs.builder.canceled} · F ${subs.forge.canceled}`],
+              ["Assinaturas ativas", `${total("active")}`, byPlan("active")],
+              ["Pendentes", `${total("pending")}`, byPlan("pending")],
+              ["Cancelados", `${total("canceled")}`, byPlan("canceled")],
             ] as const
           ).map(([k, v, hint]) => (
             <div key={k} className="min-w-0 rounded-2xl border border-white/[0.06] bg-black/20 px-3 py-2.5">

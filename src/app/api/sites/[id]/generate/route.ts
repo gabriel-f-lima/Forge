@@ -47,10 +47,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { data: run, error } = await ctx.supabase.rpc("consume_site_ai_text", { sid: id });
   if (error) return json(error.message.includes("rate_limited") ? 429 : 400, { error: siteError(error.message) });
 
-  // plano Forge (e admin): a IA pensa mais em cada etapa
   // Forge (e admin): Sonnet 5.5 pensando "high". Builder: Haiku 5.5 pensando o máximo ("max").
+  // Explorer: Haiku 5.5 pensando "xhigh" (um degrau abaixo, mais barato).
   const pro = session.plan === "forge" || session.isAdmin;
-  const ai = pro ? { model: SITE_MODEL_PRO, effort: "high" as const } : { model: SITE_MODEL, effort: "max" as const };
+  const ai = pro
+    ? { model: SITE_MODEL_PRO, effort: "high" as const }
+    : { model: SITE_MODEL, effort: session.plan === "explorer" ? ("xhigh" as const) : ("max" as const) };
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {

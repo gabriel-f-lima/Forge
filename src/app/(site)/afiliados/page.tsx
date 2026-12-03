@@ -20,7 +20,7 @@ const steps = [
   ["Crie sua conta", "Entre na FORGE e preencha o cadastro de afiliado: nome do titular, contatos, chave PIX e a rede social onde você divulga."],
   ["Escolha seu tópico", "Você ganha um link próprio, como forgebuild.com.br/r/seutopico. Toda conta criada por ele fica marcada como sua."],
   ["Receba por assinatura", "Cada mensalidade paga pelos seus indicados gera comissão, todo mês, enquanto a assinatura estiver ativa."],
-  ["Acompanhe tudo", "No painel você vê cadastros, planos Builder e Forge, ativos, cancelados e seus ganhos por dia, semana e mês."],
+  ["Acompanhe tudo", "No painel você vê cadastros, assinaturas de cada plano (ativas e canceladas) e seus ganhos por dia, semana e mês."],
 ] as const;
 
 const facts: { icon: AreaIconName | "relogio"; title: string; text: string }[] = [
@@ -107,7 +107,7 @@ export default function AffiliatesPage() {
               ))}
             </ol>
             <p className="well-3d mt-6 rounded-2xl px-4 py-3.5 text-[0.8125rem] leading-relaxed text-ink-400">
-              A porcentagem vale sobre o lucro de cada mensalidade recebida dos planos Builder e Forge: o valor líquido (já sem as taxas do meio
+              A porcentagem vale sobre o lucro de cada mensalidade recebida dos planos Explorer, Builder e Forge: o valor líquido (já sem as taxas do meio
               de pagamento) menos o custo de operação do plano e a parte dos custos fixos da plataforma. O degrau considera as assinaturas ativas
               no momento de cada pagamento. Detalhes nos{" "}
               <Link href="/afiliados/termos" className="text-signal underline underline-offset-2">

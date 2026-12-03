@@ -2,7 +2,7 @@ import { hostingPackages, plans } from "@/data/plans";
 import { validCpf } from "@/features/affiliates/config";
 
 /** O que se compra pelo Asaas. Preços vêm da página de Planos (fonte única). */
-export type ProductId = "builder" | "forge" | "essencial" | "crescimento" | "negocios";
+export type ProductId = "explorer" | "builder" | "forge" | "essencial" | "crescimento" | "negocios";
 export interface Product {
   id: ProductId;
   kind: "plan" | "hosting";

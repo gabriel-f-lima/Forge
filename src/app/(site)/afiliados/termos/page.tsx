@@ -39,7 +39,7 @@ export default function AffiliateTermsPage() {
       <h2>3. Comissões</h2>
       <ul>
         <li>
-          A comissão é calculada sobre o <strong>lucro</strong> de cada mensalidade efetivamente recebida dos planos Builder e Forge,
+          A comissão é calculada sobre o <strong>lucro</strong> de cada mensalidade efetivamente recebida dos planos Explorer, Builder e Forge,
           enquanto a assinatura do indicado estiver ativa.
         </li>
         <li>
@@ -58,7 +58,7 @@ export default function AffiliateTermsPage() {
         </li>
         <li>A porcentagem fica registrada em cada pagamento. Subir ou descer de degrau não altera comissões já registradas.</li>
         <li>Valores em centavos, arredondados para baixo.</li>
-        <li>Pacotes de hospedagem de sites e outros serviços avulsos não geram comissão: só as mensalidades dos planos Builder e Forge.</li>
+        <li>Pacotes de hospedagem de sites e outros serviços avulsos não geram comissão: só as mensalidades dos planos Explorer, Builder e Forge.</li>
       </ul>
 
       <h2>4. Carência, reembolsos e contestações</h2>

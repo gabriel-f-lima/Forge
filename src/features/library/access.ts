@@ -4,7 +4,7 @@ import { recommendedKnowledge } from "@/features/plans/knowledge";
 
 /**
  * Quem lê o quê na Biblioteca. Os guias do "Conhecimento recomendado" (página de
- * Planos) são abertos para todos; o resto é dos planos Builder e Forge.
+ * Planos) são abertos para todos; o resto é dos planos Explorer, Builder e Forge.
  * Para quem não assina, o servidor envia só a prévia: o conteúdo nem sai do servidor.
  */
 export const OPEN_DOCS: ReadonlySet<string> = new Set(recommendedKnowledge.flatMap((k) => [...k.guides]));

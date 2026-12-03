@@ -86,7 +86,7 @@ export async function SitesPanel({ filter = "todos", draft = null }: { filter?: 
         </div>
       ) : (
         <div className="relative mt-4 flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
-          <p className="text-[0.9375rem] text-ink-300">Criar sites faz parte dos planos Builder e Forge. Sites compartilhados com você aparecem abaixo.</p>
+          <p className="text-[0.9375rem] text-ink-300">Criar sites faz parte dos planos Explorer, Builder e Forge. Sites compartilhados com você aparecem abaixo.</p>
           <Button href={routes.plans} arrow>
             Ver planos
           </Button>

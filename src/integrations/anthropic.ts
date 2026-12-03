@@ -8,7 +8,7 @@ export const SITE_MODEL = "claude-haiku-5-5";
 /** Modelo dos sites no plano Forge (e no admin): escreve melhor, custa mais. */
 export const SITE_MODEL_PRO = "claude-sonnet-5-5";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
-/** Agente FORGE: mesmo modelo nos dois planos; muda o quanto ele pensa (effort). */
+/** Agente FORGE: mesmo modelo em todos os planos; muda o quanto ele pensa (effort). */
 export const AGENT_MODEL = "claude-haiku-5-5";
 const key = () => process.env.ANTHROPIC_API_KEY?.trim() || null;
 export const anthropicConfigured = () => Boolean(key());

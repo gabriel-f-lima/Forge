@@ -16,20 +16,21 @@ function Check({ dark }: { dark: boolean }) {
   );
 }
 
-function Plan({ plan }: { plan: PlanDefinition }) {
+function Plan({ plan, wide }: { plan: PlanDefinition; wide?: boolean }) {
   const dark = !!plan.highlight;
   const first = formatPlanFirst(plan);
   return (
     <article
       aria-labelledby={`plano-${plan.id}`}
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-[32px] p-7 md:p-10",
+        "relative flex flex-col overflow-hidden rounded-[32px] p-7 md:p-9",
+        wide && "md:col-span-2 lg:col-span-1",
         dark ? "bg-void text-ink-50 shadow-[0_40px_120px_-30px_rgb(45_255_133/0.45)] ring-1 ring-signal/40" : "bg-white text-void ring-1 ring-void/[0.08]",
       )}
     >
       {dark && <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-32 size-96 rounded-full bg-signal/25 blur-[100px]" />}
       <div className="relative flex flex-wrap items-center justify-between gap-3">
-        <p className={cn("eyebrow", dark ? "text-signal" : "text-signal-deep")}>{dark ? "O mais completo" : "Para começar"}</p>
+        <p className={cn("eyebrow", dark ? "text-signal" : "text-signal-deep")}>{plan.kicker}</p>
         {dark && scarcity.enabled && (
           <span className="flex items-center gap-2 rounded-full bg-warn/15 px-3 py-1 text-[0.75rem] font-semibold text-warn">
             <i aria-hidden="true" className="block size-1.5 animate-pulse rounded-full bg-warn" />
@@ -37,7 +38,7 @@ function Plan({ plan }: { plan: PlanDefinition }) {
           </span>
         )}
       </div>
-      <h3 id={`plano-${plan.id}`} className="font-headline relative mt-6 text-[3rem] md:text-[3.75rem]">
+      <h3 id={`plano-${plan.id}`} className="font-headline relative mt-6 text-[3rem] md:text-[3.5rem] lg:text-[3rem]">
         {plan.name}
       </h3>
       <p className={cn("relative mt-3 max-w-md text-[0.9375rem] leading-relaxed", dark ? "text-ink-300" : "text-ink-600")}>{plan.tagline}</p>
@@ -97,16 +98,16 @@ export function Pricing() {
         <div className="mx-auto grid max-w-3xl justify-items-center gap-6 text-center">
           <Eyebrow light>Planos</Eyebrow>
           <h2 id="planos-titulo" className="font-headline text-[clamp(2.4rem,5.6vw,4.75rem)] text-balance">
-            Um plano para começar. <span className="text-signal-deep">Outro para escalar.</span>
+            Comece com pouco. <span className="text-signal-deep">Escale quando quiser.</span>
           </h2>
           <p className="max-w-xl text-[1.0625rem] leading-relaxed text-ink-600">
-            As mesmas ferramentas nos dois: muda a potência da IA, o alcance da prospecção e os limites.
+            As mesmas ferramentas nos três: muda a potência da IA, o alcance da prospecção e os limites.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-5 md:mt-20 lg:grid-cols-2">
+        <div className="mt-14 grid gap-5 md:mt-20 md:grid-cols-2 lg:grid-cols-3">
           {plans.map((p) => (
-            <Plan key={p.id} plan={p} />
+            <Plan key={p.id} plan={p} wide={!!p.highlight} />
           ))}
         </div>
 

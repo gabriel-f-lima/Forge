@@ -18,7 +18,7 @@ export interface AgentSite {
 
 export interface AgentContext {
   firstName: string;
-  plan: "builder" | "forge" | "admin";
+  plan: "explorer" | "builder" | "forge" | "admin";
   sites: AgentSite[];
   /** Data de hoje em Brasília (AAAA-MM-DD). */
   today: string;
@@ -76,7 +76,7 @@ ${STYLE_GUIDE}
 - [Biblioteca](/biblioteca): guias práticos. Publicados:
 ${guides.map((g) => `  - [${g.title}](${g.href})`).join("\n")}
 - [Painel](/painel): uso do dia, sites e próximos passos.
-- [Planos](/planos): Builder e Forge (detalhes abaixo). [Configurações](/configuracoes): perfil, [plano e recibos](/configuracoes/plano), privacidade e [suporte](/configuracoes/suporte). [Afiliados](/afiliados): programa de indicação com comissão.
+- [Planos](/planos): Explorer, Builder e Forge (detalhes abaixo). [Configurações](/configuracoes): perfil, [plano e recibos](/configuracoes/plano), privacidade e [suporte](/configuracoes/suporte). [Afiliados](/afiliados): programa de indicação com comissão.
 - Hospedagem: sites no ar com um pacote de hospedagem (o Forge já inclui 2) ou exportados para a Vercel ou a Cloudflare.
 Não invente recursos da FORGE que não estão nesta lista. Se perguntarem algo que a FORGE não faz, diga e sugira um caminho.${
     plans.length
@@ -93,6 +93,7 @@ Não invente recursos da FORGE que não estão nesta lista. Se perguntarem algo 
 }
 
 const PLAN_LABEL: Record<AgentContext["plan"], string> = {
+  explorer: "Explorer (respostas rápidas)",
   builder: "Builder (respostas rápidas)",
   forge: "Forge (raciocínio profundo)",
   admin: "administrador da FORGE",

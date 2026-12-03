@@ -13,7 +13,7 @@ const STAGES: CrmStage[] = ["contato", "site", "proposta", "fechado", "perdido"]
 const SESSION: Fail = { ok: false, error: "Sua sessão expirou. Entre de novo." };
 
 const ERRORS: Record<string, string> = {
-  plan_required: "O funil faz parte dos planos Builder e Forge.",
+  plan_required: "O funil faz parte dos planos Explorer, Builder e Forge.",
   rate_limited: "Muitas mudanças em pouco tempo. Espere alguns minutos.",
   invalid_name: "Escreva o nome do cliente (até 80 letras).",
   invalid_contact: "O nome do contato passou de 80 letras.",

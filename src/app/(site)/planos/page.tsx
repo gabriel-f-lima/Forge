@@ -39,8 +39,8 @@ export default async function PlansPage() {
           </div>
           <Reveal className="lg:col-span-4" delay={200}>
             <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 md:text-lg">
-              Os dois planos trazem a IA de prompt, a IA construtora de sites e a prospecção. O Forge roda tudo na IA mais
-              avançada da FORGE, com mais alcance e limites maiores.
+              Os três planos trazem a IA de prompt, a IA construtora de sites e a prospecção. O Explorer é a porta de entrada, o
+              Builder amplia os limites e o Forge roda tudo na IA mais avançada da FORGE, com mais alcance.
             </p>
           </Reveal>
         </div>
@@ -50,7 +50,7 @@ export default async function PlansPage() {
 
       <section className="container-forge py-12 md:py-20" aria-label="Planos disponíveis">
         {scarcity.enabled && (
-          <div role="note" className="mx-auto mb-10 flex max-w-5xl flex-col gap-2 border border-warn/60 bg-warn/10 px-5 py-4 md:flex-row md:items-center md:gap-5 md:px-6">
+          <div role="note" className="mx-auto mb-10 flex max-w-6xl flex-col gap-2 border border-warn/60 bg-warn/10 px-5 py-4 md:flex-row md:items-center md:gap-5 md:px-6">
             <span className="label-sys flex shrink-0 items-center gap-2 text-[0.6875rem] text-warn">
               <i aria-hidden="true" className="block size-2 animate-pulse bg-warn shadow-[0_0_12px_rgb(255_200_87/0.9)]" />
               {scarcity.badge}
@@ -60,9 +60,9 @@ export default async function PlansPage() {
             </p>
           </div>
         )}
-        <div className="mx-auto grid max-w-5xl grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {plans.map((plan, i) => (
-            <Reveal key={plan.id} delay={i * 120} className={plan.highlight ? "order-first h-full lg:order-none" : "h-full lg:py-8"}>
+            <Reveal key={plan.id} delay={i * 120} className={plan.highlight ? "order-first h-full md:col-span-2 lg:order-none lg:col-span-1" : "h-full lg:py-8"}>
               <PlanCard plan={plan} />
             </Reveal>
           ))}
@@ -74,7 +74,7 @@ export default async function PlansPage() {
         <p className="label-sys mt-6 text-center text-ink-400">
           Valores anunciados na abertura da plataforma · recursos podem mudar até o lançamento
         </p>
-        <div className="mx-auto mt-16 max-w-5xl">
+        <div className="mx-auto mt-16 max-w-6xl">
           <AffiliateBanner variant="compact" />
         </div>
       </section>

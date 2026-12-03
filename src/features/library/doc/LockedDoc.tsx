@@ -41,7 +41,7 @@ export function LockedDoc({ doc, signedIn, open }: { doc: LibraryDoc; signedIn: 
 
         <section aria-labelledby="assinar" className="panel-forge mt-4 rounded-[24px] p-5 md:p-7">
           <h2 id="assinar" className="font-headline text-[1.5rem] text-white">
-            Conteúdo completo nos planos Builder e Forge
+            Conteúdo completo nos planos Explorer, Builder e Forge
           </h2>
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-[#d7ffe8]/85">
             {signedIn

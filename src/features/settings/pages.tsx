@@ -142,7 +142,7 @@ export async function NotificationsSection({ session }: { session: Session }) {
       <SectionHead title="Notificações">Avisos no celular (ou no computador) sobre as suas vendas. A FORGE não manda e-mail de propaganda.</SectionHead>
       {!prefs ? (
         <Panel>
-          <p className="text-[0.875rem] leading-relaxed text-ink-300">Os avisos são das vendas feitas nas Cobranças, que fazem parte dos planos Builder e Forge.</p>
+          <p className="text-[0.875rem] leading-relaxed text-ink-300">Os avisos são das vendas feitas nas Cobranças, que fazem parte dos planos Explorer, Builder e Forge.</p>
           <div className="mt-4">
             <Button href={routes.plans} variant="secondary" size="sm">
               Ver planos

@@ -37,11 +37,11 @@ animação — o motor de quadrados é próprio.
 | --- | --- |
 | `/` | Página de vendas: abertura com o produto funcionando (site real rolando + cartões de prospecção, IA, site no ar e Agente), tecnologias, "a virada", como funciona em 4 passos, plataforma por dentro (abas), galeria de sites montados pelo criador real, recursos, planos e hospedagem, afiliados, perguntas frequentes e chamada final |
 | `/explorar` | Diretório de todas as áreas, filtrável por módulo |
-| `/planos` | Dois planos (Builder e Forge) com as mesmas ferramentas — IA de prompt, IA construtora de sites e prospecção — e IA/alcance diferentes; seção "Não vendemos curso" com conhecimento recomendado por ferramenta |
+| `/planos` | Três planos (Explorer R$ 89, Builder e Forge) com as mesmas ferramentas — IA de prompt, IA construtora de sites e prospecção — e IA/alcance diferentes; seção "Não vendemos curso" com conhecimento recomendado por ferramenta |
 | `/biblioteca` | Biblioteca: catálogo com busca, filtros facetados, ordenação e favoritos |
 | `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
 | `/guias` | Redireciona para a Biblioteca filtrada em guias (sem página duplicada) |
-| `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Builder e Forge |
+| `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Explorer, Builder e Forge |
 | `/agente` | Agente FORGE: chat com IA (Haiku 5.5) que conhece a FORGE e os sites da pessoa; planeja, escreve propostas, recomenda stack (com o motor do Stack Builder) e destrava erros. Conversas salvas, atalhos prontos e limite por dia (Builder 25, respostas rápidas; Forge 75, raciocínio profundo). Lê os textos dos sites da pessoa quando ela pede e prepara sites novos com o estilo escolhido pelo nicho (link do formulário preenchido; a pessoa confirma); Stack Builder, Biblioteca, Projetos, Painel e Prospecção têm atalhos que abrem o Agente com a pergunta pronta (`/agente?pergunta=`, nunca envia sozinho) |
 | `/ferramentas` | Catálogo curado (32 ferramentas em 11 categorias: IA, programar com IA, criar sem programar, frameworks, banco, hospedagem, pagamentos, automação, e-mail/WhatsApp, divulgação, monitoramento) com busca e filtros por categoria, custo, nível e "bom no Brasil"; kit inicial por tipo de projeto (com link para o Stack Builder), comparativos prontos e comparação lado a lado de até 3. O endereço guarda filtros e comparação. Preços iguais aos do Stack Builder. Planos Builder e Forge |
 | `/laboratorios` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exige login e plano |
@@ -73,7 +73,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql` e `20261223000000_funil_site_cliente.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql` e `20261224000000_plano_explorer.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -144,7 +144,7 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   vêm do estilo; a IA decide o conceito, a ordem das seções, os textos e as fotos. "Livre" cria cores só para o site.
 - **Pelo Agente:** "crie o site da Pizzaria X" faz o Agente escolher o estilo pelo nicho e devolver o link do Novo
   site já preenchido (nome, nicho, estilo e notas). Nada é criado sem a pessoa tocar em Criar site.
-- **Geração em duas etapas (Forge e admin: Claude Sonnet 5.5 com effort `high`; Builder: Claude Haiku 5.5 com effort `max`, e se ele pensar demais e não entregar o JSON, tenta de novo em `high`):** 1) o diretor de arte escreve o plano do site (conceito,
+- **Geração em duas etapas (Forge e admin: Claude Sonnet 5.5 com effort `high`; Builder: Claude Haiku 5.5 com effort `max`; Explorer: Haiku 5.5 com effort `xhigh`, e se ele pensar demais e não entregar o JSON, tenta de novo em `high`):** 1) o diretor de arte escreve o plano do site (conceito,
   estilo, ordem das seções, instruções para o redator e os pedidos das fotos); 2) o redator escreve
   todos os textos seguindo esse plano. O servidor monta e valida o site, corrige o contraste das cores e salva; depois
   as fotos são geradas (o limite do plano menos 1, guardado para trocar depois). Gerar de novo mantém os dados do negócio e reaproveita as fotos.
@@ -160,9 +160,9 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   Teste local das regras: `npm run test:db` (Postgres real em memória, sem tocar no Supabase).
 - **Da prospecção ao site:** "Começar a produzir" cria o site só com o **nome** do estabelecimento. Telefone, endereço,
   horários e preços são combinados com o dono; a publicação só libera com a confirmação marcada.
-- **Limites (no banco):** Builder 2 sites/dia e 5 imagens de IA por site; Forge 3/dia e 6 imagens. Salvamentos,
+- **Limites (no banco):** Explorer 1 site/dia e 3 imagens de IA por site; Builder 2 sites/dia e 5 imagens; Forge 3/dia e 6 imagens. Salvamentos,
   envios, convites e publicações têm limite por minuto/hora/dia contra robôs.
-- **Hospedagem (plano separado):** sites no ar = incluídos no plano (Builder 0, Forge 2) + pacote de hospedagem
+- **Hospedagem (plano separado):** sites no ar = incluídos no plano (Explorer 0, Builder 0, Forge 2) + pacote de hospedagem
   (Essencial 1 site R$ 19, Crescimento 3 sites R$ 39, Negócios 10 sites R$ 99). O servidor de pagamentos grava o
   pacote em `public.hosting_subscriptions` (só com a chave service_role; o app não escreve nessa tabela). Pagamento
   pendente mantém no ar; cancelado tira os sites mais novos que passarem do limite (sem apagar nada; voltam ao
@@ -172,7 +172,7 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   scripts) com um LEIA-ME de como subir.
 - **Fotos em cache:** os sites mostram as fotos por `/img/<caminho>`, que busca no Storage uma vez e guarda no
   cache da Cloudflare por 7 dias. Só aceita caminhos de fotos de sites (não é um proxy aberto).
-- **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos dos sites, Sonnet 5.5 no Forge e Haiku 5.5 no Builder, e o Agente FORGE, Haiku 5.5; a conta da Anthropic
+- **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos dos sites, Sonnet 5.5 no Forge e Haiku 5.5 no Builder e no Explorer, e o Agente FORGE, Haiku 5.5; a conta da Anthropic
   precisa de créditos) e `"CHAVE" | npx wrangler secret put OPENAI_API_KEY` (imagens, GPT Image 2.5 Flare). Sem as
   chaves, o site começa com o modelo padrão do nicho e os botões de IA avisam que não está disponível. Tamanho e qualidade das imagens são fixos no servidor (abertura 1536×1024 medium,
   conteúdo 1024 medium, miniaturas 1024 low).
@@ -184,10 +184,10 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
 
 ## Laboratórios
 
-Em `/laboratorios` (planos Builder e Forge): experimentos guiados com correção automática, playground de prompts e
+Em `/laboratorios` (planos Explorer, Builder e Forge): experimentos guiados com correção automática, playground de prompts e
 receitas de integração. Usa a mesma chave `ANTHROPIC_API_KEY` do Agente (Claude Haiku 5.5).
 
-- **Banco:** rode `supabase/migrations/20261214000000_labs.sql`. Cota por dia: Builder 40 chamadas, Forge e admin 120;
+- **Banco:** rode `supabase/migrations/20261214000000_labs.sql`. Cota por dia: Explorer 15 chamadas, Builder 40, Forge e admin 120;
   se a IA falhar, a chamada volta para a cota. Rodadas somem depois de 60 dias (precisa do pg_cron).
 - **Custo:** cada chamada usa poucas centenas de tokens; no uso máximo, menos de US$ 1 por assinante por mês.
 
@@ -203,7 +203,7 @@ token antes de mandar qualquer e-mail. É opcional: liga sozinha quando as duas 
 
 ## Cobranças (o Asaas de cada pessoa)
 
-Em `/cobrancas` (planos Builder e Forge) a pessoa conecta a **própria** conta Asaas e cobra os clientes dela por Pix ou
+Em `/cobrancas` (planos Explorer, Builder e Forge) a pessoa conecta a **própria** conta Asaas e cobra os clientes dela por Pix ou
 cartão, avulso ou todo mês (hospedagem). O dinheiro vai direto para a conta dela; a FORGE só cria as cobranças e mostra
 o gráfico de vendas. A tela traz o passo a passo com as telas do Asaas e o aviso para **não marcar a permissão de saque**
 na chave.
@@ -228,7 +228,7 @@ na chave.
 
 ## Funil de clientes
 
-Em `/funil` (planos Builder e Forge) cada cliente vira um cartão, do primeiro contato ao pagamento.
+Em `/funil` (planos Explorer, Builder e Forge) cada cliente vira um cartão, do primeiro contato ao pagamento.
 
 - **Banco:** rode `supabase/migrations/20261220000000_funil.sql` (depois das Cobranças: ele liga o funil às
   cobranças pagas). Para quem já tinha sites, a tela oferece "Trazer meus sites".
@@ -283,6 +283,17 @@ Em Configurações → Vitrine a pessoa liga uma página `/vitrine/<endereço>` 
   vitrine sozinho. Dá para esconder sites específicos. Até 24 sites, o mais recente em destaque.
 - **Endereço:** 3 a 32 letras minúsculas, números e hífen, único, com palavras reservadas (admin, api, vitrine…); a tela
   avisa se está livre antes de salvar. Conta em exclusão: a vitrine some na hora.
+
+## Plano Explorer
+
+O plano de entrada, a R$ 89/mês (`src/data/plans.ts`, nível de acesso `explorer`, abaixo do Builder). Banco: rode
+`supabase/migrations/20261224000000_plano_explorer.sql` (depois de todas as outras).
+
+- **Limites:** sites com IA (Claude Haiku 5.5, effort `xhigh`) 1 por dia, 3 imagens e 2 gerações de texto por site; Agente
+  10 mensagens por dia (`low`); Laboratórios 15 chamadas por dia; Prospecção 30 requisições por mês, raio de 3 km.
+- **Incluído:** Biblioteca, Stack Builder, Ferramentas, Funil e Cobranças. Sem site no ar incluso (pacote de hospedagem à parte).
+- **Assinatura e afiliados:** mesmo checkout do Asaas (`/assinar?produto=explorer`); gera comissão como os outros planos.
+  O custo por assinante do Explorer entra no formulário de custos do admin (começa em R$ 15).
 
 ## Admin com 2 fatores
 

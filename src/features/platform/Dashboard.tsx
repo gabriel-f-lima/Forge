@@ -84,7 +84,7 @@ export async function Dashboard() {
   const hello = first.charAt(0).toLocaleUpperCase("pt-BR") + first.slice(1);
   const { word, day } = greeting();
   const steps = [
-    { done: !!plan || session.isAdmin, label: "Escolher um plano", text: "Builder ou Forge liberam a prospecção e o criador de sites.", href: routes.plans, cta: "Ver planos" },
+    { done: !!plan || session.isAdmin, label: "Escolher um plano", text: "Explorer, Builder ou Forge liberam a prospecção e o criador de sites.", href: routes.plans, cta: "Ver planos" },
     { done: (usage?.used ?? 0) > 0, label: "Encontrar um cliente na prospecção", text: "Busque negócios da sua cidade e filtre quem ainda não tem site.", href: routes.prospect, cta: "Prospectar" },
     { done: rows.length > 0, label: "Criar um site com IA", text: "Em “Começar a produzir”, a IA monta o site em cerca de 1 minuto.", href: routes.projects, cta: "Criar site" },
     { done: rows.some((r) => r.confirmed), label: "Confirmar os dados com o dono", text: "Ligue ou visite: telefone, endereço, horário e preços.", href: routes.projects, cta: "Abrir projetos" },
@@ -131,7 +131,7 @@ export async function Dashboard() {
           sub: `${funnel.open_count} ${funnel.open_count === 1 ? "cliente" : "clientes"} em andamento · ${funnel.closed_month} ${funnel.closed_month === 1 ? "fechado" : "fechados"} este mês`,
           link: { href: getArea("funil").href, label: "Abrir o funil" },
         }
-      : { label: "Sites na conta", value: rows.length, sub: l?.sitesPerDay ? `${l.sitesToday} de ${l.sitesPerDay} criados hoje` : "Crie sites com um plano Builder ou Forge." };
+      : { label: "Sites na conta", value: rows.length, sub: l?.sitesPerDay ? `${l.sitesToday} de ${l.sitesPerDay} criados hoje` : "Crie sites com um plano Explorer, Builder ou Forge." };
   const metrics: Metric[] = [
     { label: "Sites no ar", value: l?.publishedTotal ?? 0, of: l?.maxPublished ?? 0 },
     funnel

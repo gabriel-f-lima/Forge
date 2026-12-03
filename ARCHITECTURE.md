@@ -82,7 +82,7 @@ servidor; o navegador não recebe chave nem cliente do Supabase.
   obrigariam todas as páginas a serem dinâmicas.
 
 Biblioteca: o catálogo é público (vitrine, com etiquetas "Aberto"/"Assinantes"); o conteúdo completo exige o
-plano Builder ou superior, conferido no servidor em `features/library/access.ts`. Os guias do "Conhecimento
+plano Explorer ou superior, conferido no servidor em `features/library/access.ts`. Os guias do "Conhecimento
 recomendado" (página de Planos) ficam abertos. Sem plano, `/biblioteca/[slug]` envia só a prévia.
 Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, conta, Biblioteca e afiliados).
 
@@ -103,7 +103,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Buscas salvas | `saved-actions.ts` + `prospect_saved_queries` (`20261218000000_prospect_saved.sql`) | Só o pedido (nome, nicho, texto do local, até 3 pontos); até 20 por conta; refazer chama a TomTom de novo e gasta a cota. Tabela fechada, acesso só por `prospect_saved_list/add/delete` |
 | Última busca | `ProspectSearch.tsx` + `saved-search.ts` (localStorage, por conta) | Resultados, filtros, empresa escolhida e ponto do mapa ficam até a próxima busca, mesmo fechando a aba ou o navegador; descartados após 30 dias (termos da TomTom) e apagados ao sair da conta ou quando outra conta busca no mesmo navegador. A busca monta só no navegador para já nascer com eles |
 
-- **Limites:** Builder 5 km a partir do centro da cidade, 100 requisições/mês, divisão de até 4; Forge (e admin)
+- **Limites:** Explorer 3 km a partir do centro, 30 requisições/mês, divisão de até 2; Builder 5 km, 100 requisições/mês, divisão de até 4; Forge (e admin)
   15 km com área escolhida no mapa, 300/mês, até 10. "Ir para" (geocodificação) não gasta a cota.
 - **Chaves:** `TOMTOM_API_KEY` (servidor, Places + Geocoding) e `TOMTOM_MAP_KEY` (pública, só Map Display,
   restrita ao domínio). A CSP libera `api.tomtom.com` só em `img-src`, para as peças do mapa.
@@ -131,7 +131,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Blocos favoritos | `editor/favorites.ts` | Estrela nos layouts de "Adicionar seção" e aba Favoritos; guardado só neste navegador |
 | Editor | `features/sites/editor/*` | Casca e estado (`SiteEditor`), painel esquerdo (seções e estilo), inspetor, diálogos (adicionar seção, configurações, publicar, biblioteca), fluxo de geração (`Generate`), barra flutuante sobre a seleção; autosave com revisão (conflito quando outra pessoa salvou) |
 | Servidor | `features/sites/actions.ts`, `app/api/sites/[id]/{doc,images,generate}` | Ações com sessão; rotas de salvar (até 300 KB), upload (até 2 MB) e geração (progresso em linhas JSON), todas com checagem de origem |
-| IA | `features/sites/ai.ts`, `integrations/anthropic.ts`, `integrations/openai-images.ts` | Duas etapas com JSON Schema (Forge/admin: Sonnet 5.5 `high`; Builder: Haiku 5.5 `max`, com nova tentativa em `high` se não vier o JSON) (diretor de arte → redator; só nome + nicho + notas), validadas de novo no servidor; erros do SDK viram códigos com mensagem própria; GPT Image 2.5 Flare com tamanho/qualidade por papel |
+| IA | `features/sites/ai.ts`, `integrations/anthropic.ts`, `integrations/openai-images.ts` | Duas etapas com JSON Schema (Forge/admin: Sonnet 5.5 `high`; Builder: Haiku 5.5 `max`; Explorer: Haiku 5.5 `xhigh`; com nova tentativa em `high` se não vier o JSON) (diretor de arte → redator; só nome + nicho + notas), validadas de novo no servidor; erros do SDK viram códigos com mensagem própria; GPT Image 2.5 Flare com tamanho/qualidade por papel |
 | Banco | `20261202000000_sites.sql` | Tabelas fechadas; tudo por funções que conferem dono/editor, plano, cotas e frequência; storage só aceita caminho reservado |
 | Público | `app/sites/[slug]` | Só a versão publicada e só se o site couber nas vagas do dono; rodapé com "Denunciar"; tirar do ar é feito por SQL (o painel só lê) |
 | Hospedagem | `20261205000000_hosting.sql` | `published_allowance` (plano + pacote), `site_within_allowance` (os mais antigos têm prioridade); `hosting_subscriptions` só é escrita pelo servidor de pagamentos |
@@ -212,9 +212,9 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 | Peça | Onde | O quê |
 | --- | --- | --- |
-| Banco | `supabase/migrations/20261212000000_agent.sql` | Conversas e mensagens em tabelas fechadas; funções conferem dono, plano e limites (Builder 25/dia, Forge 75, admin 75; 6 por minuto; 100 conversas; 200 mensagens por conversa). A resposta só é gravada se houver pergunta esperando; falha da IA tira a pergunta, mas não devolve o limite. Conversas paradas há 180 dias somem (pg_cron). Testes em `supabase/tests/agent.test.mjs` |
+| Banco | `supabase/migrations/20261212000000_agent.sql` | Conversas e mensagens em tabelas fechadas; funções conferem dono, plano e limites (Explorer 10/dia, Builder 25, Forge 75, admin 75; 6 por minuto; 100 conversas; 200 mensagens por conversa). A resposta só é gravada se houver pergunta esperando; falha da IA tira a pergunta, mas não devolve o limite. Conversas paradas há 180 dias somem (pg_cron). Testes em `supabase/tests/agent.test.mjs` |
 | Instruções | `features/agent/prompt.ts`, `server.ts` | Parte fixa (o que o agente faz, mapa da FORGE, guias publicados da Biblioteca, regras) em cache na Anthropic; contexto da pessoa separado: primeiro nome do perfil (nunca o e-mail), plano e sites. Histórico das últimas 24 mensagens, cortado em 80 mil caracteres |
-| IA | `features/agent/chat.ts`, `integrations/anthropic.ts` | Haiku 5.5 nos dois planos, em streaming; muda o `effort`: Builder `low`, Forge e admin `high`. Recusa e resposta cortada são tratadas; ferramenta com até 3 rodadas por mensagem |
+| IA | `features/agent/chat.ts`, `integrations/anthropic.ts` | Haiku 5.5 em todos os planos, em streaming; muda o `effort`: Explorer e Builder `low`, Forge e admin `high`. Recusa e resposta cortada são tratadas; ferramenta com até 3 rodadas por mensagem |
 | Ferramentas | `features/agent/tools.ts`, `server.ts` | `recomendar_stack` (esquema estrito) roda o motor do Stack Builder e devolve o resumo com o link do resultado completo. `ler_site` lê os textos de um site da pessoa (acha pelo nome na lista dela e lê com `get_site` na sessão dela: o banco confere o dono); sem contatos do estabelecimento |
 | Integração | `features/agent/link.ts` | `/agente?pergunta=` só preenche a caixa (nunca envia sozinho; o endereço é limpo). Usado em: Stack Builder ("Levar para o Agente"), guias da Biblioteca ("Perguntar ao Agente"), cards de Projetos ("Pedir ao Agente"), Painel (pergunta rápida) e Prospecção (roteiro de abordagem, só com o nicho escolhido: nada dos resultados da TomTom). As instruções trazem os planos de `data/plans.ts` |
 | Rota | `app/api/agente/route.ts` | Mesma origem + sessão; responde em linhas JSON (`start`, `delta`, `tool`, `done`, `error`). Se a pessoa sair da página, a resposta continua e é salva |
@@ -224,7 +224,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 
 | Peça | Onde | O quê |
 | --- | --- | --- |
-| Banco | `20261214000000_labs.sql` | `lab_runs` (rodadas, 60 dias) e `lab_progress` (experimentos concluídos). `lab_start` confere o plano e desconta N chamadas da cota do dia (Builder 40, Forge e admin 120); `lab_finish` fecha a rodada e, se a IA falhou, devolve as chamadas uma vez |
+| Banco | `20261214000000_labs.sql` | `lab_runs` (rodadas, 60 dias) e `lab_progress` (experimentos concluídos). `lab_start` confere o plano e desconta N chamadas da cota do dia (Explorer 15, Builder 40, Forge e admin 120); `lab_finish` fecha a rodada e, se a IA falhou, devolve as chamadas uma vez |
 | Rota | `app/api/laboratorios/rodar/route.ts`, `features/labs/server.ts` | Claude Haiku 5.5 em paralelo (uma chamada por amostra, ou A e B). Playground: modo profundo só no Forge/admin; experimentos sempre no rápido |
 | Experimentos | `features/labs/experiments.ts` | 7 desafios com amostras fixas e correção no servidor (funções puras, testadas). `mustKeep` impede “passar” apagando o segredo do desafio |
 | Playground | `features/labs/Playground.tsx`, `code.ts` | Instrução + mensagem, A/B, tokens, tempo, custo na própria chave e código pronto (TypeScript e cURL, chave por variável de ambiente) |

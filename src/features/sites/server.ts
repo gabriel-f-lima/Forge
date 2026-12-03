@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 const ERRORS: Record<string, string> = {
   not_authenticated: "Sua sessão expirou. Entre de novo.",
   forbidden: "Você não tem acesso a este site.",
-  plan_required: "Este recurso faz parte dos planos Builder e Forge.",
+  plan_required: "Este recurso faz parte dos planos Explorer, Builder e Forge.",
   limit_sites_per_day: "Você já criou o máximo de sites de hoje. Amanhã libera de novo.",
   limit_sites_total: "Você atingiu o número máximo de sites do seu plano.",
   invalid_doc: "Não foi possível salvar: o site ficou fora do formato.",

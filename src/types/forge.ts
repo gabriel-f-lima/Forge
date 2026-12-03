@@ -25,7 +25,7 @@ export type AreaScope = "site" | "platform";
 export type AreaStatus = "available" | "building" | "planned";
 
 /** Nível de acesso necessário — usado pela camada de autenticação. */
-export type AccessLevel = "public" | "member" | "builder" | "pro";
+export type AccessLevel = "public" | "member" | "explorer" | "builder" | "pro";
 
 export interface AreaDefinition {
   id: AreaId;
@@ -56,8 +56,10 @@ export interface ModuleDefinition {
 }
 
 export interface PlanDefinition {
-  id: "builder" | "forge";
+  id: "explorer" | "builder" | "forge";
   name: string;
+  /** Selo curto no topo do cartão ("Para começar"). */
+  kicker: string;
   tagline: string;
   /**
    * null = preço ainda não definido. `monthly` = valor mensal cheio;
