@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { LIST, ROW } from "@/components/ui/ListRow";
 import { siteConfig } from "@/config/site";
+import { BlockTitle } from "@/features/platform/ui";
+import { cn } from "@/lib/utils/cn";
 import { CopyButton } from "./CopyButton";
 
 /** Textos prontos para divulgar. Sem promessa de renda (ver termos do programa). */
@@ -38,40 +41,38 @@ const pages = [
 export function AffiliateMaterials({ link }: { link: string }) {
   const base = siteConfig.url.replace(/\/$/, "");
   return (
-    <section aria-labelledby="materiais" className="grid gap-6">
+    <section aria-labelledby="materiais" className="grid min-w-0 gap-4">
       <div>
-        <h2 id="materiais" className="label-sys text-[0.625rem] text-ink-400">
-          Materiais para divulgar
-        </h2>
-        <p className="mt-2 text-[0.8125rem] text-ink-400">Copie um texto, troque o nome do cliente se quiser e envie com o seu link.</p>
+        <BlockTitle id="materiais">Materiais para divulgar</BlockTitle>
+        <p className="mt-1 text-[0.875rem] text-ink-400">Copie um texto, troque o nome do cliente se quiser e envie com o seu link.</p>
       </div>
 
-      <ul className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-2">
+      <ul className="grid min-w-0 gap-3 md:grid-cols-2 md:gap-4">
         {texts(link).map((t) => (
-          <li key={t.id} className="flex flex-col gap-3 bg-ink-950 p-5">
+          <li key={t.id} className="card-3d flex min-w-0 flex-col gap-3 rounded-[22px] p-5">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-[0.9375rem] text-ink-50">{t.title}</p>
+              <p className="text-[0.9375rem] font-medium text-ink-50">{t.title}</p>
               <CopyButton value={t.body} label="Copiar texto" />
             </div>
-            <p className="text-[0.8125rem] leading-relaxed text-ink-300">{t.body}</p>
+            <p className="rounded-2xl bg-black/25 px-4 py-3 text-[0.8125rem] leading-relaxed break-words text-ink-300">{t.body}</p>
           </li>
         ))}
       </ul>
 
-      <div className="grid gap-px overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.06] md:grid-cols-3">
+      <ul className={cn(LIST, "md:grid-cols-3 md:gap-3")}>
         {pages.map((p) => (
-          <div key={p.href} className="flex flex-col gap-3 bg-ink-950 p-5">
-            <p className="text-[0.9375rem] text-ink-50">{p.title}</p>
+          <li key={p.href} className={cn(ROW, "flex min-w-0 flex-col gap-2")}>
+            <p className="text-[0.9375rem] font-medium text-ink-50">{p.title}</p>
             <p className="text-[0.8125rem] leading-relaxed text-ink-400">{p.text}</p>
-            <div className="mt-auto flex flex-wrap items-center gap-3">
-              <Link href={p.href} target="_blank" rel="noopener noreferrer" className="text-[0.8125rem] text-signal underline underline-offset-2">
-                Abrir página
+            <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
+              <Link href={p.href} target="_blank" rel="noopener noreferrer" className="text-[0.8125rem] text-signal underline-offset-2 hover:underline">
+                Abrir página ↗
               </Link>
               <CopyButton value={`${base}${p.href === "/" ? "" : p.href}`} label="Copiar endereço" />
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

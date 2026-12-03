@@ -14,27 +14,32 @@ import { brl } from "@/features/affiliates/config";
 import { SignupsChart } from "@/features/admin/SignupsChart";
 import { getAdminOverview } from "@/services/admin.service";
 import { getLibraryStats } from "@/services/library.service";
+import { AreaIcon } from "@/components/ui/AreaIcon";
+import { LIST, ROW } from "@/components/ui/ListRow";
+import { StatusChip } from "@/components/ui/Tone";
+import { KeyValue, Panel, StatCard } from "@/features/platform/ui";
+import { cn } from "@/lib/utils/cn";
 
 export const metadata: Metadata = {
   title: "Painel administrativo",
   robots: { index: false, follow: false },
 };
 
-const dateTime = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
-const when = (iso: string | null) => (iso ? dateTime.format(new Date(iso)) : "—");
 const providerLabel = (p: string) => (p === "google" ? "Google" : p === "email" ? "E-mail" : p);
 const planName = (id: string | null) => plans.find((p) => p.id === id)?.name ?? "—";
 const statusLabel: Record<string, string> = { active: "Ativa", past_due: "Pagamento pendente", canceled: "Cancelada" };
 
-function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
-  return (
-    <div className="bg-ink-950 p-4 md:p-5">
-      <p className="label-sys text-[0.625rem] text-ink-400">{label}</p>
-      <p className="font-display mt-3 text-3xl text-ink-50">{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
-    </div>
-  );
-}
+const fmtShort = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+const short = (iso: string | null) => (iso ? fmtShort.format(new Date(iso)).replace(",", "") : "—");
+const COLS = "md:grid-cols-[minmax(0,1.8fr)_minmax(0,0.7fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.7fr)_minmax(0,0.9fr)]";
+
+/** Rótulo que só aparece no celular (no computador o cabeçalho da lista já diz). */
+const Cell = ({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) => (
+  <span className={cn("min-w-0 truncate text-[0.8125rem] text-ink-300 md:text-[0.875rem]", className)}>
+    <span className="text-ink-500 md:hidden">{label}: </span>
+    {children}
+  </span>
+);
 
 export default async function AdminPage() {
   const gate = await guardAdmin(routes.admin);
@@ -50,140 +55,124 @@ export default async function AdminPage() {
   const available = areas.filter((a) => a.status === "available").length;
 
   return (
-    <AdminFrame title="Panorama" current={routes.admin}>
+    <AdminFrame title="Panorama" current={routes.admin} summary="Usuários, pagamentos, afiliados e sites num lugar só. O painel só lê dados; o que muda algo pede confirmação.">
       <BillingHealth />
       {!overview ? (
-        <p role="alert" className="mt-10 border border-danger/40 bg-danger/5 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="mt-8 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-ink-50">
           Não foi possível carregar os dados. Confira se o SQL de administração foi aplicado no Supabase.
         </p>
       ) : (
         <>
-          <section aria-label="Usuários" className="mt-10 grid grid-cols-2 gap-px border border-ink-700 bg-ink-700 md:grid-cols-3 lg:grid-cols-6">
-            <Stat label="Usuários" value={overview.users_total} />
-            <Stat label="Novos · 7 dias" value={overview.users_7d} />
-            <Stat label="Novos · 30 dias" value={overview.users_30d} />
-            <Stat label="Ativos · 7 dias" value={overview.active_7d} hint="entraram na semana" />
-            <Stat
+          <section aria-label="Usuários" className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
+            <StatCard icon="conta" label="Usuários" value={overview.users_total} />
+            <StatCard icon="novo" label="Novos · 7 dias" value={overview.users_7d} tint="tint-mint" />
+            <StatCard icon="novo" label="Novos · 30 dias" value={overview.users_30d} tint="tint-mint" />
+            <StatCard icon="painel" label="Ativos · 7 dias" value={overview.active_7d} hint="entraram na semana" />
+            <StatCard
+              icon="planos"
               label="Assinaturas ativas"
               value={overview.subscriptions.filter((s) => s.status === "active").reduce((n, s) => n + s.count, 0)}
             />
-            <Stat label="Exclusões pendentes" value={overview.deletions_pending} hint="na carência de 15 dias" />
+            <StatCard icon="sair" label="Exclusões pendentes" value={overview.deletions_pending} hint="na carência de 15 dias" tint="tint-mint" />
           </section>
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <SignupsChart data={overview.signups_daily} />
-            </div>
+            <SignupsChart data={overview.signups_daily} className="lg:col-span-2" />
 
             <div className="grid content-start gap-6">
-              <section aria-labelledby="entrada" className="border border-ink-700 bg-ink-950 p-5">
-                <h2 id="entrada" className="label-sys text-ink-400">
-                  Forma de entrada
-                </h2>
-                <dl className="mt-4 grid gap-2 text-sm">
-                  {Object.entries(overview.providers).length === 0 && <p className="text-ink-400">Nenhum usuário ainda.</p>}
-                  {Object.entries(overview.providers).map(([provider, n]) => (
-                    <div key={provider} className="flex justify-between border-b border-ink-800 pb-2 last:border-0">
-                      <dt className="text-ink-300">{providerLabel(provider)}</dt>
-                      <dd className="font-mono text-ink-50">{n}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-
-              <section aria-labelledby="assinaturas" className="border border-ink-700 bg-ink-950 p-5">
-                <h2 id="assinaturas" className="label-sys text-ink-400">
-                  Assinaturas
-                </h2>
-                {overview.subscriptions.length === 0 ? (
-                  <p className="mt-4 text-sm text-ink-400">Nenhuma assinatura ainda.</p>
+              <Panel title="Forma de entrada" id="entrada">
+                {Object.entries(overview.providers).length === 0 ? (
+                  <p className="text-sm text-ink-400">Nenhum usuário ainda.</p>
                 ) : (
-                  <dl className="mt-4 grid gap-2 text-sm">
-                    {overview.subscriptions.map((s) => (
-                      <div key={`${s.plan}-${s.status}`} className="flex justify-between gap-3 border-b border-ink-800 pb-2 last:border-0">
-                        <dt className="text-ink-300">
-                          {planName(s.plan)} · {statusLabel[s.status] ?? s.status}
-                        </dt>
-                        <dd className="font-mono text-ink-50">{s.count}</dd>
-                      </div>
+                  <dl>
+                    {Object.entries(overview.providers).map(([provider, n]) => (
+                      <KeyValue key={provider} label={providerLabel(provider)} value={n} />
                     ))}
                   </dl>
                 )}
-              </section>
+              </Panel>
 
-              <section aria-labelledby="conteudo" className="border border-ink-700 bg-ink-950 p-5">
-                <h2 id="conteudo" className="label-sys text-ink-400">
-                  Conteúdo
-                </h2>
-                <dl className="mt-4 grid gap-2 text-sm">
+              <Panel title="Assinaturas" id="assinaturas">
+                {overview.subscriptions.length === 0 ? (
+                  <p className="text-sm text-ink-400">Nenhuma assinatura ainda.</p>
+                ) : (
+                  <dl>
+                    {overview.subscriptions.map((s) => (
+                      <KeyValue key={`${s.plan}-${s.status}`} label={`${planName(s.plan)} · ${statusLabel[s.status] ?? s.status}`} value={s.count} />
+                    ))}
+                  </dl>
+                )}
+              </Panel>
+
+              <Panel title="Conteúdo" id="conteudo">
+                <dl>
                   {[
                     ["Documentos na Biblioteca", library.total],
                     ["Publicados", library.published],
                     ["Com playground", library.playgrounds],
                     ["Áreas disponíveis", `${available} de ${areas.length}`],
                   ].map(([label, value]) => (
-                    <div key={label} className="flex justify-between border-b border-ink-800 pb-2 last:border-0">
-                      <dt className="text-ink-300">{label}</dt>
-                      <dd className="font-mono text-ink-50">{value}</dd>
-                    </div>
+                    <KeyValue key={label} label={label} value={value} />
                   ))}
                 </dl>
-              </section>
+              </Panel>
             </div>
           </div>
 
-          <section aria-labelledby="recentes" className="mt-6 border border-ink-700 bg-ink-950">
-            <h2 id="recentes" className="label-sys p-5 pb-0 text-ink-400">
-              Últimos cadastros
-            </h2>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[44rem] text-left text-sm">
-                <thead>
-                  <tr className="label-sys text-[0.625rem] text-ink-400">
-                    {["E-mail", "Entrada", "Cadastro", "Último acesso", "Plano", "Conta"].map((h) => (
-                      <th key={h} className="px-5 py-3 font-normal">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {overview.recent_users.map((u) => (
-                    <tr key={u.email + u.created_at} className="border-t border-ink-800">
-                      <td className="max-w-[16rem] truncate px-5 py-3 text-ink-100">{u.email}</td>
-                      <td className="px-5 py-3 text-ink-300">{providerLabel(u.provider)}</td>
-                      <td className="px-5 py-3 font-mono text-[0.8125rem] text-ink-300">{when(u.created_at)}</td>
-                      <td className="px-5 py-3 font-mono text-[0.8125rem] text-ink-300">{when(u.last_sign_in_at)}</td>
-                      <td className="px-5 py-3 text-ink-300">{planName(u.plan)}</td>
-                      <td className="px-5 py-3">
-                        {u.deletion_pending ? <span className="text-danger">Exclusão pendente</span> : <span className="text-ink-300">Normal</span>}
-                      </td>
-                    </tr>
+          <Panel title="Últimos cadastros" id="recentes" className="mt-6">
+            {overview.recent_users.length === 0 ? (
+              <p className="text-sm text-ink-400">Nenhum usuário ainda.</p>
+            ) : (
+              <>
+                <div aria-hidden="true" className={cn("mb-2 hidden gap-4 px-4 text-[0.75rem] text-ink-500 md:grid", COLS)}>
+                  {["E-mail", "Entrada", "Cadastro", "Último acesso", "Plano", "Conta"].map((h) => (
+                    <span key={h}>{h}</span>
                   ))}
-                  {overview.recent_users.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="px-5 py-6 text-ink-400">
-                        Nenhum usuário ainda.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                </div>
+                <ul className={LIST}>
+                  {overview.recent_users.map((u) => (
+                    <li key={u.email + u.created_at} className={cn(ROW, "grid grid-cols-2 gap-x-4 gap-y-1.5 md:items-center", COLS)}>
+                      <span className="col-span-2 min-w-0 truncate text-[0.9375rem] text-ink-50 md:col-span-1">{u.email}</span>
+                      <Cell label="Entrada">{providerLabel(u.provider)}</Cell>
+                      <Cell label="Cadastro" className="tabular-nums">
+                        {short(u.created_at)}
+                      </Cell>
+                      <Cell label="Último acesso" className="tabular-nums">
+                        {short(u.last_sign_in_at)}
+                      </Cell>
+                      <Cell label="Plano">{planName(u.plan)}</Cell>
+                      <span className="min-w-0">
+                        {u.deletion_pending ? <StatusChip tone="late">Exclusão pendente</StatusChip> : <StatusChip tone="off">Normal</StatusChip>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </Panel>
 
           {affiliates && (
-            <section aria-labelledby="afiliados" className="mt-6 grid grid-cols-2 gap-px border border-ink-700 bg-ink-700 lg:grid-cols-4">
+            <section aria-labelledby="afiliados" className="mt-6">
               <h2 id="afiliados" className="sr-only">
                 Afiliados
               </h2>
-              <Stat label={`A pagar · ${day(affiliates.current_period)}`} value={brl(payable(affiliates.affiliates))} hint="repasse atual dos afiliados" />
-              <Stat label="Afiliados" value={affiliates.affiliates.length} hint={`${affiliates.affiliates.filter((a) => a.status === "active").length} ativos`} />
-              <Stat label="Contas por afiliados · 30 dias" value={affiliates.origins.affiliates_30d} hint={`${affiliates.origins.dono_30d} diretas`} />
-              <Link href={`${routes.admin}/afiliados`} className="group flex flex-col justify-between bg-ink-950 p-4 hover:bg-ink-900 md:p-5">
-                <span className="label-sys text-[0.625rem] text-ink-400">Repasses</span>
-                <span className="mt-3 text-lg text-ink-50 group-hover:text-signal">Ver afiliados →</span>
-              </Link>
+              <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+                <StatCard icon="cobrancas" label={`A pagar · ${day(affiliates.current_period)}`} value={brl(payable(affiliates.affiliates))} hint="repasse atual dos afiliados" />
+                <StatCard icon="afiliados" label="Afiliados" value={affiliates.affiliates.length} hint={`${affiliates.affiliates.filter((a) => a.status === "active").length} ativos`} tint="tint-mint" />
+                <StatCard icon="conta" label="Contas por afiliados · 30 dias" value={affiliates.origins.affiliates_30d} hint={`${affiliates.origins.dono_30d} diretas`} tint="tint-mint" />
+                <Link href={`${routes.admin}/afiliados`} className="card-3d group flex min-w-0 flex-col justify-between gap-4 rounded-[22px] p-4 sm:rounded-[24px] sm:p-5">
+                  <span className="flex items-center gap-2.5 text-[0.8125rem] text-ink-300">
+                    <span className="tile-3d size-8 shrink-0 rounded-xl sm:size-9">
+                      <AreaIcon name="afiliados" size={16} />
+                    </span>
+                    Repasses
+                  </span>
+                  <span className="flex items-center justify-between gap-2 text-[1.0625rem] font-medium text-ink-50 group-hover:text-signal">
+                    Ver afiliados
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </Link>
+              </div>
             </section>
           )}
 

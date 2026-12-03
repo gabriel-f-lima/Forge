@@ -10,7 +10,7 @@ export function SupportReply({ id, initial }: { id: string; initial: string | nu
   const [pending, start] = useTransition();
   return (
     <form
-      className="mt-3 grid gap-2"
+      className="mt-4 grid gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -29,10 +29,10 @@ export function SupportReply({ id, initial }: { id: string; initial: string | nu
         rows={3}
         maxLength={4000}
         placeholder="Resposta para a pessoa"
-        className="w-full border border-ink-700 bg-ink-950 px-3 py-2 text-[0.875rem] text-ink-50 outline-none focus:border-signal/60"
+        className="well-3d w-full rounded-2xl px-4 py-3 text-[0.9375rem] leading-relaxed text-ink-50 outline-none placeholder:text-ink-500"
       />
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={pending} className="btn-forge h-9 px-4 text-[0.8125rem] [--cut:7px]">
+        <button type="submit" disabled={pending} className="btn-forge h-10 px-5 text-[0.875rem] [--cut:8px]">
           {pending ? "Enviando…" : initial ? "Atualizar resposta" : "Responder"}
         </button>
         {msg && (

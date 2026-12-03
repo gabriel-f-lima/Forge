@@ -57,7 +57,7 @@ export function EditPayout({ defaults }: { defaults: { name: string; phone: stri
               onChange={(e) => setCode(maskCode(e.target.value))}
               inputMode="numeric"
               autoComplete="one-time-code"
-              className="h-11 w-40 border border-ink-600 bg-void px-3 font-mono text-ink-50 outline-none focus:border-signal"
+              className="well-3d h-11 w-44 rounded-xl px-3.5 font-mono text-[1.0625rem] tracking-[0.2em] text-ink-50 outline-none"
             />
           </label>
           <Button type="submit" size="sm" disabled={pending} className="h-11">

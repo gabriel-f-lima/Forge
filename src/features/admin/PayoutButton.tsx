@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { buttonClass } from "@/components/ui/Button";
 import { brl } from "@/features/affiliates/config";
-import { cn } from "@/lib/utils/cn";
 import { markPayoutAction, unmarkPayoutAction } from "./payout-actions";
 
 interface Props {
@@ -35,13 +35,12 @@ export function PayoutButton({ affiliateId, name, period, periodLabel, dueCents,
       else setError(res.error ?? "Tente de novo.");
     });
 
-  const base = "h-10 border px-4 text-[0.8125rem] font-medium transition-colors disabled:opacity-50";
   return (
     <div className="grid gap-2">
       {payout ? (
         <>
-          <p className="flex items-center gap-2 text-[0.875rem] text-signal">
-            <i aria-hidden="true" className="block size-2 bg-signal" />
+          <p className="flex items-center gap-2 rounded-xl bg-signal/12 px-3 py-2 text-[0.875rem] font-medium text-signal">
+            <span aria-hidden="true">✓</span>
             Pago · {brl(payout.amount_cents)} · {when.format(new Date(payout.paid_at))}
           </p>
           {!confirming ? (
@@ -49,13 +48,13 @@ export function PayoutButton({ affiliateId, name, period, periodLabel, dueCents,
               Marcar como não pago
             </button>
           ) : (
-            <div role="alertdialog" aria-label="Desfazer pagamento" className="grid gap-2 border border-danger/50 bg-danger/5 p-3 text-[0.8125rem] text-ink-100">
+            <div role="alertdialog" aria-label="Desfazer pagamento" className="grid gap-3 rounded-2xl border border-danger/40 bg-danger/[0.07] p-3.5 text-[0.8125rem] leading-relaxed text-ink-100">
               Desfazer o pago de {name} ({periodLabel})? Use só se marcou por engano.
-              <div className="flex gap-2">
-                <button type="button" disabled={pending} onClick={() => act(() => unmarkPayoutAction(payout.id))} className={cn(base, "border-danger text-danger hover:bg-danger/10")}>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={pending} onClick={() => act(() => unmarkPayoutAction(payout.id))} className={buttonClass("danger", "sm")}>
                   {pending ? "Desfazendo…" : "Desfazer"}
                 </button>
-                <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={cn(base, "border-ink-600 text-ink-200")}>
+                <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={buttonClass("secondary", "sm")}>
                   Cancelar
                 </button>
               </div>
@@ -63,19 +62,21 @@ export function PayoutButton({ affiliateId, name, period, periodLabel, dueCents,
           )}
         </>
       ) : blocked ? (
-        <p className="text-[0.8125rem] text-ink-400">{blocked}</p>
+        <p className="rounded-xl bg-white/[0.04] px-3 py-2 text-[0.8125rem] leading-relaxed text-ink-300">{blocked}</p>
       ) : !confirming ? (
-        <button type="button" onClick={() => setConfirming(true)} className={cn(base, "justify-self-start border-signal bg-signal text-void hover:bg-signal-bright")}>
+        <button type="button" onClick={() => setConfirming(true)} className={buttonClass("primary", "md", "w-full justify-center")}>
           Marcar como pago
         </button>
       ) : (
-        <div role="alertdialog" aria-label="Confirmar pagamento" className="grid gap-2 border border-signal/50 bg-signal-ghost/40 p-3 text-[0.8125rem] text-ink-100">
-          Confirma que enviou <strong className="text-ink-50">{brl(dueCents)}</strong> por PIX para {name}, referente ao repasse de {periodLabel}?
-          <div className="flex gap-2">
-            <button type="button" disabled={pending} onClick={() => act(() => markPayoutAction(affiliateId, period, dueCents))} className={cn(base, "border-signal bg-signal text-void")}>
+        <div role="alertdialog" aria-label="Confirmar pagamento" className="grid gap-3 rounded-2xl border border-signal/40 bg-signal/[0.07] p-3.5 text-[0.8125rem] leading-relaxed text-ink-100">
+          <span>
+            Confirma que enviou <strong className="text-ink-50">{brl(dueCents)}</strong> por PIX para {name}, referente ao repasse de {periodLabel}?
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={pending} onClick={() => act(() => markPayoutAction(affiliateId, period, dueCents))} className={buttonClass("primary", "sm")}>
               {pending ? "Salvando…" : "Sim, já paguei"}
             </button>
-            <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={cn(base, "border-ink-600 text-ink-200")}>
+            <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={buttonClass("secondary", "sm")}>
               Cancelar
             </button>
           </div>

@@ -20,8 +20,7 @@ import {
   type SocialNetwork,
 } from "./config";
 
-const field =
-  "h-11 w-full border border-ink-600 bg-void px-3 text-[0.9375rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 focus:border-signal aria-invalid:border-danger";
+const field = "well-3d h-11 w-full rounded-xl px-3.5 text-[0.9375rem] text-ink-50 outline-none placeholder:text-ink-500 aria-invalid:border-danger";
 const labelCls = "grid gap-1.5 text-[0.8125rem] text-ink-300";
 
 
@@ -43,10 +42,8 @@ function Chips<T extends string>({ value, options, onChange, label }: { value: T
           role="radio"
           aria-checked={value === o.id}
           onClick={() => onChange(o.id)}
-          className={cn(
-            "border px-3 py-2 text-[0.8125rem] transition-colors",
-            value === o.id ? "border-signal bg-signal-ghost text-signal" : "border-ink-600 text-ink-200 hover:border-ink-400",
-          )}
+          data-on={value === o.id || undefined}
+          className={cn("chip-3d rounded-full px-3.5 py-2 text-[0.8125rem]", value === o.id ? "text-ink-50" : "text-ink-200")}
         >
           {o.label}
         </button>
@@ -113,8 +110,8 @@ export function AffiliateForm({ defaults = {}, onDone }: { mode?: "edit"; defaul
       className="grid gap-6"
     >
 
-      <fieldset className="grid gap-4 border border-warn/40 bg-warn/5 p-4">
-        <legend className="label-sys px-1 text-[0.625rem] text-warn">Atenção ao nome</legend>
+      <fieldset className="grid gap-4 rounded-2xl border border-warn/40 bg-warn/5 p-4">
+        <legend className="px-1.5 text-[0.75rem] font-semibold text-warn">Atenção ao nome</legend>
         <p className="text-[0.8125rem] leading-relaxed text-ink-200">
           Use o <strong className="text-ink-50">nome completo exatamente como está na conta bancária</strong> da chave PIX. Se o nome for diferente do titular, o pagamento não é confirmado.
         </p>
@@ -165,9 +162,9 @@ export function AffiliateForm({ defaults = {}, onDone }: { mode?: "edit"; defaul
       </div>
 
       <fieldset className="grid gap-3">
-        <legend className="label-sys mb-2 text-[0.625rem] text-ink-400">Confirmações obrigatórias</legend>
+        <legend className="mb-2 text-[0.8125rem] font-medium text-ink-200">Confirmações obrigatórias</legend>
         {confirmations.map((c) => (
-          <label key={c.id} className={cn("flex cursor-pointer gap-3 border p-3 text-[0.8125rem] leading-relaxed", checked.includes(c.id) ? "border-signal/50 bg-signal-ghost/40 text-ink-100" : "border-ink-700 text-ink-300", touched && !checked.includes(c.id) && "border-danger/60")}>
+          <label key={c.id} className={cn("option-3d flex cursor-pointer gap-3 rounded-2xl p-3.5 text-[0.8125rem] leading-relaxed", checked.includes(c.id) ? "text-ink-100" : "text-ink-300", touched && !checked.includes(c.id) && "border-danger/60")}>
             <input
               type="checkbox"
               checked={checked.includes(c.id)}
@@ -190,7 +187,7 @@ export function AffiliateForm({ defaults = {}, onDone }: { mode?: "edit"; defaul
       </fieldset>
 
       {error && (
-        <p role="alert" className="border border-danger/50 bg-danger/10 px-3 py-2 text-[0.875rem] text-ink-50">
+        <p role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-[0.875rem] text-ink-50">
           {error.text}
         </p>
       )}
@@ -201,9 +198,9 @@ export function AffiliateForm({ defaults = {}, onDone }: { mode?: "edit"; defaul
       </Button>
 
       {review && (
-        <div role="dialog" aria-modal="true" aria-labelledby="revisao" className="fixed inset-0 z-50 flex items-center justify-center bg-void/80 p-4">
-          <div className="max-h-[90svh] w-full max-w-lg overflow-y-auto border border-ink-600 bg-ink-950 p-5 md:p-6">
-            <h2 id="revisao" className="font-display text-2xl text-ink-50">
+        <div role="dialog" aria-modal="true" aria-labelledby="revisao" className="fixed inset-0 z-50 flex items-center justify-center bg-void/80 p-4 backdrop-blur-sm">
+          <div className="card-3d max-h-[90svh] w-full max-w-lg overflow-y-auto rounded-[28px] p-5 md:p-7">
+            <h2 id="revisao" className="text-[1.375rem] font-semibold tracking-tight text-ink-50">
               Confira antes de enviar
             </h2>
             <dl className="mt-5 grid gap-3 text-[0.875rem]">
@@ -214,13 +211,13 @@ export function AffiliateForm({ defaults = {}, onDone }: { mode?: "edit"; defaul
                 ["E-mail", email.trim().toLowerCase()],
                 ["Perfil", normalizeSocial(network, social) ?? ""],
               ].map(([term, value]) => (
-                <div key={term} className="border-b border-ink-800 pb-2">
-                  <dt className="label-sys text-[0.625rem] text-ink-400">{term}</dt>
+                <div key={term} className="rounded-2xl border border-white/[0.06] bg-black/20 px-4 py-3">
+                  <dt className="text-[0.75rem] text-ink-400">{term}</dt>
                   <dd className="mt-1 break-all text-ink-50">{value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-5 border border-warn/50 bg-warn/10 p-3 text-[0.8125rem] leading-relaxed text-ink-100">
+            <p className="mt-5 rounded-2xl border border-warn/40 bg-warn/10 p-3.5 text-[0.8125rem] leading-relaxed text-ink-100">
               O pagamento só é confirmado se o <strong>nome do titular</strong> for igual ao da conta bancária da chave PIX acima.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">

@@ -16,8 +16,7 @@ function toCents(v: string): number | null {
 }
 const toInput = (cents: number) => (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const field =
-  "h-10 w-full min-w-0 rounded-xl border border-white/12 bg-void/60 px-3 text-[0.875rem] text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal/70";
+const field = "well-3d h-11 w-full min-w-0 rounded-xl px-3 text-[0.9375rem] text-ink-50 outline-none placeholder:text-ink-600";
 
 /**
  * Custos que entram no lucro (base da comissão dos afiliados): quanto cada plano custa por
@@ -48,7 +47,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
   };
 
   return (
-    <section aria-labelledby="custos-comissao" className="mt-12 rounded-[24px] border border-white/[0.08] bg-ink-950 p-5 md:p-6">
+    <section aria-labelledby="custos-comissao" className="card-3d tint-mint mt-10 rounded-[24px] p-5 md:p-7">
       <h2 id="custos-comissao" className="text-[1.125rem] font-semibold tracking-tight text-ink-50">
         Custos usados no cálculo da comissão
       </h2>
@@ -79,7 +78,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
           <p className="mt-2 text-[0.8125rem] font-medium text-ink-200">Custos fixos do mês</p>
           <ul className="grid gap-2">
             {items.map((it, i) => (
-              <li key={i} className="grid grid-cols-[minmax(0,1fr)_7.5rem_auto] items-center gap-2">
+              <li key={i} className="grid grid-cols-[minmax(0,1fr)_7rem_auto] items-center gap-2">
                 <label className="sr-only" htmlFor={`custo-nome-${i}`}>
                   Nome do custo {i + 1}
                 </label>
@@ -104,7 +103,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
                   type="button"
                   onClick={() => setItems((l) => l.filter((_, j) => j !== i))}
                   aria-label={`Remover ${it.name || "custo"}`}
-                  className="grid size-10 place-items-center rounded-xl text-ink-400 transition-colors hover:bg-danger/10 hover:text-danger"
+                  className="chip-3d grid size-11 place-items-center rounded-xl text-ink-400 hover:text-[#ff8f8f]"
                 >
                   ×
                 </button>
@@ -128,7 +127,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
 
         <div className="grid content-start gap-3">
           <p className="text-[0.8125rem] font-medium text-ink-200">Quanto sobra por cliente (antes da taxa do Asaas)</p>
-          <div className="overflow-hidden rounded-2xl border border-white/[0.08]">
+          <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-black/20">
             <table className="w-full text-[0.8125rem]">
               <thead>
                 <tr className="bg-white/[0.03] text-left text-ink-400">

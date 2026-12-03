@@ -3,10 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/auth";
 import { signInPath } from "@/auth/paths";
-import { SectionLabel } from "@/components/ui/SectionLabel";
 import { legalRoutes } from "@/config/legal";
 import { routes } from "@/config/site";
 import { AffiliateDashboard, type AffiliateData } from "@/features/affiliates/AffiliateDashboard";
+import { ScreenShell } from "@/features/platform/ui";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -25,19 +25,15 @@ export default async function AffiliatePanelPage() {
   if (!affiliate) redirect(routes.affiliateSignup);
 
   return (
-    <div className="px-(--gutter) py-8 md:py-12 lg:py-14">
-      <div className="mx-auto max-w-5xl">
-        <SectionLabel>Afiliados</SectionLabel>
-        <h1 className="font-display mt-6 text-display-lg text-ink-50">Seu painel</h1>
-        <AffiliateDashboard data={affiliate} />
-        <p className="mt-8 text-[0.8125rem] text-ink-400">
-          Regras do programa:{" "}
-          <Link href={legalRoutes.affiliates} className="text-ink-300 underline underline-offset-2 hover:text-signal">
-            termos do programa de afiliados
-          </Link>
-          .
-        </p>
-      </div>
-    </div>
+    <ScreenShell eyebrow="Afiliados" title="Seu painel" summary="Seu link, quanto você ganha e quando recebe. Os dados dos seus indicados não aparecem aqui: só os números.">
+      <AffiliateDashboard data={affiliate} />
+      <p className="mt-8 text-[0.8125rem] text-ink-400">
+        Regras do programa:{" "}
+        <Link href={legalRoutes.affiliates} className="text-ink-300 underline underline-offset-2 hover:text-signal">
+          termos do programa de afiliados
+        </Link>
+        .
+      </p>
+    </ScreenShell>
   );
 }
