@@ -4,8 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils/cn";
 import { FONTS } from "../doc";
 import { SiteView } from "../SiteView";
-import { applyStyle, designMd, stylesFor, styleSections, type SiteStyle } from "../styles";
-import { PALETTES } from "../templates";
+import { applyStyle, designMd, stylesFor, styleSections } from "../styles";
+import { StyleSwatch } from "../StylePicker";
+
+export { StyleSwatch };
 import { useEditor } from "./SiteEditor";
 import { Button, Dialog } from "./ui";
 
@@ -16,21 +18,6 @@ export function downloadText(name: string, text: string) {
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-
-/** Faixa com as cores do estilo (fundo, principal, destaque, texto). */
-export function StyleSwatch({ style, className }: { style: SiteStyle; className?: string }) {
-  const c = PALETTES[style.palette]?.colors;
-  if (!c) return null;
-  return (
-    <span aria-hidden="true" className={cn("flex overflow-hidden", className)} style={{ background: c.bg }}>
-      <span className="m-1.5 flex flex-1 items-end gap-1">
-        <span className="h-full w-2/5" style={{ background: c.primary, borderRadius: style.radius === "none" ? 0 : 3 }} />
-        <span className="h-3/5 flex-1" style={{ background: c.accent, borderRadius: style.radius === "none" ? 0 : 3 }} />
-        <span className="h-2/5 flex-1" style={{ background: c.text, borderRadius: style.radius === "none" ? 0 : 3 }} />
-      </span>
-    </span>
-  );
 }
 
 /** O site em largura de computador (1180 px), reduzido para caber na janela: dá para ver a página toda. */

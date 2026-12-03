@@ -1,6 +1,6 @@
 import { contrast } from "./color";
 import { FONTS, LAYOUTS, SECTION_LABELS, TEXT_SIZES, PADDINGS, type ButtonStyle, type FontId, type SectionType, type SiteDoc, type SiteTheme } from "./doc";
-import { applyLayout, nicheInfo, PALETTES } from "./templates";
+import { applyLayout, nicheInfo, PALETTES, type SitePlan } from "./templates";
 
 /**
  * Estilos FORGE: combinações prontas de paleta, fontes, forma dos botões, cantos e o layout
@@ -145,10 +145,67 @@ export const SITE_STYLES: SiteStyle[] = [
   },
 ];
 
-/** Estilos com os do nicho do site primeiro (e se cada um é recomendado). */
+/** O estilo que mais combina com cada nicho da Prospecção (o resto cai no grupo). */
+const NICHE_STYLE: Record<string, string> = {
+  restaurantes: "cantina",
+  pizzarias: "cantina",
+  hamburguerias: "noite",
+  japones: "noite",
+  confeitarias: "cafe",
+  cafeterias: "cafe",
+  acai: "noite",
+  saloes: "salao",
+  esmalterias: "salao",
+  barbearias: "barbearia",
+  tatuagem: "barbearia",
+  estetica: "clinica",
+  moda: "boutique",
+  oticas: "boutique",
+  joias: "boutique",
+  moveis: "boutique",
+  flores: "atelie",
+  fotografia: "atelie",
+  eventos: "atelie",
+  hoteis: "pousada",
+  pet: "pousada",
+};
+const GROUP_STYLE: Record<NicheGroup, string> = { Comida: "cantina", Beleza: "salao", "Moda e casa": "boutique", "Eventos e serviços": "confianca", Geral: "confianca" };
+
+export const styleById = (id: unknown): SiteStyle | null => SITE_STYLES.find((s) => s.id === id) ?? null;
+
+/** O estilo indicado para o nicho (sem IA): é o primeiro da lista e o padrão se a IA falhar. */
+export function nicheStyle(niche: string | null): SiteStyle {
+  return styleById(NICHE_STYLE[niche ?? ""]) ?? styleById(GROUP_STYLE[nicheInfo(niche).group as NicheGroup])!;
+}
+
+/** Estilos com os do nicho do site primeiro (o indicado na frente) e se cada um é recomendado. */
 export function stylesFor(niche: string | null): { style: SiteStyle; recommended: boolean }[] {
   const group = nicheInfo(niche).group as NicheGroup;
-  return SITE_STYLES.map((style) => ({ style, recommended: style.groups.includes(group) })).sort((a, b) => Number(b.recommended) - Number(a.recommended));
+  const best = nicheStyle(niche).id;
+  const rank = (s: SiteStyle) => (s.id === best ? 2 : s.groups.includes(group) ? 1 : 0);
+  return SITE_STYLES.map((style) => ({ style, recommended: rank(style) > 0 })).sort((a, b) => rank(b.style) - rank(a.style));
+}
+
+/**
+ * Como gerar o visual: "auto" = a IA escolhe um dos estilos FORGE pelo nicho e pelas notas;
+ * "livre" = a IA cria cores e fontes só para este site; um id = o estilo que a pessoa escolheu.
+ */
+export type StyleChoice = "auto" | "livre" | (string & {});
+export const parseStyleChoice = (v: unknown): StyleChoice => (v === "livre" ? "livre" : styleById(v) ? (v as string) : "auto");
+
+/** O plano da IA vestido com o estilo: tema e layouts do estilo; ordem e escolha das seções ficam. */
+export function planWithStyle(plan: SitePlan, style: SiteStyle): SitePlan {
+  const palette = PALETTES[style.palette] ? style.palette : plan.palette;
+  return {
+    ...plan,
+    palette,
+    colors: { ...(PALETTES[palette]?.colors ?? plan.colors) },
+    fontHeading: style.fontHeading,
+    fontBody: style.fontBody,
+    buttons: style.buttons,
+    radius: style.radius,
+    sections: plan.sections.map((s) => ({ type: s.type, layout: style.layouts[s.type] ?? s.layout })),
+  };
 }
 
 /** O site com o estilo aplicado (cópia): tema novo e o layout de cada seção; textos e fotos ficam. */

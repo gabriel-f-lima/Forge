@@ -6,7 +6,7 @@ import { formatPlanFirst, formatPlanPrice } from "@/domain/plans";
 import type { Supabase } from "@/features/sites/server";
 import type { AgentEffort, ToolRunner } from "./chat";
 import { type AgentContext, type AgentSite, stableInstructions, userContext } from "./prompt";
-import { findSite, runTool, SITE_TOOL, siteText, STACK_TOOL } from "./tools";
+import { findSite, NEW_SITE_TOOL, runTool, SITE_TOOL, siteText, STACK_TOOL } from "./tools";
 
 /** Mensagens para os erros das funções do banco do agente. */
 const ERRORS: Record<string, string> = {
@@ -73,7 +73,7 @@ export async function loadAgent(supabase: Supabase, session: Session): Promise<{
   }));
   const ctx: AgentContext = {
     // nome do perfil (nunca o e-mail ou parte dele)
-    firstName: session.user.name !== session.user.email.split("@")[0] ? (session.user.name.split(/\s+/)[0] ?? "") : "",
+    firstName: session.user.name.split(/\s+/)[0] ?? "",
     plan: session.isAdmin ? "admin" : session.plan === "forge" ? "forge" : "builder",
     sites,
     today: today(),
@@ -92,5 +92,5 @@ export async function loadAgent(supabase: Supabase, session: Session): Promise<{
     if (error || !full) return { ok: false, content: "Não foi possível ler este site agora." };
     return { ok: true, content: siteText({ name: site.name, niche: site.niche, doc: full.doc }) };
   };
-  return { system, tools: [STACK_TOOL, SITE_TOOL], runTool: run };
+  return { system, tools: [STACK_TOOL, SITE_TOOL, NEW_SITE_TOOL], runTool: run };
 }

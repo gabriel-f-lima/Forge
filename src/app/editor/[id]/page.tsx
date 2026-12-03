@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/auth";
 import { signInPath } from "@/auth/paths";
-import { parseSiteDoc } from "@/features/sites/doc";
+import { cleanText, parseSiteDoc } from "@/features/sites/doc";
 import { SiteEditor } from "@/features/sites/editor/SiteEditor";
 import { imageBase } from "@/features/sites/server";
+import { parseStyleChoice } from "@/features/sites/styles";
 import { starterDoc } from "@/features/sites/templates";
 import { anthropicConfigured } from "@/integrations/anthropic";
 import { openaiConfigured } from "@/integrations/openai-images";
@@ -18,7 +19,8 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 
 export default async function EditorPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const gerar = (await searchParams).gerar === "1";
+  const sp = await searchParams;
+  const gerar = sp.gerar === "1";
   if (!UUID.test(id)) notFound();
   const session = await getSession();
   if (!session) redirect(signInPath(`/editor/${id}`));
@@ -51,7 +53,7 @@ export default async function EditorPage({ params, searchParams }: Props) {
       imageBase={imageBase()}
       ai={{ text: anthropicConfigured(), images: openaiConfigured() }}
       // site recém-criado: a IA monta sozinha (só na primeira vez)
-      autoGenerate={gerar && Number(data.ai_text_runs ?? 0) === 0}
+      autoGenerate={gerar && Number(data.ai_text_runs ?? 0) === 0 ? { style: parseStyleChoice(sp.estilo), notes: cleanText(sp.notas, 500) } : null}
     />
   );
 }

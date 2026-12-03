@@ -2,6 +2,7 @@ import { getSession } from "@/auth";
 import { generateSite } from "@/features/sites/ai";
 import { parseSiteDoc } from "@/features/sites/doc";
 import { siteError, sitesContext } from "@/features/sites/server";
+import { parseStyleChoice } from "@/features/sites/styles";
 import { carryOverImages, composeSite } from "@/features/sites/templates";
 import { AiError, anthropicConfigured, type AiErrorCode } from "@/integrations/anthropic";
 import { json, sameOrigin, UUID } from "@/lib/http/same-origin";
@@ -22,7 +23,8 @@ const AI_ERRORS: Record<AiErrorCode, string> = {
 
 /**
  * Gera o site com IA (duas etapas) e salva. Responde em linhas JSON com o
- * progresso: { step } ... { done, doc, revision } ou { error }.
+ * progresso: { step } ... { done, doc, revision } ou { error }. `style`: "auto" (a IA escolhe
+ * um Estilo FORGE pelo nicho), "livre" (cores só deste site) ou o id de um estilo.
  * Conta no limite de gerações do site (o banco confere plano, limite e frequência).
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -31,7 +33,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!UUID.test(id)) return json(404, { error: "Site não encontrado." });
   const raw = await request.text();
   if (raw.length > 4000) return json(413, { error: "Pedido grande demais." });
-  let body: { notes?: unknown; revision?: unknown };
+  let body: { notes?: unknown; revision?: unknown; style?: unknown };
   try {
     body = JSON.parse(raw);
   } catch {
@@ -54,7 +56,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       try {
         const name = String(run.name);
         const niche = typeof run.niche === "string" ? run.niche : null;
-        const result = await generateSite({ name, niche, notes: typeof body.notes === "string" ? body.notes : "", effort }, (step, info) => send({ step, ...info }));
+        const result = await generateSite(
+          { name, niche, notes: typeof body.notes === "string" ? body.notes : "", effort, style: parseStyleChoice(body.style) },
+          (step, info) => send({ step, ...info }),
+        );
         send({ step: "save" });
         const { data: site, error: readError } = await ctx.supabase.rpc("get_site", { sid: id });
         const current = parseSiteDoc(site?.doc);
@@ -65,7 +70,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         const { data: saved, error: saveError } = await ctx.supabase.rpc("save_site_doc", { sid: id, new_doc: doc, expected_revision: body.revision });
         if (saveError) throw new Error(saveError.message);
         if (saved?.conflict) send({ error: "O site mudou enquanto a IA trabalhava. Recarregue a página e tente de novo." });
-        else send({ done: true, doc, revision: Number(saved.revision), concept: result.concept });
+        else send({ done: true, doc, revision: Number(saved.revision), concept: result.concept, style: result.style?.id ?? null });
       } catch (e) {
         send({ error: e instanceof AiError ? AI_ERRORS[e.code] : siteError(e) });
       } finally {

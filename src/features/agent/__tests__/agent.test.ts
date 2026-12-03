@@ -1,7 +1,7 @@
 // node --experimental-strip-types src/features/agent/__tests__/agent.test.ts
 import { parseBlocks, parseInline, safeHref } from "../markdown.ts";
 import { prepareHistory, stableInstructions, userContext } from "../prompt.ts";
-import { findSite, runTool, SITE_TOOL, siteText, STACK_TOOL } from "../tools.ts";
+import { findSite, NEW_SITE_TOOL, prepareSite, runTool, SITE_TOOL, siteText, STACK_TOOL } from "../tools.ts";
 
 let pass = 0;
 let fail = 0;
@@ -131,6 +131,21 @@ const sites = [{ name: "Pastel do Zé" }, { name: "Pizzaria Bella" }, { name: "P
 ok(findSite(sites, "pastel do zé")?.name === "Pastel do Zé", "acha o site pelo nome (sem maiúsculas)");
 ok(findSite(sites, "Bella")?.name === "Pizzaria Bella", "acha por parte do nome quando é único");
 ok(findSite(sites, "Pizzaria") === null && findSite(sites, "") === null && findSite(sites, 42) === null, "nome ambíguo ou inválido: não escolhe nenhum");
+
+// ── preparar_site: link do formulário preenchido, nada criado ──
+const prep = runTool("preparar_site", { nome: "Barbearia do Zé (Centro)", nicho: "barbearias", estilo: "barbearia", motivo: "clássico", notas: "tons escuros\n<b>agendamento</b>" });
+const link = /\]\((\/projetos\?[^)\s]+)\)/.exec(prep.content)?.[1] ?? "";
+const q = new URL(link, "https://x").searchParams;
+ok(prep.ok && link.endsWith("#novo-site") && q.get("novo") === "1" && q.get("de") === "agente", "preparar_site devolve o link do Novo site (com âncora)");
+ok(q.get("nome") === "Barbearia do Zé (Centro)" && q.get("nicho") === "barbearias" && q.get("estilo") === "barbearia", "nome (com parênteses), nicho e estilo vão no link sem quebrar o Markdown");
+ok(q.get("notas") === "tons escuros b agendamento /b" && !link.includes("<"), "notas viram uma linha, sem tags");
+ok(prep.content.includes("Barbearia clássica") && prep.content.includes("Nada foi criado"), "resultado diz o estilo e que nada foi criado");
+const fallback = new URL(/\((\/projetos[^)]+)\)/.exec(prepareSite({ nome: "Doce Mel", nicho: "foguete", estilo: "nao-existe", motivo: "", notas: "" }).content)![1], "https://x").searchParams;
+ok(fallback.get("nicho") === null && fallback.get("estilo") === "confianca" && fallback.get("notas") === null, "nicho e estilo fora da lista: sem nicho e estilo padrão do grupo");
+ok(!prepareSite({ nome: " ", nicho: "pet", estilo: "pousada" }).ok && !prepareSite(null).ok, "sem nome: erro para a IA (não monta link)");
+const props = (NEW_SITE_TOOL.input_schema as { properties: Record<string, { enum?: string[] }> }).properties;
+ok(props.estilo.enum!.includes("cantina") && props.nicho.enum!.includes("outro") && props.nicho.enum!.includes("pet"), "esquema com os estilos e os nichos da FORGE");
+ok(fixed.includes("preparar_site") && fixed.includes("Cantina aconchegante") && fixed.includes("/configuracoes"), "instruções explicam preparar_site, listam os estilos e apontam Configurações");
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

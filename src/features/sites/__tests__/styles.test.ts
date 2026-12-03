@@ -1,7 +1,8 @@
-import { applyStyle, designMd, SITE_STYLES, stylesFor } from "../styles.ts";
+import { applyStyle, designMd, nicheStyle, parseStyleChoice, planWithStyle, SITE_STYLES, stylesFor } from "../styles.ts";
 import { contrast } from "../color.ts";
 import { LAYOUTS, type SectionType } from "../doc.ts";
-import { PALETTES, starterDoc } from "../templates.ts";
+import { defaultPlan, PALETTES, starterDoc } from "../templates.ts";
+import { planSchema } from "../ai-schema.ts";
 
 let pass = 0;
 let fail = 0;
@@ -35,6 +36,20 @@ const md = designMd(next, { name: "Barbearia do Zé", style });
 ok(md.startsWith("# DESIGN.md · Barbearia do Zé") && md.includes("Barbearia clássica") && md.includes(PALETTES.grafite.colors.primary), "DESIGN.md com nome, estilo e cores");
 ok(md.includes("DM Serif Display") && md.includes("Botões: retos") && md.includes("1. Abertura: foto de fundo"), "DESIGN.md com fontes, formas e seções");
 ok(!md.includes(doc.business.phone || "@@") && !/whatsapp\s*:\s*\d/i.test(md), "DESIGN.md não leva dados do negócio além do nome");
+
+// ── estilo escolhido pelo nicho (item 34) ──
+ok(nicheStyle("pizzarias").id === "cantina" && nicheStyle("barbearias").id === "barbearia" && nicheStyle("hoteis").id === "pousada" && nicheStyle(null).id === "confianca", "cada nicho tem um estilo indicado (e um padrão sem nicho)");
+ok(stylesFor("japones")[0].style.id === "noite" && stylesFor("japones")[0].recommended, "o indicado para o nicho vem primeiro na lista");
+ok(parseStyleChoice("livre") === "livre" && parseStyleChoice("boutique") === "boutique" && parseStyleChoice("x;drop") === "auto" && parseStyleChoice(undefined) === "auto", "escolha de estilo validada (padrão: a IA escolhe)");
+const base = defaultPlan("pizzarias");
+const dressed = planWithStyle({ ...base, sections: [{ type: "hero", layout: "split" }, { type: "about", layout: "split" }, { type: "footer", layout: "simple" }] }, style);
+ok(dressed.palette === "grafite" && dressed.fontHeading === "dmserif" && dressed.buttons === "square" && dressed.radius === "none" && dressed.colors.bg === PALETTES.grafite.colors.bg, "plano vestido com o tema do estilo");
+ok(dressed.sections.map((s) => `${s.type}:${s.layout}`).join(",") === "hero:cover,about:split,footer:columns", "ordem das seções da IA, layout de cada uma do estilo");
+const keys = (m: "auto" | "fixed" | "livre") => Object.keys((planSchema(m) as { properties: object }).properties);
+ok(keys("auto").includes("style") && keys("auto").includes("styleReason") && !keys("auto").includes("palette"), "modo auto: a IA escolhe o estilo e diz por quê, sem inventar paleta");
+ok(!keys("fixed").includes("style") && !keys("fixed").includes("colors") && keys("fixed").includes("images"), "estilo da pessoa: nem estilo nem cores no esquema");
+ok(keys("livre").includes("colors") && !keys("livre").includes("style"), "modo livre: cores e fontes só deste site");
+ok(["auto", "fixed", "livre"].every((m) => { const sc = planSchema(m as "auto") as { required: string[]; properties: object }; return sc.required.length === Object.keys(sc.properties).length; }), "todo campo do esquema é obrigatório (saída estruturada)");
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

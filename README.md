@@ -42,7 +42,7 @@ animação — o motor de quadrados é próprio.
 | `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
 | `/guias` | Redireciona para a Biblioteca filtrada em guias (sem página duplicada) |
 | `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Builder e Forge |
-| `/agente` | Agente FORGE: chat com IA (Haiku 5.5) que conhece a FORGE e os sites da pessoa; planeja, escreve propostas, recomenda stack (com o motor do Stack Builder) e destrava erros. Conversas salvas, atalhos prontos e limite por dia (Builder 25, respostas rápidas; Forge 75, raciocínio profundo). Lê os textos dos sites da pessoa quando ela pede; Stack Builder, Biblioteca, Projetos, Painel e Prospecção têm atalhos que abrem o Agente com a pergunta pronta (`/agente?pergunta=`, nunca envia sozinho) |
+| `/agente` | Agente FORGE: chat com IA (Haiku 5.5) que conhece a FORGE e os sites da pessoa; planeja, escreve propostas, recomenda stack (com o motor do Stack Builder) e destrava erros. Conversas salvas, atalhos prontos e limite por dia (Builder 25, respostas rápidas; Forge 75, raciocínio profundo). Lê os textos dos sites da pessoa quando ela pede e prepara sites novos com o estilo escolhido pelo nicho (link do formulário preenchido; a pessoa confirma); Stack Builder, Biblioteca, Projetos, Painel e Prospecção têm atalhos que abrem o Agente com a pergunta pronta (`/agente?pergunta=`, nunca envia sozinho) |
 | `/ferramentas` | Catálogo curado (32 ferramentas em 11 categorias: IA, programar com IA, criar sem programar, frameworks, banco, hospedagem, pagamentos, automação, e-mail/WhatsApp, divulgação, monitoramento) com busca e filtros por categoria, custo, nível e "bom no Brasil"; kit inicial por tipo de projeto (com link para o Stack Builder), comparativos prontos e comparação lado a lado de até 3. O endereço guarda filtros e comparação. Preços iguais aos do Stack Builder. Planos Builder e Forge |
 | `/laboratorios` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exige login e plano |
 | `/stack-builder` | Seis perguntas (objetivo, recursos, escala, experiência, orçamento, mercado) → stack por camada com o porquê e alternativas, diagrama da arquitetura, custos mensais e únicos (referência nov/2026), complexidade, prazo, roteiro com guias da Biblioteca, e copiar prompt/resumo/link. Tudo no navegador, sem custo de IA; o link guarda as respostas. Planos Builder e Forge |
@@ -136,8 +136,15 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   seção) com prévia do próprio site; aplicar mantém textos e fotos e Ctrl+Z desfaz. "Baixar DESIGN.md" leva a
   direção visual em texto para outra ferramenta. Blocos favoritos ficam em "Adicionar seção".
 
+- **Estilo escolhido pelo nicho:** ao criar (e em "Gerar com IA"), a pessoa escolhe entre "A IA escolhe" (padrão),
+  um dos Estilos FORGE ou "Livre". No padrão, o diretor de arte recebe os estilos recomendados para o nicho (o
+  indicado vem marcado: pizzaria → Cantina, barbearia → Barbearia clássica, pousada → Pousada natural…), escolhe um
+  e diz por quê em uma frase, que aparece na tela da geração. Cores, fontes, botões, cantos e o layout de cada seção
+  vêm do estilo; a IA decide o conceito, a ordem das seções, os textos e as fotos. "Livre" cria cores só para o site.
+- **Pelo Agente:** "crie o site da Pizzaria X" faz o Agente escolher o estilo pelo nicho e devolver o link do Novo
+  site já preenchido (nome, nicho, estilo e notas). Nada é criado sem a pessoa tocar em Criar site.
 - **Geração em duas etapas (Claude Haiku 5.5 nas duas):** 1) o diretor de arte escreve o plano do site (conceito,
-  paleta, fontes, ordem e layout das seções, instruções para o redator e os pedidos das fotos); 2) o redator escreve
+  estilo, ordem das seções, instruções para o redator e os pedidos das fotos); 2) o redator escreve
   todos os textos seguindo esse plano. O servidor monta e valida o site, corrige o contraste das cores e salva; depois
   as fotos são geradas (o limite do plano menos 1, guardado para trocar depois). No plano Forge, a IA pensa mais em
   cada etapa (esforço `medium`; Builder usa `low`). Gerar de novo mantém os dados do negócio e reaproveita as fotos.

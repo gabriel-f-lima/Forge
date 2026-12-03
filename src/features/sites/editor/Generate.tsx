@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { cn } from "@/lib/utils/cn";
 import { generateImageAction } from "../actions";
 import { findNode, walk, type ImageNode, type SiteDoc } from "../doc";
+import { StylePicker } from "../StylePicker";
+import type { StyleChoice } from "../styles";
 import type { EditorSite } from "./SiteEditor";
 import { useEditor } from "./SiteEditor";
 import { Button, Dialog, Field, Icon, inputClass, Note } from "./ui";
@@ -15,6 +17,8 @@ interface GenState {
   concept?: string;
   palette?: string;
   fonts?: string;
+  style?: string;
+  styleReason?: string;
   error?: string;
   images: { done: number; total: number; failed: number };
   minimized: boolean;
@@ -23,7 +27,7 @@ interface GenState {
 export interface Generation {
   state: GenState | null;
   running: boolean;
-  start: (notes: string) => void;
+  start: (notes: string, style?: StyleChoice) => void;
   minimize: (v: boolean) => void;
   dismiss: () => void;
 }
@@ -97,13 +101,13 @@ export function useGeneration(deps: Deps): Generation {
   }, [patch]);
 
   const start = useCallback(
-    async (notes: string) => {
+    async (notes: string, style: StyleChoice = "auto") => {
       const d = ref.current;
       setState({ step: "brief", images: { done: 0, total: 0, failed: 0 }, minimized: false });
       if (!(await d.flush())) return patch({ error: "Aguarde salvar as alterações e tente de novo." });
       let res: Response;
       try {
-        res = await fetch(`/api/sites/${d.site.id}/generate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ notes, revision: d.revision() }) });
+        res = await fetch(`/api/sites/${d.site.id}/generate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ notes, style, revision: d.revision() }) });
       } catch {
         return patch({ error: "Sem conexão. Confira a internet e tente de novo." });
       }
@@ -136,6 +140,7 @@ export function useGeneration(deps: Deps): Generation {
             patch({
               step: event.step as Step,
               ...(typeof event.concept === "string" ? { concept: event.concept, palette: String(event.palette ?? ""), fonts: String(event.fonts ?? "") } : {}),
+              ...(typeof event.style === "string" ? { style: event.style, styleReason: typeof event.styleReason === "string" ? event.styleReason : "" } : {}),
             });
         }
         if (done) break;
@@ -152,7 +157,7 @@ export function useGeneration(deps: Deps): Generation {
     () => ({
       state,
       running,
-      start: (notes: string) => void start(notes),
+      start: (notes: string, style?: StyleChoice) => void start(notes, style),
       minimize: (v: boolean) => patch({ minimized: v }),
       dismiss: () => setState(null),
     }),
@@ -161,7 +166,7 @@ export function useGeneration(deps: Deps): Generation {
 }
 
 const STEPS: { id: Step[]; label: string; detail: string }[] = [
-  { id: ["brief"], label: "Planejando o site", detail: "A IA estuda o negócio e define conceito, cores, fontes e a ordem das seções." },
+  { id: ["brief"], label: "Planejando o site", detail: "A IA estuda o negócio, escolhe o estilo e define o conceito e a ordem das seções." },
   { id: ["content", "save"], label: "Escrevendo e montando a página", detail: "Uma segunda IA escreve os textos seguindo esse plano." },
   { id: ["images"], label: "Criando as fotos", detail: "Cada foto aparece no site assim que fica pronta." },
 ];
@@ -237,6 +242,12 @@ export function GenerationOverlay() {
           <div className="mt-6 border-l-2 border-signal/60 bg-ink-900 px-4 py-3">
             <p className="text-[0.6875rem] font-medium text-ink-400">Direção criativa</p>
             <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-100">“{s.concept}”</p>
+            {s.style && (
+              <p data-gen-style className="mt-2.5 text-[0.75rem] leading-relaxed text-ink-200">
+                <span className="font-medium text-signal">Estilo {s.style}</span>
+                {s.styleReason ? ` · ${s.styleReason}` : ""}
+              </p>
+            )}
             {(s.palette || s.fonts) && <p className="mt-2 text-[0.6875rem] text-ink-400">{[s.palette && `Paleta ${s.palette}`, s.fonts && `Fontes ${s.fonts}`].filter(Boolean).join(" · ")}</p>}
           </div>
         )}
@@ -282,6 +293,7 @@ export function GenerationOverlay() {
 export function GenerateDialog() {
   const { site, ai, generation, closeDialog } = useEditor();
   const [notes, setNotes] = useState("");
+  const [style, setStyle] = useState<StyleChoice>("auto");
   const left = Math.max(0, site.limits.ai_text_per_site - site.aiTextRuns);
   const images = Math.max(0, site.limits.ai_images_per_site - site.aiImages - 1);
   return (
@@ -297,7 +309,7 @@ export function GenerateDialog() {
             disabled={left <= 0 || generation.running}
             onClick={() => {
               closeDialog();
-              generation.start(notes);
+              generation.start(notes, style);
             }}
           >
             Gerar site
@@ -305,6 +317,9 @@ export function GenerateDialog() {
         </>
       }
     >
+      <Field>
+        <StylePicker niche={site.niche} value={style} onChange={setStyle} square />
+      </Field>
       <Field hint="Opcional. A IA usa só o nome e o tipo do negócio; nada é inventado sobre endereço, preços ou depoimentos.">
         <label className="block text-[0.8125rem] font-medium text-ink-200" htmlFor="ai-notes">
           Como você quer o site?
@@ -322,7 +337,7 @@ export function GenerateDialog() {
         <ul className="grid gap-2 text-[0.8125rem] text-ink-300">
           <li className="flex items-start gap-2">
             <Icon name="check" size={15} className="mt-0.5 text-signal" />
-            Uma IA planeja o visual (cores, fontes, ordem das seções) e outra escreve os textos.
+            Uma IA planeja o visual (estilo, conceito, ordem das seções) e outra escreve os textos.
           </li>
           <li className="flex items-start gap-2">
             <Icon name="check" size={15} className="mt-0.5 text-signal" />

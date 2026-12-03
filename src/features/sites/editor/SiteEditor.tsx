@@ -17,6 +17,7 @@ import { Inspector } from "./Inspector";
 import { LeftPanel } from "./LeftPanel";
 import { duplicateNode, duplicateSection, moveNode, moveSection, removeNode, removeSection } from "./mutations";
 import { Button, Icon, IconButton } from "./ui";
+import type { StyleChoice } from "../styles";
 
 export interface EditorSite {
   id: string;
@@ -137,7 +138,7 @@ function SelectionBar({ canvas }: { canvas: React.RefObject<HTMLDivElement | nul
   );
 }
 
-export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; imageBase: string; ai: { text: boolean; images: boolean }; autoGenerate?: boolean }) {
+export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; imageBase: string; ai: { text: boolean; images: boolean }; autoGenerate?: { style: StyleChoice; notes: string } | null }) {
   const [site, setSite] = useState(props.site);
   const [doc, setDoc] = useState(props.initialDoc);
   const [past, setPast] = useState<SiteDoc[]>([]);
@@ -415,7 +416,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
     if (!props.autoGenerate || autoStarted.current) return;
     autoStarted.current = true;
     window.history.replaceState(null, "", window.location.pathname);
-    if (props.ai.text) generation.start("");
+    if (props.ai.text) generation.start(props.autoGenerate.notes, props.autoGenerate.style);
   }, [props.autoGenerate, props.ai.text, generation]);
 
   const api = useMemo<EditorApi>(

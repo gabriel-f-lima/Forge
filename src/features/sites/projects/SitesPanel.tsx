@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils/cn";
 import { getSitesOverview, type SiteLimits } from "../overview/data";
 import { SiteCard } from "../overview/SiteCard";
 import { imageBase } from "../server";
-import { NewSiteForm } from "./SiteForms";
+import { NewSiteForm, type NewSiteDraft } from "./SiteForms";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 const PACKAGE = { essencial: "Essencial", crescimento: "Crescimento", negocios: "Negócios" } as const;
@@ -24,7 +24,7 @@ function hostingHint(l: SiteLimits) {
 }
 
 /** Sites do usuário (próprios e compartilhados), limites e criação de um novo. */
-export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
+export async function SitesPanel({ filter = "todos", draft = null }: { filter?: string; draft?: (NewSiteDraft & { fromAgent: boolean }) | null }) {
   const data = await getSitesOverview();
   if (!data) return null;
   const { rows, limits: l } = data;
@@ -76,7 +76,13 @@ export async function SitesPanel({ filter = "todos" }: { filter?: string }) {
         </div>
         {canCreate ? (
           <div className="relative">
-            <NewSiteForm />
+            {draft?.fromAgent && (
+              <p role="status" className="mt-4 flex items-start gap-2.5 rounded-2xl border border-signal/30 bg-signal/[0.07] px-4 py-3 text-[0.875rem] text-ink-50">
+                <AreaIcon name="agente" size={17} className="mt-0.5 shrink-0 text-signal" />
+                <span>O Agente preencheu o nome, o nicho e o estilo. Confira, mude o que quiser e toque em Criar site: a IA monta tudo em cerca de 1 minuto.</span>
+              </p>
+            )}
+            <NewSiteForm draft={draft} />
             <p className="mt-4 text-[0.8125rem] text-ink-400">
               Dica: escolha uma empresa na{" "}
               <Link href={routes.prospect} className="text-signal underline underline-offset-2">

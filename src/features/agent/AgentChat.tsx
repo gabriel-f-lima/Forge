@@ -14,6 +14,7 @@ const MAX_CHARS = 8000;
 const TOOL_LABEL: Record<string, string> = {
   recomendar_stack: "Montando a stack no Stack Builder…",
   ler_site: "Lendo o seu site…",
+  preparar_site: "Escolhendo o estilo e preparando o site…",
 };
 
 /** Pontos de partida: preenchem a caixa; o que está entre colchetes a pessoa troca. */
