@@ -24,7 +24,7 @@ import {
 } from "./actions";
 import { dateTimeBr, dueText, eventText, nicheLabel, phoneBr, STAGES, taskIcs, waMessage, waUrl } from "./format";
 import { Icon } from "./icons";
-import { salesTips, tipQuestion } from "./tips";
+import { salesTips, tipAction, tipQuestion } from "./tips";
 import type { CrmBoard, CrmDetail, CrmLead, CrmStage, LeadInput } from "./types";
 
 type Tab = "detalhes" | "tarefas" | "notas" | "historico";
@@ -214,13 +214,23 @@ function SalesTips({ lead, today, origin }: { lead: CrmLead; today: string; orig
                 {t.title}
               </p>
               <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-pretty text-ink-300">{t.text}</p>
-              <Link
-                href={agentHref(tipQuestion(lead, t, today, origin))}
-                aria-label={`Pedir ao Agente a mensagem: ${t.title}`}
-                className="mt-2 inline-flex min-h-8 items-center gap-1 text-[0.8125rem] font-medium text-signal underline-offset-2 hover:underline"
-              >
-                Pedir a mensagem ao Agente <span aria-hidden="true">→</span>
-              </Link>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                {(() => {
+                  const a = tipAction(lead, t);
+                  return a ? (
+                    <Link href={a.href} className={cn(buttonClass("secondary", "sm"), "h-8")}>
+                      {a.label}
+                    </Link>
+                  ) : null;
+                })()}
+                <Link
+                  href={agentHref(tipQuestion(lead, t, today, origin))}
+                  aria-label={`Pedir ao Agente a mensagem: ${t.title}`}
+                  className="inline-flex min-h-8 items-center gap-1 text-[0.8125rem] font-medium text-signal underline-offset-2 hover:underline"
+                >
+                  Pedir a mensagem ao Agente <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
           </li>
         ))}

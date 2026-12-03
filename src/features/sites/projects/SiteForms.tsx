@@ -13,6 +13,8 @@ export interface NewSiteDraft {
   niche: string;
   style: StyleChoice;
   notes: string;
+  /** Cartão do Funil que vai receber o site (veio da dica "Chegue com o site pronto"). */
+  lead?: string | null;
 }
 
 /** Endereço do editor que já começa a gerar (com o estilo e as notas, se houver). */
@@ -37,7 +39,7 @@ export function NewSiteForm({ draft }: { draft?: NewSiteDraft | null }) {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
         start(async () => {
-          const res = await createSiteAction({ name: form.get("name"), niche });
+          const res = await createSiteAction({ name: form.get("name"), niche, lead: draft?.lead ?? null });
           if (res.ok) router.push(editorStartPath(res.id, style, notes));
           else setError(res.error);
         });

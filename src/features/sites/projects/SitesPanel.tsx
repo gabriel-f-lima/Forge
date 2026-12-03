@@ -27,7 +27,7 @@ function hostingHint(l: SiteLimits) {
 }
 
 /** Sites do usuário (próprios e compartilhados), limites e criação de um novo. */
-export async function SitesPanel({ filter = "todos", draft = null }: { filter?: string; draft?: (NewSiteDraft & { fromAgent: boolean }) | null }) {
+export async function SitesPanel({ filter = "todos", draft = null }: { filter?: string; draft?: (NewSiteDraft & { fromAgent: boolean; fromFunnel?: boolean }) | null }) {
   const [data, showcase] = await Promise.all([getSitesOverview(), getShowcase()]);
   if (!data) return null;
   const { rows, limits: l } = data;
@@ -83,6 +83,14 @@ export async function SitesPanel({ filter = "todos", draft = null }: { filter?: 
               <p role="status" className="mt-4 flex items-start gap-2.5 rounded-2xl border border-signal/30 bg-signal/[0.07] px-4 py-3 text-[0.875rem] text-ink-50">
                 <AreaIcon name="agente" size={17} className="mt-0.5 shrink-0 text-signal" />
                 <span>O Agente preencheu o nome, o nicho e o estilo. Confira, mude o que quiser e toque em Criar site: a IA monta tudo em cerca de 1 minuto.</span>
+              </p>
+            )}
+            {draft?.fromFunnel && draft.lead && (
+              <p role="status" className="mt-4 flex items-start gap-2.5 rounded-2xl border border-signal/30 bg-signal/[0.07] px-4 py-3 text-[0.875rem] text-ink-50">
+                <AreaIcon name="funil" size={17} className="mt-0.5 shrink-0 text-signal" />
+                <span>
+                  O site de <strong className="font-medium">{draft.name}</strong> vai nascer ligado ao cartão dele no Funil: quando você publicar, o cartão avança sozinho para Proposta enviada.
+                </span>
               </p>
             )}
             <NewSiteForm draft={draft} />

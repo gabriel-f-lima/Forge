@@ -4,6 +4,7 @@ import { prospectCategories } from "@/features/prospect/config";
 import { cleanText } from "@/features/sites/doc";
 import { SitesPanel } from "@/features/sites/projects/SitesPanel";
 import { parseStyleChoice } from "@/features/sites/styles";
+import { UUID } from "@/lib/http/same-origin";
 
 export const metadata = areaMetadata("projetos");
 
@@ -21,6 +22,8 @@ export default async function Page({ searchParams }: Props) {
           style: parseStyleChoice(sp.estilo),
           notes: cleanText(sp.notas, 500),
           fromAgent: sp.de === "agente",
+          fromFunnel: sp.de === "funil",
+          lead: typeof sp.cliente === "string" && UUID.test(sp.cliente) ? sp.cliente : null,
         }
       : null;
   return (

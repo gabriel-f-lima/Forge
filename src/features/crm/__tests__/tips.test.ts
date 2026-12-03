@@ -1,4 +1,4 @@
-import { salesTips, tipQuestion } from "../tips.ts";
+import { salesTips, tipAction, tipQuestion } from "../tips.ts";
 import type { CrmLead } from "../types.ts";
 
 let pass = 0;
@@ -65,6 +65,15 @@ ok(q.includes("Site no ar: https://forge.test/sites/navalha") && q.includes("Eta
 ok(!q.includes("98888") && !q.includes("11988887777"), "pedido não leva o telefone do cliente");
 ok(tipQuestion(lead({ stage: "perdido", lost_reason: "Achou caro" }), salesTips(lead({ stage: "perdido", lost_reason: "Achou caro" }), today)[0], today, "x").includes("Motivo de não ter fechado: Achou caro"), "perdido: pedido leva o motivo");
 ok(tipQuestion(lead(), salesTips(lead(), today)[0], today, "x").includes("Site: ainda não criei"), "sem site: diz que ainda não criou");
+
+const a1 = tipAction(lead(), salesTips(lead(), today)[0]);
+ok(a1?.label === "Criar o site agora" && a1.href.startsWith("/projetos?") && a1.href.endsWith("#novo-site"), "sem site: atalho para criar o site");
+const q1 = new URLSearchParams(a1!.href.split("?")[1].split("#")[0]);
+ok(q1.get("cliente") === "1" && q1.get("nome") === "Barbearia Navalha" && q1.get("nicho") === "barbearias" && q1.get("de") === "funil", "atalho leva o cartão, o nome e o nicho (site nasce ligado)");
+const draftLead = lead({ site_id: "s9" });
+ok(tipAction(draftLead, salesTips(draftLead, today)[0])?.href === "/editor/s9", "site em rascunho: atalho para o editor");
+const liveLead = lead({ site_id: "s9", site_slug: "x", site_published: true });
+ok(tipAction(liveLead, salesTips(liveLead, today)[0]) === null, "site no ar: sem atalho (manda o link)");
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

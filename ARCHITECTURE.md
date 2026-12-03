@@ -272,6 +272,10 @@ só recebe linhas desses caminhos, nunca do cliente: não dá para escrever um f
 Dicas de venda: `features/crm/tips.ts` (puro, testado em `crm/__tests__/tips.test.ts`). `salesTips(lead, hoje)` escolhe
 até 3 dicas, urgentes primeiro; `tipQuestion` monta o texto para `agentHref` (só fatos do cartão, sem telefone, com o
 nome do site para o Agente usar `ler_site`). Nada vai para o Agente sem a pessoa tocar em enviar.
+`tipAction` dá o atalho da dica: "Criar o site agora" abre `/projetos?novo=1&cliente=<id>&de=funil`; o
+`createSiteAction` cria o site e chama `crm_lead_take_site(cartão, site)` (`20261223000000_funil_site_cliente.sql`), que
+liga o site ao cartão e apaga o cartão automático do gatilho, só se ele ainda estiver intocado (sem tarefa, nota, valor,
+contato ou mudança de etapa). Se a ligação falhar, o site fica criado com o cartão automático de sempre.
 
 ## Configurações
 

@@ -90,7 +90,7 @@ export function LeadCard({
                 <span className="sr-only">Prioritário:</span>
               </span>
             )}
-            <span className="truncate">{lead.name}</span>
+            <span className="line-clamp-2 min-w-0 break-words">{lead.name}</span>
           </p>
           {sub && <p className="mt-0.5 truncate text-[0.8125rem] text-ink-400">{sub}</p>}
         </div>

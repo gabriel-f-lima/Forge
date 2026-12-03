@@ -42,15 +42,25 @@ export interface SiteMembers {
   invites: string[];
 }
 
-/** Novo site a partir de um nome e um nicho. Da prospecção vem só o nome. */
-export async function createSiteAction(input: { name: unknown; niche: unknown }): Promise<Result<{ id: string }>> {
+/**
+ * Novo site a partir de um nome e um nicho. Da prospecção vem só o nome. Com `lead` (um cartão
+ * do Funil), o site nasce ligado a esse cartão em vez de criar outro: se a ligação falhar, o site
+ * fica criado do mesmo jeito (com o cartão automático de sempre).
+ */
+export async function createSiteAction(input: { name: unknown; niche: unknown; lead?: unknown }): Promise<Result<{ id: string; linked: boolean }>> {
   const ctx = await sitesContext();
   if (!ctx) return SESSION;
   const name = cleanText(input.name, 120);
   if (!name) return { ok: false, error: "Informe o nome do estabelecimento." };
   const niche = prospectCategories.some((c) => c.id === input.niche) ? (input.niche as string) : null;
   const { data, error } = await ctx.supabase.rpc("create_site", { site_name: name, site_niche: niche, site_doc: starterDoc(name, niche) });
-  return error || typeof data !== "string" ? fail(error?.message) : { ok: true, id: data };
+  if (error || typeof data !== "string") return fail(error?.message);
+  let linked = false;
+  if (isId(input.lead)) {
+    const r = await ctx.supabase.rpc("crm_lead_take_site", { p_lead: input.lead, p_site: data });
+    linked = !r.error;
+  }
+  return { ok: true, id: data, linked };
 }
 
 export async function deleteSiteAction(id: unknown): Promise<Result> {

@@ -34,6 +34,7 @@ from (values
   (25, '20261220000000_funil.sql',                 to_regclass('public.crm_leads') is not null),
   (26, '20261221000000_configuracoes.sql',         to_regclass('public.billing_withdrawals') is not null
                                                     and to_regprocedure('public.settings_plan()') is not null),
-  (27, '20261222000000_vitrine.sql',               to_regprocedure('public.showcase_public(text)') is not null)
+  (27, '20261222000000_vitrine.sql',               to_regprocedure('public.showcase_public(text)') is not null),
+  (28, '20261223000000_funil_site_cliente.sql',    to_regprocedure('public.crm_lead_take_site(uuid, uuid)') is not null)
 ) as m(ordem, arquivo, aplicada)
 order by ordem;

@@ -23,7 +23,7 @@ export interface SalesTip {
 
 type TipLead = Pick<
   CrmLead,
-  "name" | "contact" | "phone" | "niche" | "place" | "stage" | "site_id" | "site_name" | "site_slug" | "site_published" | "expected_cents" | "received_cents" | "late_tasks" | "open_tasks" | "lost_reason" | "stage_changed_at"
+  "id" | "name" | "contact" | "phone" | "niche" | "place" | "stage" | "site_id" | "site_name" | "site_slug" | "site_published" | "expected_cents" | "received_cents" | "late_tasks" | "open_tasks" | "lost_reason" | "stage_changed_at"
 >;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -205,6 +205,22 @@ export function salesTips(lead: TipLead, today: string): SalesTip[] {
 
   // "agora" primeiro; no máximo 3
   return tips.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === "agora" ? -1 : 1)).slice(0, 3);
+}
+
+/**
+ * Atalho da dica, quando há um passo na própria FORGE: criar o site já ligado ao cartão
+ * (sem cartão duplicado) ou abrir o site no editor para publicar.
+ */
+export function tipAction(lead: TipLead, tip: SalesTip): { label: string; href: string } | null {
+  if (tip.id === "prever-site" && !lead.site_id) {
+    const q = new URLSearchParams({ novo: "1", nome: lead.name.slice(0, 120), de: "funil", cliente: lead.id });
+    if (lead.niche) q.set("nicho", lead.niche);
+    return { label: "Criar o site agora", href: `/projetos?${q}#novo-site` };
+  }
+  if (tip.id === "mostrar-previa" && lead.site_id && !(lead.site_published && lead.site_slug)) {
+    return { label: "Abrir no editor para publicar", href: `/editor/${lead.site_id}` };
+  }
+  return null;
 }
 
 /**
