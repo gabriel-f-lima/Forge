@@ -963,90 +963,104 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   Botão FORGE: placa arredondada de metal com relevo, seta feita de pixels
-   (a mesma linguagem do logo) e, no hover, um brilho de metal quente que
-   atravessa a placa. O canto acompanha o tamanho (--cut).
-   Relevo (efeito 3D): luz vinda de cima — borda clara em cima e escura
-   embaixo, um brilho na metade de cima da placa e uma "espessura" sólida
-   logo abaixo (--lip), que afunda ao apertar.
-   Uso: "btn-forge" (verde) + "btn-line" (contorno), "btn-dark" ou
+   Botão FORGE: vidro espelhado, arredondado, com seta feita de pixels
+   (a mesma linguagem do logo). O canto acompanha o tamanho (--cut).
+   Espelho: a cor vai de um reflexo claro no canto de cima (--plate-a) ao
+   tom do meio (--plate) e a um tom mais fundo embaixo (--plate-b); por
+   cima, um reflexo suave na metade de cima (::before), uma linha de luz
+   fina na borda de cima (--ring) e uma sombra macia em volta (sem
+   "espessura" sólida). No hover, um reflexo atravessa a placa.
+   Uso: "btn-forge" (verde) + "btn-line" (vidro escuro), "btn-dark" ou
    "btn-danger". Tamanho pelo utilitário de altura/padding e --cut.
    ══════════════════════════════════════════════════════════════════ */
 @layer components {
   .btn-forge {
     --cut: 9px;
-    --plate: var(--color-signal);
-    --plate-hover: #5cffa0;
-    --edge: #14a457;
-    --edge-top: #c8ffe0;
-    --heat: rgb(255 255 255 / 0.6);
-    --gloss: 0.4;
-    --shade: 0.16;
-    --lip: #0a6b37;
-    --glow: rgb(45 255 133 / 0.3);
-    --glow-hover: rgb(45 255 133 / 0.45);
+    --plate-a: #b8ffd6;
+    --plate: #2dff85;
+    --plate-b: #14b862;
+    --ring: rgb(255 255 255 / 0.7);
+    --border: rgb(6 92 46 / 0.55);
+    --depth: rgb(3 70 34 / 0.35);
+    --heat: rgb(255 255 255 / 0.55);
+    --gloss: 0.3;
+    --glow: rgb(45 255 133 / 0.32);
+    --glow-hover: rgb(45 255 133 / 0.5);
     position: relative;
     isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: calc(var(--cut) + 4px);
+    border-radius: calc(var(--cut) + 5px);
     white-space: nowrap;
     user-select: none;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--color-void);
-    filter: drop-shadow(0 3px 0 var(--lip)) drop-shadow(0 12px 22px var(--glow));
+    color: #03170b;
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.35),
+      0 10px 26px -10px var(--glow);
     transition:
       color 0.3s,
+      box-shadow 0.3s,
       filter 0.3s,
-      transform 0.15s;
+      transform 0.18s var(--ease-forge);
   }
   .btn-forge::before,
   .btn-forge::after {
     content: "";
     position: absolute;
-    z-index: -1;
     pointer-events: none;
-    transition:
-      background-color 0.3s,
-      background-position 0.8s var(--ease-forge);
-  }
-  /* borda (a placa de fora) */
-  .btn-forge::before {
-    inset: 0;
-    background: linear-gradient(180deg, var(--edge-top), var(--edge) 70%);
     border-radius: inherit;
   }
-  /* placa de dentro + brilho de metal quente */
+  /* placa: reflexo no canto de cima, tom do meio e fundo; borda de luz por dentro */
   .btn-forge::after {
-    inset: 1px;
-    background-color: var(--plate);
+    z-index: -2;
+    inset: 0;
     background-image:
-      linear-gradient(105deg, transparent 40%, var(--heat) 50%, transparent 60%),
-      linear-gradient(180deg, rgb(255 255 255 / var(--gloss)) 0%, rgb(255 255 255 / 0) 52%, rgb(0 0 0 / var(--shade)) 100%);
+      linear-gradient(105deg, transparent 38%, var(--heat) 50%, transparent 62%),
+      radial-gradient(120% 150% at 12% -10%, var(--plate-a) 0%, transparent 58%),
+      linear-gradient(165deg, var(--plate) 35%, var(--plate-b) 100%);
     background-size:
-      280% 100%,
+      300% 100%,
+      100% 100%,
       100% 100%;
     background-position:
-      135% 0,
+      140% 0,
+      0 0,
       0 0;
     background-repeat: no-repeat;
-    border-radius: calc(var(--cut) + 3px);
+    box-shadow:
+      inset 0 1px 0 var(--ring),
+      inset 0 0 0 1px var(--border),
+      inset 0 -6px 12px -6px var(--depth);
+    transition: background-position 0.9s var(--ease-forge);
+  }
+  /* espelho: reflexo diagonal suave vindo do canto de cima, sem corte no meio */
+  .btn-forge::before {
+    z-index: -1;
+    inset: 1px;
+    background: linear-gradient(160deg, rgb(255 255 255 / var(--gloss)) 0%, rgb(255 255 255 / 0) 44%);
   }
   .btn-forge:hover::after {
-    background-color: var(--plate-hover);
     background-position:
-      -35% 0,
+      -40% 0,
+      0 0,
       0 0;
   }
   .btn-forge:hover {
     transform: translateY(-1px);
-    filter: drop-shadow(0 4px 0 var(--lip)) drop-shadow(0 14px 28px var(--glow-hover));
+    filter: brightness(1.05) saturate(1.05);
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.35),
+      0 14px 32px -10px var(--glow-hover);
   }
   .btn-forge:active {
-    transform: translateY(2px);
-    filter: drop-shadow(0 1px 0 var(--lip)) drop-shadow(0 6px 14px var(--glow));
+    transform: translateY(1px) scale(0.985);
+    filter: brightness(0.97);
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.35),
+      0 6px 16px -8px var(--glow);
   }
   .btn-forge:focus-visible {
     outline: 2px solid var(--color-signal);
@@ -1056,56 +1070,58 @@
   .btn-forge[aria-disabled="true"] {
     cursor: not-allowed;
     opacity: 0.5;
+    transform: none;
+    filter: none;
   }
   .btn-forge .link-pending {
     inset-inline: var(--cut);
     bottom: 2px;
   }
 
-  /* contorno: placa quase transparente com borda clara */
+  /* vidro escuro translúcido: deixa a cor do fundo aparecer (no verde do Painel fica verde-escuro) */
   .btn-forge.btn-line {
-    --plate: #161c19;
-    --plate-hover: #1d2521;
-    --edge: rgb(255 255 255 / 0.07);
-    --edge-top: rgb(255 255 255 / 0.3);
-    --heat: rgb(45 255 133 / 0.22);
+    --plate-a: rgb(157 255 198 / 0.1);
+    --plate: rgb(8 34 20 / 0.62);
+    --plate-b: rgb(2 12 7 / 0.86);
+    --ring: rgb(255 255 255 / 0.16);
+    --border: rgb(157 255 198 / 0.14);
+    --depth: rgb(0 0 0 / 0.5);
+    --heat: rgb(157 255 198 / 0.14);
     --gloss: 0.08;
-    --shade: 0.35;
-    --lip: rgb(0 0 0 / 0.8);
+    --glow: rgb(0 0 0 / 0.6);
+    --glow-hover: rgb(45 255 133 / 0.18);
+    color: var(--color-ink-50);
+  }
+  .btn-forge.btn-line:hover {
+    --border: rgb(157 255 198 / 0.26);
+    --ring: rgb(255 255 255 / 0.24);
+  }
+  /* escuro: para fundos verdes ou claros */
+  .btn-forge.btn-dark {
+    --plate-a: rgb(255 255 255 / 0.1);
+    --plate: #101512;
+    --plate-b: #050706;
+    --ring: rgb(255 255 255 / 0.14);
+    --border: rgb(0 0 0 / 0.6);
+    --depth: rgb(0 0 0 / 0.6);
+    --heat: rgb(45 255 133 / 0.2);
+    --gloss: 0.06;
     --glow: rgb(0 0 0 / 0.45);
     --glow-hover: rgb(0 0 0 / 0.55);
     color: var(--color-ink-50);
   }
-  .btn-forge.btn-line:hover {
-    --edge-top: rgb(255 255 255 / 0.46);
-    --edge: rgb(255 255 255 / 0.12);
-  }
-  /* escuro: para fundos verdes ou claros */
-  .btn-forge.btn-dark {
-    --plate: #0b0e0c;
-    --plate-hover: #121714;
-    --edge: #000;
-    --edge-top: rgb(255 255 255 / 0.18);
-    --heat: rgb(45 255 133 / 0.35);
-    --gloss: 0.07;
-    --shade: 0.3;
-    --lip: rgb(0 0 0 / 0.85);
-    --glow: rgb(0 0 0 / 0.35);
-    --glow-hover: rgb(0 0 0 / 0.45);
-    color: var(--color-ink-50);
-  }
   /* perigo: excluir, cancelar de vez */
   .btn-forge.btn-danger {
-    --plate: #1a0e0e;
-    --plate-hover: #241212;
-    --edge: rgb(255 92 92 / 0.3);
-    --edge-top: rgb(255 150 150 / 0.6);
-    --heat: rgb(255 92 92 / 0.25);
+    --plate-a: rgb(255 92 92 / 0.2);
+    --plate: #1f1111;
+    --plate-b: #120909;
+    --ring: rgb(255 170 170 / 0.22);
+    --border: rgb(255 92 92 / 0.32);
+    --depth: rgb(0 0 0 / 0.5);
+    --heat: rgb(255 92 92 / 0.18);
     --gloss: 0.06;
-    --shade: 0.3;
-    --lip: rgb(40 0 0 / 0.85);
-    --glow: rgb(0 0 0 / 0.3);
-    --glow-hover: rgb(255 92 92 / 0.2);
+    --glow: rgb(0 0 0 / 0.4);
+    --glow-hover: rgb(255 92 92 / 0.22);
     color: var(--color-danger);
   }
 
@@ -1136,6 +1152,10 @@
   .btn-forge::after,
   .btn-arrow > * {
     transition: none !important;
+  }
+  .btn-forge:hover,
+  .btn-forge:active {
+    transform: none;
   }
 }
 
