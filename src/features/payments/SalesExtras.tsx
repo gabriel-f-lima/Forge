@@ -31,7 +31,7 @@ export function ProfitStrip({ totals }: { totals: PayTotals }) {
   const ticket = totals.count_month ? Math.round(totals.received_month / totals.count_month) : 0;
   const profit = totals.received_month_net - totals.cost_month;
   const margin = totals.received_month_net > 0 ? Math.round((profit / totals.received_month_net) * 100) : 0;
-  const item = "flex min-w-0 flex-col gap-0.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3";
+  const item = "row-3d flex min-w-0 flex-col gap-0.5 rounded-2xl px-4 py-3";
   return (
     <section aria-label="Lucro do mês" className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-4">
       <div className={item}>

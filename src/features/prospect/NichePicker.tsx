@@ -18,6 +18,7 @@ export function NichePicker({
   otherId,
   name = "nicho",
   className,
+  legendClassName = "text-[0.8125rem] text-ink-300",
 }: {
   value: string;
   onChange: (id: string) => void;
@@ -25,11 +26,12 @@ export function NichePicker({
   otherId: string;
   name?: string;
   className?: string;
+  legendClassName?: string;
 }) {
   const groups = GROUPS.map((g, i) => (i === GROUPS.length - 1 ? { ...g, types: [...g.types, { id: otherId, label: "Outro" }] } : g));
   return (
     <fieldset className={className}>
-      <legend className="text-[0.8125rem] text-ink-300">Nicho</legend>
+      <legend className={legendClassName}>Nicho</legend>
       <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:gap-x-8">
         {groups.map(({ group, types }) => (
           <div key={group}>
@@ -41,8 +43,8 @@ export function NichePicker({
                   <label
                     key={t.id || "outro"}
                     className={cn(
-                      "cursor-pointer rounded-full border px-3.5 py-2 text-[0.8125rem] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
-                      on ? "border-signal/70 bg-signal/12 text-signal" : "border-white/12 bg-white/[0.02] text-ink-200 hover:border-white/25 hover:text-ink-50",
+                      "chip-3d cursor-pointer rounded-full px-3.5 py-2 text-[0.8125rem] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
+                      on ? "font-medium" : "text-ink-200 hover:text-ink-50",
                     )}
                   >
                     <input type="radio" name={name} value={t.id} checked={on} onChange={() => onChange(t.id)} className="sr-only" />

@@ -181,7 +181,7 @@ export function AffiliateDashboard({ data }: { data: AffiliateData }) {
         ) : (
           <ul className="grid gap-2 text-[0.875rem]">
             {data.payouts.map((p) => (
-              <li key={p.period} className="flex justify-between border-b border-ink-800 pb-2">
+              <li key={p.period} className="row-3d flex justify-between rounded-xl px-3.5 py-2.5">
                 <span className="text-ink-200">{day(p.period)}</span>
                 <span data-money className="font-mono text-signal">{brl(p.amount_cents)}</span>
               </li>

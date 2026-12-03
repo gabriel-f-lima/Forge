@@ -85,6 +85,7 @@ export function StylePicker({
   square = false,
   legend = "Estilo do site",
   className,
+  legendClassName = "text-[0.8125rem] text-ink-300",
 }: {
   niche: string | null;
   value: StyleChoice;
@@ -92,6 +93,7 @@ export function StylePicker({
   square?: boolean;
   legend?: string;
   className?: string;
+  legendClassName?: string;
 }) {
   const name = useId();
   const list = stylesFor(niche);
@@ -113,11 +115,8 @@ export function StylePicker({
     <label
       key={v}
       className={cn(
-        "group relative flex min-w-0 cursor-pointer flex-col gap-2 border p-2 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
+        "option-3d group relative flex min-w-0 cursor-pointer flex-col gap-2 p-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
         r,
-        value === v
-          ? "border-signal/70 bg-signal/[0.08]"
-          : "border-white/10 bg-white/[0.02] hover:border-white/25",
       )}
     >
       <input
@@ -128,8 +127,15 @@ export function StylePicker({
         onChange={() => onChange(v)}
         className="sr-only"
       />
-      <span className={cn("relative block h-11 overflow-hidden", tile)}>
+      <span className={cn("relative block h-12 overflow-hidden shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]", tile)}>
         {visual}
+        {value === v && (
+          <span aria-hidden="true" className="absolute bottom-1.5 left-1.5 grid size-5 place-items-center rounded-full bg-signal text-[#04170c] shadow-[0_0_0_2px_rgb(4_23_12/0.8),0_0_10px_rgb(45_255_133/0.6)]">
+            <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m3.5 8.5 3 3 6-7" />
+            </svg>
+          </span>
+        )}
       </span>
       <span className="min-w-0 px-0.5 pb-0.5">
         <span
@@ -156,9 +162,9 @@ export function StylePicker({
 
   return (
     <fieldset className={className}>
-      <legend className="text-[0.8125rem] text-ink-300">{legend}</legend>
+      <legend className={legendClassName}>{legend}</legend>
       <div className="@container">
-        <div className="mt-3 grid grid-cols-2 gap-2 @md:grid-cols-3 @3xl:grid-cols-5">
+        <div className="mt-3 grid grid-cols-2 gap-2.5 @md:grid-cols-3 @3xl:grid-cols-5">
           {option(
             "auto",
             "A IA escolhe",
@@ -188,7 +194,8 @@ export function StylePicker({
             className="group/more mt-2"
             open={others.some((s) => s.id === value) || undefined}
           >
-            <summary className="cursor-pointer list-none py-1.5 text-[0.75rem] text-ink-400 transition-colors hover:text-ink-100 [&::-webkit-details-marker]:hidden">
+            <summary className="mt-1 inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full py-1.5 text-[0.75rem] text-ink-300 transition-colors hover:text-signal [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true" className="text-signal transition-transform group-open/more:rotate-45">+</span>
               <span className="group-open/more:hidden">
                 Mais estilos ({others.length})
               </span>
@@ -196,7 +203,7 @@ export function StylePicker({
                 Menos estilos
               </span>
             </summary>
-            <div className="mt-1 grid grid-cols-2 gap-2 @md:grid-cols-3 @3xl:grid-cols-5">
+            <div className="mt-1 grid grid-cols-2 gap-2.5 @md:grid-cols-3 @3xl:grid-cols-5">
               {others.map((s) =>
                 option(
                   s.id,

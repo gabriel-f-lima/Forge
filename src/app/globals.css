@@ -762,6 +762,129 @@
       0 3px 0 rgb(0 0 0 / 0.55),
       0 30px 60px -24px rgb(0 0 0 / 0.85);
   }
+  /* número de etapa (formulários em passos): pastilha verde com relevo */
+  .step-3d {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-signal);
+    background: linear-gradient(180deg, rgb(45 255 133 / 0.24), rgb(45 255 133 / 0.06));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 -2px 0 rgb(0 0 0 / 0.35),
+      0 0 0 1px rgb(45 255 133 / 0.25);
+  }
+  .step-3d[data-done] {
+    color: #04170c;
+    background: linear-gradient(180deg, #6dffb0, var(--color-signal));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      inset 0 -2px 0 rgb(10 107 55 / 0.6),
+      0 0 14px rgb(45 255 133 / 0.4);
+  }
+  /* campo afundado (o contrário do botão: sombra por dentro, luz embaixo) */
+  .well-3d {
+    border: 1px solid rgb(255 255 255 / 0.09);
+    background: linear-gradient(180deg, #050706, #0b0f0d);
+    box-shadow:
+      inset 0 2px 4px rgb(0 0 0 / 0.7),
+      0 1px 0 rgb(255 255 255 / 0.05);
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .well-3d:focus-within,
+  .well-3d:focus {
+    border-color: rgb(45 255 133 / 0.55);
+    box-shadow:
+      inset 0 2px 4px rgb(0 0 0 / 0.7),
+      0 0 0 3px rgb(45 255 133 / 0.12);
+  }
+  /* pílula de escolha com relevo; marcada (rádio por dentro ou aria-pressed) fica verde e "afunda" */
+  .chip-3d {
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: linear-gradient(180deg, #1a201d, #0f1311);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 2px 0 rgb(0 0 0 / 0.6);
+    transition:
+      transform 0.15s var(--ease-forge),
+      border-color 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
+  }
+  .chip-3d:hover {
+    border-color: rgb(255 255 255 / 0.2);
+    transform: translateY(-1px);
+  }
+  .chip-3d:has(:checked),
+  .chip-3d[aria-pressed="true"],
+  .chip-3d[data-on] {
+    border-color: rgb(45 255 133 / 0.6);
+    color: #eafff2;
+    background: linear-gradient(180deg, rgb(45 255 133 / 0.26), rgb(27 184 98 / 0.12));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      inset 0 -1px 0 rgb(0 0 0 / 0.3),
+      0 1px 0 rgb(4 40 20 / 0.9),
+      0 0 16px -4px rgb(45 255 133 / 0.5);
+    transform: translateY(1px);
+  }
+  /* cartão de opção (estilos, planos): relevo; marcado ganha a borda verde e o brilho */
+  .option-3d {
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background: linear-gradient(180deg, #171d1a, #0c0f0e);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 3px 0 rgb(0 0 0 / 0.55),
+      0 14px 28px -18px rgb(0 0 0 / 0.9);
+    transition:
+      transform 0.2s var(--ease-forge),
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .option-3d:hover {
+    border-color: rgb(255 255 255 / 0.2);
+    transform: translateY(-2px);
+  }
+  .option-3d:has(:checked) {
+    border-color: rgb(45 255 133 / 0.7);
+    background: linear-gradient(180deg, rgb(45 255 133 / 0.12), #0c100e 70%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 2px 0 rgb(4 40 20 / 0.9),
+      0 0 0 1px rgb(45 255 133 / 0.25),
+      0 16px 32px -16px rgb(45 255 133 / 0.45);
+  }
+  /* item de lista com relevo: placa fina; em link/botão sobe um pouco no hover */
+  .row-3d {
+    border: 1px solid rgb(255 255 255 / 0.07);
+    background: linear-gradient(180deg, #141a17, #0b0e0d);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 2px 0 rgb(0 0 0 / 0.5);
+    transition:
+      transform 0.2s var(--ease-forge),
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  a.row-3d:hover,
+  button.row-3d:hover,
+  .row-3d[data-hover]:hover {
+    border-color: rgb(45 255 133 / 0.28);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      0 3px 0 rgb(0 0 0 / 0.5),
+      0 14px 28px -18px rgb(45 255 133 / 0.4);
+  }
+  .row-3d[aria-current="true"],
+  .row-3d[data-on] {
+    border-color: rgb(45 255 133 / 0.5);
+    background: linear-gradient(180deg, rgb(45 255 133 / 0.1), #0b0e0d 80%);
+  }
   /* malha de pontos (a linguagem de pixels do logo) */
   .pixel-dots {
     background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.3px);
@@ -828,7 +951,13 @@
   .site-scroll {
     animation: none;
   }
-  a.card-3d:hover {
+  a.card-3d:hover,
+  .chip-3d,
+  .chip-3d:hover,
+  .option-3d:hover,
+  a.row-3d:hover,
+  button.row-3d:hover,
+  .row-3d[data-hover]:hover {
     transform: none;
   }
 }

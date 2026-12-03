@@ -35,9 +35,10 @@ export function SettingsNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
+                data-on={active || undefined}
                 className={cn(
-                  "flex items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8125rem] transition-colors lg:gap-3 lg:rounded-xl lg:border-transparent lg:px-3 lg:py-2.5 lg:text-[0.875rem]",
-                  active ? "border-signal/40 bg-signal/10 text-ink-50 lg:border-white/10 lg:bg-white/[0.06]" : "border-white/10 text-ink-300 hover:text-ink-50 lg:hover:bg-white/[0.03]",
+                  "flex items-center gap-2 rounded-full px-3.5 py-2 text-[0.8125rem] transition-colors lg:gap-3 lg:rounded-xl lg:px-3 lg:py-2.5 lg:text-[0.875rem]",
+                  active ? "chip-3d text-ink-50 lg:rounded-xl" : "border border-white/10 text-ink-300 hover:text-ink-50 lg:border-transparent lg:hover:bg-white/[0.03]",
                 )}
               >
                 <span className={cn("hidden lg:inline-flex", active ? "text-signal" : "text-ink-400")}>

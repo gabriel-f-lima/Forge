@@ -19,8 +19,8 @@ export function CopyButton({ text, label = "Copiar", className }: { text: string
         }
       }}
       className={cn(
-        "inline-flex h-9 shrink-0 items-center rounded-xl border border-white/12 px-3 text-[0.8125rem] text-ink-200 transition-colors hover:border-white/25 hover:text-ink-50",
-        done && "border-signal/50 text-signal",
+        "chip-3d inline-flex h-9 shrink-0 items-center rounded-xl px-3 text-[0.8125rem] text-ink-200 hover:text-ink-50",
+        done && "text-signal",
         className,
       )}
     >

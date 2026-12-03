@@ -58,10 +58,10 @@ export default async function SettingsPage() {
             <li key={s.id}>
               <Link
                 href={settingsPath(s.id)}
-                className="group flex h-full items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 transition-colors hover:border-white/15 hover:bg-white/[0.04] sm:flex-col sm:items-stretch sm:gap-4 sm:p-5"
+                className="row-3d group flex h-full items-center gap-3.5 rounded-2xl p-4 sm:flex-col sm:items-stretch sm:gap-4 sm:p-5"
               >
                 <span className="flex items-start justify-between gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink-800 text-ink-200 transition-colors group-hover:text-signal">
+                  <span className="tile-3d size-10 shrink-0 rounded-xl">
                     <AreaIcon name={s.icon} size={18} />
                   </span>
                   {st && (

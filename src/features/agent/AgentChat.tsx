@@ -288,7 +288,7 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
                 aria-current={c.id === activeId ? "true" : undefined}
                 className={cn(
                   "flex w-full items-baseline justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors disabled:opacity-50",
-                  c.id === activeId ? "bg-white/[0.07] text-ink-50" : "text-ink-300 hover:bg-white/[0.04] hover:text-ink-100",
+                  c.id === activeId ? "row-3d text-ink-50" : "border border-transparent text-ink-300 hover:bg-white/[0.04] hover:text-ink-100",
                 )}
               >
                 <span className="min-w-0 truncate text-[0.8125rem]">{c.title}</span>
@@ -483,7 +483,7 @@ function Welcome({ effort, onPick }: { effort: "low" | "high"; onPick: (text: st
             <button
               type="button"
               onClick={() => onPick(s.text)}
-              className="grid h-full w-full gap-1 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-left transition-colors hover:border-signal/50 hover:bg-signal/[0.05]"
+              className="row-3d grid h-full w-full gap-1 rounded-2xl px-4 py-3 text-left"
             >
               <span className="text-[0.8125rem] font-semibold text-ink-50">{s.title}</span>
               <span className="line-clamp-2 text-[0.75rem] text-ink-400">{s.text}</span>

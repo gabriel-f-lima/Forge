@@ -48,7 +48,7 @@ export async function SitesPanel({ filter = "todos", draft = null }: { filter?: 
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-signal/12 blur-[90px]" />
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <h2 id="novo-site" className="flex items-center gap-3 text-[1.375rem] font-semibold tracking-tight text-ink-50">
-          <span className="grid size-10 place-items-center rounded-xl bg-signal/15 text-signal">
+          <span className="tile-3d size-10 rounded-xl">
             <AreaIcon name="novo" size={19} />
           </span>
           Novo site

@@ -18,6 +18,7 @@ import {
 } from "./format";
 import type { PayCharge } from "./types";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LIST, ListAvatar, ROW, ROW_ACTION } from "@/components/ui/ListRow";
 import { TONE_CHIP } from "@/components/ui/Tone";
 
 type Filter = "all" | "open" | "paid" | "subs";
@@ -112,23 +113,9 @@ function Row({ c, watch }: { c: PayCharge; watch: boolean }) {
   const paid = !monthly && PAID.has(c.status);
 
   return (
-    <li className="grid min-w-0 gap-3 border-t border-white/[0.06] py-4 first:border-t-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6">
+    <li className={cn(ROW, "grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6")} data-hover="">
       <div className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-xl text-[0.8125rem] font-semibold",
-            monthly
-              ? "bg-[#5b8def]/15 text-[#9db8f7]"
-              : status.tone === "ok"
-                ? "bg-signal/12 text-signal"
-                : status.tone === "late"
-                  ? "bg-danger/15 text-[#ff8f8f]"
-                  : "bg-white/[0.06] text-ink-200",
-          )}
-        >
-          {initials(c.customer_name)}
-        </span>
+        <ListAvatar text={initials(c.customer_name)} tone={monthly ? "mint" : status.tone === "ok" ? "ok" : status.tone === "late" ? "late" : status.tone === "wait" ? "soon" : "neutral"} />
         <div className="grid min-w-0 gap-1">
           <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span className="truncate text-[0.9375rem] font-medium text-ink-50">
@@ -175,14 +162,23 @@ function Row({ c, watch }: { c: PayCharge; watch: boolean }) {
               </span>
             )}
           </p>
-          <p className="text-[0.75rem] text-ink-400">
-            {c.paid_on && PAID.has(c.status)
-              ? `pago ${dateBr(c.paid_on)}`
-              : c.due_date
-                ? `${monthly ? "próx." : "vence"} ${dateBr(c.due_date)}`
-                : ""}
-          </p>
-          {paid && <CostEditor c={c} />}
+          <div className="flex flex-wrap items-center gap-x-2 text-[0.75rem] text-ink-400 md:justify-end">
+            <span>
+              {c.paid_on && PAID.has(c.status)
+                ? `pago ${dateBr(c.paid_on)}`
+                : c.due_date
+                  ? `${monthly ? "próx." : "vence"} ${dateBr(c.due_date)}`
+                  : ""}
+            </span>
+            {paid && (
+              <>
+                <span aria-hidden="true" className="text-ink-600">
+                  ·
+                </span>
+                <CostEditor c={c} />
+              </>
+            )}
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {c.invoice_url && open && (
@@ -193,7 +189,7 @@ function Row({ c, watch }: { c: PayCharge; watch: boolean }) {
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center rounded-xl border border-white/12 px-3 text-[0.8125rem] text-ink-200 hover:text-ink-50"
+              className={ROW_ACTION}
             >
               WhatsApp
             </a>
@@ -209,7 +205,7 @@ function Row({ c, watch }: { c: PayCharge; watch: boolean }) {
                   else setError(r.error);
                 })
               }
-              className="inline-flex h-9 items-center rounded-xl border border-white/12 px-3 text-[0.8125rem] text-ink-200 hover:text-ink-50"
+              className={ROW_ACTION}
             >
               Pix
             </button>
@@ -430,7 +426,7 @@ export function ChargeList({
           {charges.length === 0 ? "Crie uma cobrança e mande o link pelo WhatsApp. O que for pago aparece aqui sozinho." : "Troque o filtro ou limpe a busca."}
         </EmptyState>
       ) : (
-        <ul className="grid min-w-0">
+        <ul className={LIST}>
           {shown.slice(0, limit).map((c) => (
             <Row key={c.id} c={c} watch={watch} />
           ))}

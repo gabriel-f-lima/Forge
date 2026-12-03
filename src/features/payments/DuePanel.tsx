@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LIST, ListAvatar, ROW } from "@/components/ui/ListRow";
 import { cn } from "@/lib/utils/cn";
 import { CopyButton } from "./CopyButton";
 import { brl, daysUntil, dueLabel, initials, reminderMessage, whatsappUrl } from "./format";
@@ -11,16 +12,8 @@ function Row({ d, late, today }: { d: PayDue; late: boolean; today: string }) {
   const wa = msg ? whatsappUrl(d.customer_phone, msg) : null;
   const days = daysUntil(d.due_date, today);
   return (
-    <li className="flex min-w-0 items-center gap-3 border-t border-white/[0.06] py-3 first:border-t-0">
-      <span
-        aria-hidden="true"
-        className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-xl text-[0.75rem] font-semibold",
-          late ? "bg-danger/15 text-[#ff8f8f]" : days <= 2 ? "bg-warn/15 text-warn" : "bg-white/[0.06] text-ink-200",
-        )}
-      >
-        {initials(d.customer_name)}
-      </span>
+    <li className={cn(ROW, "flex items-center gap-3")} data-hover="">
+      <ListAvatar text={initials(d.customer_name)} tone={late ? "late" : days <= 2 ? "soon" : "neutral"} className="size-9 text-[0.75rem]" />
       <div className="grid min-w-0 flex-1 gap-0.5">
         <p className="truncate text-[0.875rem] font-medium text-ink-50">{d.customer_name ?? "Cliente do Asaas"}</p>
         <p className="truncate text-[0.75rem] text-ink-400">
@@ -36,7 +29,7 @@ function Row({ d, late, today }: { d: PayDue; late: boolean; today: string }) {
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-7 items-center rounded-lg bg-signal/12 px-2.5 text-[0.75rem] font-medium text-signal transition-colors hover:bg-signal/20"
+              className="chip-3d inline-flex h-7 items-center rounded-lg px-2.5 text-[0.75rem] font-medium text-signal"
               aria-label={`Lembrar ${d.customer_name ?? "cliente"} no WhatsApp`}
             >
               Lembrar
@@ -93,7 +86,7 @@ export function DuePanel({ upcoming, late, today }: { upcoming: PayDue[]; late: 
           <p className="text-[0.875rem] text-ink-300">{tab === "late" ? "Ninguém atrasado. Ótimo sinal." : "Nada vencendo nos próximos 30 dias."}</p>
         </div>
       ) : (
-        <ul role="tabpanel" aria-label={tab === "late" ? "Atrasadas" : "Próximos 30 dias"} className="grid min-w-0">
+        <ul role="tabpanel" aria-label={tab === "late" ? "Atrasadas" : "Próximos 30 dias"} className={LIST}>
           {list.map((d) => (
             <Row key={d.id} d={d} late={tab === "late"} today={today} />
           ))}

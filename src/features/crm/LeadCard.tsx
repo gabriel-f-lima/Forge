@@ -74,9 +74,10 @@ export function LeadCard({
       }}
       onDragEnd={onDragEnd}
       data-lead={lead.id}
+      data-hover=""
       className={cn(
-        "group relative grid min-w-0 grid-cols-1 gap-2.5 rounded-2xl border bg-[#0f1311] p-3.5 transition-[border-color,opacity,transform] hover:border-white/20",
-        won ? "border-signal/25" : "border-white/[0.08]",
+        "row-3d group relative grid min-w-0 grid-cols-1 gap-2.5 rounded-2xl p-3.5",
+        won && "border-signal/30",
         dragging && "opacity-40",
       )}
     >

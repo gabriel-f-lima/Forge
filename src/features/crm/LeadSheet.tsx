@@ -9,6 +9,7 @@ import { prospectCategories } from "@/features/prospect/config";
 import { addDays, brl, dateBr } from "@/features/payments/format";
 import { Sheet } from "@/features/payments/Sheet";
 import { fieldClass } from "@/features/platform/ui";
+import { LIST, ROW } from "@/components/ui/ListRow";
 import { cn } from "@/lib/utils/cn";
 import {
   addNoteAction,
@@ -598,11 +599,11 @@ function Tasks({ lead, today, detail, onDetail, onBoard }: { lead: CrmLead; toda
       ) : detail.tasks.length === 0 ? (
         <p className="text-[0.875rem] text-ink-400">Nenhuma tarefa. Anote o próximo passo com uma data para não esquecer.</p>
       ) : (
-        <ul className="grid">
+        <ul className={LIST}>
           {detail.tasks.map((t) => {
             const late = !t.done && !!t.due_on && t.due_on < today;
             return (
-              <li key={t.id} className="flex items-center gap-3 border-t border-white/[0.06] py-3 first:border-t-0">
+              <li key={t.id} className={cn(ROW, "flex items-center gap-3", t.done && "opacity-70")}>
                 <input
                   type="checkbox"
                   checked={t.done}
@@ -690,7 +691,7 @@ function Notes({ lead, detail, onDetail, onBoard }: { lead: CrmLead; detail: Crm
       ) : (
         <ul className="grid gap-3">
           {detail.notes.map((n) => (
-            <li key={n.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+            <li key={n.id} className="row-3d rounded-2xl px-4 py-3">
               <p className="text-[0.9375rem] leading-relaxed whitespace-pre-wrap text-ink-100">{n.body}</p>
               <div className="mt-2 flex items-center justify-between gap-3">
                 <time dateTime={n.created_at} className="text-[0.75rem] text-ink-400">

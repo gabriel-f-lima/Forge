@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LIST, ROW } from "@/components/ui/ListRow";
 import { brl, dateBr } from "@/features/payments/format";
 import { cn } from "@/lib/utils/cn";
 import { importSitesAction, moveLeadAction } from "./actions";
@@ -396,13 +397,13 @@ function LeadList({ leads, today, onOpen, empty }: { leads: CrmLead[]; today: st
   const sorted = [...leads].sort((a, b) => order(a.stage) - order(b.stage) || Number(b.priority) - Number(a.priority));
   if (!sorted.length) return <p className="card-glass rounded-[22px] px-5 py-8 text-center text-[0.875rem] text-ink-400">{empty}</p>;
   return (
-    <ul className="card-glass grid rounded-[22px] px-4 md:px-5">
+    <ul className={LIST}>
       {sorted.map((l) => {
         const s = stageInfo(l.stage);
         const value = l.stage === "fechado" ? l.received_cents || l.expected_cents : l.expected_cents;
         return (
-          <li key={l.id} className="border-t border-white/[0.06] first:border-t-0">
-            <button type="button" onClick={() => onOpen(l.id)} className="grid w-full gap-1.5 py-3.5 text-left md:grid-cols-[minmax(0,1.6fr)_10rem_8rem_minmax(0,1fr)] md:items-center md:gap-4">
+          <li key={l.id}>
+            <button type="button" onClick={() => onOpen(l.id)} className={cn(ROW, "grid w-full gap-1.5 text-left md:grid-cols-[minmax(0,1.6fr)_10rem_8rem_minmax(0,1fr)] md:items-center md:gap-4")}>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-[0.9375rem] font-medium text-ink-50">
                   {l.priority && <Icon name="star" size={13} filled className="text-warn" />}

@@ -124,7 +124,7 @@ export function TicketList({ tickets }: { tickets: Ticket[] }) {
       {tickets.map((t) => {
         const status = closed.includes(t.id) ? "fechado" : t.status;
         return (
-          <li key={t.id} className="min-w-0 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+          <li key={t.id} className="row-3d min-w-0 rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[0.875rem] font-medium text-ink-50">{TOPIC_LABEL[t.topic]}</p>
               <span className={cn("rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium", STATUS[status].cls)}>{STATUS[status].label}</span>

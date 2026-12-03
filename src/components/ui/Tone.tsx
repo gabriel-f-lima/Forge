@@ -10,14 +10,14 @@ export type Tone = "ok" | "wait" | "late" | "off";
 
 export const TONE_CHIP: Record<Tone, string> = {
   ok: "bg-signal/12 text-signal",
-  wait: "bg-[#5b8def]/15 text-[#9db8f7]",
+  wait: "bg-warn/12 text-warn",
   late: "bg-danger/15 text-[#ff8f8f]",
   off: "bg-white/[0.06] text-ink-300",
 };
 
 export const TONE_TEXT: Record<Tone, string> = {
   ok: "text-signal",
-  wait: "text-[#9db8f7]",
+  wait: "text-warn",
   late: "text-[#ff8f8f]",
   off: "text-ink-300",
 };

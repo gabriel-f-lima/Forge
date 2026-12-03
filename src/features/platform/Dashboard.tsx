@@ -13,9 +13,14 @@ import { getSitesOverview } from "@/features/sites/overview/data";
 import { SiteCard } from "@/features/sites/overview/SiteCard";
 import { imageBase } from "@/features/sites/server";
 import { createClient } from "@/lib/supabase/server";
+import { LIST, ROW } from "@/components/ui/ListRow";
 import { cn } from "@/lib/utils/cn";
 import type { AreaId } from "@/types/forge";
-import type { PaySummary } from "@/features/payments/types";
+import type { PayOverview, PaySummary } from "@/features/payments/types";
+import type { CrmBoard } from "@/features/crm/types";
+import { addDays, monthLabel, todaySp } from "@/features/payments/format";
+import { BOARD_STAGES, stageInfo } from "@/features/crm/format";
+import { FunnelBars, SalesTrend, type StageBar, type TrendPoint, type TrendSeries } from "./DashboardCharts";
 import type { CrmSummary } from "@/features/crm/types";
 import { dueText } from "@/features/crm/format";
 import { StatCard, type Tint } from "./ui";
@@ -64,6 +69,14 @@ export async function Dashboard() {
     supabase?.rpc("pay_summary").then((r) => (r.error ? null : (r.data as PaySummary | null))),
     supabase?.rpc("crm_summary").then((r) => (r.error ? null : (r.data as CrmSummary | null))),
   ]);
+  // gráficos: as vendas por dia/mês (Asaas conectado) e os clientes por etapa (funil)
+  const [pay, board] = await Promise.all([
+    sales?.connected ? supabase?.rpc("pay_overview").then((r) => (r.error ? null : (r.data as PayOverview | null))) : null,
+    funnel ? supabase?.rpc("crm_board").then((r) => (r.error ? null : (r.data as CrmBoard | null))) : null,
+  ]);
+  const trend = pay ? salesSeries(pay) : null;
+  const stageBars = board ? funnelStages(board) : null;
+  const lost = board?.leads.filter((x) => !x.archived && x.stage === "perdido").length ?? 0;
   const plan = plans.find((p) => p.id === session.plan);
   const rows = overview?.rows ?? [];
   const l = overview?.limits;
@@ -278,29 +291,44 @@ export async function Dashboard() {
         </section>
       )}
 
-      {/* Asaas ainda não conectado: convite (conectado, os números ficam na placa do topo) */}
-      {sales && !sales.connected && (
-        <Link
-          href={getArea("cobrancas").href}
-          className="card-3d tint-green group grid min-w-0 gap-4 rounded-[24px] p-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-6"
-        >
-          <span className="tile-3d size-11 rounded-xl">
-            <AreaIcon name="cobrancas" size={20} />
-          </span>
-          <span className="grid min-w-0 gap-1">
-            <span className="text-[0.9375rem] font-semibold text-ink-50">Receba dos seus clientes pelo seu Asaas</span>
-            <span className="text-[0.8125rem] leading-relaxed text-ink-300">
-              Pix ou cartão, cobrança única ou mensal (hospedagem). O dinheiro cai direto na sua conta e o que entrou aparece no topo do Painel.
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-2 text-[0.8125rem] text-signal">
-            Conectar o Asaas <SlideArrow />
-          </span>
-        </Link>
+      {/* gráficos: vendas no período (ou o convite para conectar o Asaas) e o funil (etapas e tarefas) */}
+      {(sales || funnel) && (
+        <div className="grid gap-6 md:gap-8 lg:grid-cols-12">
+          {sales && (
+            <section aria-labelledby="painel-vendas" className={cn("card-3d flex min-w-0 flex-col rounded-[24px] p-5 md:p-6", funnel ? "lg:col-span-7" : "lg:col-span-12")}>
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <h2 id="painel-vendas" className="flex items-center gap-3 text-[1.0625rem] font-semibold tracking-tight text-ink-50">
+                  <span className="tile-3d size-9 rounded-xl">
+                    <AreaIcon name="cobrancas" size={17} />
+                  </span>
+                  Vendas
+                </h2>
+                {sales.connected && (
+                  <Link href={getArea("cobrancas").href} className="text-[0.8125rem] text-ink-300 transition-colors hover:text-signal">
+                    Abrir cobranças
+                  </Link>
+                )}
+              </div>
+              {trend ? (
+                <SalesTrend series={trend} initial="30d" />
+              ) : (
+                <div className="grid gap-4 rounded-2xl bg-black/30 p-5 shadow-[inset_0_1px_3px_rgb(0_0_0/0.6),0_1px_0_rgb(255_255_255/0.04)] md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+                  <div className="min-w-0">
+                    <p className="text-[0.9375rem] font-semibold text-ink-50">Receba dos seus clientes pelo seu Asaas</p>
+                    <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-300">
+                      Pix ou cartão, cobrança única ou mensal (hospedagem). O dinheiro cai direto na sua conta e o gráfico do que entrou por dia e por mês aparece aqui.
+                    </p>
+                  </div>
+                  <Button href={getArea("cobrancas").href} size="sm" arrow>
+                    Conectar o Asaas
+                  </Button>
+                </div>
+              )}
+            </section>
+          )}
+          {funnel && <FunnelCard summary={funnel} stages={stageBars} lost={lost} className={sales ? "lg:col-span-5" : "lg:col-span-12"} wide={!sales} />}
+        </div>
       )}
-
-      {/* funil de clientes: tarefas de hoje e atrasadas, valor em aberto */}
-      {funnel && <FunnelCard summary={funnel} />}
 
       {/* uso da conta */}
       <section aria-label="Uso da conta" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
@@ -478,67 +506,126 @@ export async function Dashboard() {
   );
 }
 
-/** Funil no Painel: o que está em aberto e as tarefas que vencem até amanhã (atrasadas em vermelho). */
-function FunnelCard({ summary }: { summary: CrmSummary }) {
+/** Funil de clientes: números do momento, clientes por etapa (barras) e tarefas até amanhã. */
+function FunnelCard({ summary, stages, lost, className, wide }: { summary: CrmSummary; stages: StageBar[] | null; lost: number; className?: string; wide?: boolean }) {
   const href = getArea("funil").href;
   const empty = summary.open_count === 0 && summary.closed_month === 0 && summary.tasks.length === 0;
+  const tasks = (
+    <div className="min-w-0 rounded-2xl bg-black/30 p-3.5 shadow-[inset_0_1px_3px_rgb(0_0_0/0.6),0_1px_0_rgb(255_255_255/0.04)]">
+      <p className="mb-1 text-[0.8125rem] text-ink-300">
+        Tarefas até amanhã
+        {summary.late > 0 && <span className="ml-2 rounded-full bg-danger/15 px-2 py-0.5 text-[0.6875rem] font-medium text-[#ff8f8f]">{summary.late} atrasada{summary.late === 1 ? "" : "s"}</span>}
+      </p>
+      {summary.tasks.length === 0 ? (
+        <p className="pt-1 text-[0.875rem] text-ink-400">Nada para hoje nem amanhã.</p>
+      ) : (
+        <ul className={cn(LIST, "mt-2")}>
+          {summary.tasks.map((t) => {
+            const late = t.due_on < summary.today;
+            return (
+              <li key={t.id}>
+                <Link href={`${href}?c=${t.lead_id}`} className={cn(ROW, "flex items-center justify-between gap-3 py-2.5 text-[0.875rem] hover:text-ink-50")}>
+                  <span className="min-w-0 truncate text-ink-100">
+                    {t.title} <span className="text-ink-400">· {t.lead_name}</span>
+                  </span>
+                  <span className={cn("shrink-0 text-[0.75rem]", late ? "text-[#ff8f8f]" : "text-ink-400")}>{dueText(t.due_on, summary.today)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
   return (
-    <section aria-labelledby="painel-funil" className="card-3d grid min-w-0 gap-4 rounded-[24px] p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-6">
-      <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <span className="tile-3d size-10 shrink-0 rounded-xl">
-            <AreaIcon name="funil" size={19} />
+    <section aria-labelledby="painel-funil" className={cn("card-3d flex min-w-0 flex-col gap-5 rounded-[24px] p-5 md:p-6", className)}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="painel-funil" className="flex items-center gap-3 text-[1.0625rem] font-semibold tracking-tight text-ink-50">
+          <span className="tile-3d size-9 rounded-xl">
+            <AreaIcon name="funil" size={17} />
           </span>
-          <h2 id="painel-funil" className="text-[0.9375rem] font-semibold text-ink-50">
-            Funil de clientes
-          </h2>
-        </div>
-        {empty ? (
-          <p className="text-[0.875rem] leading-relaxed text-ink-300">Um cartão por cliente, do primeiro contato ao pagamento. Criar um site já põe o cliente no funil.</p>
-        ) : (
-          <p className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] text-ink-100">
-            <span>
-              <strong className="font-semibold text-ink-50">{summary.open_count}</strong> em andamento
-            </span>
-            {summary.open_cents > 0 && (
-              <span>
-                <strong data-money className="font-semibold text-ink-50">{brl(summary.open_cents)}</strong> previsto
-              </span>
-            )}
-            <span>
-              <strong className="font-semibold text-ink-50">{summary.closed_month}</strong> {summary.closed_month === 1 ? "fechado" : "fechados"} este mês
-            </span>
-          </p>
-        )}
-        <Link href={empty ? `${href}?novo=1` : href} className="mt-auto inline-flex items-center gap-2 text-[0.8125rem] text-[rgb(var(--tint))]">
-          {empty ? "Criar o primeiro cartão" : "Abrir o funil"} <SlideArrow />
+          Funil de clientes
+        </h2>
+        <Link href={empty ? `${href}?novo=1` : href} className="text-[0.8125rem] text-ink-300 transition-colors hover:text-signal">
+          {empty ? "Criar o primeiro cartão" : "Abrir o funil"}
         </Link>
       </div>
-      <div className="min-w-0 rounded-2xl bg-black/30 p-3.5 shadow-[inset_0_1px_3px_rgb(0_0_0/0.6),0_1px_0_rgb(255_255_255/0.04)]">
-        <p className="mb-2 text-[0.8125rem] text-ink-300">
-          Tarefas até amanhã
-          {summary.late > 0 && <span className="ml-2 rounded-full bg-danger/15 px-2 py-0.5 text-[0.6875rem] font-medium text-[#ff8f8f]">{summary.late} atrasada{summary.late === 1 ? "" : "s"}</span>}
-        </p>
-        {summary.tasks.length === 0 ? (
-          <p className="text-[0.875rem] text-ink-400">Nada para hoje nem amanhã.</p>
-        ) : (
-          <ul className="grid">
-            {summary.tasks.map((t) => {
-              const late = t.due_on < summary.today;
-              return (
-                <li key={t.id} className="border-t border-white/[0.06] first:border-t-0">
-                  <Link href={`${href}?c=${t.lead_id}`} className="flex items-center justify-between gap-3 py-2.5 text-[0.875rem] hover:text-ink-50">
-                    <span className="min-w-0 truncate text-ink-100">
-                      {t.title} <span className="text-ink-400">· {t.lead_name}</span>
-                    </span>
-                    <span className={cn("shrink-0 text-[0.75rem]", late ? "text-[#ff8f8f]" : "text-ink-400")}>{dueText(t.due_on, summary.today)}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+      {empty ? (
+        <p className="text-[0.875rem] leading-relaxed text-ink-300">Um cartão por cliente, do primeiro contato ao pagamento. Criar um site já põe o cliente no funil.</p>
+      ) : (
+        <ul className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)_minmax(0,0.8fr)] gap-2">
+          {[
+            { k: "em andamento", v: String(summary.open_count) },
+            { k: "previsto", v: brl(summary.open_cents), money: true },
+            { k: summary.closed_month === 1 ? "fechado este mês" : "fechados este mês", v: String(summary.closed_month) },
+          ].map((m) => (
+            <li key={m.k} className="min-w-0 rounded-xl bg-white/[0.03] px-3 py-2.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
+              <span data-money={m.money ? "" : undefined} className="block truncate text-[1rem] font-semibold text-ink-50 tabular-nums sm:text-[1.0625rem]">
+                {m.v}
+              </span>{" "}
+              <span className="mt-0.5 block text-[0.6875rem] leading-tight text-ink-400">{m.k}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className={cn("grid min-w-0 gap-5", wide && stages && "md:grid-cols-2 md:gap-6")}>
+        {stages && !empty && (
+          <div className="min-w-0 [--tint:27_184_98]">
+            <p className="mb-3 text-[0.8125rem] text-ink-300">Clientes por etapa</p>
+            <FunnelBars stages={stages} />
+            <p className="mt-3 text-[0.75rem] text-ink-400">
+              Previsto nas abertas, recebido nos fechados.{lost ? ` ${lost} ${lost === 1 ? "perdido" : "perdidos"} fora das barras.` : ""}
+            </p>
+          </div>
         )}
+        {tasks}
       </div>
     </section>
   );
+}
+
+const RECEIVED = new Set(["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"]);
+const weekday = (iso: string) => new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`)).replace(".", "");
+const monthFull = (ym: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${ym}-15T12:00:00Z`));
+
+/**
+ * Recebido por dia (7 e 30 dias, das 100 cobranças mais recentes) e por mês (6 e 12 meses, do banco).
+ * Mesma regra do banco: recebido conta pela data do pagamento.
+ */
+function salesSeries(pay: PayOverview): TrendSeries[] {
+  const today = todaySp();
+  const byDay = new Map<string, number>();
+  for (const c of pay.charges) {
+    if (c.kind !== "payment" || !c.paid_on || !RECEIVED.has(c.status)) continue;
+    byDay.set(c.paid_on, (byDay.get(c.paid_on) ?? 0) + c.value_cents);
+  }
+  const days = (n: number, back = 0): TrendPoint[] =>
+    Array.from({ length: n }, (_, k) => {
+      const d = addDays(today, -(n - 1 - k) - back);
+      const short = `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+      return { label: short, full: `${weekday(d)}, ${short}`, value: byDay.get(d) ?? 0 };
+    });
+  const sum = (p: TrendPoint[]) => p.reduce((t, x) => t + x.value, 0);
+  const months: TrendPoint[] = pay.months.map((m) => ({ label: monthLabel(m.month), full: monthFull(m.month), value: m.received }));
+  return [
+    { id: "7d", label: "7 dias", points: days(7), previous: sum(days(7, 7)), previousLabel: "vs. 7 dias antes" },
+    { id: "30d", label: "30 dias", points: days(30), previous: sum(days(30, 30)), previousLabel: "vs. 30 dias antes" },
+    { id: "6m", label: "6 meses", points: months.slice(-6), previous: sum(months.slice(0, 6)), previousLabel: "vs. 6 meses antes" },
+    { id: "12m", label: "12 meses", points: months, previous: null, previousLabel: "" },
+  ];
+}
+
+/** Clientes por etapa (sem arquivados e sem perdidos): previsto nas abertas, recebido no fechado. */
+function funnelStages(board: CrmBoard): StageBar[] {
+  const leads = board.leads.filter((l) => !l.archived);
+  return BOARD_STAGES.map((id) => {
+    const here = leads.filter((l) => l.stage === id);
+    const won = id === "fechado";
+    return {
+      label: stageInfo(id).label,
+      count: here.length,
+      cents: here.reduce((t, l) => t + (won ? l.received_cents || (l.expected_cents ?? 0) : (l.expected_cents ?? 0)), 0),
+      won,
+    };
+  });
 }

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { agentHref } from "@/features/agent/link";
 import type { LonLat } from "@/integrations/tomtom";
+import { ROW } from "@/components/ui/ListRow";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
 import { prospectCategories, type ProspectLimits } from "./config";
@@ -377,7 +378,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
             {savedList.map((q) => {
               const need = withMap && q.areas.length ? q.areas.length : 1;
               return (
-                <li key={q.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+                <li key={q.id} className={cn(ROW, "flex flex-wrap items-center gap-x-4 gap-y-2")}>
                   <span className="min-w-0 flex-1 truncate text-[0.875rem] text-ink-100">{q.label}</span>
                   <span className="flex items-center gap-2">
                     <Button size="sm" variant="secondary" disabled={pending || need > remaining} onClick={() => rerun(q)}>
@@ -618,7 +619,9 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                 <li
                   key={lead.id}
                   id={`lead-${lead.id}`}
-                  className={cn("card-glass relative flex min-w-0 flex-col overflow-hidden rounded-[22px]", on && "z-10 border-signal/60")}
+                  data-hover=""
+                  data-on={on || undefined}
+                  className={cn("row-3d relative flex min-w-0 flex-col overflow-hidden rounded-[22px]", on && "z-10")}
                 >
                   {/* tocar na empresa abre as ações; os contatos ficam fora do botão */}
                   <button

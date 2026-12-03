@@ -10,6 +10,7 @@ import { formatCents } from "@/features/billing/products";
 import { getPayOverview } from "@/features/payments/server";
 import { PushToggle } from "@/features/payments/PushToggle";
 import { vapidKeys } from "@/lib/push/webpush";
+import { LIST, ROW } from "@/components/ui/ListRow";
 import { cn } from "@/lib/utils/cn";
 import { SUPPORT_FAQ } from "./faq";
 import { deviceLabel, maskEmail, whenDay, whenFull } from "./format";
@@ -78,9 +79,9 @@ export async function SecuritySection({ session }: { session: Session }) {
       <div className="grid gap-5">
         <Panel title="Entradas recentes" id="entradas">
           {list.length > 0 ? (
-            <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.06]">
+            <ul className={LIST}>
               {list.map((s, i) => (
-                <li key={i} className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-[#0d110f] px-4 py-3">
+                <li key={i} className={cn(ROW, "flex flex-wrap items-center justify-between gap-x-4 gap-y-1")} data-on={s.current || undefined}>
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2 text-[0.9375rem] text-ink-50">
                       {deviceLabel(s.user_agent)}
@@ -359,9 +360,9 @@ export async function PlanSection({ session, params }: { session: Session; param
 
         <Panel title="Pagamentos e recibos" id="recibos">
           {data && data.receipts.length > 0 ? (
-            <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.06]">
+            <ul className={LIST}>
               {data.receipts.map((r) => (
-                <li key={r.payment} className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-[#0d110f] px-4 py-3">
+                <li key={r.payment} className={cn(ROW, "flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5")}>
                   <div className="min-w-0">
                     <p className="text-[0.9375rem] text-ink-50">{productName(r.product)}</p>
                     <p className="text-[0.8125rem] text-ink-400">
@@ -403,7 +404,7 @@ export async function PlanSection({ session, params }: { session: Session; param
 
 function Integration({ name, status, tone, children, action }: { name: string; status: string; tone: "ok" | "off"; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <li className="grid min-w-0 gap-2 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 md:p-5">
+    <li className="row-3d grid min-w-0 gap-2 rounded-2xl p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[0.9375rem] font-medium text-ink-50">{name}</p>
         <span className={cn("rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium", tone === "ok" ? "bg-signal/12 text-signal" : "bg-white/[0.06] text-ink-300")}>{status}</span>
