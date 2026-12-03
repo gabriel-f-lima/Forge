@@ -144,11 +144,10 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   vêm do estilo; a IA decide o conceito, a ordem das seções, os textos e as fotos. "Livre" cria cores só para o site.
 - **Pelo Agente:** "crie o site da Pizzaria X" faz o Agente escolher o estilo pelo nicho e devolver o link do Novo
   site já preenchido (nome, nicho, estilo e notas). Nada é criado sem a pessoa tocar em Criar site.
-- **Geração em duas etapas (Claude Haiku 5.5 nas duas):** 1) o diretor de arte escreve o plano do site (conceito,
+- **Geração em duas etapas (Forge e admin: Claude Sonnet 5.5 com effort `high`; Builder: Claude Haiku 5.5 com effort `max`, e se ele pensar demais e não entregar o JSON, tenta de novo em `high`):** 1) o diretor de arte escreve o plano do site (conceito,
   estilo, ordem das seções, instruções para o redator e os pedidos das fotos); 2) o redator escreve
   todos os textos seguindo esse plano. O servidor monta e valida o site, corrige o contraste das cores e salva; depois
-  as fotos são geradas (o limite do plano menos 1, guardado para trocar depois). No plano Forge, a IA pensa mais em
-  cada etapa (esforço `medium`; Builder usa `low`). Gerar de novo mantém os dados do negócio e reaproveita as fotos.
+  as fotos são geradas (o limite do plano menos 1, guardado para trocar depois). Gerar de novo mantém os dados do negócio e reaproveita as fotos.
 - **Visual:** 27 layouts de seção, cabeçalho com menu, botão flutuante de WhatsApp, 15 paletas e 13 fontes
   hospedadas no próprio site (`src/assets/fonts/sites`, licença OFL; cada site baixa só as que usa).
 - **Editor:** à esquerda, Seções (ordem, ocultar, adicionar com miniaturas) e Estilo (paleta, fontes, botões, cantos);
@@ -173,7 +172,7 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   scripts) com um LEIA-ME de como subir.
 - **Fotos em cache:** os sites mostram as fotos por `/img/<caminho>`, que busca no Storage uma vez e guarda no
   cache da Cloudflare por 7 dias. Só aceita caminhos de fotos de sites (não é um proxy aberto).
-- **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos dos sites e o Agente FORGE, Haiku 5.5; a conta da Anthropic
+- **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos dos sites, Sonnet 5.5 no Forge e Haiku 5.5 no Builder, e o Agente FORGE, Haiku 5.5; a conta da Anthropic
   precisa de créditos) e `"CHAVE" | npx wrangler secret put OPENAI_API_KEY` (imagens, GPT Image 2.5 Flare). Sem as
   chaves, o site começa com o modelo padrão do nicho e os botões de IA avisam que não está disponível. Tamanho e qualidade das imagens são fixos no servidor (abertura 1536×1024 medium,
   conteúdo 1024 medium, miniaturas 1024 low).

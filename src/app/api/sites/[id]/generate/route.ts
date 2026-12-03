@@ -4,7 +4,7 @@ import { parseSiteDoc } from "@/features/sites/doc";
 import { siteError, sitesContext } from "@/features/sites/server";
 import { parseStyleChoice } from "@/features/sites/styles";
 import { carryOverImages, composeSite } from "@/features/sites/templates";
-import { AiError, anthropicConfigured, type AiErrorCode } from "@/integrations/anthropic";
+import { AiError, anthropicConfigured, SITE_MODEL, SITE_MODEL_PRO, type AiErrorCode } from "@/integrations/anthropic";
 import { json, sameOrigin, UUID } from "@/lib/http/same-origin";
 
 const AI_ERRORS: Record<AiErrorCode, string> = {
@@ -48,7 +48,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (error) return json(error.message.includes("rate_limited") ? 429 : 400, { error: siteError(error.message) });
 
   // plano Forge (e admin): a IA pensa mais em cada etapa
-  const effort = session.plan === "forge" || session.isAdmin ? "medium" : "low";
+  // Forge (e admin): Sonnet 5.5 pensando "high". Builder: Haiku 5.5 pensando o máximo ("max").
+  const pro = session.plan === "forge" || session.isAdmin;
+  const ai = pro ? { model: SITE_MODEL_PRO, effort: "high" as const } : { model: SITE_MODEL, effort: "max" as const };
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -57,7 +59,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         const name = String(run.name);
         const niche = typeof run.niche === "string" ? run.niche : null;
         const result = await generateSite(
-          { name, niche, notes: typeof body.notes === "string" ? body.notes : "", effort, style: parseStyleChoice(body.style) },
+          { name, niche, notes: typeof body.notes === "string" ? body.notes : "", ...ai, style: parseStyleChoice(body.style) },
           (step, info) => send({ step, ...info }),
         );
         send({ step: "save" });

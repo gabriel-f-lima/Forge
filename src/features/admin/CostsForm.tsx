@@ -72,7 +72,7 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
             </label>
           </div>
           <p className="text-[0.75rem] leading-relaxed text-ink-400">
-            Estimativa no uso máximo do plano: Agente (Claude Haiku), textos e fotos dos sites (OpenAI). Builder ≈ US$ 5,5 e Forge ≈ US$ 14 por mês
+            Estimativa no uso máximo do plano: Agente (Claude Haiku), textos dos sites (Claude Sonnet no Forge, Haiku no Builder) e fotos (OpenAI). Builder ≈ US$ 5,5 e Forge ≈ US$ 14 por mês
             com US$ 1 = R$ 5,50.
           </p>
 

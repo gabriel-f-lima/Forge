@@ -1,4 +1,4 @@
-import { claudeJson } from "@/integrations/anthropic";
+import { AiError, claudeJson, type Effort } from "@/integrations/anthropic";
 import { planSchema, schemaParts } from "./ai-schema";
 import { cleanText, FONT_IDS, FONTS, LAYOUTS, SECTION_TYPES } from "./doc";
 import {
@@ -22,7 +22,7 @@ import {
 } from "./templates";
 
 /**
- * Geração do site em duas etapas (as duas com Claude Haiku 5.5):
+ * Geração do site em duas etapas (as duas com o mesmo modelo: Sonnet 5.5 no Forge, Haiku 5.5 no Builder):
  *  1. diretor de arte: plano visual e criativo (o "prompt" do site e das imagens);
  *  2. redator: todos os textos, seguindo esse plano.
  * Só o nome e o tipo do negócio (e as notas do usuário) vão para a IA.
@@ -183,13 +183,28 @@ export interface StepInfo {
   styleReason?: string;
 }
 
+/**
+ * Uma etapa. Com effort xhigh/max o modelo às vezes gasta tudo pensando e não entrega o JSON:
+ * aí tenta de novo uma vez com "high".
+ */
+async function ask(input: Parameters<typeof claudeJson>[0]) {
+  try {
+    return await claudeJson(input);
+  } catch (e) {
+    const deep = input.effort === "xhigh" || input.effort === "max";
+    if (deep && e instanceof AiError && (e.code === "ai_invalid" || e.code === "ai_truncated")) return claudeJson({ ...input, effort: "high" });
+    throw e;
+  }
+}
+
 /** Roda as duas etapas. `onStep` avisa o progresso (para a tela mostrar). */
 export async function generateSite(
   input: {
     name: string;
     niche: string | null;
     notes: string;
-    effort: "low" | "medium";
+    effort: Effort;
+    model?: string;
     style?: StyleChoice;
   },
   onStep: (step: "brief" | "content", info?: StepInfo) => void,
@@ -212,11 +227,12 @@ export async function generateSite(
         : "";
 
   onStep("brief");
-  const rawPlan = await claudeJson({
+  const rawPlan = await ask({
     system: mode === "livre" ? DIRECTOR_FREE : directorStyled(mode === "auto"),
     user: business + styleNote,
     schema: planSchema(mode),
     effort: input.effort,
+    model: input.model,
   });
   const r = (rawPlan && typeof rawPlan === "object" ? rawPlan : {}) as Record<
     string,
@@ -247,11 +263,12 @@ export async function generateSite(
     ...(style ? { style: style.name, styleReason } : {}),
   });
 
-  const rawContent = await claudeJson({
+  const rawContent = await ask({
     system: WRITER,
     user: `${business}\n\nPlano do diretor de arte (JSON):\n${JSON.stringify(brief)}`,
     schema: CONTENT_SCHEMA,
     effort: input.effort,
+    model: input.model,
   });
   const fallback = defaultContent(input.name, input.niche);
   const content = parseContent(
