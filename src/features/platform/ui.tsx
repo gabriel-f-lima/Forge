@@ -12,6 +12,7 @@ export function StatCard({
   hint,
   link,
   money = false,
+  tint = "tint-green",
   className,
 }: {
   icon?: AreaIconName;
@@ -22,15 +23,17 @@ export function StatCard({
   link?: { label: string; to: string };
   /** Valor em dinheiro (some no modo privado). */
   money?: boolean;
+  /** Tom do cartão (verde aceso ou verde-claro, da marca). */
+  tint?: Tint;
   className?: string;
 }) {
   const n = typeof value === "number" ? value : 0;
   const pct = max ? Math.min(100, Math.round((n / max) * 100)) : max === 0 ? 0 : null;
   return (
-    <div className={cn("card-glass flex min-w-0 flex-col gap-3 rounded-[22px] p-4 sm:gap-4 sm:rounded-[24px] sm:p-5", className)}>
+    <div className={cn("card-3d flex min-w-0 flex-col gap-3 rounded-[22px] p-4 sm:gap-4 sm:rounded-[24px] sm:p-5", tint, className)}>
       <div className="flex items-center gap-2.5 sm:gap-3">
         {icon && (
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-ink-200 sm:size-9">
+          <span className="tile-3d size-8 shrink-0 rounded-xl sm:size-9">
             <AreaIcon name={icon} size={16} />
           </span>
         )}
@@ -41,9 +44,9 @@ export function StatCard({
         {max !== undefined && <span className="text-[1.125rem] text-ink-400 sm:text-[1.375rem]"> / {max}</span>}
       </p>
       {pct !== null && (
-        <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+        <span aria-hidden="true" className={cn("bar-3d block h-2 overflow-hidden rounded-full", pct >= 100 && "[--tint:255_201_77]")}>
           <span
-            className={cn("block h-full rounded-full", pct >= 100 ? "bg-warn" : "bg-gradient-to-r from-signal-dim to-signal")}
+            className="block h-full rounded-full"
             style={{ width: `${pct === 0 ? 0 : Math.max(pct, 3)}%` }}
           />
         </span>
@@ -64,6 +67,8 @@ export function StatCard({
     </div>
   );
 }
+
+export type Tint = "tint-green" | "tint-mint";
 
 /** Título de bloco dentro das telas da plataforma. */
 export function BlockTitle({ id, children, className }: { id?: string; children: ReactNode; className?: string }) {

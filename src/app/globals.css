@@ -669,6 +669,105 @@
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 30px 80px -40px rgb(0 0 0 / 0.9);
   }
 
+  /* ══ Profundidade: cartões com relevo (luz de cima, espessura embaixo) ══
+     --tint = R G B da cor do cartão (tint-*). */
+  .tint-green {
+    --tint: 45 255 133;
+  }
+  /* tons da própria marca: verde aceso e verde-claro */
+  .tint-mint {
+    --tint: 157 255 198;
+  }
+  .card-3d {
+    position: relative;
+    border: 1px solid rgb(255 255 255 / 0.07);
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgb(var(--tint, 45 255 133) / 0.13), transparent 55%),
+      linear-gradient(180deg, #161d19 0%, #0c100e 52%, #070908 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      inset 0 -1px 0 rgb(0 0 0 / 0.55),
+      0 2px 0 rgb(0 0 0 / 0.55),
+      0 22px 48px -26px rgb(0 0 0 / 0.95);
+  }
+  a.card-3d {
+    transition:
+      transform 0.35s var(--ease-forge),
+      border-color 0.35s,
+      box-shadow 0.35s;
+  }
+  a.card-3d:hover {
+    transform: translateY(-2px);
+    border-color: rgb(var(--tint, 45 255 133) / 0.3);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      inset 0 -1px 0 rgb(0 0 0 / 0.55),
+      0 3px 0 rgb(0 0 0 / 0.55),
+      0 26px 50px -24px rgb(var(--tint, 45 255 133) / 0.32);
+  }
+  /* pastilha de ícone com relevo, na cor do cartão */
+  .tile-3d {
+    display: grid;
+    place-items: center;
+    color: rgb(var(--tint, 45 255 133));
+    background: linear-gradient(180deg, rgb(var(--tint, 45 255 133) / 0.3), rgb(var(--tint, 45 255 133) / 0.08));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -2px 0 rgb(0 0 0 / 0.3),
+      0 0 0 1px rgb(var(--tint, 45 255 133) / 0.22),
+      0 8px 18px -8px rgb(var(--tint, 45 255 133) / 0.7);
+  }
+  /* barra de progresso afundada, com o preenchimento aceso */
+  .bar-3d {
+    background: rgb(0 0 0 / 0.45);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.7),
+      0 1px 0 rgb(255 255 255 / 0.05);
+  }
+  .bar-3d > span {
+    background: linear-gradient(180deg, rgb(var(--tint, 45 255 133)), rgb(var(--tint, 45 255 133) / 0.6));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 0 12px rgb(var(--tint, 45 255 133) / 0.55);
+  }
+  /* destaque do Painel: verde em camadas (neon → esmeralda → floresta) */
+  .panel-forge {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgb(157 255 198 / 0.22);
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgb(45 255 133 / 0.4), transparent 62%),
+      radial-gradient(60% 80% at 0% 100%, rgb(27 184 98 / 0.3), transparent 60%),
+      linear-gradient(145deg, #12804a 0%, #0b5c35 34%, #073d24 66%, #04180e 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 -1px 0 rgb(0 0 0 / 0.45),
+      0 3px 0 rgb(2 20 11 / 0.9),
+      0 40px 90px -40px rgb(45 255 133 / 0.5);
+  }
+  /* placa escura de metal escovado (números do Painel) */
+  .plate-3d {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background:
+      linear-gradient(115deg, transparent 56%, rgb(255 255 255 / 0.05) 56.3%, transparent 78%),
+      radial-gradient(90% 70% at 0% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+      linear-gradient(170deg, #1c221f 0%, #0b0e0c 48%, #040505 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 -2px 0 rgb(0 0 0 / 0.6),
+      0 3px 0 rgb(0 0 0 / 0.55),
+      0 30px 60px -24px rgb(0 0 0 / 0.85);
+  }
+  /* malha de pontos (a linguagem de pixels do logo) */
+  .pixel-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.3px);
+    background-size: 14px 14px;
+  }
+
   /* faixa que rola sozinha (logos, sites) */
   .marquee {
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
@@ -729,12 +828,18 @@
   .site-scroll {
     animation: none;
   }
+  a.card-3d:hover {
+    transform: none;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   Botão FORGE: placa com dois cantos chanfrados (como uma peça de metal
-   forjado), seta feita de pixels (a mesma linguagem do logo) e, no hover,
-   um brilho de metal quente que atravessa a placa.
+   Botão FORGE: placa arredondada de metal com relevo, seta feita de pixels
+   (a mesma linguagem do logo) e, no hover, um brilho de metal quente que
+   atravessa a placa. O canto acompanha o tamanho (--cut).
+   Relevo (efeito 3D): luz vinda de cima — borda clara em cima e escura
+   embaixo, um brilho na metade de cima da placa e uma "espessura" sólida
+   logo abaixo (--lip), que afunda ao apertar.
    Uso: "btn-forge" (verde) + "btn-line" (contorno), "btn-dark" ou
    "btn-danger". Tamanho pelo utilitário de altura/padding e --cut.
    ══════════════════════════════════════════════════════════════════ */
@@ -743,19 +848,26 @@
     --cut: 9px;
     --plate: var(--color-signal);
     --plate-hover: #5cffa0;
-    --edge: var(--color-signal);
+    --edge: #14a457;
+    --edge-top: #c8ffe0;
     --heat: rgb(255 255 255 / 0.6);
+    --gloss: 0.4;
+    --shade: 0.16;
+    --lip: #0a6b37;
+    --glow: rgb(45 255 133 / 0.3);
+    --glow-hover: rgb(45 255 133 / 0.45);
     position: relative;
     isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    border-radius: calc(var(--cut) + 4px);
     white-space: nowrap;
     user-select: none;
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--color-void);
-    filter: drop-shadow(0 10px 22px rgb(45 255 133 / 0.28));
+    filter: drop-shadow(0 3px 0 var(--lip)) drop-shadow(0 12px 22px var(--glow));
     transition:
       color 0.3s,
       filter 0.3s,
@@ -774,35 +886,38 @@
   /* borda (a placa de fora) */
   .btn-forge::before {
     inset: 0;
-    background: var(--edge);
-    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+    background: linear-gradient(180deg, var(--edge-top), var(--edge) 70%);
+    border-radius: inherit;
   }
   /* placa de dentro + brilho de metal quente */
   .btn-forge::after {
     inset: 1px;
     background-color: var(--plate);
-    background-image: linear-gradient(105deg, transparent 40%, var(--heat) 50%, transparent 60%);
-    background-size: 280% 100%;
-    background-position: 135% 0;
+    background-image:
+      linear-gradient(105deg, transparent 40%, var(--heat) 50%, transparent 60%),
+      linear-gradient(180deg, rgb(255 255 255 / var(--gloss)) 0%, rgb(255 255 255 / 0) 52%, rgb(0 0 0 / var(--shade)) 100%);
+    background-size:
+      280% 100%,
+      100% 100%;
+    background-position:
+      135% 0,
+      0 0;
     background-repeat: no-repeat;
-    clip-path: polygon(
-      calc(var(--cut) - 0.4px) 0,
-      100% 0,
-      100% calc(100% - var(--cut) + 0.4px),
-      calc(100% - var(--cut) + 0.4px) 100%,
-      0 100%,
-      0 calc(var(--cut) - 0.4px)
-    );
+    border-radius: calc(var(--cut) + 3px);
   }
   .btn-forge:hover::after {
     background-color: var(--plate-hover);
-    background-position: -35% 0;
+    background-position:
+      -35% 0,
+      0 0;
   }
   .btn-forge:hover {
-    filter: drop-shadow(0 12px 28px rgb(45 255 133 / 0.42));
+    transform: translateY(-1px);
+    filter: drop-shadow(0 4px 0 var(--lip)) drop-shadow(0 14px 28px var(--glow-hover));
   }
   .btn-forge:active {
-    transform: translateY(1px);
+    transform: translateY(2px);
+    filter: drop-shadow(0 1px 0 var(--lip)) drop-shadow(0 6px 14px var(--glow));
   }
   .btn-forge:focus-visible {
     outline: 2px solid var(--color-signal);
@@ -820,34 +935,49 @@
 
   /* contorno: placa quase transparente com borda clara */
   .btn-forge.btn-line {
-    --plate: rgb(12 15 13 / 0.92);
-    --plate-hover: rgb(20 25 22 / 0.95);
-    --edge: rgb(255 255 255 / 0.16);
+    --plate: #161c19;
+    --plate-hover: #1d2521;
+    --edge: rgb(255 255 255 / 0.07);
+    --edge-top: rgb(255 255 255 / 0.3);
     --heat: rgb(45 255 133 / 0.22);
+    --gloss: 0.08;
+    --shade: 0.35;
+    --lip: rgb(0 0 0 / 0.8);
+    --glow: rgb(0 0 0 / 0.45);
+    --glow-hover: rgb(0 0 0 / 0.55);
     color: var(--color-ink-50);
-    filter: none;
   }
   .btn-forge.btn-line:hover {
-    --edge: rgb(255 255 255 / 0.34);
-    filter: none;
+    --edge-top: rgb(255 255 255 / 0.46);
+    --edge: rgb(255 255 255 / 0.12);
   }
   /* escuro: para fundos verdes ou claros */
   .btn-forge.btn-dark {
-    --plate: var(--color-void);
-    --plate-hover: #0d110f;
-    --edge: var(--color-void);
+    --plate: #0b0e0c;
+    --plate-hover: #121714;
+    --edge: #000;
+    --edge-top: rgb(255 255 255 / 0.18);
     --heat: rgb(45 255 133 / 0.35);
+    --gloss: 0.07;
+    --shade: 0.3;
+    --lip: rgb(0 0 0 / 0.85);
+    --glow: rgb(0 0 0 / 0.35);
+    --glow-hover: rgb(0 0 0 / 0.45);
     color: var(--color-ink-50);
-    filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.35));
   }
   /* perigo: excluir, cancelar de vez */
   .btn-forge.btn-danger {
-    --plate: rgb(255 92 92 / 0.06);
-    --plate-hover: rgb(255 92 92 / 0.12);
-    --edge: rgb(255 92 92 / 0.45);
+    --plate: #1a0e0e;
+    --plate-hover: #241212;
+    --edge: rgb(255 92 92 / 0.3);
+    --edge-top: rgb(255 150 150 / 0.6);
     --heat: rgb(255 92 92 / 0.25);
+    --gloss: 0.06;
+    --shade: 0.3;
+    --lip: rgb(40 0 0 / 0.85);
+    --glow: rgb(0 0 0 / 0.3);
+    --glow-hover: rgb(255 92 92 / 0.2);
     color: var(--color-danger);
-    filter: none;
   }
 
   /* seta de pixels: a de cima sai pela direita, a de baixo entra pela esquerda */
