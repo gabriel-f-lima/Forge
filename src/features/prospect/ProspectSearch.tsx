@@ -43,12 +43,6 @@ const MAX_AREAS = 3;
 const MAP_LABEL = "área escolhida no mapa";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const CHANCE_TONE: Record<LeadScore["chance"], Tone> = { alta: "ok", media: "wait", baixa: "off" };
-/** Número da empresa: a mesma cor e o mesmo número do pino no mapa. */
-const CHANCE_NUM: Record<LeadScore["chance"], string> = {
-  alta: "bg-signal text-[#04170c]",
-  media: "bg-warn text-[#1d1400]",
-  baixa: "bg-white/[0.12] text-ink-100",
-};
 /** Arredonda a localização do aparelho (~10 m): basta para o centro da busca. */
 const round4 = (n: number) => Math.round(n * 1e4) / 1e4;
 
@@ -149,8 +143,6 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
   const [areas, setAreas] = useState<Area[]>(saved?.areas ?? (saved?.picked ? [{ center: saved.picked, label: saved.areaLabel ?? MAP_LABEL }] : []));
   const [adding, setAdding] = useState(false);
   const [locating, setLocating] = useState(false);
-  // empresa sob o mouse na lista: o pino dela cresce no mapa
-  const [hovered, setHovered] = useState<string | null>(null);
   const picked = areas.at(-1)?.center ?? null;
   // buscas salvas (só o pedido; refazer gasta a cota normal)
   const [savedList, setSavedList] = useState<SavedQuery[] | null>(null);
@@ -183,12 +175,6 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
     );
     return sort === "chance" ? [...list].sort((a, b) => (scores.get(b.id)?.score ?? 0) - (scores.get(a.id)?.score ?? 0) || a.distance - b.distance) : list;
   }, [result, filter, onlyPhone, onlyWhats, noSite, sort, scores]);
-
-  // pinos numerados na ordem da lista, na cor da chance
-  const mapLeads = useMemo(
-    () => shown.map((l, i) => ({ id: l.id, name: l.name, position: l.position, n: i + 1, chance: scores.get(l.id)?.chance ?? ("baixa" as const) })),
-    [shown, scores],
-  );
 
   // ponto tocado no mapa: abre a empresa na lista (mesmo que esteja além da página)
   const shownRef = useRef(shown);
@@ -531,7 +517,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
       </div>
 
       <ul className={cn("grid grid-cols-1 gap-3", withMap ? "md:grid-cols-2 lg:grid-cols-1" : "md:grid-cols-2")}>
-        {shown.slice(0, visible).map((lead, index) => {
+        {shown.slice(0, visible).map((lead) => {
           const on = selected === lead.id;
           const wa = lead.phones.map(whatsapp).find(Boolean);
           const tel = lead.phones[0] && digits(lead.phones[0]);
@@ -542,8 +528,6 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
               id={`lead-${lead.id}`}
               data-hover=""
               data-on={on || undefined}
-              onMouseEnter={withMap ? () => setHovered(lead.id) : undefined}
-              onMouseLeave={withMap ? () => setHovered(null) : undefined}
               className={cn("row-3d relative flex min-w-0 flex-col overflow-hidden rounded-[22px]", on && "z-10")}
             >
               {/* tocar na empresa abre as ações; os contatos ficam fora do botão */}
@@ -554,11 +538,6 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                 className="flex flex-col gap-2.5 p-4 pb-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-signal md:p-5 md:pb-3"
               >
                 <span className="flex items-start gap-3">
-                  {withMap && sc && (
-                    <span aria-hidden="true" className={cn("mt-px grid size-6 shrink-0 place-items-center rounded-full text-[0.6875rem] font-semibold tabular-nums", CHANCE_NUM[sc.chance])}>
-                      {index + 1}
-                    </span>
-                  )}
                   <span className="min-w-0 flex-1 text-[0.9375rem] font-medium text-ink-50">{lead.name}</span>
                   {sc && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[0.6875rem] font-medium", TONE_CHIP[CHANCE_TONE[sc.chance]])}>{sc.label}</span>}
                 </span>
@@ -627,14 +606,6 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
       </p>
     </div>
   );
-
-  const mapHint = pending
-    ? null
-    : adding
-      ? `Toque no mapa para a área ${areas.length + 1}`
-      : areas.length === 0
-        ? "Toque no mapa para escolher a área"
-        : null;
 
   return (
     <section aria-labelledby="buscar" className="mt-10 md:mt-12">
@@ -759,44 +730,19 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
           </div>
 
           <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
-            <div className="card-3d overflow-hidden rounded-[28px] p-1.5">
-              <div className="overflow-hidden rounded-[22px]">
-                <ProspectMap
-                  mapKey={mapKey}
-                  centers={areas.map((a) => a.center)}
-                  radius={limits.radius}
-                  leads={mapLeads}
-                  fitTo={result?.leads ?? null}
-                  focus={focus}
-                  onPick={onPick}
-                  selectedId={selected}
-                  hoverId={hovered}
-                  onSelect={onSelect}
-                  searching={pending}
-                  hint={mapHint}
-                />
-              </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 pt-2.5 pb-1.5 text-[0.75rem] text-ink-300">
-                {result ? (
-                  <>
-                    {(
-                      [
-                        ["alta", "Boa chance"],
-                        ["media", "Chance média"],
-                        ["baixa", "Chance baixa"],
-                      ] as const
-                    ).map(([c, text]) => (
-                      <span key={c} className="inline-flex items-center gap-1.5">
-                        <span aria-hidden="true" className={cn("size-2.5 rounded-full", CHANCE_NUM[c])} />
-                        {text}
-                      </span>
-                    ))}
-                    <span className="text-ink-500 sm:ml-auto">Toque num número para ver a empresa</span>
-                  </>
-                ) : (
-                  <span>O círculo mostra o raio de {km(limits.radius)} de cada área.</span>
-                )}
-              </div>
+            <div className="card-glass overflow-hidden rounded-[28px]">
+              <ProspectMap
+                mapKey={mapKey}
+                centers={areas.map((a) => a.center)}
+                radius={limits.radius}
+                leads={shown}
+                fitTo={result?.leads ?? null}
+                focus={focus}
+                onPick={onPick}
+                selectedId={selected}
+                onSelect={onSelect}
+                searching={pending}
+              />
             </div>
           </div>
 
