@@ -976,16 +976,18 @@
 @layer components {
   .btn-forge {
     --cut: 9px;
-    --plate-a: #b8ffd6;
-    --plate: #2dff85;
-    --plate-b: #14b862;
-    --ring: rgb(255 255 255 / 0.7);
-    --border: rgb(6 92 46 / 0.55);
-    --depth: rgb(3 70 34 / 0.35);
-    --heat: rgb(255 255 255 / 0.55);
-    --gloss: 0.3;
-    --glow: rgb(45 255 133 / 0.32);
-    --glow-hover: rgb(45 255 133 / 0.5);
+    /* esmeralda profundo com texto branco (contraste ≈ 5:1 em média onde fica o texto);
+       o verde aceso da marca fica na borda de luz e no brilho em volta */
+    --plate-a: rgb(140 255 190 / 0.36);
+    --plate: #0f8045;
+    --plate-b: #065a2e;
+    --ring: rgb(190 255 220 / 0.5);
+    --border: rgb(45 255 133 / 0.42);
+    --depth: rgb(0 35 17 / 0.5);
+    --heat: rgb(255 255 255 / 0.4);
+    --gloss: 0.14;
+    --glow: rgb(45 255 133 / 0.28);
+    --glow-hover: rgb(45 255 133 / 0.45);
     position: relative;
     isolation: isolate;
     display: inline-flex;
@@ -996,7 +998,8 @@
     user-select: none;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: #03170b;
+    color: #fff;
+    text-shadow: 0 1px 1px rgb(0 40 20 / 0.55);
     box-shadow:
       0 1px 1px rgb(0 0 0 / 0.35),
       0 10px 26px -10px var(--glow);
@@ -1091,6 +1094,7 @@
     --glow: rgb(0 0 0 / 0.6);
     --glow-hover: rgb(45 255 133 / 0.18);
     color: var(--color-ink-50);
+    text-shadow: none;
   }
   .btn-forge.btn-line:hover {
     --border: rgb(157 255 198 / 0.26);
@@ -1109,6 +1113,7 @@
     --glow: rgb(0 0 0 / 0.45);
     --glow-hover: rgb(0 0 0 / 0.55);
     color: var(--color-ink-50);
+    text-shadow: none;
   }
   /* perigo: excluir, cancelar de vez */
   .btn-forge.btn-danger {
@@ -1123,6 +1128,7 @@
     --glow: rgb(0 0 0 / 0.4);
     --glow-hover: rgb(255 92 92 / 0.22);
     color: var(--color-danger);
+    text-shadow: none;
   }
 
   /* seta de pixels: a de cima sai pela direita, a de baixo entra pela esquerda */
