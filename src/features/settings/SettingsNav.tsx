@@ -4,7 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AreaIcon } from "@/components/ui/AreaIcon";
 import { cn } from "@/lib/utils/cn";
-import { SECTIONS, settingsPath } from "./sections";
+import { SECTIONS, SETTINGS, settingsPath } from "./sections";
+
+/**
+ * Moldura das Configurações. Na entrada, os cartões já são o menu (sem lista repetida ao lado
+ * nem botões em cima no celular); dentro de uma seção, o menu aparece para trocar de seção.
+ */
+export function SettingsFrame({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (pathname === SETTINGS) return <div className="mt-8">{children}</div>;
+  return (
+    <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-10">
+      <SettingsNav />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
 
 /** Menu das Configurações: lista ao lado no computador; botões que quebram linha no celular (sem rolagem lateral). */
 export function SettingsNav() {

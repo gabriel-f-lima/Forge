@@ -64,7 +64,7 @@ const json = JSON.stringify(p);
 ok(!json.includes(A.id) && !json.includes("ana@teste.com"), "página pública não leva id da conta nem e-mail");
 const s1 = await site(A, "Pizzaria Bella");
 const s2 = await site(A, "Cantina Nona");
-const s3 = await site(A, "Rascunho");
+await site(A, "Rascunho");
 await publish(A, s1, "pizzaria-bella");
 await publish(A, s2, "cantina-nona");
 // muda o rascunho depois de publicar: a vitrine mostra a versão publicada

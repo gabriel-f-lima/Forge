@@ -27,18 +27,18 @@ export function StatCard({
   const n = typeof value === "number" ? value : 0;
   const pct = max ? Math.min(100, Math.round((n / max) * 100)) : max === 0 ? 0 : null;
   return (
-    <div className={cn("card-glass flex flex-col gap-4 rounded-[24px] p-5", className)}>
-      <div className="flex items-center gap-3">
+    <div className={cn("card-glass flex min-w-0 flex-col gap-3 rounded-[22px] p-4 sm:gap-4 sm:rounded-[24px] sm:p-5", className)}>
+      <div className="flex items-center gap-2.5 sm:gap-3">
         {icon && (
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-ink-200">
-            <AreaIcon name={icon} size={17} />
+          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-ink-200 sm:size-9">
+            <AreaIcon name={icon} size={16} />
           </span>
         )}
-        <p className="text-[0.8125rem] text-ink-300">{label}</p>
+        <p className="text-[0.75rem] leading-snug text-ink-300 sm:text-[0.8125rem]">{label}</p>
       </div>
-      <p className="font-headline text-[2.5rem] text-ink-50">
+      <p className="font-headline text-[1.875rem] text-ink-50 sm:text-[2.5rem]">
         <span data-money={money ? "" : undefined}>{value}</span>
-        {max !== undefined && <span className="text-[1.375rem] text-ink-400"> / {max}</span>}
+        {max !== undefined && <span className="text-[1.125rem] text-ink-400 sm:text-[1.375rem]"> / {max}</span>}
       </p>
       {pct !== null && (
         <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
@@ -49,7 +49,7 @@ export function StatCard({
         </span>
       )}
       {(hint || link) && (
-        <p className="mt-auto text-[0.8125rem] text-ink-400">
+        <p className="mt-auto text-[0.75rem] leading-snug text-ink-400 sm:text-[0.8125rem]">
           {hint}
           {link && (
             <>

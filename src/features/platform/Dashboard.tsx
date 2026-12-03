@@ -213,7 +213,7 @@ export async function Dashboard() {
       {funnel && <FunnelCard summary={funnel} />}
 
       {/* uso da conta */}
-      <section aria-label="Uso da conta" className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
+      <section aria-label="Uso da conta" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <StatCard
           icon="prospeccao"
           label="Prospecção este mês"
@@ -239,15 +239,15 @@ export async function Dashboard() {
         {affiliate ? (
           <StatCard icon="planos" label={`Afiliado · ${affiliate.summary.rate}%`} value={brl(Math.max(0, affiliate.summary.due_cents))} money hint="próximo repasse" link={{ label: "abrir painel", to: routes.affiliatePanel }} />
         ) : (
-          <Link href={routes.affiliates} className="group relative flex flex-col gap-4 overflow-hidden rounded-[24px] border border-signal/25 bg-signal/[0.06] p-5 transition-colors hover:border-signal/50">
-            <div className="flex items-center gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-signal/15 text-signal">
-                <AreaIcon name="planos" size={17} />
+          <Link href={routes.affiliates} className="group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-[22px] border border-signal/25 bg-signal/[0.06] p-4 transition-colors hover:border-signal/50 sm:gap-4 sm:rounded-[24px] sm:p-5">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-signal/15 text-signal sm:size-9">
+                <AreaIcon name="planos" size={16} />
               </span>
-              <p className="text-[0.8125rem] text-ink-300">Programa de afiliados</p>
+              <p className="text-[0.75rem] leading-snug text-ink-300 sm:text-[0.8125rem]">Programa de afiliados</p>
             </div>
-            <p className="font-headline text-[2.5rem] text-signal">até {top}%</p>
-            <p className="mt-auto text-[0.8125rem] leading-snug text-ink-300">
+            <p className="font-headline text-[1.875rem] text-signal sm:text-[2.5rem]">até {top}%</p>
+            <p className="mt-auto text-[0.75rem] leading-snug text-ink-300 sm:text-[0.8125rem]">
               do lucro de cada mensalidade de quem assinar pelo seu link. <span className="text-signal group-hover:underline">Conhecer</span>
             </p>
           </Link>
@@ -288,8 +288,9 @@ export async function Dashboard() {
             </div>
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2">
-              {rows.slice(0, 4).map((s) => (
-                <li key={s.id}>
+              {/* número par de cartões (sem um sozinho na última linha); no celular, só os 2 mais recentes */}
+              {rows.slice(0, rows.length >= 4 ? 4 : rows.length >= 2 ? 2 : 1).map((s, i) => (
+                <li key={s.id} className={i >= 2 ? "hidden sm:block" : undefined}>
                   <SiteCard site={s} imageBase={base} compact />
                 </li>
               ))}
@@ -351,8 +352,8 @@ export async function Dashboard() {
         </section>
       </div>
 
-      {/* atalhos */}
-      <section aria-labelledby="atalhos">
+      {/* atalhos (no celular, o "Mais" do menu de baixo já mostra todas as áreas) */}
+      <section aria-labelledby="atalhos" className="hidden md:block">
         <h2 id="atalhos" className="mb-4 text-[1.125rem] font-semibold tracking-tight text-ink-50">
           Atalhos
         </h2>

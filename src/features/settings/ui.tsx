@@ -49,10 +49,13 @@ export function Notice({ tone = "ok", children }: { tone?: "ok" | "warn" | "erro
   );
 }
 
-/** Barra de uso (texto sempre junto; a cor não é a única informação). */
+/**
+ * Barra de uso (texto sempre junto; a cor não é a única informação). Cheio é amarelo, como no
+ * Painel: vermelho fica só para o que está atrasado.
+ */
 export function UsageBar({ label, used, limit, hint }: { label: string; used: number; limit: number; hint?: string }) {
   const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-  const tone = limit > 0 && used >= limit ? "bg-danger" : pct >= 80 ? "bg-warn" : "bg-signal";
+  const tone = limit > 0 && used >= limit ? "bg-warn" : pct >= 80 ? "bg-warn/70" : "bg-gradient-to-r from-signal-dim to-signal";
   return (
     <div className="grid gap-1.5">
       <div className="flex items-baseline justify-between gap-3 text-[0.875rem]">

@@ -26,7 +26,7 @@ export function SiteStatus({ site }: { site: SiteRow }) {
 export function SiteCard({ site, imageBase, compact = false, agent = false }: { site: SiteRow; imageBase: string; compact?: boolean; agent?: boolean }) {
   const url = site.slug ? `${siteConfig.url.replace(/\/$/, "")}/sites/${site.slug}` : null;
   return (
-    <article className="card-glass group flex flex-col overflow-hidden rounded-[22px] p-2 transition-colors hover:border-white/15">
+    <article className="card-glass group flex h-full flex-col overflow-hidden rounded-[22px] p-2 transition-colors hover:border-white/15">
       {/* o link fica por cima da prévia (a prévia tem links próprios e <a> dentro de <a> quebra o HTML) */}
       {/* --hero-h: a abertura usa a altura da tela; na miniatura ela preenche o quadro 16:10 de 1280px */}
       <div className="relative overflow-hidden rounded-2xl bg-ink-900" style={{ ["--hero-h" as string]: "800px" }}>
