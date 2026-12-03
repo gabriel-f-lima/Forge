@@ -21,9 +21,9 @@ export default function AgentLoopPlayground() {
   const lines = useMemo(() => tokenizeLines(json, "json"), [json]);
 
   return (
-    <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <div className="flex flex-col bg-ink-950">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-700 px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3">
           <label className="flex cursor-pointer items-center gap-2.5 text-[0.8125rem] text-ink-200">
             <input
               type="checkbox"
@@ -47,21 +47,21 @@ export default function AgentLoopPlayground() {
                 type="button"
                 onClick={() => setStep(i)}
                 aria-current={i === step ? "step" : undefined}
-                className={cn("flex w-full gap-3 border-b border-ink-800 px-4 py-3 text-left transition-colors", i === step ? "bg-ink-900" : "hover:bg-ink-900/50")}
+                className={cn("flex w-full gap-3 border-b border-white/[0.05] px-4 py-3 text-left transition-colors", i === step ? "bg-ink-900" : "hover:bg-ink-900/50")}
               >
                 <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center font-mono text-[0.625rem]", i === step ? "bg-signal text-void" : i < step ? "bg-signal-deep text-signal" : "bg-ink-800 text-ink-400")}>
                   {pad(i + 1)}
                 </span>
                 <span>
-                  <span className="label-sys block text-[0.625rem] text-ink-400">{actorLabel[s.actor]}</span>
+                  <span className="block text-[0.75rem] text-ink-400 font-medium">{actorLabel[s.actor]}</span>
                   <span className={cn("block text-[0.8125rem] leading-snug", i === step ? "text-ink-50" : "text-ink-300")}>{s.title}</span>
                 </span>
               </button>
             </li>
           ))}
         </ol>
-        <div className="border-t border-ink-700 p-4">
-          <p className="label-sys mb-2 text-[0.625rem] text-ink-400">Histórico enviado na próxima chamada</p>
+        <div className="border-t border-white/[0.06] p-4">
+          <p className="mb-2 text-[0.75rem] text-ink-400 font-medium">Histórico enviado na próxima chamada</p>
           <div className="flex flex-wrap gap-1.5" aria-label={`${current.stack.length} mensagens no histórico`}>
             {current.stack.map((m, i) => (
               <span
@@ -76,21 +76,21 @@ export default function AgentLoopPlayground() {
             ))}
           </div>
           <div className="mt-4 flex gap-2">
-            <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="h-10 flex-1 border border-ink-600 text-[0.8125rem] text-ink-200 disabled:opacity-40">
+            <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="h-10 flex-1 rounded-lg border border-white/12 text-[0.8125rem] text-ink-200 disabled:opacity-40">
               Voltar
             </button>
             <button
               type="button"
               onClick={() => setStep((s) => (s === steps.length - 1 ? 0 : s + 1))}
-              className="h-10 flex-[2] bg-signal text-[0.8125rem] font-semibold text-void hover:bg-signal-bright"
+              className="h-10 flex-[2] bg-signal text-[0.8125rem] font-semibold text-void hover:bg-signal-bright rounded-xl"
             >
               {step === steps.length - 1 ? "Recomeçar" : "Avançar →"}
             </button>
           </div>
         </div>
       </div>
-      <Panel title={current.payloadLabel} aside={<span className="label-sys text-[0.625rem] text-ink-400">{actorLabel[current.actor]}</span>} className="border-0">
-        <p className="border-b border-ink-800 px-4 py-3 text-[0.8125rem] leading-relaxed text-ink-200" aria-live="polite">
+      <Panel title={current.payloadLabel} aside={<span className="text-[0.75rem] text-ink-400 font-medium">{actorLabel[current.actor]}</span>} className="border-0">
+        <p className="border-b border-white/[0.05] px-4 py-3 text-[0.8125rem] leading-relaxed text-ink-200" aria-live="polite">
           <RichText text={current.explain} />
         </p>
         <div className="max-h-[28rem] overflow-y-auto">

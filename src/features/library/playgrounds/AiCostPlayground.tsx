@@ -39,7 +39,7 @@ export default function AiCostPlayground() {
   const max = Math.max(...rows.map((r) => r.month), 0.0001);
 
   return (
-    <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <div className="space-y-4 bg-ink-950 p-4 md:p-5">
         <NumberField id="cost-in" label="Tokens de entrada por chamada" hint="prompt + contexto" value={inputTokens} onChange={setInputTokens} />
         <NumberField id="cost-out" label="Tokens de saída por chamada" hint="inclui raciocínio" value={outputTokens} onChange={setOutputTokens} />
@@ -52,12 +52,12 @@ export default function AiCostPlayground() {
       <Panel title={`${requestsMonth.toLocaleString("pt-BR")} chamadas por mês`} className="border-0">
         <ul>
           {rows.map((r) => (
-            <li key={r.id} className="border-b border-ink-800 px-4 py-4">
+            <li key={r.id} className="border-b border-white/[0.05] px-4 py-4">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="text-[0.875rem] text-ink-50">
                   {r.label} <span className="ml-1 font-mono text-[0.625rem] text-ink-400">US$ {r.input} / {r.output} por MTok</span>
                 </p>
-                <p className="font-display text-xl text-ink-50">{usd(r.month)}<span className="ml-1 font-sans text-[0.6875rem] text-ink-400">/mês</span></p>
+                <p className="font-headline text-[1.25rem] text-ink-50">{usd(r.month)}<span className="ml-1 font-sans text-[0.6875rem] text-ink-400">/mês</span></p>
               </div>
               <span aria-hidden="true" className="mt-2.5 flex gap-[2px]">
                 {Array.from({ length: 24 }, (_, k) => (
@@ -72,7 +72,7 @@ export default function AiCostPlayground() {
           ))}
         </ul>
         <p className="flex gap-2 px-4 py-3 text-[0.6875rem] leading-relaxed text-ink-400">
-          <i aria-hidden="true" className="mt-1 block size-1.5 shrink-0 bg-warn" />
+          <i aria-hidden="true" className="mt-1 block size-1.5 shrink-0 bg-warn rounded-full" />
           Preços de referência de nov/2026, sem cache nem descontos de lote. Confira a{" "}
           <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-2">
             página oficial de preços

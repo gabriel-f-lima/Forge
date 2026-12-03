@@ -30,24 +30,27 @@ export function ExperimentList({ progress, onOpen }: { progress: Record<string, 
             <button
               type="button"
               onClick={() => onOpen(e.id)}
-              className={cn("card-glass group flex h-full w-full flex-col gap-4 rounded-[22px] p-5 text-left transition-colors hover:border-white/15", done && "border-signal/30")}
+              className={cn("card-3d group flex h-full w-full flex-col gap-4 rounded-[24px] p-5 text-left transition-transform hover:-translate-y-0.5 hover:border-white/15", done && "border-signal/35")}
             >
               <span className="flex items-center justify-between gap-3">
-                <span className="text-[0.75rem] text-ink-400">
-                  {String(i + 1).padStart(2, "0")} · {e.level} · {e.minutes} min
+                <span className="flex items-center gap-2.5 text-[0.75rem] text-ink-400">
+                  <span className="step-3d size-8 rounded-xl text-[0.75rem]" data-done={done || undefined}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {e.level} · {e.minutes} min
                 </span>
                 {done ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-signal/12 px-2.5 py-0.5 text-[0.6875rem] font-medium text-signal">
                     <Check className="size-3" /> Concluído
                   </span>
                 ) : (
-                  <span className="text-ink-600 transition-colors group-hover:text-signal">
+                  <span className="chip-3d grid size-8 place-items-center rounded-full text-ink-400 transition-colors group-hover:text-signal">
                     <SlideArrow />
                   </span>
                 )}
               </span>
               <span>
-                <span className="block text-[1.0625rem] font-semibold tracking-tight text-ink-50">{e.title}</span>
+                <span className="block font-headline text-[1.25rem] leading-tight text-ink-50">{e.title}</span>
                 <span className="mt-1.5 block text-[0.8125rem] leading-relaxed text-ink-400">{e.goal}</span>
               </span>
             </button>
@@ -59,7 +62,7 @@ export function ExperimentList({ progress, onOpen }: { progress: Record<string, 
 }
 
 const field =
-  "w-full min-w-0 resize-y rounded-2xl border border-white/12 bg-void/60 px-4 py-3 font-mono text-[0.8125rem] leading-relaxed text-ink-50 outline-none transition-colors focus:border-signal/70";
+  "well-3d w-full min-w-0 resize-y rounded-2xl px-4 py-3 font-mono text-[0.8125rem] leading-relaxed text-ink-50 outline-none";
 
 /** Um experimento: situação, regras, amostras, dicas, a instrução da pessoa e a correção. */
 export function ExperimentView({
@@ -107,14 +110,22 @@ export function ExperimentView({
 
   return (
     <div className="grid min-w-0 gap-6">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-2 justify-self-start text-[0.8125rem] text-ink-300 transition-colors hover:text-ink-50">
+      <button type="button" onClick={onBack} className="chip-3d inline-flex h-9 items-center gap-2 justify-self-start rounded-full px-4 text-[0.8125rem] text-ink-200 hover:text-ink-50">
         <span aria-hidden="true">←</span> Todos os experimentos
       </button>
 
-      <header className="grid gap-2">
-        <p className="text-[0.75rem] text-ink-400">
-          {exp.level} · {exp.minutes} min · {calls} {calls === 1 ? "amostra" : "amostras"}
-          {done && <span className="ml-2 text-signal">· concluído</span>}
+      <header className="grid gap-3">
+        <p className="flex flex-wrap items-center gap-2 text-[0.75rem] text-ink-300">
+          <span className="chip-3d inline-flex h-7 items-center rounded-full px-3">{exp.level}</span>
+          <span className="chip-3d inline-flex h-7 items-center rounded-full px-3">{exp.minutes} min</span>
+          <span className="chip-3d inline-flex h-7 items-center rounded-full px-3">
+            {calls} {calls === 1 ? "amostra" : "amostras"}
+          </span>
+          {done && (
+            <span data-on className="chip-3d inline-flex h-7 items-center gap-1 rounded-full px-3 font-medium">
+              <Check className="size-3" /> Concluído
+            </span>
+          )}
         </p>
         <h2 className="font-headline text-[clamp(1.75rem,3.2vw,2.5rem)] text-ink-50">{exp.title}</h2>
         <p className="max-w-3xl text-[0.9375rem] leading-relaxed text-ink-300">{exp.context}</p>
@@ -122,39 +133,41 @@ export function ExperimentView({
 
       <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8">
         <div className="grid min-w-0 content-start gap-4">
-          <section aria-labelledby="regras" className="card-glass rounded-[22px] p-5">
+          <section aria-labelledby="regras" className="card-3d tint-mint rounded-[24px] p-5">
             <h3 id="regras" className="text-[0.9375rem] font-semibold text-ink-50">
               O que a correção confere
             </h3>
             <ul className="mt-3 grid gap-2">
               {exp.rules.map((r) => (
                 <li key={r} className="flex gap-2.5 text-[0.8125rem] leading-relaxed text-ink-200">
-                  <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 rounded-full bg-signal" />
+                  <span aria-hidden="true" className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-signal/15 text-signal">
+                    <Check className="size-2.5" />
+                  </span>
                   {r}
                 </li>
               ))}
             </ul>
           </section>
 
-          <section aria-labelledby="amostras" className="grid gap-2">
+          <section aria-labelledby="amostras" className="card-3d grid gap-2.5 rounded-[24px] p-5">
             <h3 id="amostras" className="text-[0.9375rem] font-semibold text-ink-50">
               Mensagens de teste
             </h3>
             {exp.samples.map((s) => (
-              <div key={s.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-                <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-ink-400 uppercase">{s.label}</p>
+              <div key={s.id} className="row-3d rounded-2xl p-3.5">
+                <p className="text-[0.75rem] font-medium text-ink-400">{s.label}</p>
                 <p className="mt-1.5 text-[0.8125rem] leading-relaxed whitespace-pre-line text-ink-200">{s.input}</p>
               </div>
             ))}
           </section>
 
-          <section aria-labelledby="dicas" className="grid gap-2">
+          <section aria-labelledby="dicas" className="card-3d grid gap-2.5 rounded-[24px] p-5 [--tint:255_201_77]">
             <h3 id="dicas" className="text-[0.9375rem] font-semibold text-ink-50">
               Dicas
             </h3>
             {exp.hints.slice(0, hints).map((h, i) => (
-              <p key={h} className="rounded-2xl border border-signal/20 bg-signal/[0.05] p-3.5 text-[0.8125rem] leading-relaxed text-ink-100">
-                <span className="font-semibold text-signal">Dica {i + 1}. </span>
+              <p key={h} className="row-3d rounded-2xl p-3.5 text-[0.8125rem] leading-relaxed text-ink-100">
+                <span className="font-semibold text-[#ffc94d]">Dica {i + 1}. </span>
                 {h}
               </p>
             ))}
@@ -166,8 +179,8 @@ export function ExperimentView({
           </section>
         </div>
 
-        <div className="grid min-w-0 content-start gap-4">
-          <label className="grid gap-2 text-[0.8125rem] text-ink-300">
+        <div className="card-3d grid min-w-0 content-start gap-4 self-start rounded-[24px] p-5 md:p-6">
+          <label className="grid gap-2 text-[0.875rem] font-medium text-ink-100">
             Sua instrução (system prompt)
             <textarea
               suppressHydrationWarning
@@ -192,7 +205,7 @@ export function ExperimentView({
                 setSystem(exp.starter);
                 drafts.set(exp.id, exp.starter);
               }}
-              className="text-[0.8125rem] text-ink-400 underline-offset-2 hover:text-ink-100 hover:underline"
+              className={buttonClass("ghost", "sm")}
             >
               Voltar à instrução inicial
             </button>
@@ -201,27 +214,27 @@ export function ExperimentView({
             </p>
           </div>
           {error && (
-            <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[0.875rem] text-ink-100">
+            <p role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-[0.875rem] text-ink-100">
               {error}
             </p>
           )}
 
           <div aria-live="polite" className="grid min-w-0 gap-4">
             {passed === true && outputs && (
-              <section className="rounded-[22px] border border-signal/40 bg-signal/[0.07] p-5">
+              <section className="card-3d tint-green rounded-[24px] p-5">
                 <p className="flex items-center gap-2 text-[1rem] font-semibold text-signal">
                   <Check /> Passou em todos os testes
                 </p>
                 <p className="mt-2 text-[0.875rem] leading-relaxed text-ink-200">{exp.why}</p>
                 {exp.doc && (
-                  <Link href={`/biblioteca/${exp.doc.slug}`} className="mt-3 inline-block text-[0.8125rem] text-signal underline-offset-2 hover:underline">
+                  <Link href={`/biblioteca/${exp.doc.slug}`} className={cn(buttonClass("secondary", "sm"), "mt-4")}>
                     Aprofundar na Biblioteca: {exp.doc.title}
                   </Link>
                 )}
               </section>
             )}
             {passed === false && outputs && (
-              <p className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[0.875rem] text-ink-200">
+              <p className="row-3d rounded-2xl px-4 py-3 text-[0.875rem] text-ink-200">
                 {outputs.filter((o) => o.ok).length} de {outputs.length} testes passaram. Ajuste a instrução e rode de novo
                 {hints < exp.hints.length ? " (as dicas ajudam)" : ""}.
               </p>

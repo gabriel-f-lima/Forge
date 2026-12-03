@@ -64,13 +64,13 @@ export function BlockRenderer({ blocks, scope }: BlockRendererProps) {
             const key = `forge:biblioteca:passos:${scope ?? "global"}:${i}`;
             return (
               <ol key={i} className="relative my-8">
-                <span aria-hidden="true" className="absolute top-3 bottom-3 left-[0.6875rem] w-px bg-ink-700" />
+                <span aria-hidden="true" className="absolute top-4 bottom-3 left-[0.875rem] w-px bg-white/10" />
                 {b.steps.map((s, si) => (
-                  <li key={si} className="relative pb-12 pl-10 last:pb-0">
+                  <li key={si} className="relative pb-12 pl-11 last:pb-0">
                     {scope ? (
                       <StepBadge storageKey={key} step={String(si)} index={si + 1} />
                     ) : (
-                      <span aria-hidden="true" className="absolute top-0.5 left-0 flex size-[1.375rem] items-center justify-center bg-ink-50 font-mono text-[0.625rem] font-semibold text-void">
+                      <span aria-hidden="true" className="step-3d absolute top-0 left-0 size-7 rounded-lg text-[0.6875rem]">
                         {String(si + 1).padStart(2, "0")}
                       </span>
                     )}

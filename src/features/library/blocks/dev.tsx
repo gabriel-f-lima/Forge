@@ -12,15 +12,15 @@ type Of<T extends Block["type"]> = Extract<Block, { type: T }>;
 /** Estrutura de arquivos: mostra onde cada arquivo do guia mora no projeto. */
 export function FileTree({ title, entries }: Of<"fileTree">) {
   return (
-    <figure className="my-6 border border-ink-700 bg-ink-950">
-      <p className="label-sys flex items-center justify-between border-b border-ink-700 px-4 py-2.5 text-[0.625rem] text-ink-400">
+    <figure className="my-6 doc-box">
+      <p className="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5 text-[0.75rem] text-ink-400 font-medium">
         <span>{title ?? "Estrutura do projeto"}</span>
         <span className="flex items-center gap-3 normal-case tracking-normal">
           <span className="flex items-center gap-1.5">
-            <i aria-hidden="true" className="block size-1.5 bg-signal" /> novo
+            <i aria-hidden="true" className="block size-1.5 bg-signal rounded-full" /> novo
           </span>
           <span className="flex items-center gap-1.5">
-            <i aria-hidden="true" className="block size-1.5 bg-warn" /> alterado
+            <i aria-hidden="true" className="block size-1.5 bg-warn rounded-full" /> alterado
           </span>
         </span>
       </p>
@@ -36,7 +36,7 @@ export function FileTree({ title, entries }: Of<"fileTree">) {
                 {depth > 0 && <span aria-hidden="true" className="text-ink-700">└</span>}
                 <i
                   aria-hidden="true"
-                  className={cn("block size-1.5 shrink-0", e.status === "new" ? "bg-signal" : e.status === "edit" ? "bg-warn" : isDir ? "bg-ink-500" : "bg-ink-700")}
+                  className={cn("block size-1.5 shrink-0 rounded-full", e.status === "new" ? "bg-signal" : e.status === "edit" ? "bg-warn" : isDir ? "bg-ink-500" : "bg-ink-700")}
                 />
                 <span className={cn(isDir ? "text-ink-300" : e.status ? "text-ink-50" : "text-ink-400")}>{name}</span>
                 {e.status && <span className="sr-only">({e.status === "new" ? "novo" : "alterado"})</span>}
@@ -58,12 +58,12 @@ export function FileTree({ title, entries }: Of<"fileTree">) {
 export function Terminal({ title, steps }: Of<"terminal">) {
   const all = steps.map((s) => s.command).join("\n");
   return (
-    <figure className="my-6 border border-ink-700 bg-void">
-      <div className="flex items-center justify-between gap-3 border-b border-ink-700 pl-4">
+    <figure className="my-6 doc-box">
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] pl-4">
         <p className="flex items-center gap-3">
           <span aria-hidden="true" className="flex gap-1">
             {[0, 1, 2].map((i) => (
-              <i key={i} className="block size-1.5 bg-ink-600" />
+              <i key={i} className="block size-1.5 bg-ink-600 rounded-full" />
             ))}
           </span>
           <span className="font-mono text-[0.6875rem] text-ink-400">{title ?? "terminal"}</span>
@@ -80,8 +80,8 @@ export function Terminal({ title, steps }: Of<"terminal">) {
               <span className="text-ink-50">{s.command}</span>
             </p>
             {s.output && (
-              <div className="mt-1 border-l border-ink-700 pl-3">
-                <p className="label-sys mb-0.5 font-sans text-[0.625rem] text-ink-600 select-none">saída esperada</p>
+              <div className="mt-1 border-l border-white/[0.08] pl-3">
+                <p className="mb-0.5 text-[0.75rem] text-ink-600 select-none font-medium">saída esperada</p>
                 <pre className="whitespace-pre text-ink-400">{s.output}</pre>
               </div>
             )}
@@ -116,8 +116,8 @@ export function Diff({ filename, language, diff, caption }: Of<"diff">) {
 
   return (
     <figure className="my-6">
-      <div className="border border-ink-700 bg-ink-950">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-700 pl-4">
+      <div className="doc-box">
+        <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] pl-4">
           <p className="flex min-w-0 items-center gap-3 font-mono text-[0.6875rem]">
             <span className="truncate text-ink-300">{filename}</span>
             <span className="text-signal">+{added}</span>

@@ -15,14 +15,14 @@ function Detail({ n }: { n: { detail: Rich; why?: Rich } }) {
   return (
     <div className="grid gap-4 text-sm leading-relaxed sm:grid-cols-2 sm:gap-6">
       <div>
-        <p className="label-sys mb-1.5 text-[0.625rem] text-ink-400">O que acontece</p>
+        <p className="mb-1.5 text-[0.75rem] text-ink-400 font-medium">O que acontece</p>
         <p className="text-ink-200">
           <RichText text={n.detail} />
         </p>
       </div>
       {n.why && (
         <div>
-          <p className="label-sys mb-1.5 text-[0.625rem] text-signal">Por quê</p>
+          <p className="mb-1.5 text-[0.75rem] text-signal font-medium">Por quê</p>
           <p className="text-ink-200">
             <RichText text={n.why} />
           </p>
@@ -43,7 +43,7 @@ export function FlowDiagram({ nodes, caption }: FlowDiagramProps) {
 
   return (
     <figure className="my-8">
-      <div className="border border-ink-700 bg-ink-950 p-3 md:p-4">
+      <div className="doc-box p-3 md:p-4">
         <ol className="flex flex-col md:flex-row md:items-stretch" aria-label="Etapas do fluxo">
           {nodes.map((n, i) => {
             const on = i === active;
@@ -57,7 +57,7 @@ export function FlowDiagram({ nodes, caption }: FlowDiagramProps) {
                     aria-expanded={on}
                     className={cn(
                       "group relative flex w-full items-center gap-3 border px-3 py-3 text-left transition-colors duration-300 md:h-full md:flex-col md:items-start md:gap-2",
-                      on ? "border-signal/70 bg-ink-900" : "border-ink-700 hover:border-ink-500",
+                      on ? "border-signal/70 bg-signal/[0.08] shadow-[0_0_18px_-6px_rgb(45_255_133/0.6)]" : "border-white/10 hover:border-white/25",
                     )}
                   >
                     <span
@@ -70,13 +70,13 @@ export function FlowDiagram({ nodes, caption }: FlowDiagramProps) {
                       {pad(i + 1)}
                     </span>
                     <span className="min-w-0">
-                      <span className={cn("block font-display text-[0.95rem] leading-tight", on ? "text-ink-50" : "text-ink-200")}>{n.label}</span>
+                      <span className={cn("block font-headline text-[0.95rem] leading-tight", on ? "text-ink-50" : "text-ink-200")}>{n.label}</span>
                       {n.sublabel && <span className="mt-0.5 block font-mono text-[0.625rem] text-ink-400">{n.sublabel}</span>}
                     </span>
                   </button>
                   {/* detalhe embutido no mobile */}
                   {on && (
-                    <div className="border border-t-0 border-signal/40 bg-ink-900/60 p-4 md:hidden">
+                    <div className="rounded-b-2xl border border-t-0 border-signal/40 bg-ink-900/60 p-4 md:hidden">
                       <Detail n={n} />
                     </div>
                   )}
@@ -97,10 +97,10 @@ export function FlowDiagram({ nodes, caption }: FlowDiagramProps) {
           })}
         </ol>
 
-        <div className="mt-3 hidden border border-ink-700 bg-ink-900/50 p-5 md:block" aria-live="polite">
+        <div className="mt-3 hidden doc-box p-5 md:block" aria-live="polite">
           <p className="mb-4 flex items-baseline gap-3">
             <span className="font-mono text-[0.6875rem] text-signal">{pad(active + 1)}</span>
-            <span className="font-display text-xl text-ink-50">{node.label}</span>
+            <span className="font-headline text-[1.25rem] text-ink-50">{node.label}</span>
           </p>
           <Detail n={node} />
         </div>

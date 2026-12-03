@@ -73,10 +73,10 @@ export default function RlsPolicyPlayground() {
   const danger = policy === "off";
 
   return (
-    <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-2">
+    <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06] lg:grid-cols-2">
       <div className="flex flex-col gap-px bg-ink-700">
         <Panel title="Política da tabela projetos" className="border-0">
-          <div className="border-b border-ink-800">
+          <div className="border-b border-white/[0.05]">
             <Segmented label="Política" value={policy} onChange={setPolicy} options={POLICIES} />
           </div>
           <CodeSurface lines={lines} numbered={false} />
@@ -102,18 +102,18 @@ export default function RlsPolicyPlayground() {
       <div className="flex flex-col gap-px bg-ink-700">
         <Panel title={`select * from projetos · ${visible.length} linha(s)`} className="border-0">
           <table className="w-full text-left text-[0.8125rem]">
-            <thead className="label-sys text-[0.625rem] text-ink-400">
+            <thead className="text-[0.75rem] text-ink-400 font-medium">
               <tr>
-                <th className="border-b border-ink-800 px-4 py-2 font-normal">id</th>
-                <th className="border-b border-ink-800 px-4 py-2 font-normal">nome</th>
-                <th className="border-b border-ink-800 px-4 py-2 font-normal">owner_id</th>
+                <th className="border-b border-white/[0.05] px-4 py-2 font-normal">id</th>
+                <th className="border-b border-white/[0.05] px-4 py-2 font-normal">nome</th>
+                <th className="border-b border-white/[0.05] px-4 py-2 font-normal">owner_id</th>
               </tr>
             </thead>
             <tbody>
               {ROWS.map((r) => {
                 const on = visible.includes(r);
                 return (
-                  <tr key={r.id} className={cn("border-b border-ink-800 transition-opacity", on ? "opacity-100" : "opacity-25")}>
+                  <tr key={r.id} className={cn("border-b border-white/[0.05] transition-opacity", on ? "opacity-100" : "opacity-25")}>
                     <td className="px-4 py-2 font-mono text-ink-400">{r.id}</td>
                     <td className="px-4 py-2 text-ink-100">{on ? r.nome : "— oculto —"}</td>
                     <td className="px-4 py-2 font-mono text-[0.75rem] text-ink-400">{USERS.find((u) => u.id === r.owner)?.label}</td>
@@ -125,7 +125,7 @@ export default function RlsPolicyPlayground() {
         </Panel>
         <Panel title="Tentativas de escrita" className="border-0">
           <ul className="text-[0.8125rem]">
-            <li className="flex items-start justify-between gap-4 border-b border-ink-800 px-4 py-3">
+            <li className="flex items-start justify-between gap-4 border-b border-white/[0.05] px-4 py-3">
               <span className="text-ink-300">Criar um projeto em nome próprio</span>
               <span className={cn("font-mono text-[0.75rem]", self ? "text-signal" : "text-danger")}>{self ? "permitido" : "bloqueado"}</span>
             </li>

@@ -10,7 +10,7 @@ export const fieldClass =
 export function Field({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="label-sys mb-1.5 flex items-center justify-between gap-3 text-[0.625rem] text-ink-400">
+      <label htmlFor={htmlFor} className="mb-1.5 flex items-center justify-between gap-3 text-[0.75rem] text-ink-400 font-medium">
         <span>{label}</span>
         {hint && <span className="normal-case tracking-normal text-ink-600">{hint}</span>}
       </label>
@@ -21,9 +21,9 @@ export function Field({ label, hint, htmlFor, children }: { label: string; hint?
 
 export function Panel({ title, aside, children, className }: { title: string; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("flex min-w-0 flex-col border border-ink-700 bg-ink-950", className)}>
-      <header className="flex min-h-10 items-center justify-between gap-3 border-b border-ink-700 px-4">
-        <h4 className="label-sys text-[0.625rem] text-ink-400">{title}</h4>
+    <section className={cn("flex min-w-0 flex-col doc-box", className)}>
+      <header className="flex min-h-10 items-center justify-between gap-3 border-b border-white/[0.06] px-4">
+        <h4 className="text-[0.75rem] text-ink-400 font-medium">{title}</h4>
         {aside}
       </header>
       <div className="min-w-0 flex-1">{children}</div>
@@ -70,10 +70,10 @@ export function Working({ label }: { label: string }) {
     <div className="flex h-full min-h-48 flex-col items-center justify-center gap-4" role="status">
       <span aria-hidden="true" className="grid grid-cols-5 gap-1">
         {Array.from({ length: 15 }, (_, i) => (
-          <i key={i} className="block size-2 animate-pulse bg-signal" style={{ animationDelay: `${(i % 5) * 120 + Math.floor(i / 5) * 60}ms` }} />
+          <i key={i} className="block size-2 animate-pulse bg-signal rounded-full" style={{ animationDelay: `${(i % 5) * 120 + Math.floor(i / 5) * 60}ms` }} />
         ))}
       </span>
-      <span className="label-sys text-[0.625rem] text-ink-400">{label}</span>
+      <span className="text-[0.75rem] text-ink-400 font-medium">{label}</span>
     </div>
   );
 }

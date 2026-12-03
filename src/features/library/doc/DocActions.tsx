@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { agentHref } from "@/features/agent/link";
+import { buttonClass } from "@/components/ui/Button";
 import { PixelArrow } from "@/components/ui/PixelArrow";
 import { track } from "@/integrations/analytics";
 import { cn } from "@/lib/utils/cn";
@@ -17,7 +18,8 @@ interface DocActionsProps {
   docsLabel?: string;
 }
 
-const base = "group inline-flex h-9 items-center gap-2.5 border px-3 text-[0.8125rem] transition-colors";
+// pílulas com relevo (iguais às ações das listas da plataforma)
+const base = "chip-3d group inline-flex h-9 items-center gap-2.5 rounded-xl px-3.5 text-[0.8125rem] text-ink-200 hover:text-ink-50";
 
 export function FavoriteButton({ slug, compact = false }: { slug: string; compact?: boolean }) {
   const fav = useFavorites();
@@ -34,7 +36,7 @@ export function FavoriteButton({ slug, compact = false }: { slug: string; compac
         track({ name: "doc_favorite", props: { slug, on: !on } });
       }}
       className={cn(
-        compact ? "flex size-8 items-center justify-center" : cn(base, on ? "border-signal/60 text-signal" : "border-ink-600 text-ink-200 hover:border-ink-400"),
+        compact ? "group flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-white/[0.06]" : base,
       )}
     >
       <span aria-hidden="true" className="grid grid-cols-3 gap-px">
@@ -62,7 +64,7 @@ export function DocActions({ slug, title, askAgent = false, playgroundAnchor, do
   return (
     <div className="flex flex-wrap gap-2">
       {playgroundAnchor && (
-        <a href={`#${playgroundAnchor}`} className={cn(base, "border-signal bg-signal font-medium text-void hover:bg-signal-bright")}>
+        <a href={`#${playgroundAnchor}`} className={buttonClass("primary", "sm")}>
           Testar agora
           <PixelArrow className="size-2.5 rotate-90" />
         </a>
@@ -70,17 +72,17 @@ export function DocActions({ slug, title, askAgent = false, playgroundAnchor, do
       {askAgent && title && (
         <Link
           href={agentHref(`Estou lendo o guia "${title}" na Biblioteca da FORGE. Minha dúvida: [escreva sua dúvida]`)}
-          className={cn(base, "border-signal/60 text-signal hover:bg-signal-ghost/40")}
+          className={cn(base, "text-signal hover:text-signal")}
         >
           Perguntar ao Agente
         </Link>
       )}
       <FavoriteButton slug={slug} />
-      <button type="button" onClick={copyLink} className={cn(base, "border-ink-600 text-ink-200 hover:border-ink-400")} aria-live="polite">
+      <button type="button" onClick={copyLink} className={base} aria-live="polite">
         {copied ? "Link copiado" : "Copiar link"}
       </button>
       {docsUrl && (
-        <a href={docsUrl} target="_blank" rel="noopener noreferrer" className={cn(base, "border-ink-600 text-ink-200 hover:border-ink-400")}>
+        <a href={docsUrl} target="_blank" rel="noopener noreferrer" className={base}>
           {docsLabel ?? "Abrir documentação"}
           <PixelArrow diagonal className="size-2.5" />
           <span className="sr-only">(abre em nova aba)</span>

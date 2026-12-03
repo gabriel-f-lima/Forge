@@ -88,7 +88,7 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: DiagramNode[]; ed
         <div className="grid gap-6 sm:grid-cols-3 sm:gap-16">
           {COLUMNS.map((title, col) => (
             <div key={title} className="grid content-center gap-4">
-              <p className="label-sys text-[0.625rem] text-ink-400">{title}</p>
+              <p className="text-[0.75rem] font-medium text-ink-400">{title}</p>
               {nodes
                 .filter((n) => n.column === col)
                 .map((n) => (
@@ -98,7 +98,7 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: DiagramNode[]; ed
                       if (el) refs.current.set(n.id, el);
                       else refs.current.delete(n.id);
                     }}
-                    className={col === 1 ? "relative z-10 border border-signal/60 bg-signal-ghost/40 px-3 py-2.5" : "relative z-10 border border-ink-600 bg-ink-950 px-3 py-2.5"}
+                    className={col === 1 ? "relative z-10 rounded-xl border border-signal/50 bg-[linear-gradient(180deg,rgb(45_255_133/0.16),#0c100e)] px-3 py-2.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.1),0_10px_24px_-14px_rgb(45_255_133/0.6)]" : "row-3d relative z-10 rounded-xl px-3 py-2.5"}
                   >
                     <p className="text-[0.875rem] font-semibold text-ink-50">{n.label}</p>
                     <p className="text-[0.6875rem] text-ink-400">{n.sub}</p>
@@ -124,7 +124,7 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: DiagramNode[]; ed
           <span
             key={l.key}
             aria-hidden="true"
-            className="pointer-events-none absolute z-20 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-ink-500 bg-void font-mono text-[0.625rem] text-ink-200"
+            className="pointer-events-none absolute z-20 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-signal/40 bg-void text-[0.625rem] font-semibold text-signal shadow-[0_0_10px_-2px_rgb(45_255_133/0.6)]"
             style={{ left: l.x, top: l.y }}
           >
             {l.n}
@@ -132,10 +132,10 @@ export function ArchitectureDiagram({ nodes, edges }: { nodes: DiagramNode[]; ed
         ))}
       </div>
       <figcaption>
-        <ol className="grid gap-1.5 border-t border-ink-800 pt-4 text-[0.8125rem] text-ink-300 sm:grid-cols-2">
+        <ol className="grid gap-1.5 border-t border-white/[0.06] pt-4 text-[0.8125rem] text-ink-300 sm:grid-cols-2">
           {merged.map((m, i) => (
             <li key={m.key} className="flex gap-2.5">
-              <span className="grid size-5 shrink-0 place-items-center rounded-full border border-ink-600 font-mono text-[0.625rem] text-ink-300">{i + 1}</span>
+              <span className="step-3d size-5 rounded-full text-[0.625rem]">{i + 1}</span>
               <span className="min-w-0">
                 <strong className="font-medium text-ink-100">{byId.get(m.from)?.label}</strong> {m.both ? "↔" : "→"}{" "}
                 <strong className="font-medium text-ink-100">{byId.get(m.to)?.label}</strong>

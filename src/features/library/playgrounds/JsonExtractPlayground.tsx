@@ -56,11 +56,11 @@ export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundP
   const expression = (path: string) => (syntax === "n8n" ? toN8nExpression(path, true) : syntax === "js" ? toJsAccess(path) : toPythonAccess(path));
 
   return (
-    <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+    <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
       <Panel
         title="Payload recebido"
         aside={
-          <button type="button" onClick={() => setSource(startSource)} className="label-sys text-[0.625rem] text-ink-400 hover:text-ink-50">
+          <button type="button" onClick={() => setSource(startSource)} className="text-[0.75rem] text-ink-400 hover:text-ink-50 font-medium">
             Restaurar exemplo
           </button>
         }
@@ -92,7 +92,7 @@ export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundP
             {rows.map((m) => {
               const okRow = m.r?.ok;
               return (
-                <li key={m.id} className="border-b border-ink-800 px-4 py-3">
+                <li key={m.id} className="border-b border-white/[0.05] px-4 py-3">
                   <div className="grid grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)_auto] items-center gap-2">
                     <input aria-label="Nome do campo" value={m.name} onChange={(e) => update(m.id, { name: e.target.value })} className={cn(fieldClass, "py-1.5 font-mono text-[0.75rem]")} />
                     <input
@@ -115,12 +115,12 @@ export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundP
                     {m.r ? (
                       okRow ? (
                         <span className="flex min-w-0 items-center gap-1.5 text-signal">
-                          <i aria-hidden="true" className="block size-1.5 shrink-0 bg-signal" />
+                          <i aria-hidden="true" className="block size-1.5 shrink-0 bg-signal rounded-full" />
                           <span className="truncate">{JSON.stringify((m.r as { value: unknown }).value)}</span>
                         </span>
                       ) : (
                         <span className="flex items-center gap-1.5 text-danger">
-                          <i aria-hidden="true" className="block size-1.5 bg-danger" />
+                          <i aria-hidden="true" className="block size-1.5 bg-danger rounded-full" />
                           {explain(m.r)}
                         </span>
                       )
@@ -140,7 +140,7 @@ export default function JsonExtractPlayground({ preset }: { preset?: PlaygroundP
                 setMaps((cur) => [...cur, { id: nextId, name: `campo${nextId}`, path: "" }]);
                 setNextId((n) => n + 1);
               }}
-              className="label-sys h-9 w-full border border-dashed border-ink-600 text-[0.625rem] text-ink-300 transition-colors hover:border-signal hover:text-signal"
+              className="h-9 w-full rounded-xl border border-dashed border-white/15 text-[0.75rem] text-ink-300 transition-colors hover:border-signal hover:text-signal font-medium"
             >
               + Adicionar campo
             </button>

@@ -39,7 +39,7 @@ export default function RagChunksPlayground() {
   };
 
   return (
-    <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <div className="space-y-4 bg-ink-950 p-4 md:p-5">
         <Field label="Documento" hint={`${doc.split(/\s+/).filter(Boolean).length} palavras`} htmlFor="rag-doc">
           <textarea id="rag-doc" rows={9} value={doc} onChange={(e) => setDoc(e.target.value)} className={cn(fieldClass, "resize-y text-[0.75rem] leading-relaxed")} />
@@ -57,7 +57,7 @@ export default function RagChunksPlayground() {
         </Field>
         <div className="flex flex-wrap gap-1.5">
           {sampleQuestions.map((q) => (
-            <button key={q} type="button" onClick={() => setQuestion(q)} className={cn("border px-2 py-1 text-left text-[0.6875rem] transition-colors", q === question ? "border-signal/60 text-ink-50" : "border-ink-700 text-ink-400 hover:text-ink-100")}>
+            <button key={q} type="button" onClick={() => setQuestion(q)} className={cn("rounded-lg border px-2 py-1 text-left text-[0.6875rem] transition-colors", q === question ? "border-signal/60 text-ink-50" : "border-ink-700 text-ink-400 hover:text-ink-100")}>
               {q}
             </button>
           ))}
@@ -73,7 +73,7 @@ export default function RagChunksPlayground() {
             {ranked.map((r) => {
               const on = topIds.has(r.chunk.index);
               return (
-                <li key={r.chunk.index} className={cn("border-b border-ink-800 px-4 py-3", on && "bg-signal/[0.05]")}>
+                <li key={r.chunk.index} className={cn("border-b border-white/[0.05] px-4 py-3", on && "bg-signal/[0.05]")}>
                   <div className="mb-1.5 flex items-center gap-3">
                     <span className={cn("font-mono text-[0.625rem]", on ? "text-signal" : "text-ink-400")}>#{r.chunk.index + 1}</span>
                     <span aria-hidden="true" className="flex flex-1 gap-[2px]">

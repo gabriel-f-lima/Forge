@@ -62,11 +62,11 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
               <h1 className="font-headline mt-6 text-[clamp(2.6rem,6vw,4.75rem)] text-ink-50">{area.title}</h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-ink-300">{area.summary}</p>
               <ul className="mt-8 flex flex-wrap gap-2 text-[0.8125rem]">
-                <li className="inline-flex h-8 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 text-ink-100">
+                <li className="chip-3d inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-ink-100">
                   <span aria-hidden="true" className={cn("size-1.5 rounded-full", area.status === "available" ? "bg-signal" : "bg-warn")} />
                   {statusLabels[area.status]}
                 </li>
-                <li className="inline-flex h-8 items-center rounded-full border border-white/10 bg-white/[0.04] px-3.5 text-ink-100">
+                <li className="chip-3d inline-flex h-8 items-center rounded-full px-3.5 text-ink-100">
                   {area.access === "member" || area.access === "public" ? "Incluído na conta" : `Plano ${accessLabels[area.access]} ou superior`}
                 </li>
               </ul>
@@ -74,10 +74,10 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
 
             {/* com ferramenta pronta, a ilustração sai do caminho no celular */}
             <div className={cn("relative lg:col-span-5", Boolean(children) && access.allowed && "hidden lg:block")}>
-              <div className="card-glass relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px]">
+              <div className="card-3d relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px]">
                 <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(50%_50%_at_50%_45%,rgb(45_255_133/0.18),transparent_70%)]" />
                 <div aria-hidden="true" className="bg-lines absolute inset-0 opacity-60 [mask-image:radial-gradient(60%_60%_at_50%_50%,#000,transparent)]" />
-                <span className="relative grid size-24 place-items-center rounded-[28px] border border-signal/30 bg-void/70 text-signal shadow-[0_0_60px_-10px_rgb(45_255_133/0.6)]">
+                <span className="tile-3d relative size-24 rounded-[28px]">
                   <AreaIcon name={area.id} size={44} />
                 </span>
                 <p className="absolute bottom-4 left-5 font-mono text-[0.6875rem] text-ink-400">forgebuild.com.br{area.href}</p>
@@ -89,9 +89,9 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
         {access.allowed ? (
           children
         ) : session?.adminPending ? (
-          <div className="card-glass mt-12 flex flex-col items-start gap-5 rounded-[28px] border-warn/30 p-6 md:mt-16 md:flex-row md:items-center md:justify-between md:p-8">
+          <div className="card-3d mt-12 flex flex-col items-start gap-5 rounded-[28px] border-warn/30 p-6 [--tint:255_201_77] md:mt-16 md:flex-row md:items-center md:justify-between md:p-8">
             <div className="flex items-start gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warn/12 text-warn">
+              <span className="tile-3d size-11 shrink-0 rounded-2xl">
                 <AreaIcon name="admin" size={20} />
               </span>
               <p className="max-w-md text-[0.9375rem] leading-relaxed text-ink-300">
@@ -104,13 +104,13 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
             </Button>
           </div>
         ) : (
-          <div className="card-glass mt-12 flex flex-col items-start gap-5 rounded-[28px] p-6 md:mt-16 md:flex-row md:items-center md:justify-between md:p-8">
+          <div className="panel-forge mt-12 flex flex-col items-start gap-5 rounded-[28px] p-6 md:mt-16 md:flex-row md:items-center md:justify-between md:p-8">
             <div className="flex items-start gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-signal/12 text-signal">
+              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]">
                 <AreaIcon name="planos" size={20} />
               </span>
-              <p className="max-w-md text-[0.9375rem] leading-relaxed text-ink-300">
-                Esta área faz parte do plano <span className="font-medium text-ink-50">{accessLabels[area.access]}</span>. Assine para liberar agora,
+              <p className="max-w-md text-[0.9375rem] leading-relaxed text-[#d7ffe8]/90">
+                Esta área faz parte do plano <span className="font-medium text-white">{accessLabels[area.access]}</span>. Assine para liberar agora,
                 com 7 dias para desistir.
               </p>
             </div>
@@ -127,8 +127,10 @@ export async function AreaScreen({ areaId, children, compact = false, bare = fal
             </h2>
             <ol className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
               {area.planned.map((item, i) => (
-                <li key={item} className="card-glass flex flex-col gap-8 rounded-[22px] p-5 md:p-6">
-                  <span className="grid size-8 place-items-center rounded-full border border-white/10 text-[0.75rem] text-ink-300">{i + 1}</span>
+                <li key={item} className="card-3d flex flex-col gap-6 rounded-[22px] p-5 md:p-6">
+                  <span aria-hidden="true" className="step-3d size-8 rounded-xl text-[0.75rem]">
+                    {i + 1}
+                  </span>
                   <p className="text-[0.9375rem] leading-snug text-ink-100">{item}</p>
                 </li>
               ))}

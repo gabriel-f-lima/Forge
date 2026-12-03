@@ -52,7 +52,7 @@ export default function AiRequestPlayground() {
   const ok = result && result.status < 300;
 
   return (
-    <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       {/* parâmetros */}
       <div className="space-y-4 bg-ink-950 p-4 md:p-5">
         <Field label="Modelo" htmlFor="pg-model">
@@ -92,8 +92,8 @@ export default function AiRequestPlayground() {
         </div>
 
         <fieldset>
-          <legend className="label-sys mb-1.5 text-[0.625rem] text-ink-400">Simular</legend>
-          <div className="grid grid-cols-3 gap-px border border-ink-700 bg-ink-700">
+          <legend className="mb-1.5 text-[0.75rem] text-ink-400 font-medium">Simular</legend>
+          <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.06]">
             {(
               [
                 ["ok", "Sucesso"],
@@ -121,13 +121,13 @@ export default function AiRequestPlayground() {
           type="button"
           onClick={send}
           disabled={pending}
-          className="group flex h-12 w-full items-center justify-center gap-3 bg-signal text-sm font-semibold text-void transition-colors hover:bg-signal-bright disabled:opacity-60"
+          className="group flex h-12 w-full items-center justify-center gap-3 bg-signal text-sm font-semibold text-void transition-colors hover:bg-signal-bright disabled:opacity-60 rounded-xl"
         >
           {pending ? "Enviando…" : "Enviar requisição"}
           <span aria-hidden="true" className="font-mono">→</span>
         </button>
         <p className="flex items-start gap-2 text-[0.6875rem] leading-relaxed text-ink-400">
-          <i aria-hidden="true" className="mt-1 block size-1.5 shrink-0 bg-warn" />
+          <i aria-hidden="true" className="mt-1 block size-1.5 shrink-0 bg-warn rounded-full" />
           Modo simulação: nenhuma requisição real é enviada e nenhuma chave é necessária. Os formatos de resposta e de erro seguem a API real; o texto da resposta é ilustrativo.
         </p>
       </div>
@@ -140,7 +140,7 @@ export default function AiRequestPlayground() {
       >
         {view === "codigo" ? (
           <div>
-            <div className="flex items-center justify-between border-b border-ink-800 pr-1">
+            <div className="flex items-center justify-between border-b border-white/[0.05] pr-1">
               <Segmented label="Linguagem" value={lang} onChange={setLang} options={[{ id: "curl", label: "curl" }, { id: "node", label: "Node.js" }, { id: "python", label: "Python" }]} />
               <CopyButton text={code} label="Copiar código" id={`playground-${lang}`} />
             </div>
@@ -152,9 +152,9 @@ export default function AiRequestPlayground() {
           <Working label="Aguardando resposta" />
         ) : result ? (
           <div aria-live="polite">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-ink-800 px-4 py-2.5 font-mono text-[0.75rem]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/[0.05] px-4 py-2.5 font-mono text-[0.75rem]">
               <span className={cn("flex items-center gap-2", ok ? "text-signal" : "text-danger")}>
-                <i aria-hidden="true" className={cn("block size-1.5", ok ? "bg-signal" : "bg-danger")} />
+                <i aria-hidden="true" className={cn("block size-1.5 rounded-full", ok ? "bg-signal" : "bg-danger")} />
                 {result.status} {result.statusText}
               </span>
               <span className="text-ink-400">{result.latencyMs} ms</span>
@@ -167,8 +167,8 @@ export default function AiRequestPlayground() {
                 ))}
             </div>
             {ok && result.text && (
-              <div className="border-b border-ink-800 px-4 py-3">
-                <p className="label-sys mb-1 text-[0.625rem] text-ink-400">O que seu código imprimiria</p>
+              <div className="border-b border-white/[0.05] px-4 py-3">
+                <p className="mb-1 text-[0.75rem] text-ink-400 font-medium">O que seu código imprimiria</p>
                 <p className="text-[0.8125rem] leading-relaxed text-ink-100">{result.text}</p>
               </div>
             )}

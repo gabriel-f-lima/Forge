@@ -34,7 +34,7 @@ export default function PromptTemplatePlayground({ preset }: { preset?: Playgrou
   };
 
   return (
-    <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-2">
+    <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06] lg:grid-cols-2">
       <div className="space-y-4 bg-ink-950 p-4 md:p-5">
         <Field label="Começar de um exemplo" htmlFor="tp-preset">
           <Select id="tp-preset" value={presetId} onChange={loadPreset} options={presets.map((p) => ({ value: p.id, label: p.label }))} />
@@ -51,14 +51,14 @@ export default function PromptTemplatePlayground({ preset }: { preset?: Playgrou
         </Field>
 
         <div>
-          <p className="label-sys mb-2 flex items-center justify-between text-[0.625rem] text-ink-400">
+          <p className="mb-2 flex items-center justify-between text-[0.75rem] text-ink-400 font-medium">
             <span>Variáveis detectadas</span>
             <span className={missing.length ? "text-warn" : "text-signal"}>
               {variables.length - missing.length}/{variables.length} preenchidas
             </span>
           </p>
           {variables.length === 0 ? (
-            <p className="border border-dashed border-ink-700 p-3 text-[0.75rem] text-ink-400">Nenhuma variável. Escreva algo como {"{{cliente}}"} no template.</p>
+            <p className="rounded-xl border border-dashed border-white/15 p-3 text-[0.75rem] text-ink-400">Nenhuma variável. Escreva algo como {"{{cliente}}"} no template.</p>
           ) : (
             <div className="space-y-3">
               {variables.map((v) => (
@@ -79,7 +79,7 @@ export default function PromptTemplatePlayground({ preset }: { preset?: Playgrou
       </div>
 
       <Panel title="Prompt final" aside={<CopyButton text={rendered} label="Copiar prompt" id="prompt-template" />} className="border-0">
-        <div className="flex flex-wrap gap-x-4 gap-y-1 border-b border-ink-800 px-4 py-2.5 font-mono text-[0.6875rem] text-ink-400">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 border-b border-white/[0.05] px-4 py-2.5 font-mono text-[0.6875rem] text-ink-400">
           <span>{rendered.length} caracteres</span>
           <span>≈ {estimateTokens(rendered)} tokens</span>
         </div>
@@ -99,19 +99,19 @@ export default function PromptTemplatePlayground({ preset }: { preset?: Playgrou
         <div className="space-y-2 border-t border-ink-800 p-4">
           {missing.length > 0 && (
             <p className="flex gap-2 text-[0.75rem] leading-relaxed text-warn">
-              <i aria-hidden="true" className="mt-1.5 block size-1.5 shrink-0 bg-warn" />
+              <i aria-hidden="true" className="mt-1.5 block size-1.5 shrink-0 bg-warn rounded-full" />
               Sem valor: {missing.map((m) => `{{${m}}}`).join(", ")}. Enviado assim, o modelo receberia o texto literal.
             </p>
           )}
           {loose.length > 0 && (
             <p className="flex gap-2 text-[0.75rem] leading-relaxed text-ink-300">
-              <i aria-hidden="true" className="mt-1.5 block size-1.5 shrink-0 bg-ink-400" />
+              <i aria-hidden="true" className="mt-1.5 block size-1.5 shrink-0 bg-ink-400 rounded-full" />
               Considere delimitar {loose.map((m) => `{{${m}}}`).join(", ")} com uma tag (ex.: {"<dados>…</dados>"}) se o valor vier de fora do seu sistema.
             </p>
           )}
           {missing.length === 0 && loose.length === 0 && (
             <p className="flex gap-2 text-[0.75rem] text-signal">
-              <i aria-hidden="true" className="mt-1.5 block size-1.5 shrink-0 bg-signal" />
+              <i aria-hidden="true" className="mt-1.5 block size-1.5 shrink-0 bg-signal rounded-full" />
               Pronto para enviar: todas as variáveis preenchidas e entradas delimitadas.
             </p>
           )}

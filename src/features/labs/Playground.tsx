@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { SlideArrow } from "@/components/ui/PixelArrow";
+import { AreaIcon } from "@/components/ui/AreaIcon";
 import { cn } from "@/lib/utils/cn";
 import { runLab } from "./client";
 import { CodeBlock } from "./CodeBlock";
@@ -10,7 +11,7 @@ import { OutputCard } from "./OutputCard";
 import type { LabEffort, LabOutput, LabRun, LabUsage } from "./types";
 
 const field =
-  "w-full min-w-0 resize-y rounded-2xl border border-white/12 bg-void/60 px-4 py-3 text-[0.875rem] leading-relaxed text-ink-50 outline-none transition-colors placeholder:text-ink-600 focus:border-signal/70";
+  "well-3d w-full min-w-0 resize-y rounded-2xl px-4 py-3 text-[0.875rem] leading-relaxed text-ink-50 outline-none placeholder:text-ink-600";
 
 const PRESETS = [
   {
@@ -87,7 +88,7 @@ export function Playground({
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
-      <section aria-label="Editor do playground" className="grid min-w-0 content-start gap-4">
+      <section aria-label="Editor do playground" className="card-3d grid min-w-0 content-start gap-4 self-start rounded-[24px] p-5 md:p-6">
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((p) => (
             <button
@@ -98,7 +99,7 @@ export function Playground({
                 setPrompt(p.prompt);
                 setOutputs(null);
               }}
-              className="rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[0.8125rem] text-ink-200 transition-colors hover:border-signal/50 hover:text-ink-50"
+              className="chip-3d h-9 rounded-full px-4 text-[0.8125rem] text-ink-200 hover:text-ink-50"
             >
               {p.label}
             </button>
@@ -121,11 +122,11 @@ export function Playground({
         </label>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <label className="flex cursor-pointer items-center gap-2.5 text-[0.8125rem] text-ink-200">
-            <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} className="size-4 accent-[#2dff85]" />
+          <label className="chip-3d flex h-10 cursor-pointer items-center gap-2.5 rounded-full px-4 text-[0.8125rem] text-ink-200">
+            <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} className="size-4 rounded accent-[#2dff85]" />
             Comparar duas instruções (A/B)
           </label>
-          <div role="radiogroup" aria-label="Modo da IA" className="flex rounded-full border border-white/10 bg-white/[0.03] p-1">
+          <div role="radiogroup" aria-label="Modo da IA" className="well-3d flex gap-1 rounded-full p-1">
             {(["low", "high"] as const).map((e) => (
               <button
                 key={e}
@@ -136,8 +137,8 @@ export function Playground({
                 title={e === "high" && !canHigh ? "Raciocínio profundo faz parte do plano Forge" : undefined}
                 onClick={() => setEffort(e)}
                 className={cn(
-                  "rounded-full px-3.5 py-1.5 text-[0.8125rem] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                  effort === e ? "bg-white/[0.09] text-ink-50" : "text-ink-400 hover:text-ink-100",
+                  "h-8 rounded-full px-4 text-[0.8125rem] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                  effort === e ? "chip-3d font-medium text-ink-50" : "border border-transparent text-ink-400 hover:text-ink-100",
                 )}
               >
                 {e === "low" ? "Rápido" : "Profundo"}
@@ -156,13 +157,13 @@ export function Playground({
           </p>
         </div>
         {error && (
-          <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[0.875rem] text-ink-100">
+          <p role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-[0.875rem] text-ink-100">
             {error}
           </p>
         )}
 
         {runs.length > 0 && (
-          <div className="mt-2 grid gap-2">
+          <div className="mt-2 grid gap-2 border-t border-white/[0.06] pt-4">
             <p className="text-[0.8125rem] font-medium text-ink-300">Rodadas recentes</p>
             <ul className="grid gap-1.5">
               {runs.slice(0, 6).map((r) => (
@@ -170,10 +171,10 @@ export function Playground({
                   <button
                     type="button"
                     onClick={() => load(r)}
-                    className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-left transition-colors hover:border-white/15"
+                    className="row-3d flex w-full min-w-0 items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left"
                   >
                     <span className="min-w-0 truncate text-[0.8125rem] text-ink-200">{r.prompt}</span>
-                    <span className="shrink-0 text-[0.6875rem] text-ink-400">{r.system_b !== null ? "A/B" : "Simples"}</span>
+                    <span className="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[0.6875rem] text-ink-300">{r.system_b !== null ? "A/B" : "Simples"}</span>
                   </button>
                 </li>
               ))}
@@ -190,8 +191,11 @@ export function Playground({
             ))}
           </div>
         ) : (
-          <div className="grid min-h-48 place-items-center rounded-[22px] border border-dashed border-white/12 p-6 text-center">
-            <p className="max-w-xs text-[0.875rem] leading-relaxed text-ink-400">
+          <div className="card-3d grid min-h-56 place-items-center rounded-[24px] p-6 text-center">
+            <p className="grid max-w-xs justify-items-center gap-3 text-[0.875rem] leading-relaxed text-ink-400">
+              <span aria-hidden="true" className="tile-3d grid size-12 place-items-center rounded-2xl text-signal">
+                <AreaIcon name="laboratorios" size={20} />
+              </span>
               A resposta aparece aqui, com tokens, tempo e quanto custaria na sua própria chave da API.
             </p>
           </div>

@@ -36,7 +36,7 @@ export function CopyButton({ text, label = "Copiar", id }: { text: string; label
       type="button"
       onClick={copy}
       className={cn(
-        "label-sys flex h-7 items-center gap-2 px-2 text-[0.625rem] transition-colors",
+        "flex h-7 items-center gap-2 px-2 text-[0.75rem] transition-colors font-medium",
         state === "ok" ? "text-signal" : state === "fail" ? "text-danger" : "text-ink-400 hover:text-ink-50",
       )}
     >
@@ -88,7 +88,7 @@ export function CodeSurface({ lines, active, markers, onMarker, numbered = true 
                         onMouseLeave={() => onMarker?.(null)}
                         onFocus={() => onMarker?.(marker)}
                         onBlur={() => onMarker?.(null)}
-                        className="flex size-4 items-center justify-center bg-signal font-sans text-[0.625rem] font-semibold text-void"
+                        className="flex size-4 items-center justify-center bg-signal font-sans text-[0.625rem] font-semibold text-void rounded-md"
                       >
                         {marker}
                       </button>
@@ -115,8 +115,8 @@ export function CodeSurface({ lines, active, markers, onMarker, numbered = true 
 
 function Frame({ title, copyText, children, id }: { title: React.ReactNode; copyText: string; children: React.ReactNode; id?: string }) {
   return (
-    <div className="my-6 border border-ink-700 bg-ink-950">
-      <div className="flex items-center justify-between gap-3 border-b border-ink-700 pl-4">
+    <div className="my-6 doc-box">
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] pl-4">
         <div className="min-w-0 truncate font-mono text-[0.6875rem] text-ink-400">{title}</div>
         <CopyButton text={copyText} label="Copiar código" id={id} />
       </div>
@@ -145,7 +145,7 @@ export function CodeBlock({ language, code, filename, caption, annotations }: Co
         <CodeSurface lines={lines} active={range} markers={markers} onMarker={setActive} numbered={lines.length > 3 || !!annotations} />
       </Frame>
       {annotations && (
-        <ol className="-mt-3 grid gap-px border border-t-0 border-ink-700 bg-ink-700 sm:grid-cols-2">
+        <ol className="-mt-3 grid gap-px overflow-hidden rounded-b-2xl border border-t-0 border-white/[0.08] bg-white/[0.06] sm:grid-cols-2">
           {annotations.map((a, i) => (
             <li key={a.label} className="bg-ink-950">
               <button
@@ -191,8 +191,8 @@ export function CodeTabs({ tabs, caption }: CodeTabsProps) {
 
   return (
     <figure className="my-6">
-      <div className="border border-ink-700 bg-ink-950">
-        <div className="flex items-center justify-between gap-2 border-b border-ink-700">
+      <div className="doc-box">
+        <div className="flex items-center justify-between gap-2 border-b border-white/[0.06]">
           <div role="tablist" aria-label="Variações" className="no-scrollbar flex min-w-0 overflow-x-auto">
             {tabs.map((t, i) => (
               <button
@@ -214,7 +214,7 @@ export function CodeTabs({ tabs, caption }: CodeTabsProps) {
           </div>
           <CopyButton text={tab.code} label="Copiar código" id={tab.filename} />
         </div>
-        {tab.filename && <p className="border-b border-ink-800 px-4 py-1.5 font-mono text-[0.625rem] text-ink-400">{tab.filename}</p>}
+        {tab.filename && <p className="border-b border-white/[0.05] px-4 py-1.5 font-mono text-[0.625rem] text-ink-400">{tab.filename}</p>}
         <div role="tabpanel">
           <CodeSurface lines={lines} numbered={lines.length > 3} />
         </div>
@@ -237,9 +237,9 @@ interface ConfigBlockProps {
 export function ConfigBlock({ title, filename, entries }: ConfigBlockProps) {
   const text = entries.map((e) => `${e.key}=${e.value}`).join("\n");
   return (
-    <figure className="my-6 border border-ink-700 bg-ink-950">
-      <div className="flex items-center justify-between gap-3 border-b border-ink-700 pl-4">
-        <p className="label-sys truncate text-[0.625rem] text-ink-400">
+    <figure className="my-6 doc-box">
+      <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] pl-4">
+        <p className="truncate text-[0.75rem] text-ink-400 font-medium">
           {title ?? "Configuração"}
           {filename && <span className="ml-2 font-mono normal-case tracking-normal text-ink-400">{filename}</span>}
         </p>
@@ -247,12 +247,12 @@ export function ConfigBlock({ title, filename, entries }: ConfigBlockProps) {
       </div>
       <dl>
         {entries.map((e) => (
-          <div key={e.key} className="grid gap-2 border-b border-ink-800 px-4 py-3.5 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-6">
+          <div key={e.key} className="grid gap-2 border-b border-white/[0.05] px-4 py-3.5 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-6">
             <dt className="min-w-0">
               <span className="block font-mono text-[0.8125rem] text-[#9ccfff]">{e.key}</span>
               <span className="mt-1 flex items-center gap-2 font-mono text-[0.75rem] text-signal-bright">
                 <span className="truncate">{e.value}</span>
-                {e.secret && <span className="label-sys shrink-0 bg-warn/10 px-1.5 py-px text-[0.625rem] text-warn">segredo</span>}
+                {e.secret && <span className="shrink-0 bg-warn/10 px-1.5 py-px text-[0.75rem] text-warn font-medium">segredo</span>}
               </span>
             </dt>
             <dd className="text-[0.8125rem] leading-relaxed text-ink-300">

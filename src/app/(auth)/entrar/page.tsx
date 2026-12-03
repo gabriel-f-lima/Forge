@@ -52,12 +52,8 @@ export default async function SignInPage({ searchParams }: Props) {
 
       <div className="mx-auto grid min-h-svh max-w-[1520px] grid-cols-1 gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-4 lg:p-5 lg:short:gap-3 lg:short:p-3">
         <section className="relative flex min-w-0 flex-col overflow-hidden rounded-[34px] border border-white/[0.08] bg-[linear-gradient(180deg,#0f1411,#070908)] px-5 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_100px_-50px_rgb(0_0_0/0.9)] sm:px-10 sm:py-7 lg:px-14 lg:py-9 lg:short:py-5 lg:shorter:py-3">
-          {/* pontos de malha e o canto aceso (marca de forja) */}
+          {/* pontos de malha */}
           <div aria-hidden="true" className="bg-matrix pointer-events-none absolute inset-0 opacity-40 [--m-size:22px] [mask-image:linear-gradient(180deg,#000,transparent_45%)]" />
-          <svg aria-hidden="true" viewBox="0 0 64 64" className="pointer-events-none absolute top-0 left-0 size-16 text-signal">
-            <path d="M1 34V14L14 1h20" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M1 14 14 1" stroke="currentColor" strokeWidth="1.5" className="drop-shadow-[0_0_6px_rgb(45_255_133/0.9)]" />
-          </svg>
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-signal/0 via-signal/50 to-signal/0" />
 
           <div className="relative flex items-center justify-between gap-4">

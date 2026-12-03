@@ -12,7 +12,7 @@ import { Working } from "./ui";
  * Novo playground = novo componente + uma linha aqui + o id em PlaygroundId.
  */
 const loading = () => (
-  <div className="border border-ink-700 bg-ink-950">
+  <div className="doc-box">
     <Working label="Carregando playground" />
   </div>
 );
@@ -34,7 +34,7 @@ export function PlaygroundBlock({ playground, title, intro, preset }: { playgrou
     <div id={playgroundAnchor(playground)} className="my-8 scroll-mt-28">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="label-sys flex items-center gap-2.5 text-[0.625rem] text-signal">
+          <p className="flex items-center gap-2.5 text-[0.75rem] text-signal font-medium">
             <span aria-hidden="true" className="grid grid-cols-2 gap-px">
               {[1, 1, 1, 0].map((on, i) => (
                 <i key={i} className={on ? "block size-[3px] bg-signal" : "block size-[3px]"} />

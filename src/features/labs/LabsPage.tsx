@@ -51,7 +51,7 @@ export function LabsPage({
   return (
     <div className="mt-10 grid min-w-0 grid-cols-1 gap-6 md:mt-12 md:gap-8">
       <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div role="tablist" aria-label="Partes dos Laboratórios" className="grid w-full grid-cols-3 rounded-full border border-white/10 bg-white/[0.03] p-1 sm:flex sm:w-auto sm:self-start">
+        <div role="tablist" aria-label="Partes dos Laboratórios" className="well-3d grid w-full grid-cols-3 gap-1 rounded-full p-1 sm:flex sm:w-auto sm:self-start">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -61,14 +61,15 @@ export function LabsPage({
               aria-selected={tab === t.id}
               aria-controls={`lab-tela-${t.id}`}
               onClick={() => go(t.id)}
-              className={cn("rounded-full px-2 py-2 text-[0.8125rem] transition-colors sm:px-4 sm:text-[0.875rem]", tab === t.id ? "bg-ink-50 font-semibold text-void" : "text-ink-300 hover:text-ink-50")}
+              data-on={tab === t.id || undefined}
+              className={cn("h-10 rounded-full px-2 text-[0.8125rem] transition-colors sm:px-5 sm:text-[0.875rem]", tab === t.id ? "chip-3d font-semibold text-ink-50" : "border border-transparent text-ink-300 hover:text-ink-50")}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.8125rem] text-ink-300">
-          <span className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-300">
+          <span className="row-3d flex h-10 items-center gap-2.5 rounded-full px-4">
             <span>
               Hoje: <strong className="font-semibold text-ink-50">{usage.used}</strong> de {usage.limit} chamadas
             </span>
@@ -76,8 +77,11 @@ export function LabsPage({
               <span className={cn("block h-full rounded-full", pct >= 100 ? "bg-warn" : "bg-signal")} style={{ width: `${pct}%` }} />
             </span>
           </span>
-          <span>
-            <strong className="font-semibold text-ink-50">{done}</strong> de {EXPERIMENTS.length} experimentos concluídos
+          <span className="row-3d flex h-10 items-center gap-2 rounded-full px-4">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-signal shadow-[0_0_10px_rgb(45_255_133/0.7)]" />
+            <span>
+              <strong className="font-semibold text-ink-50">{done}</strong> de {EXPERIMENTS.length} experimentos concluídos
+            </span>
           </span>
         </div>
       </div>

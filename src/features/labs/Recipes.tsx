@@ -26,15 +26,14 @@ export function Recipes() {
                 setFile(0);
               }}
               className={cn(
-                "grid w-full min-w-0 gap-1.5 rounded-2xl border p-4 text-left transition-colors",
-                r.id === active ? "border-signal/40 bg-signal/[0.06]" : "border-white/[0.07] bg-white/[0.02] hover:border-white/15",
+                "row-3d grid w-full min-w-0 gap-1.5 rounded-[20px] p-4 text-left",
               )}
             >
-              <span className="text-[0.9375rem] font-semibold text-ink-50">{r.title}</span>
+              <span className="font-headline text-[1.0625rem] leading-tight text-ink-50">{r.title}</span>
               <span className="text-[0.8125rem] leading-snug text-ink-400">{r.summary}</span>
               <span className="mt-1 flex flex-wrap gap-1.5">
                 {r.tags.map((t) => (
-                  <span key={t} className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[0.6875rem] text-ink-300">
+                  <span key={t} className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[0.6875rem] text-ink-300">
                     {t}
                   </span>
                 ))}
@@ -44,7 +43,7 @@ export function Recipes() {
         ))}
       </ul>
 
-      <section aria-labelledby="receita-titulo" className="grid min-w-0 content-start gap-5">
+      <section aria-labelledby="receita-titulo" className="card-3d grid min-w-0 content-start gap-5 rounded-[26px] p-5 md:p-7">
         <header>
           <h2 id="receita-titulo" className="font-headline text-[clamp(1.6rem,3vw,2.25rem)] text-ink-50">
             {recipe.title}
@@ -52,29 +51,29 @@ export function Recipes() {
           <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-300">{recipe.summary}</p>
         </header>
 
-        <ol className="grid gap-2">
+        <ol className="grid gap-2.5">
           {recipe.steps.map((s, i) => (
             <li key={s} className="flex gap-3 text-[0.875rem] leading-relaxed text-ink-200">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-signal/12 text-[0.75rem] font-semibold text-signal">{i + 1}</span>
+              <span className="step-3d size-7 shrink-0 rounded-full text-[0.75rem]">{i + 1}</span>
               {s}
             </li>
           ))}
         </ol>
 
         {recipe.env && (
-          <p className="text-[0.8125rem] text-ink-400">
+          <p className="row-3d rounded-2xl px-4 py-3 text-[0.8125rem] leading-relaxed text-ink-400">
             Variáveis de ambiente:{" "}
             {recipe.env.map((e, i) => (
               <span key={e}>
                 {i > 0 && ", "}
-                <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.75rem] text-ink-100">{e}</code>
+                <code className="rounded-md bg-white/[0.06] px-1.5 py-0.5 font-mono text-[0.75rem] text-ink-100">{e}</code>
               </span>
             ))}
             . Nunca coloque chaves no código nem em variáveis NEXT_PUBLIC_.
           </p>
         )}
 
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-void/70">
+        <div className="doc-box min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2">
             <div role="tablist" aria-label="Arquivos da receita" className="flex min-w-0 flex-wrap gap-1">
               {recipe.files.map((x, i) => (
@@ -84,7 +83,8 @@ export function Recipes() {
                   role="tab"
                   aria-selected={x === f}
                   onClick={() => setFile(i)}
-                  className={cn("rounded-full px-3 py-1 font-mono text-[0.6875rem] transition-colors", x === f ? "bg-white/[0.09] text-ink-50" : "text-ink-400 hover:text-ink-100")}
+                  data-on={x === f || undefined}
+                  className={cn("h-7 rounded-full px-3 font-mono text-[0.6875rem] transition-colors", x === f ? "chip-3d text-ink-50" : "border border-transparent text-ink-400 hover:text-ink-100")}
                 >
                   {x.name}
                 </button>
@@ -103,8 +103,8 @@ export function Recipes() {
           )}
         </div>
 
-        <p className="text-[0.8125rem] leading-relaxed text-ink-400">
-          <span className="font-medium text-ink-200">Garantia: </span>
+        <p className="rounded-2xl border border-signal/20 bg-signal/[0.05] px-4 py-3 text-[0.8125rem] leading-relaxed text-ink-300">
+          <span className="font-medium text-ink-100">Garantia: </span>
           {recipe.proof}
           {recipe.doc && (
             <>

@@ -68,7 +68,7 @@ export default function WebhookSignaturePlayground() {
   const valid = checks.length > 0 && checks.every((c) => c.ok);
 
   return (
-    <div className="grid gap-px border border-ink-700 bg-ink-700 lg:grid-cols-2">
+    <div className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06] lg:grid-cols-2">
       <Panel title="1 · Quem envia (serviço de origem)" className="border-0">
         <div className="space-y-4 p-4">
           <Field label="Segredo do endpoint" htmlFor="sig-secret">
@@ -81,8 +81,8 @@ export default function WebhookSignaturePlayground() {
             <textarea id="sig-payload" rows={4} value={payload} onChange={(e) => setPayload(e.target.value)} spellCheck={false} className={cn(fieldClass, "resize-y font-mono text-[0.6875rem] leading-relaxed")} />
           </Field>
           <div>
-            <p className="label-sys mb-1.5 text-[0.625rem] text-ink-400">Cabeçalho stripe-signature gerado</p>
-            <p className="border border-dashed border-ink-600 bg-ink-900 px-3 py-2 font-mono text-[0.6875rem] break-all text-signal-bright">{header || "calculando…"}</p>
+            <p className="mb-1.5 text-[0.75rem] text-ink-400 font-medium">Cabeçalho stripe-signature gerado</p>
+            <p className="rounded-xl border border-dashed border-white/15 bg-ink-900 px-3 py-2 font-mono text-[0.6875rem] break-all text-signal-bright">{header || "calculando…"}</p>
             <p className="mt-1.5 font-mono text-[0.625rem] text-ink-400">v1 = HMAC_SHA256(segredo, &quot;{timestamp}.&quot; + payload)</p>
           </div>
         </div>
@@ -109,15 +109,15 @@ export default function WebhookSignaturePlayground() {
                 },
               ],
             ].map(([label, fn]) => (
-              <button key={label as string} type="button" onClick={fn as () => void} className="border border-ink-700 px-2.5 py-1.5 text-[0.75rem] text-ink-300 hover:border-ink-500 hover:text-ink-50">
+              <button key={label as string} type="button" onClick={fn as () => void} className="chip-3d rounded-lg px-2.5 py-1.5 text-[0.75rem] text-ink-300 hover:text-ink-50">
                 {label as string}
               </button>
             ))}
           </div>
-          <ul className="border border-ink-700" aria-live="polite">
+          <ul className="overflow-hidden rounded-xl border border-white/[0.08]" aria-live="polite">
             {checks.map((c) => (
-              <li key={c.label} className="flex items-start gap-3 border-b border-ink-800 px-3 py-2.5 last:border-b-0">
-                <i aria-hidden="true" className={cn("mt-1.5 block size-1.5 shrink-0", c.ok ? "bg-signal" : "bg-danger")} />
+              <li key={c.label} className="flex items-start gap-3 border-b border-white/[0.05] px-3 py-2.5 last:border-b-0">
+                <i aria-hidden="true" className={cn("mt-1.5 block size-1.5 shrink-0 rounded-full", c.ok ? "bg-signal" : "bg-danger")} />
                 <span>
                   <span className={cn("block text-[0.8125rem]", c.ok ? "text-ink-100" : "text-danger")}>{c.label}</span>
                   <span className="block font-mono text-[0.625rem] text-ink-400">{c.detail}</span>
