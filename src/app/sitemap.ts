@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { libraryDocs } from "@/content/library";
+import { showcaseSites } from "@/features/landing/showcase";
 
 const base = siteConfig.url.replace(/\/$/, "");
 
@@ -19,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
   return [
     ...pages.map((p) => ({ url: `${base}${p.path === "/" ? "" : p.path}`, priority: p.priority })),
+    ...showcaseSites.map((s) => ({ url: `${base}/exemplos/${s.slug}`, priority: 0.4 })),
     ...libraryDocs
       .filter((d) => d.status === "publicado")
       .map((d) => ({ url: `${base}/biblioteca/${d.slug}`, lastModified: d.updatedAt, priority: 0.6 })),

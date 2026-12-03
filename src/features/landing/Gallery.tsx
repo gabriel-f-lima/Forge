@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { routes } from "@/config/site";
 import { SiteView } from "@/features/sites/SiteView";
 import { AutoScrollSite } from "./AutoScrollSite";
@@ -5,24 +6,32 @@ import { LoadNear } from "./LoadNear";
 import { type ShowcaseSite, showcaseSites, topOf, SHOWCASE_IMAGES } from "./showcase";
 import { CtaLink, SectionHead } from "./ui";
 
-function SiteCard({ site }: { site: ShowcaseSite }) {
+function SiteCard({ site, hidden }: { site: ShowcaseSite; hidden?: boolean }) {
   return (
-    <figure className="w-[300px] shrink-0 md:w-[440px]">
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink-950 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.9)] transition-transform duration-500 ease-(--ease-forge) hover:-translate-y-1">
+    // O site de exemplo tem <a> próprios (sem destino): o link do cartão fica por cima, não em volta (a dentro de a quebra o HTML).
+    <figure className="group relative w-[300px] shrink-0 md:w-[440px]">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink-950 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.9)] transition-[transform,border-color] duration-500 ease-(--ease-forge) group-hover:-translate-y-1 group-hover:border-signal/40">
         <div className="flex items-center gap-1.5 border-b border-white/8 bg-ink-900 px-3 py-2">
           <i className="block size-2 rounded-full bg-white/15" />
           <i className="block size-2 rounded-full bg-white/15" />
           <i className="block size-2 rounded-full bg-white/15" />
-          <span className="ml-2 truncate font-mono text-[0.625rem] text-ink-400">/sites/{site.slug}</span>
+          <span className="ml-2 truncate font-mono text-[0.625rem] text-ink-400">/exemplos/{site.slug}</span>
+          <span className="ml-auto shrink-0 text-[0.625rem] text-ink-400 transition-colors group-hover:text-signal">Ver inteiro →</span>
         </div>
         <AutoScrollSite className="aspect-[16/10]">
           <SiteView doc={topOf(site.doc)} imageBase={SHOWCASE_IMAGES} preview />
         </AutoScrollSite>
       </div>
-      <figcaption className="mt-3 flex items-center justify-between px-1 text-[0.8125rem]">
-        <span className="font-medium text-ink-100">{site.name}</span>
-        <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[0.6875rem] text-ink-400">{site.label}</span>
+      <figcaption className="mt-3 flex items-center justify-between gap-3 px-1 text-[0.8125rem]">
+        <span className="truncate font-medium text-ink-100 group-hover:text-ink-50">{site.name}</span>
+        <span className="shrink-0 rounded-full border border-white/10 px-2.5 py-0.5 text-[0.6875rem] text-ink-400">{site.label}</span>
       </figcaption>
+      <Link
+        href={`/exemplos/${site.slug}`}
+        tabIndex={hidden ? -1 : undefined}
+        aria-label={`Ver o site de exemplo ${site.name} (${site.label}) inteiro`}
+        className="absolute inset-0 z-10 rounded-2xl outline-offset-4"
+      />
     </figure>
   );
 }
@@ -33,7 +42,7 @@ function Row({ sites, reverse = false, speed }: { sites: ShowcaseSite[]; reverse
       <div className="marquee-track gap-5 pr-5" data-reverse={reverse ? "" : undefined} style={{ ["--marquee-speed" as string]: speed }}>
         {[...sites, ...sites].map((s, i) => (
           <div key={`${s.id}-${i}`} aria-hidden={i >= sites.length ? true : undefined}>
-            <SiteCard site={s} />
+            <SiteCard site={s} hidden={i >= sites.length} />
           </div>
         ))}
       </div>
@@ -65,7 +74,7 @@ export function Gallery() {
       </LoadNear>
       <div className="mt-12 grid justify-items-center gap-4 px-(--gutter) text-center">
         <CtaLink href={routes.getStarted}>Criar o primeiro site</CtaLink>
-        <p className="text-[0.8125rem] text-ink-400">Exemplos com negócios fictícios, montados pelo criador de sites da FORGE.</p>
+        <p className="text-[0.8125rem] text-ink-400">Exemplos com negócios fictícios, montados pelo criador de sites da FORGE. Toque em um para ver o site inteiro.</p>
       </div>
     </section>
   );
