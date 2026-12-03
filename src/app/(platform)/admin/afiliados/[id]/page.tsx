@@ -30,13 +30,13 @@ const EVENTS: Record<string, string> = {
   payout_unmarked: "Pago desfeito",
 };
 
-const COMMISSION_COLS = "xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.5fr)_minmax(0,0.9fr)_minmax(0,1.2fr)]";
+const COMMISSION_COLS = "2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.5fr)_minmax(0,0.9fr)_minmax(0,1.2fr)]";
 
 /** Valor de uma linha de comissão: no celular leva o rótulo; no computador o cabeçalho já diz. */
 function Cell({ label, children, className, mono, title }: { label: string; children: React.ReactNode; className?: string; mono?: boolean; title?: string }) {
   return (
     <span title={title} className={cn("min-w-0 text-[0.8125rem] text-ink-200", mono && "font-mono tabular-nums", className)}>
-      <span className="font-sans text-ink-500 xl:hidden">{label}: </span>
+      <span className="font-sans text-ink-500 2xl:hidden">{label}: </span>
       {children}
     </span>
   );
@@ -109,15 +109,15 @@ export default async function AdminAffiliatePage({ params }: Props) {
               <p className="text-[0.875rem] text-ink-400">Nenhuma comissão ainda.</p>
             ) : (
               <>
-                <div aria-hidden="true" className={cn("mb-2 hidden gap-3 px-4 text-[0.75rem] text-ink-500 xl:grid", COMMISSION_COLS)}>
+                <div aria-hidden="true" className={cn("mb-2 hidden gap-3 px-4 text-[0.75rem] text-ink-500 2xl:grid", COMMISSION_COLS)}>
                   {["Pagamento", "Plano", "Tipo", "Líquido", "Custos", "Lucro", "Taxa", "Comissão", "Situação"].map((h) => (
                     <span key={h}>{h}</span>
                   ))}
                 </div>
                 <ul className={LIST}>
                   {a.commissions.map((c, i) => (
-                    <li key={i} className={cn(ROW, "grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3 xl:items-center", COMMISSION_COLS)}>
-                      <Cell label="Pagamento" className="col-span-2 text-ink-100 sm:col-span-3 xl:col-span-1 xl:text-ink-300">
+                    <li key={i} className={cn(ROW, "grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3 2xl:items-center", COMMISSION_COLS)}>
+                      <Cell label="Pagamento" className="col-span-2 text-ink-100 sm:col-span-3 2xl:col-span-1 2xl:text-ink-300">
                         {at(c.paid_at)}
                       </Cell>
                       <Cell label="Plano">{planName(c.plan)}</Cell>
@@ -139,7 +139,7 @@ export default async function AdminAffiliatePage({ params }: Props) {
                       <Cell label="Comissão" mono className={c.amount_cents < 0 ? "text-danger" : "text-signal"}>
                         {brl(c.amount_cents)}
                       </Cell>
-                      <Cell label="Situação" className="col-span-2 sm:col-span-2 xl:col-span-1">
+                      <Cell label="Situação" className="col-span-2 sm:col-span-2 2xl:col-span-1">
                         {c.paid ? "Pago" : c.in_hold ? `Carência até ${day(c.available_at)}` : "Disponível"}
                       </Cell>
                     </li>
