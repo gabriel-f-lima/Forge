@@ -8,7 +8,7 @@ import { Eyebrow, CtaLink } from "./ui";
 export function Affiliates() {
   const top = TIERS[TIERS.length - 1].rate;
   return (
-    <section aria-labelledby="afiliados-titulo" className="px-(--gutter) pt-24 md:pt-32">
+    <section aria-labelledby="afiliados-titulo" className="px-(--gutter) pb-24 md:pb-32">
       <div className="bg-glow grain relative mx-auto grid max-w-7xl gap-12 overflow-hidden rounded-[36px] border border-signal/25 bg-ink-950 p-8 md:p-14 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div className="relative z-10">
           <Eyebrow>Programa de afiliados</Eyebrow>

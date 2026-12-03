@@ -305,8 +305,15 @@ function build(s: Showcase): ShowcaseSite {
   return { id: s.id, name: s.name, label: s.label, slug: slug(s.name), doc };
 }
 
-export const showcaseSites: ShowcaseSite[] = SHOWCASE.map(build);
-export const heroSite = showcaseSites[0];
+/**
+ * Ordem da vitrine: os exemplos mais fortes primeiro (foto grande e título marcante). A galeria mostra
+ * os 5 primeiros na faixa de cima e os outros 5 na de baixo, então cada faixa começa por um dos melhores.
+ */
+const ORDER = ["burger", "foto", "confeitaria", "barbearia", "pet", "pizzaria", "flores", "cafe", "salao", "estetica"];
+
+export const showcaseSites: ShowcaseSite[] = SHOWCASE.map(build).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+/** A abertura da página continua com a pizzaria. */
+export const heroSite = showcaseSites.find((s) => s.id === "pizzaria")!;
 
 /** Só as primeiras seções (miniaturas: menos HTML na página). */
 export const topOf = (doc: SiteDoc, sections = 2): SiteDoc => ({ ...doc, sections: doc.sections.slice(0, sections) });

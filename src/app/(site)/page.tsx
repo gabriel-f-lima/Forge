@@ -21,8 +21,9 @@ export default function HomePage() {
       <Platform />
       <Gallery />
       <Features />
-      <Pricing />
+      {/* afiliados antes dos preços: quem chega até aqui vê primeiro que dá para ganhar indicando */}
       <Affiliates />
+      <Pricing />
       <Faq />
       <FinalCta />
     </>

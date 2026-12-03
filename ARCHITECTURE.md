@@ -197,7 +197,7 @@ Depois do login, quem não assina vai para `/planos` (exceto Projetos, editor, c
 | Cabeçalho e rodapé | `components/navigation/SiteHeader.tsx`, `SiteFooter.tsx` | Cabeçalho flutuante de vidro escuro com menu em tela cheia no celular (Esc fecha, página não rola); rodapé com colunas e a marca grande |
 | Sites de exemplo | `features/landing/showcase.ts`, `public/landing/sites/`, `app/exemplos/[slug]/page.tsx` | 10 negócios fictícios montados com `composeSite` (o mesmo motor dos clientes), com fotos geradas pelo mesmo modelo de imagens (webp otimizado, ~3,3 MB no total); `topOf()` corta as miniaturas. A galeria usa `LoadNear` para baixar as fotos antes de os cartões entrarem na tela; cada cartão leva a `/exemplos/<slug>` (site inteiro, gerado no build, com os links do site sem destino por ser fictício) |
 | Prévia do site | `features/landing/AutoScrollSite.tsx` | Site de 1280px encolhido para a moldura; opcionalmente rola sozinho. `SiteView` com `preview`: sem links reais, sem h1 e sem ids repetidos |
-| Seções | `features/landing/*.tsx` | `Hero`, `TechStrip`, `Turn`, `HowItWorks`, `Platform` (+ `PlatformTabs` e `mocks.tsx`, telas fiéis às reais), `Gallery`, `Features`, `Pricing` (dados de `data/plans.ts`), `Affiliates` (faixas de `TIERS`), `Faq` (fiel aos termos de compra) e `FinalCta` |
+| Seções | `features/landing/*.tsx` | `Hero`, `TechStrip`, `Turn`, `HowItWorks`, `Platform` (+ `PlatformTabs` e `mocks.tsx`, telas fiéis às reais), `Gallery` (exemplos mais fortes primeiro: `ORDER` em `showcase.ts`), `Features`, `Affiliates` (faixas de `TIERS`; antes dos preços, para quem chega até ali ver primeiro que dá para ganhar indicando), `Pricing` (dados de `data/plans.ts`), `Faq` (fiel aos termos de compra) e `FinalCta` |
 
 ## Ferramentas
 
