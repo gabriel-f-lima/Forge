@@ -131,7 +131,22 @@ function TextView({ node, ctx, h1 = false }: { node: TextNode; ctx: Ctx; h1?: bo
 }
 
 /** Imagem. `fill`: ocupa a caixa do layout (a caixa define proporção e cantos). */
-function ImageView({ node, ctx, fill = false, className, label = "Escolher imagem" }: { node: ImageNode; ctx: Ctx; fill?: boolean; className?: string; label?: string }) {
+function ImageView({
+  node,
+  ctx,
+  fill = false,
+  className,
+  label = "Escolher imagem",
+  background = false,
+}: {
+  node: ImageNode;
+  ctx: Ctx;
+  fill?: boolean;
+  className?: string;
+  label?: string;
+  /** Fundo da seção: o aviso vai para o canto (no meio, ficaria embaixo do título). */
+  background?: boolean;
+}) {
   const width = typeof node.width === "number" ? node.width : IMAGE_WIDTHS[node.width];
   const style: CSSProperties = fill
     ? { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: node.fit }
@@ -142,15 +157,24 @@ function ImageView({ node, ctx, fill = false, className, label = "Escolher image
       <div
         {...mark(ctx, node.id)}
         data-empty-image=""
-        className={cn("mx-auto flex flex-col items-center justify-center gap-2 p-4 text-center text-[13px] font-medium", className)}
+        className={cn(
+          "mx-auto flex gap-2 text-[13px] font-medium",
+          background ? "items-start justify-end px-5 pt-[104px]" : "flex-col items-center justify-center p-4 text-center",
+          className,
+        )}
         style={{ ...style, aspectRatio: fill ? undefined : (style.aspectRatio ?? "4 / 3"), background: `color-mix(in srgb, ${v("surface")} 80%, ${v("text")} 6%)`, color: v("muted") }}
       >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="16" rx="2.5" />
-          <circle cx="9" cy="10" r="1.8" />
-          <path d="m4 18 5-5 4 4 3-3 4 4" />
-        </svg>
-        {label}
+        <span
+          className={cn("inline-flex items-center gap-2", background ? "rounded-full px-3 py-1.5" : "flex-col")}
+          style={background ? { background: `color-mix(in srgb, ${v("surface")} 70%, transparent)`, border: `1px solid color-mix(in srgb, ${v("text")} 14%, transparent)` } : undefined}
+        >
+          <svg viewBox="0 0 24 24" width={background ? 16 : 22} height={background ? 16 : 22} fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5" />
+            <circle cx="9" cy="10" r="1.8" />
+            <path d="m4 18 5-5 4 4 3-3 4 4" />
+          </svg>
+          {label}
+        </span>
       </div>
     );
   }
@@ -410,7 +434,7 @@ function CoverHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: 
   const img = p.images[0];
   return (
     <div className="relative isolate flex min-h-[var(--hero-h,clamp(540px,86vh,860px))] items-end overflow-hidden" style={{ background: v("text") }}>
-      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill className="-z-20" label="Escolher imagem de fundo" /> : null}
+      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" /> : null}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 32%, rgba(0,0,0,0.78) 100%)" }} />
       <div className={cn(WRAP, "pointer-events-none")} style={{ paddingTop: "140px", paddingBottom: padding(section.padding) }}>
         <div className="pointer-events-auto max-w-[44rem]">
@@ -470,7 +494,7 @@ function ImmersiveHero({ section, ctx, p, first }: { section: Section; ctx: Ctx;
       className="relative isolate flex min-h-[var(--hero-h,clamp(620px,100vh,940px))] flex-col overflow-hidden"
       style={{ background: `linear-gradient(140deg, color-mix(in srgb, ${v("primary")} 55%, #0a0a0a), #0a0a0a 70%)` }}
     >
-      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill className="-z-20" label="Escolher imagem de fundo" /> : null}
+      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" /> : null}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
@@ -873,7 +897,8 @@ function SiteHeader({ ctx, nav, overlay, glass = false }: { ctx: Ctx; nav: NavLi
           {b.name}
         </a>
         <nav aria-label="Seções" className="ml-auto hidden items-center gap-7 text-[15px] @3xl:flex">
-          {nav.map((l) => (
+          {/* sem WhatsApp nem telefone, o botão já é "Contato": não repete o link ao lado */}
+          {nav.filter((l) => l.label !== cta.label).map((l) => (
             <a key={l.href} {...linkAttrs(ctx, l.href)} className="s-link opacity-85 hover:opacity-100">
               {l.label}
             </a>
