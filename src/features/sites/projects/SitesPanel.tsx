@@ -9,6 +9,9 @@ import { SiteCard } from "../overview/SiteCard";
 import { imageBase } from "../server";
 import { NewSiteForm, type NewSiteDraft } from "./SiteForms";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CopyButton } from "@/features/affiliates/CopyButton";
+import { siteConfig } from "@/config/site";
+import { getShowcase, showcasePath } from "@/features/showcase/server";
 
 const PACKAGE = { essencial: "Essencial", crescimento: "Crescimento", negocios: "Negócios" } as const;
 const FILTERS = [
@@ -25,7 +28,7 @@ function hostingHint(l: SiteLimits) {
 
 /** Sites do usuário (próprios e compartilhados), limites e criação de um novo. */
 export async function SitesPanel({ filter = "todos", draft = null }: { filter?: string; draft?: (NewSiteDraft & { fromAgent: boolean }) | null }) {
-  const data = await getSitesOverview();
+  const [data, showcase] = await Promise.all([getSitesOverview(), getShowcase()]);
   if (!data) return null;
   const { rows, limits: l } = data;
   const canCreate = l.sitesPerDay > 0;
@@ -122,6 +125,28 @@ export async function SitesPanel({ filter = "todos", draft = null }: { filter?: 
             </nav>
           )}
         </div>
+        {rows.some((r) => r.live && r.role === "owner") &&
+          (showcase?.enabled && showcase.slug ? (
+            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-[0.875rem]">
+              <AreaIcon name="explorar" size={17} className="shrink-0 text-signal" />
+              <p className="min-w-0 flex-1 text-ink-200">
+                Sua vitrine:{" "}
+                <Link href={showcasePath(showcase.slug)} target="_blank" className="font-mono text-[0.8125rem] text-ink-50 underline decoration-white/20 underline-offset-2 hover:decoration-signal">
+                  {showcasePath(showcase.slug)}
+                </Link>
+              </p>
+              <CopyButton value={`${siteConfig.url.replace(/\/$/, "")}${showcasePath(showcase.slug)}`} label="Copiar link" />
+            </div>
+          ) : (
+            <Link
+              href="/configuracoes/vitrine"
+              className="mb-4 flex items-center gap-3 rounded-2xl border border-dashed border-white/12 px-4 py-3 text-[0.875rem] text-ink-300 transition-colors hover:border-signal/50 hover:text-ink-50"
+            >
+              <AreaIcon name="explorar" size={17} className="shrink-0 text-signal" />
+              <span className="min-w-0 flex-1">Mostre seus sites no ar numa vitrine pública, com o seu nome e WhatsApp.</span>
+              <span className="shrink-0 text-signal">Criar vitrine →</span>
+            </Link>
+          ))}
         {rows.length === 0 ? (
           <div className="rounded-[24px] border border-dashed border-white/12 p-6 md:p-8">
             <EmptyState icon="projetos" title="Nenhum site ainda.">

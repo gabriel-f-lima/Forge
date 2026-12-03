@@ -56,6 +56,7 @@ animação — o motor de quadrados é próprio.
 | `/afiliados`, `/afiliados/termos`, `/afiliados/cadastro`, `/afiliados/painel` | Programa de afiliados: apresentação, termos, cadastro em 4 etapas (tela cheia, cartão ao vivo com QR Code) e painel do afiliado (link, ganhos) |
 | `/assinar?produto=…` | Assinatura de plano ou pacote de hospedagem: resumo do preço, cartão ou Pix, e vai para a página de pagamento do Asaas |
 | `/configuracoes` | Configurações em seções: Perfil (nome de exibição; o e-mail nunca aparece como nome), Segurança (entradas recentes com aparelho e IP pela metade, sair deste aparelho, dos outros ou de todos), Notificações, Privacidade (sem rastreador de anúncio, modo privado, baixar meus dados em JSON, excluir conta), Plano (o que inclui, uso do mês, próxima cobrança, recibos, cancelar renovação e arrependimento em 7 dias), Integrações e Suporte (formulário com a tela e o navegador, perguntas frequentes). `/conta` redireciona para cá |
+| `/vitrine/<endereço>` | Vitrine pública (portfólio): nome de exibição, apresentação, cidade, botão de WhatsApp e os sites no ar que a pessoa marcar, com miniatura da versão publicada. Desligada no começo; configurada em Configurações → Vitrine |
 | `/admin/suporte` | Pedidos de suporte (nome de exibição, nunca o e-mail), resposta que aparece para a pessoa em Configurações → Suporte |
 | `/sistema` | Design system vivo: cores, tipografia, formas da malha, glifos, componentes |
 
@@ -72,7 +73,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql` e `20261221000000_configuracoes.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql` e `20261222000000_vitrine.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -265,6 +266,18 @@ Em `/configuracoes` (qualquer conta logada). Banco: rode `supabase/migrations/20
   `asaas.com`).
 - **Suporte:** até 6 pedidos por dia; a pessoa escolhe se manda a página em que estava e o navegador. Respostas em
   `/admin/suporte` (com os 2 fatores).
+
+## Vitrine pública
+
+Em Configurações → Vitrine a pessoa liga uma página `/vitrine/<endereço>` para mandar a clientes. Banco: rode
+`supabase/migrations/20261222000000_vitrine.sql` (depois das Configurações).
+
+- **Só o que ela escolhe:** nome de exibição, apresentação (até 280 letras), cidade e WhatsApp, todos opcionais menos o
+  nome e o endereço. Nunca mostra e-mail nem id da conta.
+- **Só sites no ar:** versão publicada (nunca o rascunho) e dentro das vagas da conta; um site que sai do ar some da
+  vitrine sozinho. Dá para esconder sites específicos. Até 24 sites, o mais recente em destaque.
+- **Endereço:** 3 a 32 letras minúsculas, números e hífen, único, com palavras reservadas (admin, api, vitrine…); a tela
+  avisa se está livre antes de salvar. Conta em exclusão: a vitrine some na hora.
 
 ## Admin com 2 fatores
 

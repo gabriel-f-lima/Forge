@@ -5,6 +5,7 @@ export const SETTINGS = "/configuracoes";
 /** Seções das Configurações, na ordem do menu. */
 export const SECTIONS = [
   { id: "perfil", label: "Perfil", hint: "Como seu nome aparece", icon: "conta" },
+  { id: "vitrine", label: "Vitrine", hint: "Seus sites numa página para clientes", icon: "explorar" },
   { id: "seguranca", label: "Segurança", hint: "Aparelhos conectados e entradas", icon: "admin" },
   { id: "notificacoes", label: "Notificações", hint: "Avisos no celular", icon: "cobrancas" },
   { id: "privacidade", label: "Privacidade", hint: "Modo privado, seus dados e exclusão", icon: "privado" },

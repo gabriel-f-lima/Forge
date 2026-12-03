@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/auth";
 import { signInPath } from "@/auth/paths";
-import { IntegrationsSection, NotificationsSection, PlanSection, PrivacySection, ProfileSection, SecuritySection, SupportSection } from "@/features/settings/pages";
+import { IntegrationsSection, NotificationsSection, PlanSection, PrivacySection, ProfileSection, SecuritySection, ShowcaseSection, SupportSection } from "@/features/settings/pages";
 import { SECTIONS, settingsPath, type SectionId } from "@/features/settings/sections";
 
 type Props = { params: Promise<{ secao: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -25,6 +25,8 @@ export default async function SettingsSectionPage({ params, searchParams }: Prop
   switch (id) {
     case "perfil":
       return <ProfileSection session={session} />;
+    case "vitrine":
+      return <ShowcaseSection session={session} />;
     case "seguranca":
       return <SecuritySection session={session} />;
     case "notificacoes":

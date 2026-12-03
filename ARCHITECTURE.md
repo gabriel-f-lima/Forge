@@ -284,6 +284,14 @@ do resto: RLS sem políticas, tudo por função `security definer`.
 | Meus dados | `app/api/conta/dados`, `my_data_export()` | POST da mesma origem; JSON sem cifras, tokens, endpoints de push nem ids do Asaas |
 | Suporte | `support_*`, `admin_support_*` | Pedido com página (só o caminho) e navegador opcionais; admin responde com 2 fatores e vê o nome de exibição |
 
+## Vitrine
+
+`20261222000000_vitrine.sql`: colunas `showcase_*` em `profiles` (ligada, endereço único, apresentação, cidade,
+WhatsApp com 55, sites escondidos). `showcase_get`/`showcase_save`/`showcase_slug_free` para a dona;
+`showcase_public(slug)` (anon) devolve só nome, textos escolhidos e, de cada site no ar (`site_within_allowance`), o
+tema e a abertura da **versão publicada**. Página em `app/vitrine/[slug]` (miniaturas com `ScaledFrame` + `SiteView`),
+configuração em `features/showcase/ShowcaseForm.tsx`.
+
 ## Malha de quadrados
 
 O elemento central da identidade. Três camadas:

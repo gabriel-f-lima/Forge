@@ -22,6 +22,8 @@ import { SignOutButtons } from "./SignOutButtons";
 import { SupportForm, TicketList } from "./Support";
 import { Notice, Panel, SectionHead, UsageBar } from "./ui";
 import { Withdraw } from "./Withdraw";
+import { getShowcase } from "@/features/showcase/server";
+import { ShowcaseForm } from "@/features/showcase/ShowcaseForm";
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -39,6 +41,27 @@ export async function ProfileSection({ session }: { session: Session }) {
       <SectionHead title="Perfil">O nome que aparece para você no painel, no menu e nas conversas com o Agente.</SectionHead>
       <Panel>
         <ProfileForm initial={session.user.displayName} />
+      </Panel>
+    </>
+  );
+}
+
+// ── Vitrine ──
+
+export async function ShowcaseSection({ session }: { session: Session }) {
+  const cfg = await getShowcase();
+  return (
+    <>
+      <SectionHead title="Vitrine">
+        Uma página pública com os seus sites no ar, para mandar a quem pergunta “tem trabalhos para eu ver?”. Começa desligada e só mostra o que você
+        escolher.
+      </SectionHead>
+      <Panel>
+        {cfg ? (
+          <ShowcaseForm initial={cfg} profileName={session.user.displayName} />
+        ) : (
+          <Notice tone="warn">A vitrine ainda não está disponível. Tente de novo em instantes.</Notice>
+        )}
       </Panel>
     </>
   );

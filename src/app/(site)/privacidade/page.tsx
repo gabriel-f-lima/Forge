@@ -91,6 +91,11 @@ export default function PrivacyPage() {
           exemplo, 189.45.x.x), para você reconhecer onde sua conta foi aberta.
         </li>
         <li>
+          <strong>Vitrine (opcional, desligada no começo):</strong> o endereço, a apresentação, a cidade e o WhatsApp que você
+          escolher mostrar. Ligada, a página é pública e mostra o seu nome de exibição e os sites no ar que você marcar; nunca
+          o e-mail. Desligar tira a página do ar na hora.
+        </li>
+        <li>
           <strong>Suporte:</strong> o assunto e a mensagem que você envia e a resposta da equipe. Se você deixar marcado,
           também a tela em que estava (só o caminho, como /funil) e um resumo do navegador e do tamanho da tela.
         </li>

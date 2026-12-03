@@ -106,6 +106,7 @@ export function CommandPalette() {
       ...(sites ?? []).slice(0, q ? 60 : 6).map<Item>((s) => ({ id: `site-${s.id}`, group: "Sites", label: s.name, hint: "Abrir no editor", icon: "projetos", run: go(`/editor/${s.id}`) })),
       { id: "conta", group: "Conta", label: "Configurações", hint: "Perfil, segurança, avisos e privacidade", icon: "conta", run: go(routes.account) },
       { id: "conta-plano", group: "Conta", label: "Plano e recibos", hint: "Uso do mês, próxima cobrança, cancelar", icon: "planos", run: go(routes.accountPlan) },
+      { id: "conta-vitrine", group: "Conta", label: "Vitrine", hint: "Seus sites numa página pública", icon: "explorar", run: go(`${routes.account}/vitrine`) },
       { id: "conta-suporte", group: "Conta", label: "Suporte", hint: "Fale com a gente", icon: "agente", run: go(`${routes.account}/suporte`) },
       { id: "afiliados", group: "Conta", label: "Afiliados", hint: "Seu link e comissões", icon: "afiliados", run: go(routes.affiliatePanel) },
       { id: "planos", group: "Conta", label: "Planos", icon: "planos", run: go(routes.plans) },

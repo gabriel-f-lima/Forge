@@ -33,6 +33,7 @@ from (values
   (24, '20261219000000_cobrancas_v3.sql',          to_regclass('public.push_subscriptions') is not null),
   (25, '20261220000000_funil.sql',                 to_regclass('public.crm_leads') is not null),
   (26, '20261221000000_configuracoes.sql',         to_regclass('public.billing_withdrawals') is not null
-                                                    and to_regprocedure('public.settings_plan()') is not null)
+                                                    and to_regprocedure('public.settings_plan()') is not null),
+  (27, '20261222000000_vitrine.sql',               to_regprocedure('public.showcase_public(text)') is not null)
 ) as m(ordem, arquivo, aplicada)
 order by ordem;
