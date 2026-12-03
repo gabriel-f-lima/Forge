@@ -48,7 +48,7 @@ animação — o motor de quadrados é próprio.
 | `/stack-builder` | Seis perguntas (objetivo, recursos, escala, experiência, orçamento, mercado) → stack por camada com o porquê e alternativas, diagrama da arquitetura, custos mensais e únicos (referência nov/2026), complexidade, prazo, roteiro com guias da Biblioteca, e copiar prompt/resumo/link. Tudo no navegador, sem custo de IA; o link guarda as respostas. Planos Builder e Forge |
 | `/projetos` | Sites da conta com miniatura, status (rascunho, no ar, fora do ar por falta de vaga), filtros, uso do plano e criação de site. Exige login |
 | `/painel` | Uso da conta (prospecção, sites do dia, sites no ar, afiliado), vendas, funil (tarefas de hoje e atrasadas), sites recentes, próximos passos e atalhos. Exige login |
-| `/funil` | Funil de clientes: quadro por etapas (Primeiro contato, Fazendo o site, Proposta enviada, Fechado; Perdido com motivo), arrastar ou "Mover para", janela com Detalhes, Tarefas (data e lembrete para a agenda), Notas e Histórico. Avança sozinho quando o site é publicado e quando a cobrança do site é paga. Planos Builder e Forge |
+| `/funil` | Funil de clientes: quadro por etapas (Primeiro contato, Fazendo o site, Proposta enviada, Fechado; Perdido com motivo), arrastar ou "Mover para", janela com Detalhes (com dicas de venda e mensagem pelo Agente), Tarefas (data e lembrete para a agenda), Notas e Histórico. Avança sozinho quando o site é publicado e quando a cobrança do site é paga. Planos Builder e Forge |
 | `/entrar` | Login sem senha: Google ou código por e-mail |
 | `/termos`, `/privacidade`, `/compras` | Termos de uso, política de privacidade (LGPD) e termos de compra e reembolso. Dados do responsável em `src/config/legal.ts` |
 | `/admin` | Panorama para administradores (exige o código do app autenticador): usuários, cadastros por dia, formas de entrada, assinaturas, exclusões pendentes, últimos cadastros, conteúdo, resumo dos afiliados e sites no ar (só leitura). Para quem não é admin, responde 404 |
@@ -241,6 +241,10 @@ Em `/funil` (planos Builder e Forge) cada cliente vira um cartão, do primeiro c
 - **Tarefas:** com data; atrasadas ficam em vermelho no cartão e no Painel (vermelho só aqui). "Agenda" baixa um `.ics`
   com alarme às 9h (Google Agenda, Apple Calendário, Outlook) sem a FORGE guardar nada fora do banco.
 - **WhatsApp no cartão:** mensagem pronta de acordo com a etapa (na proposta, com o link do site no ar).
+- **Dicas de venda:** a janela do cliente mostra até 3 próximos passos pela situação real do cartão (etapa, dias
+  parado, site no ar ou não, valor, tarefas atrasadas, motivo da perda). Cada dica tem "Pedir a mensagem ao Agente",
+  que abre o Agente com o pedido e o resumo do cliente (sem o telefone) na caixa; a pessoa revisa e envia. Regras em
+  `src/features/crm/tips.ts`, sem números inventados.
 - **Prospecção:** não alimenta o funil. Os termos da TomTom não permitem guardar resultados sem acordo por escrito;
   sem ele, o cartão nasce ao criar o site ou digitando.
 - **Limites:** 2.000 cartões por conta, 100 tarefas e 200 notas por cartão, 600 mudanças por hora.

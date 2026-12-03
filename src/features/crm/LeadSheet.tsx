@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, useTransition } from "react";
 import { Toggle } from "@/components/ui/Toggle";
 import { buttonClass } from "@/components/ui/Button";
+import { agentHref } from "@/features/agent/link";
 import { prospectCategories } from "@/features/prospect/config";
 import { addDays, brl, dateBr } from "@/features/payments/format";
 import { Sheet } from "@/features/payments/Sheet";
@@ -23,6 +24,7 @@ import {
 } from "./actions";
 import { dateTimeBr, dueText, eventText, nicheLabel, phoneBr, STAGES, taskIcs, waMessage, waUrl } from "./format";
 import { Icon } from "./icons";
+import { salesTips, tipQuestion } from "./tips";
 import type { CrmBoard, CrmDetail, CrmLead, CrmStage, LeadInput } from "./types";
 
 type Tab = "detalhes" | "tarefas" | "notas" | "historico";
@@ -188,6 +190,45 @@ function Body({
 }
 
 /* ── Detalhes ─────────────────────────────────────────────────────────── */
+
+/** Próximo passo para este cliente, com o pedido de mensagem pronto para o Agente. */
+function SalesTips({ lead, today, origin }: { lead: CrmLead; today: string; origin: string }) {
+  const id = useId();
+  const tips = salesTips(lead, today);
+  if (!tips.length) return null;
+  return (
+    <section aria-labelledby={`${id}-dicas`} data-sales-tips className="grid gap-2.5">
+      <h3 id={`${id}-dicas`} className="text-[0.8125rem] text-ink-300">
+        Dicas de venda para este cliente
+      </h3>
+      <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.06]">
+        {tips.map((t) => (
+          <li key={t.id} data-tip={t.id} className="flex gap-3 bg-[#0c100e] px-4 py-3.5">
+            <span
+              aria-hidden="true"
+              className={cn("mt-[0.4rem] size-2 shrink-0 rounded-full", t.tone === "agora" ? "bg-warn shadow-[0_0_8px_rgb(255_201_77/0.6)]" : "bg-signal/70")}
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-[0.875rem] font-medium text-ink-50">
+                {t.tone === "agora" && <span className="mr-1.5 align-[0.08em] text-[0.6875rem] font-semibold tracking-wide text-warn uppercase">Agora</span>}
+                {t.title}
+              </p>
+              <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-pretty text-ink-300">{t.text}</p>
+              <Link
+                href={agentHref(tipQuestion(lead, t, today, origin))}
+                aria-label={`Pedir ao Agente a mensagem: ${t.title}`}
+                className="mt-2 inline-flex min-h-8 items-center gap-1 text-[0.8125rem] font-medium text-signal underline-offset-2 hover:underline"
+              >
+                Pedir a mensagem ao Agente <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[0.75rem] text-ink-400">O Agente escreve, você revisa e manda. Nada sai sozinho.</p>
+    </section>
+  );
+}
 
 function StagePicker({ lead, askLost, onBoard }: { lead: CrmLead; askLost: boolean; onBoard: (b: CrmBoard) => void }) {
   const [lost, setLost] = useState(askLost && lead.stage !== "perdido");
@@ -361,6 +402,7 @@ function Details({
               Recebido pelas cobranças do site: <strong data-money className="text-signal">{brl(lead.received_cents)}</strong>
             </p>
           )}
+          <SalesTips lead={lead} today={board.today} origin={origin} />
         </>
       )}
 

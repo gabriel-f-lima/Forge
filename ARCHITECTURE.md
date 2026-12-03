@@ -269,6 +269,10 @@ Gatilhos: `crm_on_site_created` (site novo → cartão), `crm_on_site_published`
 `crm_on_charge` em `pay_charges` (cobrança de um site paga → Fechado e soma o recebido; estorno desconta). O histórico
 só recebe linhas desses caminhos, nunca do cliente: não dá para escrever um fato que não aconteceu.
 
+Dicas de venda: `features/crm/tips.ts` (puro, testado em `crm/__tests__/tips.test.ts`). `salesTips(lead, hoje)` escolhe
+até 3 dicas, urgentes primeiro; `tipQuestion` monta o texto para `agentHref` (só fatos do cartão, sem telefone, com o
+nome do site para o Agente usar `ler_site`). Nada vai para o Agente sem a pessoa tocar em enviar.
+
 ## Configurações
 
 `20261221000000_configuracoes.sql`: `profiles` (nome de exibição), `account_signins` (entradas: navegador, IP pela
