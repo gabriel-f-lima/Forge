@@ -249,7 +249,7 @@ function PlanUsage({ usage }: { usage: NonNullable<Awaited<ReturnType<typeof get
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.06] md:grid-cols-4">
         {[
           ["Sites criados", usage.month.sites_created],
-          ["Mensagens ao Agente", usage.month.agent_messages],
+          ["Pedidos ao Agente", usage.month.agent_messages],
           ["Laboratórios", usage.month.lab_runs],
           ["Cobranças criadas", usage.month.charges],
         ].map(([label, value]) => (

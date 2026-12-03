@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cn } from "@/lib/utils/cn";
 import { routes } from "@/config/site";
 import { hostingPackages, plans } from "@/data/plans";
 import { createClient } from "@/lib/supabase/server";
@@ -77,18 +78,18 @@ export function BillingStatus({ status: s, className = "mt-10" }: { status: Bill
   if (!items.length) return null;
 
   return (
-    <section aria-labelledby="assinatura" className={className}>
-      <h2 id="assinatura" className="mb-4 text-[1.125rem] font-semibold tracking-tight text-ink-50">
+    <section aria-labelledby="assinatura" className={cn("card-glass min-w-0 rounded-[22px] border border-white/[0.07] p-5 md:p-6", className)}>
+      <h2 id="assinatura" className="mb-4 text-[1.0625rem] font-semibold tracking-tight text-ink-50">
         Assinatura
       </h2>
-      <ul className="card-glass overflow-hidden rounded-[24px]">
+      <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.06]">
         {items.map(({ key, line }) => {
           const order = s.orders.find((o) => o.product === key);
           const end = line.period_end ? when(line.period_end) : null;
           const value = order ? renewal(order) : null;
           const price = value ? formatCents(value) : "";
           return (
-            <li key={key} className="grid gap-2 border-b border-white/[0.06] p-5 last:border-b-0">
+            <li key={key} className="grid gap-1.5 bg-[#0d110f] px-4 py-3">
               <p className="text-[0.9375rem] font-medium text-ink-50">{nameOf(key)}</p>
               <p className="text-[0.8125rem] text-ink-300">
                 {line.status === "active"
