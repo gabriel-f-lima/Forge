@@ -106,7 +106,7 @@ function useCountdown(seconds: number) {
 function CodeStep({ email, pending, onRestart }: { email: string; pending: boolean; onRestart: (email: string) => void }) {
   const left = useCountdown(60);
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-5 lg:short:gap-4 lg:shorter:gap-3">
       <input type="hidden" name="email" value={email} />
       <div className="rise-in grid gap-2" style={rise(80)}>
         <div className="flex items-baseline justify-between">
@@ -149,11 +149,11 @@ function EmailStep({
 }) {
   const [token, setToken] = useState<string | null>(null);
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-5 lg:short:gap-4 lg:shorter:gap-3">
       {/* link comum (sem prefetch): a rota inicia o fluxo OAuth e sai do site */}
       <a
         href={googleHref}
-        className="rise-in group flex h-12 w-full items-center justify-center gap-3 rounded-2xl bg-ink-50 text-[0.9375rem] font-medium text-void shadow-[inset_0_-2px_0_rgb(0_0_0/0.12),0_10px_30px_-12px_rgb(255_255_255/0.35)] transition-[transform,background-color] hover:-translate-y-px hover:bg-white"
+        className="rise-in group flex h-12 w-full lg:shorter:h-11 items-center justify-center gap-3 rounded-2xl bg-ink-50 text-[0.9375rem] font-medium text-void shadow-[inset_0_-2px_0_rgb(0_0_0/0.12),0_10px_30px_-12px_rgb(255_255_255/0.35)] transition-[transform,background-color] hover:-translate-y-px hover:bg-white"
         style={rise(80)}
       >
         <GoogleIcon />
@@ -197,7 +197,7 @@ function EmailStep({
       </div>
       {siteKey && (
         <div className="rise-in grid gap-2" style={rise(200)}>
-          <span className="text-[0.75rem] text-ink-400">Verificação rápida contra robôs (Cloudflare)</span>
+          <span className="text-[0.75rem] text-ink-400 lg:shorter:sr-only">Verificação rápida contra robôs (Cloudflare)</span>
           <div className="overflow-hidden rounded-2xl">
             <Turnstile siteKey={siteKey} onToken={setToken} resetSignal={resetSignal} />
           </div>
@@ -208,7 +208,7 @@ function EmailStep({
         name="intent"
         value="send"
         disabled={pending || (Boolean(siteKey) && !token)}
-        className={cn(buttonClass("primary", "lg"), "rise-in w-full justify-center")}
+        className={cn(buttonClass("primary", "lg"), "rise-in w-full justify-center lg:shorter:h-12")}
         style={rise(240)}
       >
         <span>{pending ? "Enviando o código…" : "Receber código por e-mail"}</span>
@@ -261,13 +261,14 @@ function EmailForm({
   const sent = Boolean(state.sent && state.email);
 
   return (
-    <form action={action} className="grid gap-7">
+    <form action={action} className="grid gap-7 lg:short:gap-4">
       <input type="hidden" name="next" value={next} />
-      <div className="rise-in" style={rise(0)}>
+      {/* tela muito baixa: o trilho das etapas sai para o formulário caber sem rolar */}
+      <div className="rise-in lg:shorter:hidden" style={rise(0)}>
         <Steps step={sent ? 2 : 1} />
       </div>
-      <header className="grid gap-3">
-        <h1 className="rise-in font-headline text-[clamp(2.4rem,5vw,3.4rem)] text-ink-50" style={rise(40)}>
+      <header className="grid gap-3 lg:shorter:gap-2">
+        <h1 className="rise-in font-headline text-[clamp(2.4rem,5vw,3.4rem)] text-ink-50 lg:shorter:text-[2.6rem]" style={rise(40)}>
           {sent ? (
             <>
               Confira seu <span className="whitespace-nowrap text-gradient-signal">e-mail.</span>

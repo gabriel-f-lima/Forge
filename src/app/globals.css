@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* telas baixas (notebook com zoom de 125–150%): o login aperta os espaços para caber sem rolar */
+@custom-variant short (@media (max-height: 920px));
+@custom-variant shorter (@media (max-height: 740px));
+
 /* ══════════════════════════════════════════════════════════════════
    FORGE — Design tokens
    Fonte única de verdade para cores, tipografia, espaçamento e movimento.
@@ -961,9 +965,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track,
-  .float-slow,
-  .site-scroll {
+  /* faixas e site da vitrine seguem mais devagar (regra no fim do arquivo); só os cartões param de flutuar */
+  .float-slow {
     animation: none;
   }
   a.card-3d:hover,
@@ -1384,7 +1387,6 @@
   .rise-in,
   .spark,
   .caret-blink,
-  .slide-bar,
   dialog.sheet[open],
   .field-sweep:focus-within::before {
     animation: none;
@@ -1393,6 +1395,29 @@
   .track-dot,
   .spark {
     display: none;
+  }
+}
+
+/* Movimento reduzido ligado no aparelho (no Windows: "Efeitos de animação" desligados ou economia
+   de bateria): o fundo fica mais calmo, não parado. A galeria e o site da vitrine passam mais devagar,
+   a barra das frases do login só enche (nada se desloca) e o metal derretido corre mais lento (MoltenPanel).
+   !important: vence a regra geral acima que zera as animações. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: marquee calc(var(--marquee-speed, 45s) * 2) linear infinite !important;
+  }
+  .marquee-track[data-reverse] {
+    animation-direction: reverse !important;
+  }
+  .site-scroll {
+    animation: site-scroll calc(var(--scroll-time, 22s) * 1.6) ease-in-out infinite alternate !important;
+  }
+  .slide-bar {
+    animation: slide-progress 7s linear both !important;
+  }
+  .marquee:hover .marquee-track,
+  [data-paused] .slide-bar {
+    animation-play-state: paused !important;
   }
 }
 

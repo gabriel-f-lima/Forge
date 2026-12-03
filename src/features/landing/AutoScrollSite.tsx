@@ -7,7 +7,7 @@ const WIDTH = 1280;
 
 /**
  * Site inteiro com 1280px, encolhido para a largura da moldura. Com `auto`, rola sozinho
- * do topo ao fim e volta (pausa com movimento reduzido). Só decorativo: sem foco nem clique.
+ * do topo ao fim e volta (mais devagar com movimento reduzido). Só decorativo: sem foco nem clique.
  */
 export function AutoScrollSite({
   children,

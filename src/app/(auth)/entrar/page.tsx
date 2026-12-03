@@ -50,8 +50,8 @@ export default async function SignInPage({ searchParams }: Props) {
       <div aria-hidden="true" className="absolute -bottom-40 -left-40 -z-10 size-[42rem] rounded-full bg-[radial-gradient(circle,rgb(12_90_50/0.45),transparent_65%)]" />
       <div aria-hidden="true" className="grain absolute inset-0 -z-10" />
 
-      <div className="mx-auto grid min-h-svh max-w-[1520px] grid-cols-1 gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-4 lg:p-5">
-        <section className="relative flex min-w-0 flex-col overflow-hidden rounded-[34px] border border-white/[0.08] bg-[linear-gradient(180deg,#0f1411,#070908)] px-5 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_100px_-50px_rgb(0_0_0/0.9)] sm:px-10 sm:py-7 lg:px-14 lg:py-9">
+      <div className="mx-auto grid min-h-svh max-w-[1520px] grid-cols-1 gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-4 lg:p-5 lg:short:gap-3 lg:short:p-3">
+        <section className="relative flex min-w-0 flex-col overflow-hidden rounded-[34px] border border-white/[0.08] bg-[linear-gradient(180deg,#0f1411,#070908)] px-5 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_100px_-50px_rgb(0_0_0/0.9)] sm:px-10 sm:py-7 lg:px-14 lg:py-9 lg:short:py-5 lg:shorter:py-3">
           {/* pontos de malha e o canto aceso (marca de forja) */}
           <div aria-hidden="true" className="bg-matrix pointer-events-none absolute inset-0 opacity-40 [--m-size:22px] [mask-image:linear-gradient(180deg,#000,transparent_45%)]" />
           <svg aria-hidden="true" viewBox="0 0 64 64" className="pointer-events-none absolute top-0 left-0 size-16 text-signal">
@@ -70,11 +70,11 @@ export default async function SignInPage({ searchParams }: Props) {
             </Link>
           </div>
 
-          <div className="relative mt-5 h-44 lg:hidden">
+          <div className="relative mt-5 h-40 lg:hidden">
             <MoltenPanel protectedBy={Boolean(siteKey)} compact />
           </div>
 
-          <div className="relative flex flex-1 items-center justify-center py-10 lg:py-14">
+          <div className="relative flex flex-1 items-center justify-center py-8 lg:py-14 lg:short:py-4 lg:shorter:py-2">
             <div className="w-full max-w-[27rem]">
               <EmailSignIn
                 next={next}
@@ -88,7 +88,7 @@ export default async function SignInPage({ searchParams }: Props) {
             </div>
           </div>
 
-          <p className="relative mx-auto max-w-[27rem] text-center text-[0.75rem] leading-relaxed text-ink-400">
+          <p className="relative mx-auto max-w-[27rem] text-center lg:shorter:max-w-[34rem] text-[0.75rem] leading-relaxed text-ink-400">
             Ao entrar, você concorda com os{" "}
             <Link href={legalRoutes.terms} className="text-ink-300 underline underline-offset-2 hover:text-ink-50">
               Termos de uso
@@ -101,7 +101,7 @@ export default async function SignInPage({ searchParams }: Props) {
           </p>
         </section>
 
-        <aside aria-label="Sobre a FORGE" className="hidden min-h-[calc(100svh-2.5rem)] lg:block">
+        <aside aria-label="Sobre a FORGE" className="hidden min-h-[calc(100svh-2.5rem)] lg:block lg:short:min-h-[calc(100svh-1.5rem)]">
           <MoltenPanel protectedBy={Boolean(siteKey)} />
         </aside>
       </div>

@@ -96,11 +96,14 @@ function useMolten(canvas: React.RefObject<HTMLCanvasElement | null>) {
     const uTime = gl.getUniformLocation(prog, "u_time");
     const uMouse = gl.getUniformLocation(prog, "u_mouse");
 
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // movimento reduzido no aparelho: o metal corre mais devagar (e a 30 quadros), mas não congela
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const speed = calm ? 0.4 : 1;
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     let raf = 0;
     let visible = true;
-    const start = performance.now() - 14_000;
+    let last = 0;
+    const start = performance.now();
 
     const resize = () => {
       // meia resolução: o metal é macio, não precisa de cada pixel
@@ -118,18 +121,20 @@ function useMolten(canvas: React.RefObject<HTMLCanvasElement | null>) {
       mouse.x += (mouse.tx - mouse.x) * 0.04;
       mouse.y += (mouse.ty - mouse.y) * 0.04;
       gl.uniform2f(uRes, el.width, el.height);
-      gl.uniform1f(uTime, (now - start) / 1000);
+      gl.uniform1f(uTime, 14 + ((now - start) / 1000) * speed);
       gl.uniform2f(uMouse, mouse.x, mouse.y);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const loop = (now: number) => {
-      draw(now);
+      if (!calm || now - last >= 32) {
+        last = now;
+        draw(now);
+      }
       if (visible && !document.hidden) raf = requestAnimationFrame(loop);
     };
     const play = () => {
       cancelAnimationFrame(raf);
-      if (still) draw(start + 14_000);
-      else raf = requestAnimationFrame(loop);
+      raf = requestAnimationFrame(loop);
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -251,12 +256,12 @@ export function MoltenPanel({ protectedBy, compact = false }: { protectedBy: boo
       )}
 
       {/* texto */}
-      <div className={cn("relative flex h-full flex-col justify-center", compact ? "px-6 py-7" : "px-10 py-24 xl:px-16")}>
+      <div className={cn("relative flex h-full flex-col justify-center", compact ? "px-6 py-7" : "px-10 py-24 xl:px-16 short:py-16 shorter:py-12")}>
         <p className="rise-in font-mono text-[0.6875rem] tracking-[0.24em] text-[#9dffc6]/80 uppercase" style={{ "--rise-delay": "200ms" } as React.CSSProperties}>
           Sistema de construção
         </p>
         <h2
-          className={cn("rise-in mt-4 font-headline text-white [text-shadow:0_8px_40px_rgb(0_0_0/0.45)]", compact ? "text-[2rem]" : "text-[clamp(2.8rem,5.2vw,4.8rem)]")}
+          className={cn("rise-in mt-4 font-headline text-white [text-shadow:0_8px_40px_rgb(0_0_0/0.45)]", compact ? "text-[2rem]" : "text-[clamp(2.8rem,5.2vw,4.8rem)] short:text-[clamp(2.6rem,4.6vw,4.2rem)] shorter:text-[clamp(2.4rem,4vw,3.6rem)]")}
           style={{ "--rise-delay": "320ms" } as React.CSSProperties}
         >
           A forja
@@ -264,7 +269,7 @@ export function MoltenPanel({ protectedBy, compact = false }: { protectedBy: boo
           <span className="[font-stretch:118%] text-gradient-signal">continua acesa.</span>
         </h2>
         {!compact && (
-          <div className="rise-in mt-10 grid max-w-md gap-5" style={{ "--rise-delay": "460ms" } as React.CSSProperties}>
+          <div className="rise-in mt-10 grid max-w-md gap-5 short:mt-7 shorter:mt-5" style={{ "--rise-delay": "460ms" } as React.CSSProperties}>
             <div aria-live="polite" className="grid min-h-[5.5rem] content-start gap-1.5">
               <p key={slide} className="rise-in flex items-baseline gap-3 text-[1.0625rem] font-semibold text-white">
                 <span className="font-mono text-[0.75rem] text-[#9dffc6]/70">{SLIDES[slide].k}</span>
