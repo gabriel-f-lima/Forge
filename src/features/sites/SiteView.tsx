@@ -20,6 +20,7 @@ import {
   type TextNode,
   type TextSize,
 } from "./doc";
+import { bandVars } from "./art";
 import { siteFontVariables } from "./fonts";
 
 /**
@@ -51,7 +52,9 @@ function linkAttrs(ctx: Ctx, href: string, external = false) {
 }
 
 const v = (t: ColorToken) => `var(--s-${t})`;
-const ON: Partial<Record<ColorToken, ColorToken>> = { primary: "onPrimary", onPrimary: "primary", text: "bg", accent: "text" };
+const ON: Partial<Record<ColorToken, ColorToken>> = { primary: "onPrimary", onPrimary: "primary", text: "bg", accent: "text", bg: "text", surface: "text" };
+/** Cor do texto sobre um fundo cheio na cor `t` (nas faixas fortes, `--s-on-*` corrige o contraste). */
+const on = (t: ColorToken) => `var(--s-on-${t}, ${v(ON[t] ?? "bg")})`;
 const THEME_RADIUS = { none: "0px", sm: "6px", md: "14px", lg: "26px" } as const;
 const BUTTON_RADIUS = { pill: "999px", rounded: "var(--s-radius)", square: "0px" } as const;
 const IMAGE_RADIUS = { none: "0px", sm: "6px", md: "var(--s-radius)", lg: "calc(var(--s-radius) * 2)", full: "9999px" } as const;
@@ -230,7 +233,7 @@ function ButtonView({ node, ctx }: { node: ButtonNode; ctx: Ctx }) {
   const outlineColor = ctx.onImage ? "#ffffff" : v(node.color);
   const style: CSSProperties =
     node.variant === "solid"
-      ? { background: v(node.color), color: v(ON[node.color] ?? "bg"), border: `1.5px solid ${v(node.color)}` }
+      ? { background: v(node.color), color: on(node.color), border: `1.5px solid ${v(node.color)}` }
       : { color: outlineColor, border: `1.5px solid ${outlineColor}` };
   return (
     <a
@@ -387,8 +390,8 @@ function parts(section: Section): Parts {
   };
 }
 
-/** Fundo dos cartões: contrasta com o fundo da seção. */
-const cardBg = (section: Section): ColorToken => (section.bg === "surface" ? "bg" : section.bg === "primary" || section.bg === "text" ? "bg" : "surface");
+/** Fundo dos cartões: contrasta com o fundo da seção (nas faixas fortes, "surface" vira um tom da própria faixa). */
+const cardBg = (section: Section): ColorToken => (section.bg === "surface" ? "bg" : "surface");
 
 function Item({ group, ctx, className, style, children }: { group: GroupNode; ctx: Ctx; className?: string; style?: CSSProperties; children?: ReactNode }) {
   if (!ctx.edit && group.children.every(isEmpty)) return null;
@@ -583,7 +586,7 @@ function Features({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts })
             className={cn("flex flex-col gap-3", lines ? "border-t-2 pt-6" : "p-7 @3xl:p-8")}
             style={lines ? { borderColor: i === 0 ? v("primary") : `color-mix(in srgb, ${v("text")} 16%, transparent)` } : { background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }}
           >
-            <span className={cn("font-semibold", lines ? "text-[42px] leading-none" : "grid size-11 place-items-center text-[15px]")} style={lines ? { color: `color-mix(in srgb, ${v("primary")} 55%, transparent)`, fontFamily: "var(--s-font-h)" } : { background: v("primary"), color: v("onPrimary"), borderRadius: "999px", fontFamily: "var(--s-font-h)" }}>
+            <span className={cn("font-semibold", lines ? "text-[42px] leading-none" : "grid size-11 place-items-center text-[15px]")} style={lines ? { color: `color-mix(in srgb, ${v("primary")} 55%, transparent)`, fontFamily: "var(--s-font-h)" } : { background: v("primary"), color: on("primary"), borderRadius: "999px", fontFamily: "var(--s-font-h)" }}>
               {num(i)}
             </span>
             <Content nodes={g.children} ctx={ctx} className="mt-1 gap-2" />
@@ -980,13 +983,15 @@ function SectionView({ section, ctx, first, contactAnchor, nav }: { section: Sec
       break;
   }
   const band = section.type === "cta" && section.variant === "card" ? "bg" : section.bg;
+  // faixa forte: as cores de dentro se invertem; o fundo usa a cor original (as variáveis mudam na própria seção)
+  const local = bandVars(band, ctx.theme.colors);
   return (
     <section
       id={ctx.preview ? undefined : `s-${section.id}`}
       {...(ctx.edit ? { "data-section": section.id, ...(ctx.edit.selectedId === section.id ? { "data-selected": "" } : {}) } : {})}
       data-hidden={section.hidden || undefined}
       className="relative scroll-mt-20"
-      style={{ background: v(band), ...(bleed ? {} : { paddingBlock: padding(section.padding) }) }}
+      style={{ background: local ? ctx.theme.colors[band] : v(band), ...local, ...(bleed ? {} : { paddingBlock: padding(section.padding) }) }}
     >
       {contactAnchor && !ctx.preview && <span id="contato" className="absolute -top-20" aria-hidden="true" />}
       {bleed ? body : <div className={WRAP}>{body}</div>}

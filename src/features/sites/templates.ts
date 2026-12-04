@@ -1,4 +1,5 @@
 import { prospectCategories } from "@/features/prospect/config";
+import { applyArt, applyTone, parseArt, parseTone, resolveTones, type ArtDirection, type Tone } from "./art";
 import { fixColors } from "./color";
 import {
   BUTTON_STYLES,
@@ -108,7 +109,9 @@ export interface SitePlan {
   fontBody: FontId;
   buttons: ButtonStyle;
   radius: SiteTheme["radius"];
-  sections: { type: SectionType; layout: string }[];
+  sections: { type: SectionType; layout: string; tone?: Tone }[];
+  /** Direção de arte da IA (escala dos títulos, respiro, sobretítulos). Sem ela, o visual padrão. */
+  art?: ArtDirection;
 }
 
 const plan = (palette: string, fontHeading: FontId, fontBody: FontId, buttons: ButtonStyle, radius: SiteTheme["radius"], sections: [SectionType, string][]): SitePlan => ({
@@ -431,8 +434,20 @@ export function composeSite(input: { name: string; plan: SitePlan; content: Site
       buttons: p.buttons,
     },
     business: input.business ?? emptyBusiness(name),
-    sections: normalizeOrder(p.sections).map((s) => buildSection(s.type, s.layout, content, name)),
+    sections: composeSections(p, content, name),
   };
+}
+
+/** Seções na ordem final, com o tom de fundo de cada uma e a direção de arte aplicada. */
+function composeSections(p: SitePlan, content: SiteContent, name: string): Section[] {
+  const ordered = normalizeOrder(p.sections);
+  const tones = resolveTones(ordered);
+  return ordered.map((s, i) => {
+    const section = buildSection(s.type, s.layout, content, name);
+    applyTone(section, tones[i]);
+    if (p.art) applyArt(section, p.art);
+    return section;
+  });
 }
 
 /**
@@ -482,9 +497,9 @@ export function parsePlan(raw: unknown, niche: string | null): SitePlan {
   const keys = Object.keys(PALETTES[palette].colors) as (keyof ThemeColors)[];
   const custom = keys.every((k) => typeof rc[k] === "string" && HEX.test(rc[k] as string));
   const sections = arr(r.sections)
-    .map((s) => ({ type: o(s).type, layout: o(s).layout }))
-    .filter((s): s is { type: SectionType; layout: string } => typeof s.type === "string" && (SECTION_TYPES as readonly string[]).includes(s.type) && typeof s.layout === "string")
-    .map((s) => ({ type: s.type, layout: layoutIds(s.type).includes(s.layout) ? s.layout : layoutIds(s.type)[0] }));
+    .map((s) => ({ type: o(s).type, layout: o(s).layout, tone: parseTone(o(s).tone) }))
+    .filter((s): s is { type: SectionType; layout: string; tone: Tone | undefined } => typeof s.type === "string" && (SECTION_TYPES as readonly string[]).includes(s.type) && typeof s.layout === "string")
+    .map((s) => ({ type: s.type, layout: layoutIds(s.type).includes(s.layout) ? s.layout : layoutIds(s.type)[0], ...(s.tone ? { tone: s.tone } : {}) }));
   return {
     palette,
     colors: custom ? (Object.fromEntries(keys.map((k) => [k, (rc[k] as string).toLowerCase()])) as ThemeColors) : PALETTES[palette].colors,
@@ -493,6 +508,7 @@ export function parsePlan(raw: unknown, niche: string | null): SitePlan {
     buttons: oneOf(r.buttons, BUTTON_STYLES, base.buttons),
     radius: oneOf(r.radius, THEME_RADII, base.radius),
     sections: sections.length >= 4 ? sections : base.sections,
+    ...(r.art && typeof r.art === "object" ? { art: parseArt(r.art) } : {}),
   };
 }
 

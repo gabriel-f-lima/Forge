@@ -148,6 +148,19 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   estilo, ordem das seções, instruções para o redator e os pedidos das fotos); 2) o redator escreve
   todos os textos seguindo esse plano. O servidor monta e valida o site, corrige o contraste das cores e salva; depois
   as fotos são geradas (o limite do plano menos 1, guardado para trocar depois). Gerar de novo mantém os dados do negócio e reaproveita as fotos.
+- **Skills de design da IA (`src/features/sites/design-skills.ts`):** o diretor de arte e o redator recebem o
+  repertório de um estúdio: direção de arte (uma ideia específica do negócio e um mundo de referência concreto, nada
+  de "moderno e clean"), tipografia, cor e contraste, paleta própria (só no modo Livre), layout e ritmo, direção de
+  fotografia (as 5 fotos como uma série, sem clichê de banco de imagens), texto/UX e a lista do que deixa um site com
+  cara de IA (sobretítulo em todo título, tudo centralizado, roxo-azul, "Bem-vindo ao…", "Descubra…"). O Agente usa
+  um resumo para escrever as notas do Novo site como direção de arte.
+- **Direção de arte com efeito real (`src/features/sites/art.ts`):** além do estilo, a IA escolhe o tom de fundo de
+  cada seção (base, suave, faixa escura ou faixa na cor de destaque; no máximo 3 faixas fortes e nunca coladas), a
+  escala dos títulos (editorial, equilibrada ou compacta), o respiro entre seções e onde entram os sobretítulos.
+  Tudo vira campos que o editor já tem. Nas faixas fortes o site troca as cores de dentro da seção para manter o
+  contraste AA (vale também quando a pessoa escolhe esse fundo no editor). Sem esses campos, o site sai como antes.
+- **Tela da geração:** etapas com progresso, conceito, estilo com o porquê, as cores da paleta e o número de seções
+  aparecem ao vivo; dá para continuar editando enquanto as fotos são criadas.
 - **Visual:** 27 layouts de seção, cabeçalho com menu, botão flutuante de WhatsApp, 15 paletas e 13 fontes
   hospedadas no próprio site (`src/assets/fonts/sites`, licença OFL; cada site baixa só as que usa).
 - **Editor:** à esquerda, Seções (ordem, ocultar, adicionar com miniaturas) e Estilo (paleta, fontes, botões, cantos);

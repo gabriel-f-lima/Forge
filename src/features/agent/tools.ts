@@ -105,7 +105,7 @@ export const NEW_SITE_TOOL: Anthropic.Tool = {
       notas: {
         type: "string",
         description:
-          "Preferências de visual e tom que a pessoa citou (até 300 caracteres), ou vazio. Sem telefone, endereço ou outros dados pessoais.",
+          "Direção de arte curta e específica para a IA que monta o site (até 300 caracteres): o que a pessoa pediu de visual e tom mais o mundo de referência, o material ou cor do negócio e a ação principal que você sugere. Sem telefone, endereço ou outros dados pessoais.",
       },
     },
     required: ["nome", "nicho", "estilo", "motivo", "notas"],

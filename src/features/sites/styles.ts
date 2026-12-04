@@ -204,7 +204,7 @@ export function planWithStyle(plan: SitePlan, style: SiteStyle): SitePlan {
     fontBody: style.fontBody,
     buttons: style.buttons,
     radius: style.radius,
-    sections: plan.sections.map((s) => ({ type: s.type, layout: style.layouts[s.type] ?? s.layout })),
+    sections: plan.sections.map((s) => ({ type: s.type, layout: style.layouts[s.type] ?? s.layout, ...(s.tone ? { tone: s.tone } : {}) })),
   };
 }
 

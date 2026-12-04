@@ -5,6 +5,7 @@ import {
   THEME_RADII,
   LAYOUTS,
 } from "./doc";
+import { EYEBROW_USES, SPACINGS, TONES, TYPE_SCALES } from "./art";
 import { SITE_STYLES } from "./styles";
 import { PALETTE_IDS } from "./templates";
 
@@ -52,12 +53,23 @@ const PLAN_PROPS = {
   sections: list({
     type: "object",
     additionalProperties: false,
-    required: ["type", "layout"],
+    required: ["type", "layout", "tone"],
     properties: {
       type: { type: "string", enum: [...SECTION_TYPES] },
       layout: { type: "string", enum: ALL_LAYOUTS },
+      tone: { type: "string", enum: [...TONES] },
     },
   }),
+  art: {
+    type: "object",
+    additionalProperties: false,
+    required: ["typeScale", "spacing", "eyebrows"],
+    properties: {
+      typeScale: { type: "string", enum: [...TYPE_SCALES] },
+      spacing: { type: "string", enum: [...SPACINGS] },
+      eyebrows: { type: "string", enum: [...EYEBROW_USES] },
+    },
+  },
   writerBrief: str,
   images: {
     type: "object",

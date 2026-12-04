@@ -4,6 +4,7 @@
  * Módulo puro: sem servidor, testável.
  */
 import { SITE_STYLES } from "../sites/styles.ts";
+import { AGENT_DESIGN_GUIDE } from "../sites/design-skills.ts";
 
 /** Estilos com o clima e os grupos de nicho (para a IA escolher). */
 const STYLE_GUIDE = SITE_STYLES.map(
@@ -64,6 +65,9 @@ export function stableInstructions(
 
 # Estilos FORGE (para preparar_site)
 ${STYLE_GUIDE}
+
+# Direção de arte (para as notas do preparar_site)
+${AGENT_DESIGN_GUIDE}
 
 # A FORGE (use estes caminhos nos links, sempre como [texto](/caminho))
 - [Projetos](/projetos): cria sites com IA a partir do nome e do nicho do negócio, edita clicando na página, publica e convida colaboradores.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { Button as ForgeButton } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 import { generateImageAction } from "../actions";
 import { findNode, walk, type ImageNode, type SiteDoc } from "../doc";
@@ -17,6 +18,8 @@ interface GenState {
   concept?: string;
   palette?: string;
   fonts?: string;
+  colors?: string[];
+  sections?: number;
   style?: string;
   styleReason?: string;
   error?: string;
@@ -139,7 +142,15 @@ export function useGeneration(deps: Deps): Generation {
           else if (typeof event.step === "string")
             patch({
               step: event.step as Step,
-              ...(typeof event.concept === "string" ? { concept: event.concept, palette: String(event.palette ?? ""), fonts: String(event.fonts ?? "") } : {}),
+              ...(typeof event.concept === "string"
+                ? {
+                    concept: event.concept,
+                    palette: String(event.palette ?? ""),
+                    fonts: String(event.fonts ?? ""),
+                    colors: Array.isArray(event.colors) ? event.colors.filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6) : [],
+                    sections: typeof event.sections === "number" ? event.sections : undefined,
+                  }
+                : {}),
               ...(typeof event.style === "string" ? { style: event.style, styleReason: typeof event.styleReason === "string" ? event.styleReason : "" } : {}),
             });
         }
@@ -166,7 +177,7 @@ export function useGeneration(deps: Deps): Generation {
 }
 
 const STEPS: { id: Step[]; label: string; detail: string }[] = [
-  { id: ["brief"], label: "Planejando o site", detail: "A IA estuda o negócio, escolhe o estilo e define o conceito e a ordem das seções." },
+  { id: ["brief"], label: "Planejando o site", detail: "A IA estuda o negócio, define o conceito, a paleta, as fontes e a ordem das seções." },
   { id: ["content", "save"], label: "Escrevendo e montando a página", detail: "Uma segunda IA escreve os textos seguindo esse plano." },
   { id: ["images"], label: "Criando as fotos", detail: "Cada foto aparece no site assim que fica pronta." },
 ];
@@ -174,9 +185,40 @@ const ORDER: Step[] = ["brief", "content", "save", "images", "done"];
 /** Depois das fotos, "save" é só o salvamento final: conta como fotos. */
 const position = (s: GenState) => (s.step === "save" && s.images.total > 0 ? ORDER.indexOf("images") : ORDER.indexOf(s.step));
 
+/** Segundos desde que a etapa atual começou (a barra anda sozinha enquanto a IA pensa). */
+function useStepClock(key: string, running: boolean) {
+  const [clock, setClock] = useState({ key, since: 0, now: 0 });
+  useEffect(() => {
+    if (!running) return;
+    const begin = Date.now();
+    const id = setInterval(() => setClock({ key, since: begin, now: Date.now() }), 400);
+    return () => clearInterval(id);
+  }, [key, running]);
+  return clock.key === key && clock.since ? (clock.now - clock.since) / 1000 : 0;
+}
+
+/** Progresso de 0 a 100: as etapas da IA avançam devagar até perto do teto; as fotos contam uma a uma. */
+function progress(s: GenState, seconds: number) {
+  const ease = (from: number, to: number, tau: number) => from + (to - from) * (1 - Math.exp(-seconds / tau));
+  if (s.step === "done") return 100;
+  if (s.step === "brief") return ease(4, 32, 22);
+  if (s.step === "images" || (s.step === "save" && s.images.total > 0)) {
+    const { done, failed, total } = s.images;
+    return s.step === "save" ? 98 : 70 + (28 * (done + failed)) / Math.max(1, total);
+  }
+  return ease(36, 68, 28); // textos e montagem
+}
+
+function Spinner({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cn("block animate-spin rounded-full border-2 border-current border-t-transparent", className)} />;
+}
+
 export function GenerationOverlay() {
   const { generation: g, openDialog } = useEditor();
   const s = g.state;
+  // a barra anda sozinha dentro de cada fase; textos e o salvamento antes das fotos são a mesma fase
+  const phase = !s ? "" : s.step === "brief" ? "brief" : s.step === "images" || (s.step === "save" && s.images.total > 0) ? `images:${s.images.total}` : s.step;
+  const seconds = useStepClock(phase === "save" ? "content" : phase, !!s && !s.error && s.step !== "done");
   // pronto: some sozinho depois de um instante
   useEffect(() => {
     if (s?.step !== "done" || s.error) return;
@@ -185,106 +227,199 @@ export function GenerationOverlay() {
   }, [s?.step, s?.error, s?.minimized, g]);
   if (!s) return null;
   const at = position(s);
+  const done = s.step === "done" && !s.error;
+  const pct = Math.round(progress(s, seconds));
+  const status = s.error ? "A geração parou." : done ? "Seu site está pronto." : s.step === "images" ? `Criando as fotos: ${s.images.done} de ${s.images.total}.` : s.step === "brief" ? "Planejando o site." : "Escrevendo e montando a página.";
 
   if (s.minimized && !s.error) {
     return (
       <button
         type="button"
         onClick={() => g.minimize(false)}
-        className="absolute bottom-20 left-4 z-50 flex items-center gap-3 border border-signal/50 bg-ink-950 px-4 py-2.5 text-[0.8125rem] text-ink-50 shadow-xl lg:bottom-6"
+        aria-label={done ? "Site pronto. Abrir detalhes da geração" : "Geração em andamento. Abrir detalhes"}
+        className="card-3d absolute bottom-20 left-4 z-50 flex items-center gap-3 overflow-hidden rounded-full py-2 pl-2 pr-4 text-[0.8125rem] text-ink-50 lg:bottom-6"
       >
-        {s.step === "done" ? <Icon name="check" className="text-signal" /> : <span className="size-3 animate-spin rounded-full border-2 border-signal border-t-transparent" />}
-        {s.step === "done" ? "Site pronto" : s.step === "images" ? `Criando fotos · ${s.images.done} de ${s.images.total}` : "Gerando o site…"}
+        <span className="tile-3d size-8 rounded-full">{done ? <Icon name="check" size={15} /> : <Spinner className="size-3.5" />}</span>
+        <span className="grid gap-1 text-left">
+          <span className="font-medium">{done ? "Site pronto" : s.step === "images" ? `Criando fotos · ${s.images.done} de ${s.images.total}` : "Gerando o site…"}</span>
+          <span aria-hidden="true" className="bar-3d block h-1 w-36 overflow-hidden rounded-full">
+            <span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${pct}%` }} />
+          </span>
+        </span>
       </button>
     );
   }
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-void/70 p-4 backdrop-blur-[2px]">
-      <div role="dialog" aria-label="Gerando o site com IA" className="w-full max-w-md border border-ink-700 bg-ink-950 p-6 shadow-[0_30px_100px_-20px_rgb(0_0_0/0.9)]">
-        <p className="flex items-center gap-2 text-[0.75rem] font-medium text-signal">
-          <Icon name="sparkles" size={15} />
-          {s.error ? "Não deu certo" : s.step === "done" ? "Pronto" : "Gerando com IA"}
+    <div className="absolute inset-0 z-50 flex items-center justify-center overflow-y-auto bg-void/75 p-4 backdrop-blur-sm">
+      <div
+        role="dialog"
+        aria-label="Gerando o site com IA"
+        className={cn("card-3d grain relative my-auto w-full max-w-[34rem] overflow-hidden rounded-[28px] p-5 sm:p-7", s.error ? "[--tint:255_92_92]" : "tint-green")}
+      >
+        <p className="sr-only" role="status">
+          {status}
         </p>
-        <h2 className="mt-2 text-xl font-semibold text-ink-50">{s.error ? "A geração parou" : s.step === "done" ? "Seu site está pronto" : "Criando o seu site"}</h2>
+        {/* brilho que acompanha o progresso */}
+        <span aria-hidden="true" className="pointer-events-none absolute -top-24 left-0 h-48 w-2/3 rounded-full bg-signal/10 blur-3xl transition-transform duration-1000" style={{ transform: `translateX(${Math.round(pct * 0.6)}%)` }} />
 
-        <ol className="mt-6 grid gap-4">
-          {STEPS.map((step) => {
+        <div className="relative flex items-start gap-4">
+          <span className="tile-3d size-12 shrink-0 rounded-2xl">
+            {s.error ? <Icon name="alert" size={20} /> : done ? <Icon name="check" size={20} /> : <Icon name="sparkles" size={20} className="motion-safe:animate-pulse" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className={cn("text-[0.6875rem] font-semibold uppercase tracking-[0.16em]", s.error ? "text-danger" : "text-signal")}>{s.error ? "Não deu certo" : done ? "Pronto" : "Gerando com IA"}</p>
+            <h2 className="mt-1 text-[1.375rem] font-semibold leading-tight tracking-tight text-ink-50 sm:text-2xl">{s.error ? "A geração parou" : done ? "Seu site está pronto" : "Criando o seu site"}</h2>
+          </div>
+          <span aria-hidden="true" className="mt-1 font-mono text-[0.8125rem] tabular-nums text-ink-300">
+            {pct}%
+          </span>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-label="Progresso da geração"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+          className={cn("bar-3d relative mt-5 h-2 overflow-hidden rounded-full", s.error && "[--tint:255_92_92]")}
+        >
+          <span className="block h-full rounded-full transition-[width] duration-700 ease-out" style={{ width: `${pct}%` }} />
+        </div>
+
+        <ol className="relative mt-5 grid gap-2">
+          {STEPS.map((step, i) => {
             const first = ORDER.indexOf(step.id[0]);
             const last = ORDER.indexOf(step.id[step.id.length - 1]);
             const state = s.error && at >= first && at <= last ? "error" : at > last ? "done" : at >= first ? "active" : "todo";
+            const photos = step.id[0] === "images" && s.images.total > 0;
             return (
-              <li key={step.label} className="flex gap-3">
+              <li
+                key={step.label}
+                data-on={state === "active" ? "" : undefined}
+                aria-current={state === "active" ? "step" : undefined}
+                className={cn("row-3d flex items-start gap-3.5 rounded-2xl px-3.5 py-3", state === "todo" && "opacity-55", state === "error" && "border-danger/50")}
+              >
                 <span
-                  className={cn(
-                    "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border text-[0.6875rem]",
-                    state === "done" && "border-signal bg-signal text-void",
-                    state === "active" && "border-signal text-signal",
-                    state === "todo" && "border-ink-700 text-ink-400",
-                    state === "error" && "border-danger text-danger",
-                  )}
+                  data-done={state === "done" ? "" : undefined}
+                  className={cn("step-3d mt-px size-8 rounded-full text-[0.8125rem]", state === "error" && "text-danger [box-shadow:0_0_0_1px_rgb(255_92_92/0.5)]")}
                 >
-                  {state === "done" ? <Icon name="check" size={13} /> : state === "active" ? <span className="size-2.5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : state === "error" ? "!" : ""}
+                  {state === "done" ? <Icon name="check" size={15} /> : state === "active" ? <Spinner className="size-3.5" /> : state === "error" ? "!" : i + 1}
                 </span>
-                <div className="min-w-0">
-                  <p className={cn("text-[0.875rem] font-medium", state === "todo" ? "text-ink-400" : "text-ink-50")}>
-                    {step.label}
-                    {step.id[0] === "images" && s.images.total > 0 && ` · ${s.images.done} de ${s.images.total}`}
+                <div className="min-w-0 flex-1 pt-1">
+                  <p className={cn("flex flex-wrap items-baseline justify-between gap-x-3 text-[0.875rem] font-medium", state === "todo" ? "text-ink-300" : "text-ink-50")}>
+                    <span>{step.label}</span>
+                    {photos && (
+                      <span className="font-mono text-[0.75rem] tabular-nums text-ink-300">
+                        {s.images.done} de {s.images.total}
+                      </span>
+                    )}
                   </p>
-                  {state === "active" && <p className="mt-0.5 text-[0.75rem] leading-relaxed text-ink-400">{step.detail}</p>}
+                  {state === "active" && <p className="mt-1 text-[0.75rem] leading-relaxed text-ink-300">{step.detail}</p>}
+                  {photos && state === "active" && (
+                    <span aria-hidden="true" className="mt-2.5 flex gap-1">
+                      {Array.from({ length: s.images.total }, (_, k) => (
+                        <i key={k} className={cn("block h-1 flex-1 rounded-full", k < s.images.done ? "bg-signal shadow-[0_0_8px_rgb(45_255_133/0.6)]" : k < s.images.done + s.images.failed ? "bg-warn/70" : "bg-ink-700")} />
+                      ))}
+                    </span>
+                  )}
                 </div>
               </li>
             );
           })}
         </ol>
 
-        {s.concept && (
-          <div className="mt-6 border-l-2 border-signal/60 bg-ink-900 px-4 py-3">
-            <p className="text-[0.6875rem] font-medium text-ink-400">Direção criativa</p>
-            <p className="mt-1 text-[0.8125rem] leading-relaxed text-ink-100">“{s.concept}”</p>
-            {s.style && (
-              <p data-gen-style className="mt-2.5 text-[0.75rem] leading-relaxed text-ink-200">
-                <span className="font-medium text-signal">Estilo {s.style}</span>
-                {s.styleReason ? ` · ${s.styleReason}` : ""}
-              </p>
-            )}
-            {(s.palette || s.fonts) && <p className="mt-2 text-[0.6875rem] text-ink-400">{[s.palette && `Paleta ${s.palette}`, s.fonts && `Fontes ${s.fonts}`].filter(Boolean).join(" · ")}</p>}
-          </div>
-        )}
+        <section aria-label="Direção criativa" className="well-3d relative mt-4 rounded-2xl p-4">
+          <p className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-ink-400">
+            <Icon name="palette" size={14} className="text-signal" />
+            Direção criativa
+          </p>
+          {s.concept ? (
+            <>
+              <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-ink-50 [text-wrap:pretty]">“{s.concept}”</p>
+              {s.style && (
+                <p data-gen-style className="mt-3 text-[0.75rem] leading-relaxed text-ink-300">
+                  <span className="chip-3d mr-1.5 inline-flex rounded-full px-2.5 py-0.5 font-medium text-ink-50" data-on="">
+                    Estilo {s.style}
+                  </span>
+                  {s.styleReason}
+                </p>
+              )}
+              {(s.colors?.length || s.palette || s.fonts || s.sections) && (
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/5 pt-3.5 text-[0.75rem] text-ink-300">
+                  {!!s.colors?.length && (
+                    <span className="flex items-center gap-2">
+                      <span className="flex -space-x-1.5" aria-hidden="true">
+                        {s.colors.map((c, k) => (
+                          <i key={k} className="block size-5 rounded-full ring-2 ring-[#070908]" style={{ background: c }} />
+                        ))}
+                      </span>
+                      {s.palette ? `Paleta ${s.palette}` : "Paleta própria"}
+                    </span>
+                  )}
+                  {!s.colors?.length && s.palette && <span>Paleta {s.palette}</span>}
+                  {s.fonts && <span>Fontes {s.fonts}</span>}
+                  {!!s.sections && <span>{s.sections} seções</span>}
+                </div>
+              )}
+            </>
+          ) : s.error ? (
+            <p className="mt-2.5 text-[0.8125rem] leading-relaxed text-ink-400">O plano não chegou a ficar pronto.</p>
+          ) : (
+            <div aria-hidden="true" className="mt-3 grid gap-2">
+              <i className="block h-3 w-11/12 animate-pulse rounded-full bg-white/[0.06]" />
+              <i className="block h-3 w-3/4 animate-pulse rounded-full bg-white/[0.06] [animation-delay:150ms]" />
+              <span className="mt-1.5 flex gap-1.5">
+                {[0, 1, 2, 3, 4].map((k) => (
+                  <i key={k} className="block size-5 animate-pulse rounded-full bg-white/[0.06]" style={{ animationDelay: `${k * 90}ms` }} />
+                ))}
+              </span>
+            </div>
+          )}
+        </section>
 
         {s.error && (
-          <div className="mt-5">
+          <div className="relative mt-4">
             <Note tone="error">{s.error}</Note>
           </div>
         )}
-        {s.step === "done" && s.images.failed > 0 && (
-          <div className="mt-5">
+        {done && s.images.failed > 0 && (
+          <div className="relative mt-4">
             <Note tone="warn">{s.images.failed} foto(s) não puderam ser criadas. Selecione o espaço vazio e gere de novo ou envie uma foto.</Note>
           </div>
         )}
 
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
-          {s.error ? (
-            <>
-              <Button onClick={g.dismiss}>Fechar</Button>
-              <Button
-                tone="primary"
-                onClick={() => {
-                  g.dismiss();
-                  openDialog("generate");
-                }}
-              >
-                Tentar de novo
-              </Button>
-            </>
-          ) : s.step === "done" ? (
-            <Button tone="primary" onClick={g.dismiss}>
-              Ver o site
-            </Button>
-          ) : (
-            s.step === "images" && <Button onClick={() => g.minimize(true)}>Continuar editando</Button>
-          )}
-        </div>
+        {(s.error || done || s.step === "images") && (
+          <div className="relative mt-6 flex flex-wrap items-center justify-end gap-2.5">
+            {s.error ? (
+              <>
+                <ForgeButton variant="secondary" size="sm" onClick={g.dismiss}>
+                  Fechar
+                </ForgeButton>
+                <ForgeButton
+                  size="sm"
+                  onClick={() => {
+                    g.dismiss();
+                    openDialog("generate");
+                  }}
+                >
+                  Tentar de novo
+                </ForgeButton>
+              </>
+            ) : done ? (
+              <ForgeButton size="sm" arrow onClick={g.dismiss}>
+                Ver o site
+              </ForgeButton>
+            ) : (
+              <>
+                <p className="mr-auto text-[0.75rem] text-ink-400">As fotos continuam sendo criadas enquanto você edita.</p>
+                <ForgeButton variant="secondary" size="sm" onClick={() => g.minimize(true)}>
+                  Continuar editando
+                </ForgeButton>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
