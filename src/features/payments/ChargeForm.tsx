@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { buttonClass } from "@/components/ui/Button";
+import { DateField } from "@/components/ui/DateField";
+import { Check, Select } from "@/components/ui/Select";
 import { SlideArrow } from "@/components/ui/PixelArrow";
 import { fieldClass } from "@/features/platform/ui";
 import { cn } from "@/lib/utils/cn";
@@ -16,13 +18,15 @@ function Segmented({ name, options, value, onChange, legend }: { name: string; l
       <legend className="mb-1.5 text-[0.8125rem] text-ink-300">{legend}</legend>
       <div className="grid grid-cols-2 gap-2">
         {options.map((o) => (
-          <label
-            key={o.value}
-            className="flex cursor-pointer flex-col gap-0.5 rounded-xl border border-white/12 bg-void/40 px-3.5 py-2.5 transition-colors hover:border-white/25 has-[:checked]:border-signal/70 has-[:checked]:bg-signal/[0.07] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal"
-          >
+          <label key={o.value} className="option-3d flex cursor-pointer items-start justify-between gap-2 rounded-2xl px-3.5 py-2.5 outline-offset-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal">
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange?.(o.value)} className="sr-only" />
-            <span className="text-[0.875rem] font-medium text-ink-50">{o.label}</span>
-            <span className="text-[0.75rem] text-ink-400">{o.hint}</span>
+            <span className="grid min-w-0 gap-0.5">
+              <span className="text-[0.875rem] font-medium text-ink-50">{o.label}</span>
+              <span className="text-[0.75rem] text-ink-400">{o.hint}</span>
+            </span>
+            <span aria-hidden="true" className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border transition-colors", value === o.value ? "border-signal bg-signal text-void" : "border-white/20")}>
+              {value === o.value && <Check className="size-3 text-void" />}
+            </span>
           </label>
         ))}
       </div>
@@ -30,15 +34,16 @@ function Segmented({ name, options, value, onChange, legend }: { name: string; l
   );
 }
 
-function Field({ label, hint, error, children }: { label: string; hint?: string; error?: boolean; children: React.ReactNode }) {
+function Field({ label, hint, error, labelId, children }: { label: string; hint?: string; error?: boolean; labelId?: string; children: React.ReactNode }) {
+  const Box = labelId ? "div" : "label";
   return (
-    <label className={cn("grid min-w-0 gap-1.5 text-[0.8125rem] text-ink-300", error && "text-danger")}>
-      <span>
+    <Box className={cn("grid min-w-0 gap-1.5 text-[0.8125rem] text-ink-300", error && "text-danger")}>
+      <span id={labelId}>
         {label}
         {hint && <span className="text-ink-400"> {hint}</span>}
       </span>
       {children}
-    </label>
+    </Box>
   );
 }
 
@@ -115,6 +120,8 @@ export function ChargeForm({ today, sites, preset }: { today: string; sites: { i
   const form = useRef<HTMLFormElement>(null);
   const [kind, setKind] = useState("single");
   const [method, setMethod] = useState("PIX");
+  const [site, setSite] = useState(preset?.site && sites.some((s) => s.id === preset.site) ? preset.site : "");
+  const ids = useId();
   const [state, setState] = useState<ChargeState>(null);
   const [pending, start] = useTransition();
   const bad = state && !state.ok ? state.field : undefined;
@@ -188,21 +195,14 @@ export function ChargeForm({ today, sites, preset }: { today: string; sites: { i
         <Field label={kind === "monthly" ? "Valor por mês (R$)" : "Valor (R$)"} error={bad === "value"}>
           <input name="value" required inputMode="decimal" maxLength={15} defaultValue={preset?.value} placeholder={kind === "monthly" ? "49,90" : "1.200,00"} className={fieldClass} aria-invalid={bad === "value"} />
         </Field>
-        <Field label={kind === "monthly" ? "1º vencimento" : "Vencimento"} error={bad === "due"}>
-          <input name="due" type="date" required min={today} max={addDays(today, 366)} defaultValue={addDays(today, 3)} className={cn(fieldClass, "[color-scheme:dark]")} aria-invalid={bad === "due"} />
+        <Field label={kind === "monthly" ? "1º vencimento" : "Vencimento"} error={bad === "due"} labelId={`${ids}-due`}>
+          <DateField name="due" labelId={`${ids}-due`} min={today} max={addDays(today, 366)} defaultValue={addDays(today, 3)} invalid={bad === "due"} />
         </Field>
       </div>
 
       {sites.length > 0 && (
-        <Field label="Site do cliente" hint="(opcional; com o site, o cartão do funil fecha sozinho quando pagar)">
-          <select name="site" defaultValue={preset?.site && sites.some((s) => s.id === preset.site) ? preset.site : ""} className={cn(fieldClass, "[color-scheme:dark]")}>
-            <option value="">Nenhum</option>
-            {sites.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+        <Field label="Site do cliente" hint="(opcional; com o site, o cartão do funil fecha sozinho quando pagar)" labelId={`${ids}-site`}>
+          <Select name="site" labelId={`${ids}-site`} value={site} onChange={setSite} options={[{ value: "", label: "Nenhum" }, ...sites.map((s) => ({ value: s.id, label: s.name }))]} />
         </Field>
       )}
 

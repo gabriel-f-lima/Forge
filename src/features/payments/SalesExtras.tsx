@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { buttonClass } from "@/components/ui/Button";
+import { DateField } from "@/components/ui/DateField";
 import { fieldClass } from "@/features/platform/ui";
 import { cn } from "@/lib/utils/cn";
 import { brl, todaySp } from "./format";
@@ -135,6 +136,7 @@ export function ManualSaleForm({ onDone }: { onDone: () => void }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const ids = useId();
   const label = "grid gap-1.5 text-[0.8125rem] text-ink-300";
   return (
     <form
@@ -171,10 +173,10 @@ export function ManualSaleForm({ onDone }: { onDone: () => void }) {
           <input name="cost" inputMode="decimal" placeholder="80,00" className={fieldClass} />
         </label>
       </div>
-      <label className={label}>
-        Quando recebeu
-        <input name="day" type="date" defaultValue={todaySp()} max={todaySp()} className={fieldClass} />
-      </label>
+      <div className={label}>
+        <span id={`${ids}-day`}>Quando recebeu</span>
+        <DateField name="day" labelId={`${ids}-day`} defaultValue={todaySp()} max={todaySp()} />
+      </div>
       {error && (
         <p role="alert" className="text-[0.8125rem] text-[#ff8f8f]">
           {error}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 import { brl, brlShort, delta, monthLabel, niceTop } from "./format";
 import type { PayMonth } from "./types";
@@ -100,7 +101,7 @@ export function SalesChart({ months }: { months: PayMonth[] }) {
                 type="button"
                 aria-pressed={range === r}
                 onClick={() => setRange(r)}
-                className={cn("rounded-full px-3 py-1 text-[0.75rem] transition-colors", range === r ? "bg-ink-50 font-semibold text-void" : "text-ink-300 hover:text-ink-50")}
+                className={cn("px-3 py-1 text-[0.75rem]", segmentClass(range === r))}
               >
                 {r} meses
               </button>

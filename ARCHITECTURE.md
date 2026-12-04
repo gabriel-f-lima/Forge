@@ -332,6 +332,16 @@ Presets em `lib/matrix/presets.ts` (`hero`, `stage`, `field`, `signature`, `stil
 - **Peças (`components/ui/`)**: `EmptyState` (ícone da área + frase + próxima ação), `Toggle` (interruptor que escreve
   "Ligado/Desligado"), `ReasonButton` (botão travado diz o motivo), `Tone.tsx` (cores com sentido: ok, em andamento,
   problema, neutro; vermelho só em problema; `Delta` e `Ratio` sempre com rótulo).
+- **Campos de formulário (`components/ui/`)**: `Select` (botão + listbox; setas, Home/End, letra inicial, Enter, Esc,
+  Tab segue o formulário; opções com `hint` e `disabled`; `labelId` faz o leitor de tela ler rótulo + opção; `name` envia
+  num input oculto; `square` no editor de sites), `Combobox` (texto livre com sugestões filtradas sem acento),
+  `DateField` (calendário pt-BR: setas mudam o dia, PageUp/PageDown o mês, `min`/`max` bloqueiam dias, "Hoje" e
+  "Limpar"; valor AAAA-MM-DD num input oculto) e `Chip` (pílula `chip-3d` com `aria-pressed`, verde quando escolhida;
+  `segmentClass` dá a mesma cor às opções em trilho). A janelinha (`popup.ts`) é desenhada no `<dialog>` aberto (o resto da
+  página fica inerte) ou no `<body>`, com `position: fixed` colada ao campo (vira para cima quando não cabe) — por isso a
+  animação de entrada da janela usa `backwards`: um `transform` preso no fim prenderia e cortaria a janelinha. Usados no
+  Funil (cartão, Novo cliente, etapas que acendem na hora, tarefas), Cobranças (nova cobrança, filtros, gráfico), Lançar
+  venda, Painel, Prospecção, Configurações (suporte), Biblioteca e editor de sites.
 - **Busca e comandos (Ctrl/⌘+K)**: `components/navigation/CommandPalette.tsx`, montado no `PlatformLayout`. Áreas, ações
   (novo site, nova cobrança com `?nova=1`, prospectar, ocultar valores), sites da conta (`commandSitesAction`, só id e
   nome) e "Perguntar ao Agente" com o texto digitado (abre o Agente com a pergunta pronta, nunca envia sozinho).

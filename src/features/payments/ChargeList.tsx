@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 import { useRouter } from "next/navigation";
 import { cancelChargeAction, pixCodeAction } from "./actions";
@@ -394,10 +395,8 @@ export function ChargeList({
                 aria-pressed={filter === f.id}
                 onClick={() => setFilter(f.id)}
                 className={cn(
-                  "rounded-full px-1 py-1 text-[0.6875rem] transition-colors sm:px-3 sm:text-[0.75rem]",
-                  filter === f.id
-                    ? "bg-ink-50 font-semibold text-void"
-                    : "text-ink-300 hover:text-ink-50",
+                  "px-1 py-1 text-[0.6875rem] sm:px-3 sm:text-[0.75rem]",
+                  segmentClass(filter === f.id),
                 )}
               >
                 {f.label}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { Chip, segmentClass } from "@/components/ui/Chip";
 import { buttonClass } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LIST, ROW } from "@/components/ui/ListRow";
@@ -136,23 +137,14 @@ export function FunnelBoard({ initial, origin, openNew = false, openId = null }:
       </section>
 
       <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label="Filtro" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5">
+        <div role="group" aria-label="Filtro" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pt-0.5 pb-1.5">
           {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
-              className={cn(
-                "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[0.8125rem] transition-colors",
-                filter === f.id ? "bg-white/[0.1] text-ink-50" : "text-ink-300 hover:bg-white/[0.05] hover:text-ink-100",
-              )}
-            >
+            <Chip key={f.id} on={filter === f.id} onClick={() => setFilter(f.id)}>
               {f.label}
               {!!f.count && (
                 <span className={cn("rounded-full px-1.5 text-[0.6875rem] tabular-nums", f.id === "atrasadas" ? "bg-danger/15 text-[#ff8f8f]" : "bg-white/[0.08] text-ink-200")}>{f.count}</span>
               )}
-            </button>
+            </Chip>
           ))}
         </div>
         <div className="flex min-w-0 items-center gap-2">
@@ -168,14 +160,14 @@ export function FunnelBoard({ initial, origin, openNew = false, openId = null }:
             />
           </label>
           {!listOnly && (
-            <div role="group" aria-label="Ver como" className="flex shrink-0 rounded-xl border border-white/10 p-0.5">
+            <div role="group" aria-label="Ver como" className="well-3d flex shrink-0 rounded-full p-0.5">
               {(["quadro", "lista"] as View[]).map((v) => (
                 <button
                   key={v}
                   type="button"
                   aria-pressed={view === v}
                   onClick={() => setView(v)}
-                  className={cn("grid h-8 w-9 place-items-center rounded-[10px] transition-colors", view === v ? "bg-white/[0.1] text-ink-50" : "text-ink-400 hover:text-ink-100")}
+                  className={cn("grid h-8 w-9 place-items-center", segmentClass(view === v))}
                 >
                   <Icon name={v === "quadro" ? "board" : "list"} size={16} />
                   <span className="sr-only">{v === "quadro" ? "Quadro" : "Lista"}</span>

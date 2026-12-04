@@ -1344,8 +1344,10 @@
     animation-play-state: paused;
   }
   /* janela (dialog nativo): aparece subindo; fundo escurecido com desfoque */
+  /* "backwards" (e não "both"): terminada a entrada, a janela fica sem transform; com ele preso,
+     listas e calendários (position: fixed) ficariam presos e cortados dentro dela */
   dialog.sheet[open] {
-    animation: sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
   dialog.sheet::backdrop {
     background: rgb(3 4 3 / 0.72);

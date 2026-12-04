@@ -405,5 +405,10 @@ Worker localmente.
   do Nexo ali e tudo (inclusive o canvas) acompanha.
 - **Tipografia**: Archivo variável (títulos expandidos), Geist (corpo), Geist Mono (rótulos de sistema).
 - **Malha de quadrados**: ver [ARCHITECTURE.md](./ARCHITECTURE.md#malha-de-quadrados).
+- **Campos de formulário com um visual só** (`src/components/ui/`): `Select` (lista), `Combobox` (texto livre com
+  sugestões), `DateField` (calendário em português) e `Chip` (pílula de escolha). Nada de `<select>`, `<datalist>` ou
+  `<input type="date">` nativos, que cada navegador desenha de um jeito. Escolhido é sempre **verde** (Chip, opções em
+  trilho com `segmentClass`, cartões `option-3d`), e só um fica aceso por vez. As listas e o calendário abrem por cima de
+  tudo, inclusive dentro das janelas, sem criar rolagem dentro delas.
 
 Detalhes de estrutura e convenções em **[ARCHITECTURE.md](./ARCHITECTURE.md)**.

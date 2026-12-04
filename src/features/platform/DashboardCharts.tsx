@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Delta } from "@/components/ui/Tone";
 import { brl, brlShort, delta, niceTop } from "@/features/payments/format";
+import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -119,8 +120,8 @@ export function SalesTrend({ series, initial }: { series: TrendSeries[]; initial
                 setActive(null);
               }}
               className={cn(
-                "rounded-full px-3 py-1.5 text-[0.75rem] whitespace-nowrap transition-colors sm:text-[0.8125rem]",
-                o.id === s.id ? "bg-[linear-gradient(180deg,#1f2a24,#141a17)] text-ink-50 shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_2px_0_rgb(0_0_0/0.6)]" : "text-ink-400 hover:text-ink-100",
+                "px-3 py-1.5 text-[0.75rem] whitespace-nowrap sm:text-[0.8125rem]",
+                segmentClass(o.id === s.id),
               )}
             >
               {o.label}

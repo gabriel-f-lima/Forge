@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/Select";
 import { brl } from "@/features/payments/format";
 import { cn } from "@/lib/utils/cn";
 import { daysInStage, dueText, nicheLabel, STAGES, waMessage, waUrl } from "./format";
@@ -123,21 +124,20 @@ export function LeadCard({
       )}
 
       <div className="relative z-10 flex items-center justify-between gap-2 pt-0.5">
-        <label className="sr-only" htmlFor={`mover-${lead.id}`}>
+        <span className="sr-only" id={`mover-${lead.id}-rotulo`}>
           Mover {lead.name} para
-        </label>
-        <select
-          id={`mover-${lead.id}`}
-          value={lead.stage}
-          onChange={(e) => onMove(e.target.value as CrmStage)}
-          className="h-8 min-w-0 flex-1 rounded-lg border border-white/10 bg-void/60 px-2 text-[0.75rem] text-ink-200 outline-none hover:border-white/20 focus:border-signal/60"
-        >
-          {STAGES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.id === lead.stage ? s.label : `Mover para ${s.label}`}
-            </option>
-          ))}
-        </select>
+        </span>
+        <div className="min-w-0 flex-1">
+          <Select
+            id={`mover-${lead.id}`}
+            labelId={`mover-${lead.id}-rotulo`}
+            size="sm"
+            value={lead.stage}
+            onChange={(v) => v !== lead.stage && onMove(v)}
+            options={STAGES.map((s) => ({ value: s.id, label: s.label }))}
+            className="h-8 px-2.5 text-[0.75rem] text-ink-200"
+          />
+        </div>
         {wa && (
           <a
             href={wa}

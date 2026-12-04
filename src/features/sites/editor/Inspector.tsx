@@ -228,6 +228,7 @@ function ButtonInspector({ node }: { node: ButtonNode }) {
       </Field>
       <Field label="Ao clicar">
         <Select
+          square
           label="Ação do botão"
           value={node.action}
           options={[
@@ -252,7 +253,7 @@ function ButtonInspector({ node }: { node: ButtonNode }) {
         )}
         {node.action === "section" && (
           <div className="mt-2">
-            <Select label="Seção de destino" value={node.target} placeholder="Escolha a seção" options={doc.sections.map((s, i) => ({ value: s.id, label: `${i + 1}. ${SECTION_LABELS[s.type]}` }))} onChange={(v) => set((n) => (n.target = v))} />
+            <Select square label="Seção de destino" value={node.target} placeholder="Escolha a seção" options={doc.sections.map((s, i) => ({ value: s.id, label: `${i + 1}. ${SECTION_LABELS[s.type]}` }))} onChange={(v) => set((n) => (n.target = v))} />
           </div>
         )}
         {["whatsapp", "phone", "email"].includes(node.action) && <p className="mt-2 text-[0.6875rem] text-ink-400">Usa o contato dos dados do negócio (Configurações).</p>}

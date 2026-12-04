@@ -9,6 +9,7 @@ import { Tag } from "@/components/ui/Tag";
 import { agentHref } from "@/features/agent/link";
 import type { LonLat } from "@/integrations/tomtom";
 import { ROW } from "@/components/ui/ListRow";
+import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
 import { prospectCategories, type ProspectLimits } from "./config";
@@ -504,7 +505,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                 type="button"
                 aria-pressed={sort === id}
                 onClick={() => setSort(id)}
-                className={cn("h-7 rounded-full px-3 text-[0.75rem] transition-colors", sort === id ? "bg-signal/15 font-semibold text-signal" : "text-ink-300 hover:text-ink-50")}
+                className={cn("h-7 px-3 text-[0.75rem]", segmentClass(sort === id))}
               >
                 {text}
               </button>

@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState, useTransition } from "react";
+import { Chip } from "@/components/ui/Chip";
+import { Combobox } from "@/components/ui/Combobox";
+import { DateField } from "@/components/ui/DateField";
+import { Select } from "@/components/ui/Select";
 import { Toggle } from "@/components/ui/Toggle";
 import { buttonClass } from "@/components/ui/Button";
 import { agentHref } from "@/features/agent/link";
@@ -29,6 +33,7 @@ import { salesTips, tipAction, tipQuestion } from "./tips";
 import type { CrmBoard, CrmDetail, CrmLead, CrmStage, LeadInput } from "./types";
 
 type Tab = "detalhes" | "tarefas" | "notas" | "historico";
+const RAMOS = prospectCategories.map((c) => c.label);
 const label = "grid gap-1.5 text-[0.8125rem] text-ink-300";
 
 const toInput = (lead: CrmLead | null, stage: CrmStage): LeadInput => ({
@@ -246,43 +251,38 @@ function StagePicker({ lead, askLost, onBoard }: { lead: CrmLead; askLost: boole
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const move = (stage: CrmStage, why?: string) =>
+  const [optimistic, setOptimistic] = useState<CrmStage | null>(null);
+  const move = (stage: CrmStage, why?: string) => {
+    setOptimistic(stage);
     start(async () => {
       const r = await moveLeadAction(lead.id, stage, why);
+      setOptimistic(null);
       if (!r.ok) return setError(r.error);
       setError(null);
       setLost(false);
       onBoard(r.board);
     });
+  };
+  // a etapa clicada acende na hora; se o servidor recusar, volta para a anterior
+  const shown = optimistic ?? lead.stage;
   return (
     <fieldset className="grid gap-2.5">
       <legend className="mb-2 text-[0.8125rem] text-ink-300">Etapa</legend>
       <div className="flex flex-wrap gap-1.5">
-        {STAGES.map((s) => {
-          const active = lead.stage === s.id;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={active}
-              disabled={pending}
-              onClick={() => (s.id === "perdido" ? setLost(true) : move(s.id))}
-              className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] transition-colors",
-                active
-                  ? s.tone === "won"
-                    ? "border-signal/50 bg-signal/12 text-signal"
-                    : s.tone === "lost"
-                      ? "border-white/25 bg-white/[0.08] text-ink-200"
-                      : "border-white/30 bg-white/[0.1] text-ink-50"
-                  : "border-white/10 text-ink-300 hover:border-white/25 hover:text-ink-100",
-              )}
-            >
-              {active && <Icon name="check" size={13} />}
-              {s.label}
-            </button>
-          );
-        })}
+        {STAGES.map((s) => (
+          <Chip
+            key={s.id}
+            on={shown === s.id}
+            onClick={() => {
+              if (s.id === shown) return;
+              if (s.id === "perdido") return setLost(true);
+              move(s.id);
+            }}
+          >
+            {shown === s.id && <Icon name="check" size={13} />}
+            {s.label}
+          </Chip>
+        ))}
       </div>
       {lead.stage === "perdido" && lead.lost_reason && <p className="text-[0.8125rem] text-ink-400">Motivo: {lead.lost_reason}</p>}
       {lost && (
@@ -430,15 +430,10 @@ function Details({
           WhatsApp
           <input value={form.phone} onChange={(e) => set("phone", e.target.value)} type="tel" inputMode="tel" maxLength={20} placeholder="(11) 98888-7777" className={fieldClass} />
         </label>
-        <label className={label}>
-          Ramo
-          <input value={form.niche} onChange={(e) => set("niche", e.target.value)} maxLength={40} list={`${ids}-ramos`} placeholder="Barbearias" className={fieldClass} />
-          <datalist id={`${ids}-ramos`}>
-            {prospectCategories.map((c) => (
-              <option key={c.id} value={c.label} />
-            ))}
-          </datalist>
-        </label>
+        <div className={label}>
+          <label htmlFor={`${ids}-ramo`}>Ramo</label>
+          <Combobox id={`${ids}-ramo`} value={form.niche} onChange={(v) => set("niche", v)} maxLength={40} placeholder="Barbearias" suggestions={RAMOS} />
+        </div>
         <label className={label}>
           Bairro ou cidade
           <input value={form.place} onChange={(e) => set("place", e.target.value)} maxLength={80} placeholder="Mooca, São Paulo" className={fieldClass} />
@@ -447,22 +442,21 @@ function Details({
           Valor previsto (R$)
           <input value={form.expected} onChange={(e) => set("expected", e.target.value)} inputMode="decimal" maxLength={20} placeholder="1.200,00" className={fieldClass} />
         </label>
-        <label className={label}>
-          Site deste cliente
-          <select value={form.site_id} onChange={(e) => set("site_id", e.target.value)} className={cn(fieldClass, "[color-scheme:dark]")}>
-            <option value="">Nenhum</option>
-            {sites.map((s) => {
-              const taken = s.lead_id !== null && s.lead_id !== lead?.id;
-              return (
-                <option key={s.id} value={s.id} disabled={taken}>
-                  {s.name}
-                  {s.published ? " (no ar)" : ""}
-                  {taken ? " · em outro cartão" : ""}
-                </option>
-              );
-            })}
-          </select>
-        </label>
+        <div className={label}>
+          <span id={`${ids}-site`}>Site deste cliente</span>
+          <Select
+            labelId={`${ids}-site`}
+            value={form.site_id}
+            onChange={(v) => set("site_id", v)}
+            options={[
+              { value: "", label: "Nenhum" },
+              ...sites.map((s) => {
+                const taken = s.lead_id !== null && s.lead_id !== lead?.id;
+                return { value: s.id, label: s.name, hint: taken ? "em outro cartão" : s.published ? "no ar" : undefined, disabled: taken };
+              }),
+            ]}
+          />
+        </div>
       </div>
       <p className="-mt-2 text-[0.75rem] leading-relaxed text-ink-400">
         Com um site ligado, o cartão avança sozinho: publicou o site → Proposta enviada; cobrança desse site paga no Asaas → Fechado.
@@ -563,23 +557,20 @@ function Tasks({ lead, today, detail, onDetail, onBoard }: { lead: CrmLead; toda
           </p>
           <div role="group" aria-labelledby={`${ids}-quando`} className="flex flex-wrap items-center gap-1.5">
             {quick.map((q) => (
-              <button
-                key={q.label}
-                type="button"
-                aria-pressed={due === q.value}
-                onClick={() => setDue(q.value)}
-                className={cn(
-                  "h-8 rounded-full border px-3 text-[0.75rem] transition-colors",
-                  due === q.value ? "border-white/30 bg-white/[0.1] text-ink-50" : "border-white/10 text-ink-300 hover:text-ink-100",
-                )}
-              >
+              <Chip key={q.label} size="sm" on={due === q.value} onClick={() => setDue(q.value)}>
                 {q.label}
-              </button>
+              </Chip>
             ))}
-            <label className="inline-flex items-center gap-1.5 text-[0.75rem] text-ink-300">
-              <span>Outra data</span>
-              <input type="date" value={due} min="2020-01-01" onChange={(e) => setDue(e.target.value)} className="h-8 rounded-lg border border-white/10 bg-void/60 px-2 text-[0.75rem] text-ink-100 [color-scheme:dark]" />
-            </label>
+            <div className="w-full min-[420px]:w-52">
+              <DateField
+                size="sm"
+                label="Outra data"
+                placeholder="Outra data"
+                value={quick.some((q) => q.value === due) ? "" : due}
+                onChange={(v) => setDue(v)}
+                min="2020-01-01"
+              />
+            </div>
           </div>
         </div>
         <div className="flex items-center justify-between gap-3">
