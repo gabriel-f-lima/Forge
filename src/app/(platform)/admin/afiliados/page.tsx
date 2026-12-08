@@ -66,6 +66,7 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
               <span className="rounded-full bg-white/[0.06] px-2 py-0.5 font-mono text-ink-300">/r/{a.code}</span>
               <StatusChip tone={a.status === "active" ? "ok" : "late"}>{statusLabel[a.status]}</StatusChip>
               <span className="rounded-full bg-signal/12 px-2 py-0.5 font-medium text-signal">{a.rate}%</span>
+              {a.min_rate != null && <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-ink-200">{a.min_rate}% combinado</span>}
             </span>
           </div>
         </div>

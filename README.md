@@ -73,7 +73,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql` e `20261224000000_plano_explorer.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql`, `20261224000000_plano_explorer.sql` e `20261225000000_afiliado_taxa_combinada.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -328,7 +328,7 @@ Apresentação em `/afiliados`, termos em `/afiliados/termos`, cadastro em `/afi
 
 - **Cadastro em 4 etapas:** link (o tópico é conferido na hora com `affiliate_code_status`, até 120 consultas por hora;
   rode `20261217000000_affiliate_signup.sql`), quem recebe (titular e PIX), onde divulga (aceita "@usuario") e revisão
-  com as 4 confirmações. O envio usa a mesma `affiliate_register` de antes. O navegador guarda só tópico, rede e perfil
+  com as 4 confirmações (todos os campos são obrigatórios). Cabe sem rolar em notebooks (de 1280×585 a 1920×940). O envio usa a mesma `affiliate_register` de antes. O navegador guarda só tópico, rede e perfil
   como rascunho; nome e PIX nunca. Depois do cadastro, a tela "link no ar" tem QR Code para baixar.
 
 - **Banco:** rode `supabase/migrations/20261203000000_affiliates.sql`. Toda conta passa a ter uma origem: `dono`
@@ -339,6 +339,10 @@ Apresentação em `/afiliados`, termos em `/afiliados/termos`, cadastro em `/afi
   negativo vira comissão zero. Os custos ficam em `affiliate_costs` e o admin edita em `/admin/afiliados` (2 fatores,
   com registro); cada comissão grava o líquido, os custos e o lucro usados. A taxa fica gravada em cada comissão. 7 dias de carência; reembolso ou contestação geram
   estorno (descontado do próximo repasse se já tiver sido pago). Repasses nos dias 1 e 15.
+- **Porcentagem combinada:** para afiliados com acordo de já começar com 40% ou 50%, abra o afiliado em
+  `/admin/afiliados` → quadro "Porcentagem combinada" → escolha 50% (ou 40%, ou "Escada normal" para tirar) e confirme.
+  Vale a maior entre a combinada e a da escada, só para pagamentos novos (comissões já geradas não mudam); fica no
+  histórico. Rode `20261225000000_afiliado_taxa_combinada.sql`.
 - **Pagamentos recebidos:** o webhook do Asaas registra cada mensalidade de plano (`record_payment`); hospedagem não gera comissão.
 - **Segurança:** troca de nome, PIX ou contatos exige código no e-mail (login de até 10 minutos) e fica registrada;
   o afiliado vê só números, nunca dados dos indicados.

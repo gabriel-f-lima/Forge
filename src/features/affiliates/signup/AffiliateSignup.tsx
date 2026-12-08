@@ -75,7 +75,10 @@ const subscribeStorage = (cb: () => void) => {
   return () => window.removeEventListener("storage", cb);
 };
 
-const inputCls = "h-10 min-w-0 flex-1 bg-transparent px-2 text-[0.9375rem] text-ink-50 outline-none placeholder:text-ink-500";
+/** Espaço entre o título e os campos de cada etapa; aperta em telas baixas (notebook com zoom). */
+const STEP_BLOCK = "mt-7 grid gap-5 lg:short:mt-4 lg:short:gap-3.5 lg:shorter:mt-3 lg:shorter:gap-2.5";
+
+const inputCls = "h-10 lg:short:h-9 min-w-0 flex-1 bg-transparent px-2 text-[0.9375rem] text-ink-50 outline-none placeholder:text-ink-500";
 
 function Field({
   id,
@@ -97,7 +100,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2 lg:short:gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-[0.8125rem] font-medium text-ink-100">
           {label}
@@ -106,12 +109,12 @@ function Field({
       </div>
       <div
         className={cn(
-          "flex items-center gap-1 rounded-2xl border bg-void/70 p-1.5 transition-colors",
+          "flex items-center gap-1 rounded-2xl border bg-void/70 p-1.5 transition-colors lg:short:p-1",
           !invalid && "field-sweep",
           invalid ? "border-danger/60" : ok ? "border-signal/35" : "border-white/12 focus-within:border-white/20",
         )}
       >
-        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-b from-signal/25 to-signal/5 text-signal ring-1 ring-signal/30">
+        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl lg:short:size-9 bg-gradient-to-b from-signal/25 to-signal/5 text-signal ring-1 ring-signal/30">
           {icon}
         </span>
         {children}
@@ -150,12 +153,12 @@ function Choice<T extends string>({
 }) {
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-[0.8125rem] font-medium text-ink-100">{label}</legend>
+      <legend className="mb-2 text-[0.8125rem] font-medium text-ink-100 lg:short:mb-1.5">{label}</legend>
       <div className={cn("grid gap-2", cols)}>
         {options.map((o) => (
           <label
             key={o.id}
-            className="flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-2.5 py-2.5 text-[0.8125rem] text-ink-300 transition-colors hover:border-white/20 hover:text-ink-100 has-[:checked]:border-signal/60 has-[:checked]:bg-signal/10 has-[:checked]:text-ink-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal"
+            className="flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-2.5 py-2.5 text-[0.8125rem] text-ink-300 lg:short:py-2 transition-colors hover:border-white/20 hover:text-ink-100 has-[:checked]:border-signal/60 has-[:checked]:bg-signal/10 has-[:checked]:text-ink-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal"
           >
             <input type="radio" name={name} value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} className="sr-only" />
             {icon?.(o.id)}
@@ -216,12 +219,12 @@ function Rail({ step, reached, go }: { step: Step; reached: number; go: (s: Step
 function NextButton({ ready, reason, children, onClick, pending }: { ready: boolean; reason: string; children: React.ReactNode; onClick: () => void; pending?: boolean }) {
   return (
     <div className="grid gap-2">
-      <button type="button" disabled={!ready || pending} onClick={onClick} className={cn(buttonClass("primary", "lg"), "w-full justify-center")} aria-describedby={!ready ? "falta" : undefined}>
+      <button type="button" disabled={!ready || pending} onClick={onClick} className={cn(buttonClass("primary", "lg"), "w-full justify-center lg:short:h-12 lg:shorter:h-11")} aria-describedby={!ready ? "falta" : undefined}>
         <span>{children}</span>
         {!pending && <SlideArrow />}
       </button>
       {!ready && (
-        <p id="falta" className="text-center text-[0.75rem] text-ink-400">
+        <p id="falta" className="text-center text-[0.75rem] text-ink-400 lg:shorter:-mt-1">
           {reason}
         </p>
       )}
@@ -349,8 +352,8 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
   const title = step === 5 ? null : TITLES[step];
 
   return (
-    <div className="mx-auto grid min-h-svh max-w-[1520px] grid-cols-1 gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-4 lg:p-5">
-      <section className="relative flex min-w-0 flex-col overflow-hidden rounded-[34px] border border-white/[0.08] bg-[linear-gradient(180deg,#0f1411,#070908)] px-5 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_100px_-50px_rgb(0_0_0/0.9)] sm:px-10 sm:py-7 lg:px-14 lg:py-9">
+    <div className="mx-auto grid min-h-svh max-w-[1520px] grid-cols-1 gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-4 lg:p-5 lg:short:gap-3 lg:short:p-3">
+      <section className="relative flex min-w-0 flex-col overflow-hidden rounded-[34px] border border-white/[0.08] bg-[linear-gradient(180deg,#0f1411,#070908)] px-5 py-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_100px_-50px_rgb(0_0_0/0.9)] sm:px-10 sm:py-7 lg:px-12 lg:py-9 xl:px-14 lg:midh:py-7 lg:short:py-5 lg:shorter:py-3">
         <div aria-hidden="true" className="bg-matrix pointer-events-none absolute inset-0 opacity-40 [--m-size:22px] [mask-image:linear-gradient(180deg,#000,transparent_45%)]" />
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-signal/0 via-signal/50 to-signal/0" />
 
@@ -368,25 +371,25 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
           <SignupStrip data={card} burst={burst} />
         </div>
 
-        <div className="relative flex flex-1 justify-center py-8 lg:items-center lg:py-12">
-          <div className="w-full max-w-[30rem]">
-            <p className="font-mono text-[0.6875rem] tracking-[0.18em] text-signal uppercase">Programa de afiliados</p>
-            <div className="mt-4">
+        <div className="relative flex flex-1 justify-center py-8 lg:items-center lg:py-12 lg:midh:py-6 lg:short:py-4 lg:shorter:py-2">
+          <div className="w-full max-w-[30rem] lg:max-w-[34rem]">
+            <p className="font-mono text-[0.6875rem] tracking-[0.18em] text-signal uppercase lg:shorter:hidden">Programa de afiliados</p>
+            <div className="mt-4 lg:shorter:mt-0">
               <Rail step={step} reached={reached} go={go} />
             </div>
 
-            <div key={step} className="rise-in mt-7 [animation-duration:0.5s]">
+            <div key={step} className={cn("rise-in mt-7 [animation-duration:0.5s] lg:short:mt-5 lg:shorter:mt-4", step === 4 && "lg:shorter:mt-1")}>
               {title && (
                 <header>
-                  <h1 ref={heading} tabIndex={-1} className="font-display text-[2rem] leading-[1.02] text-ink-50 outline-none sm:text-[2.5rem]">
+                  <h1 ref={heading} tabIndex={-1} className={cn("font-display text-[2rem] leading-[1.02] text-ink-50 outline-none sm:text-[2.5rem] lg:short:text-[2.125rem] lg:shorter:text-[1.75rem]", step === 4 && "lg:shorter:sr-only")}>
                     {title[0]}
                   </h1>
-                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-300">{title[1]}</p>
+                  <p className={cn("mt-2 text-[0.9375rem] leading-relaxed text-ink-300 lg:short:mt-1.5 lg:shorter:hidden", step === 4 && "lg:midh:hidden")}>{title[1]}</p>
                 </header>
               )}
 
               {step === 1 && (
-                <div className="mt-7 grid gap-5">
+                <div className={STEP_BLOCK}>
                   {draft && !typed && !code && (
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[0.8125rem] text-ink-200">
                       <span>
@@ -469,7 +472,7 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
               )}
 
               {step === 2 && (
-                <div className="mt-7 grid gap-5">
+                <div className={STEP_BLOCK}>
                   <div className="rounded-2xl border border-warn/35 bg-warn/[0.06] p-4 text-[0.8125rem] leading-relaxed text-ink-200">
                     <strong className="text-warn">Atenção ao nome.</strong> Use o nome completo <strong className="text-ink-50">exatamente como está na conta do banco</strong> da chave PIX. Se for diferente, o
                     pagamento não é confirmado.
@@ -519,7 +522,7 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
               )}
 
               {step === 3 && (
-                <div className="mt-7 grid gap-5">
+                <div className={STEP_BLOCK}>
                   <Choice
                     name="rede"
                     label="Rede principal"
@@ -554,7 +557,7 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
                       Vai ficar: <span className="text-ink-200">{profileUrl}</span>
                     </p>
                   )}
-                  <div className="grid gap-5">
+                  <div className="grid gap-5 lg:grid-cols-2 lg:gap-4">
                     <Field id="telefone" label="Telefone" hint="avisos de pagamento" icon={<FieldIcon name="phone" />} ok={v.phone} error={fieldError("phone", v.phone, phone, "Telefone com DDD.")}>
                       <input id="telefone" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} onBlur={blur("phone")} maxLength={15} inputMode="tel" autoComplete="tel" placeholder="(19) 99999-0000" className={inputCls} />
                     </Field>
@@ -588,8 +591,8 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
               )}
 
               {step === 4 && (
-                <div className="mt-7 grid gap-5">
-                  <dl className="divide-y divide-white/[0.06] rounded-2xl border border-white/10 bg-white/[0.02]">
+                <div className={STEP_BLOCK}>
+                  <dl className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] lg:grid-cols-2">
                     {(
                       [
                         ["Seu link", `${host}/r/${code}`, 1],
@@ -600,27 +603,27 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
                         ["E-mail", email.trim().toLowerCase(), 3],
                       ] as [string, string, Step][]
                     ).map(([term, value, s]) => (
-                      <div key={term} className="flex items-center gap-3 px-4 py-3">
+                      <div key={term} className="flex items-center gap-3 bg-[#0b0f0d] px-4 py-3 lg:pr-2 lg:midh:py-2 lg:shorter:py-1">
                         <div className="min-w-0 flex-1">
                           <dt className="font-mono text-[0.625rem] tracking-[0.14em] text-ink-400 uppercase">{term}</dt>
-                          <dd className="mt-0.5 truncate text-[0.875rem] text-ink-50">{value}</dd>
+                          <dd className="mt-0.5 truncate text-[0.875rem] text-ink-50 lg:shorter:mt-0 lg:shorter:text-[0.8125rem]">{value}</dd>
                         </div>
-                        <button type="button" onClick={() => go(s)} className="shrink-0 rounded-full px-2.5 py-1 text-[0.75rem] text-ink-400 hover:bg-white/[0.05] hover:text-ink-50" aria-label={`Alterar ${term.toLowerCase()}`}>
+                        <button type="button" onClick={() => go(s)} className="shrink-0 rounded-full px-2.5 py-1 text-[0.75rem] lg:px-2 text-ink-400 hover:bg-white/[0.05] hover:text-ink-50" aria-label={`Alterar ${term.toLowerCase()}`}>
                           Alterar
                         </button>
                       </div>
                     ))}
                   </dl>
-                  <p className="rounded-2xl border border-warn/35 bg-warn/[0.06] p-3.5 text-[0.8125rem] leading-relaxed text-ink-200">
+                  <p className="rounded-2xl border border-warn/35 bg-warn/[0.06] p-3.5 text-[0.8125rem] leading-relaxed text-ink-200 lg:midh:hidden">
                     O pagamento só é confirmado se o <strong className="text-ink-50">titular</strong> for igual ao da conta bancária da chave PIX acima.
                   </p>
-                  <fieldset className="grid gap-2.5">
-                    <legend className="mb-2 text-[0.8125rem] font-medium text-ink-100">Confirmações obrigatórias</legend>
+                  <fieldset className="grid gap-2.5 lg:midh:gap-2 lg:shorter:gap-1.5">
+                    <legend className="mb-2 text-[0.8125rem] font-medium text-ink-100 lg:midh:mb-1.5 lg:shorter:sr-only">Confirmações obrigatórias</legend>
                     {AFFILIATE_CONFIRMATIONS.map((c) => (
                       <label
                         key={c.id}
                         className={cn(
-                          "flex cursor-pointer gap-3 rounded-2xl border p-3.5 text-[0.8125rem] leading-relaxed transition-colors",
+                          "flex cursor-pointer gap-3 rounded-2xl border p-3.5 text-[0.8125rem] leading-relaxed transition-colors lg:midh:px-3.5 lg:midh:py-2.5 lg:midh:text-[0.78125rem] lg:midh:leading-snug lg:shorter:py-1.5 lg:shorter:text-[0.75rem]",
                           checked.includes(c.id) ? "border-signal/45 bg-signal/[0.06] text-ink-100" : "border-white/10 text-ink-300 hover:border-white/20",
                         )}
                       >
@@ -705,7 +708,7 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
           </div>
         </div>
 
-        <p className="relative mx-auto max-w-[30rem] text-center text-[0.75rem] leading-relaxed text-ink-400">
+        <p className="relative mx-auto max-w-[30rem] text-center text-[0.75rem] leading-relaxed text-ink-400 lg:max-w-[34rem] lg:shorter:hidden">
           Nome e chave PIX não ficam salvos neste navegador. Regras completas nos{" "}
           <Link href={legalRoutes.affiliates} className="text-ink-300 underline underline-offset-2 hover:text-ink-50">
             termos do programa
@@ -714,7 +717,7 @@ export function AffiliateSignup({ userId, email: initialEmail, name: accountName
         </p>
       </section>
 
-      <aside aria-label="Seu cartão de afiliado" className="hidden min-h-[calc(100svh-2.5rem)] lg:block">
+      <aside aria-label="Seu cartão de afiliado" className="hidden min-h-[calc(100svh-2.5rem)] lg:block lg:short:min-h-[calc(100svh-1.5rem)]">
         <SignupPanel data={card} step={step} burst={burst} />
       </aside>
     </div>

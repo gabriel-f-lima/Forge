@@ -6,6 +6,7 @@ import { AdminFrame } from "@/features/admin/AdminFrame";
 import { getAdminAffiliate, statusLabel, whatsappLink } from "@/features/admin/affiliates";
 import { guardAdmin } from "@/features/admin/mfa";
 import { MfaGate } from "@/features/admin/MfaGate";
+import { RateControl } from "@/features/admin/RateControl";
 import { day, Period, PlanTable } from "@/features/affiliates/AffiliateDashboard";
 import { brl, formatPhone, PIX_TYPES, SOCIAL_NETWORKS } from "@/features/affiliates/config";
 import { CopyButton } from "@/features/affiliates/CopyButton";
@@ -29,7 +30,9 @@ const EVENTS: Record<string, string> = {
   profile_updated: "Dados de pagamento alterados",
   payout_marked: "Repasse marcado como pago",
   payout_unmarked: "Pago desfeito",
+  min_rate_updated: "Porcentagem combinada alterada",
 };
+const rateLabel = (v: unknown) => (typeof v === "number" ? `${v}%` : "escada normal");
 
 const COMMISSION_COLS = "2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.5fr)_minmax(0,0.9fr)_minmax(0,1.2fr)]";
 
@@ -76,6 +79,7 @@ export default async function AdminAffiliatePage({ params }: Props) {
         <span className="rounded-full bg-white/[0.06] px-2.5 py-1 font-mono text-ink-300">/r/{a.code}</span>
         <StatusChip tone={a.status === "active" ? "ok" : "late"}>{statusLabel[a.status]}</StatusChip>
         <span className="rounded-full bg-signal/12 px-2.5 py-1 font-medium text-signal">{s.rate}%</span>
+        {s.min_rate != null && <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-ink-200">{s.min_rate}% combinado</span>}
         <span className="text-ink-400">
           {s.active_referred} assinatura{s.active_referred === 1 ? "" : "s"} ativa{s.active_referred === 1 ? "" : "s"} · afiliado desde {day(a.created_at)}
         </span>
@@ -170,6 +174,11 @@ export default async function AdminAffiliatePage({ params }: Props) {
         </div>
 
         <aside className="grid min-w-0 content-start gap-6">
+          {s.min_rate !== undefined && (
+            <Section title="Porcentagem combinada">
+              <RateControl affiliateId={a.user_id} name={a.full_name} minRate={s.min_rate ?? null} rate={s.rate} />
+            </Section>
+          )}
           <Section title="Pagamento e contato">
             <dl className="grid gap-4 text-[0.875rem]">
               <div>
@@ -239,6 +248,12 @@ export default async function AdminAffiliatePage({ params }: Props) {
                     {e.action === "profile_updated" && e.detail.pix_changed === true && <span className="text-warn"> · chave PIX trocada</span>}
                     {e.action === "profile_updated" && e.detail.name_changed === true && <span className="text-warn"> · nome trocado</span>}
                     {typeof e.detail.amount_cents === "number" && <span className="text-ink-300"> · {brl(e.detail.amount_cents)}</span>}
+                    {e.action === "min_rate_updated" && (
+                      <span className="text-ink-300">
+                        {" "}
+                        · {rateLabel(e.detail.before)} → {rateLabel(e.detail.after)}
+                      </span>
+                    )}
                     <span className="block text-ink-400">{at(e.created_at)}</span>
                   </li>
                 ))}

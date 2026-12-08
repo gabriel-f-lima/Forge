@@ -98,22 +98,22 @@ function Ladder() {
 /** Painel da direita no computador: rede animada, cartão ao vivo e escada. */
 export function SignupPanel({ data, step, burst }: { data: CardData; step: number; burst: number }) {
   return (
-    <div className="relative isolate flex h-full min-h-[40rem] flex-col overflow-hidden rounded-[34px] border border-white/[0.08] bg-[radial-gradient(120%_80%_at_50%_35%,#0c1a12,#050706_70%)]">
+    <div className="relative isolate flex h-full min-h-[40rem] flex-col overflow-hidden short:min-h-0 rounded-[34px] border border-white/[0.08] bg-[radial-gradient(120%_80%_at_50%_35%,#0c1a12,#050706_70%)]">
       <NetworkCanvas hub={HUB_DESKTOP} burst={burst} className="absolute inset-0 -z-10 size-full" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_45%_at_50%_40%,transparent,rgb(3_4_3/0.65))]" />
-      <div className="flex items-center justify-between px-7 pt-6 font-mono text-[0.625rem] tracking-[0.18em] text-ink-400 uppercase">
+      <div className="flex items-center justify-between px-7 pt-6 shorter:pt-4 font-mono text-[0.625rem] tracking-[0.18em] text-ink-400 uppercase">
         <span>Rede FORGE</span>
         <span>{step <= 4 ? `Etapa ${step} de 4` : "Link no ar"}</span>
       </div>
       <div className="flex flex-1 items-center justify-center px-8">
         <div className="w-full max-w-[25rem]">
           <AffiliateCard data={data} />
-          <p aria-live="polite" className="mt-5 text-center text-[0.8125rem] leading-relaxed text-ink-300">
+          <p aria-live="polite" className="mt-5 shorter:mt-3 text-center text-[0.8125rem] leading-relaxed text-ink-300">
             {HINTS[step]}
           </p>
         </div>
       </div>
-      <div className="px-6 pb-6">
+      <div className="px-6 pb-6 shorter:pb-4">
         <Ladder />
       </div>
     </div>

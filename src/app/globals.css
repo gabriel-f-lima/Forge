@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* midh: telas até 1040px de altura, para páginas compridas (revisão do cadastro de afiliado).
+   Vem antes de short/shorter para que eles ganhem quando as duas valem. */
+@custom-variant midh (@media (max-height: 1040px));
 /* telas baixas (notebook com zoom de 125–150%): o login aperta os espaços para caber sem rolar */
 @custom-variant short (@media (max-height: 920px));
 @custom-variant shorter (@media (max-height: 740px));

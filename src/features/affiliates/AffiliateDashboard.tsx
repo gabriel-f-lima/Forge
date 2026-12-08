@@ -24,6 +24,8 @@ export interface PlanCounts {
 export interface AffiliateSummary {
   active_referred: number;
   rate: number;
+  /** porcentagem combinada pelo admin (40 ou 50); null = só a escada. Falta se a migração ainda não rodou. */
+  min_rate?: number | null;
   signups: Counts;
   plans: Counts;
   /** explorer pode faltar se a migração do plano Explorer ainda não rodou */
