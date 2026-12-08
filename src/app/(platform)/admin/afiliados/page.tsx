@@ -100,6 +100,9 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
           >
             WhatsApp {formatPhone(a.phone)}
           </a>
+          <Link href={`${PATH}/${a.user_id}`} className="chip-3d inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-ink-100 hover:text-ink-50">
+            Ver detalhes e porcentagem <span aria-hidden="true">→</span>
+          </Link>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <a href={`mailto:${a.email}`} className="min-w-0 truncate text-ink-100 underline underline-offset-2 hover:text-signal">
