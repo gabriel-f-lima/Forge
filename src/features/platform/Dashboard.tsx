@@ -158,7 +158,7 @@ export async function Dashboard() {
       <section aria-labelledby="painel-ola" className="panel-forge grain rounded-[30px] p-4 sm:p-6 md:p-8">
         <div aria-hidden="true" className="pixel-dots pointer-events-none absolute inset-0 -z-10 opacity-50 [mask-image:radial-gradient(60%_90%_at_100%_0%,#000,transparent)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-20 -z-10 size-96 rounded-full bg-signal/25 blur-[110px]" />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-x-10">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:gap-x-10">
           <div className="min-w-0 px-1 pt-1">
             <p className="eyebrow inline-flex items-center gap-3 text-signal-bright">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-signal shadow-[0_0_14px_2px_rgb(45_255_133/0.8)]" />
@@ -188,7 +188,7 @@ export async function Dashboard() {
             )}
           </div>
 
-          <div className="plate-3d rounded-[24px] p-5 md:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+          <div className="plate-3d rounded-[24px] p-5 md:p-6 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:self-center">
             <div aria-hidden="true" className="pixel-dots pointer-events-none absolute inset-0 -z-10 opacity-40 [mask-image:linear-gradient(200deg,#000,transparent_50%)]" />
             <div className="flex items-center justify-between gap-3">
               <span className="tile-3d tint-green size-10 rounded-xl">
@@ -224,7 +224,9 @@ export async function Dashboard() {
             </dl>
           </div>
 
-          <nav aria-label="Ações rápidas" className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-start-1 lg:row-start-2 lg:self-end">
+          {/* 4 lado a lado só quando cabem com folga (mede a coluna, não a tela); senão 2 × 2 */}
+          <div className="@container min-w-0 xl:col-start-1 xl:row-start-2 xl:self-end">
+          <nav aria-label="Ações rápidas" className="grid grid-cols-2 gap-3 @min-[42rem]:grid-cols-4">
             {actions.map((a, i) => (
               <Link
                 key={a.label}
@@ -232,7 +234,7 @@ export async function Dashboard() {
                 className={buttonClass(
                   i === 0 ? "primary" : "secondary",
                   "lg",
-                  "h-14 gap-2 px-3 text-[0.875rem] sm:gap-2.5 [--cut:12px]",
+                  "h-14 min-w-0 gap-2.5 px-4 text-[0.875rem] whitespace-nowrap [--cut:12px]",
                 )}
               >
                 <AreaIcon name={a.icon} size={19} />
@@ -240,6 +242,7 @@ export async function Dashboard() {
               </Link>
             ))}
           </nav>
+          </div>
         </div>
       </section>
 
