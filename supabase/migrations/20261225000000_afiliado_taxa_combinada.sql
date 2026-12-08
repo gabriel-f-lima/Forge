@@ -180,3 +180,6 @@ revoke all on function public.handle_payment() from public, anon, authenticated;
 revoke all on function public.affiliate_summary(uuid, date) from public, anon, authenticated;
 revoke all on function public.admin_set_affiliate_min_rate(uuid, integer) from public, anon;
 grant execute on function public.admin_set_affiliate_min_rate(uuid, integer) to authenticated;
+
+-- avisa a API do Supabase da função nova (sem isso, às vezes demora a aparecer)
+notify pgrst, 'reload schema';

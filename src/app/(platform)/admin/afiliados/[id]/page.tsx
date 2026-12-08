@@ -174,11 +174,15 @@ export default async function AdminAffiliatePage({ params }: Props) {
         </div>
 
         <aside className="grid min-w-0 content-start gap-6">
-          {s.min_rate !== undefined && (
-            <Section title="Porcentagem combinada">
+          <Section title="Porcentagem combinada">
+            {s.min_rate === undefined ? (
+              <p className="text-[0.8125rem] leading-relaxed text-warn">
+                O banco ainda não tem esta função. Rode no Supabase a migração <code className="font-mono">20261225000000_afiliado_taxa_combinada.sql</code> e recarregue a página.
+              </p>
+            ) : (
               <RateControl affiliateId={a.user_id} name={a.full_name} minRate={s.min_rate ?? null} rate={s.rate} />
-            </Section>
-          )}
+            )}
+          </Section>
           <Section title="Pagamento e contato">
             <dl className="grid gap-4 text-[0.875rem]">
               <div>
