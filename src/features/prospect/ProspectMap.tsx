@@ -59,8 +59,12 @@ export default function ProspectMap(props: ProspectMapProps) {
     if (!el.current) return;
     const m = L.map(el.current, { center: BRAZIL, zoom: 4, minZoom: 3, maxZoom: 18, attributionControl: false });
     const key = mapKey ? `&key=${encodeURIComponent(mapKey)}` : "";
+    // cada peça do mapa é cobrada pela TomTom: só carrega quando o mapa para (não durante o arrasto
+    // nem em cada nível do zoom com os dedos)
     L.tileLayer(`https://api.tomtom.com/maps/orbis/map-display/tile/{z}/{x}/{y}.png?apiVersion=1&style=street-dark${key}`, {
       maxZoom: 18,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
     }).addTo(m);
     L.control.attribution({ prefix: false }).addAttribution(ATTRIBUTION).addTo(m);
     m.on("click", (e: L.LeafletMouseEvent) => pick.current([e.latlng.lng, e.latlng.lat]));
@@ -74,7 +78,9 @@ export default function ProspectMap(props: ProspectMapProps) {
   }, [mapKey]);
 
   useEffect(() => {
-    if (focus) map.current?.flyTo([focus.center[1], focus.center[0]], focus.zoom, { duration: 0.8 });
+    // setView, não flyTo: o "voo" carregava o mapa em todos os níveis de zoom do caminho (~110 peças
+    // pagas); assim só carrega o lugar de destino
+    if (focus) map.current?.setView([focus.center[1], focus.center[0]], focus.zoom);
   }, [focus]);
 
   // chave estável: o efeito só redesenha quando os pontos mudam de verdade
@@ -100,10 +106,10 @@ export default function ProspectMap(props: ProspectMapProps) {
   // aproxima dos resultados para os pontos não ficarem empilhados
   useEffect(() => {
     if (!fitTo || fitTo.length < 2) return;
-    map.current?.flyToBounds(L.latLngBounds(fitTo.map((l) => [l.position[1], l.position[0]] as L.LatLngTuple)), {
+    // fitBounds (zoom suave direto ao destino), não flyToBounds: mesmo motivo do setView acima
+    map.current?.fitBounds(L.latLngBounds(fitTo.map((l) => [l.position[1], l.position[0]] as L.LatLngTuple)), {
       padding: [36, 36],
       maxZoom: 16,
-      duration: 0.8,
     });
   }, [fitTo]);
 
