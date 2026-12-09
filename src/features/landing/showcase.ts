@@ -257,6 +257,8 @@ const SHOWCASE: Showcase[] = [
 
 export interface ShowcaseSite {
   id: string;
+  /** Nicho (o mesmo id da prospecção: "pizzarias", "barbearias"...). */
+  niche: string;
   name: string;
   label: string;
   slug: string;
@@ -302,7 +304,7 @@ function build(s: Showcase): ShowcaseSite {
       else if (section.type === "gallery" && s.photos?.gallery && k < 3) n.src = `${s.id}-galeria-${++k}.webp`;
     }
   }
-  return { id: s.id, name: s.name, label: s.label, slug: slug(s.name), doc };
+  return { id: s.id, niche: s.niche, name: s.name, label: s.label, slug: slug(s.name), doc };
 }
 
 /**

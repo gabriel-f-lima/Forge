@@ -1,5 +1,6 @@
 import { discover, type Lead, type LonLat } from "@/integrations/tomtom";
 import type { createClient } from "@/lib/supabase/server";
+import { cacheWhat } from "./config";
 
 /**
  * Cache de 30 dias da prospecção, compartilhado entre buscas iguais.
@@ -37,8 +38,7 @@ export interface DiscoverInput {
 
 /** Tipo + ponto + raio. Não inclui nada de quem pesquisou. */
 export function cacheKey({ query, poiTypes, center, radius }: DiscoverInput): string {
-  const what = poiTypes?.length ? [...poiTypes].sort().join(",") : `q:${query.toLowerCase().normalize("NFC")}`;
-  return `d1|${what}|${center[0].toFixed(4)},${center[1].toFixed(4)}|${Math.round(radius)}`;
+  return `d1|${cacheWhat({ query, poiTypes })}|${center[0].toFixed(4)},${center[1].toFixed(4)}|${Math.round(radius)}`;
 }
 
 /** Discover com cache (quando ligado). `cached` diz se veio do cache. */

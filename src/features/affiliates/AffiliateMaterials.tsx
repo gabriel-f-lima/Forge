@@ -47,6 +47,34 @@ export function AffiliateMaterials({ link }: { link: string }) {
         <p className="mt-1 text-[0.875rem] text-ink-400">Copie um texto, troque o nome do cliente se quiser e envie com o seu link.</p>
       </div>
 
+      <div className="panel-forge grain grid min-w-0 gap-4 rounded-[24px] p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-6">
+        <div className="min-w-0">
+          <p className="eyebrow text-signal-bright">Demonstração</p>
+          <p className="mt-2 text-[1.0625rem] font-medium text-white">Mostre a prospecção funcionando, sem gastar nada</p>
+          <p className="mt-1.5 max-w-xl text-[0.8125rem] leading-relaxed text-[#cdeedb]">
+            Uma busca real da FORGE no mapa, com o radar e as empresas marcadas (sem nome, telefone ou endereço), e um site montado pela IA. Grave a tela ou
+            mande o link: quem criar conta por ele conta para você.
+          </p>
+        </div>
+        <div className="grid min-w-0 gap-2 sm:grid-cols-2 md:w-[23rem]">
+          <Link href="/demo" target="_blank" rel="noopener noreferrer" className="chip-3d inline-flex h-10 items-center justify-center rounded-xl px-3 text-[0.8125rem] text-ink-50">
+            Abrir demonstração ↗
+          </Link>
+          <CopyButton value={`${link}/demo`} label="Copiar link com meu tópico" className="h-10" />
+          <Link href="/demo?modo=gravacao" target="_blank" rel="noopener noreferrer" className="chip-3d inline-flex h-10 items-center justify-center rounded-xl px-3 text-[0.8125rem] text-ink-100">
+            Modo gravação ↗
+          </Link>
+          <Link
+            href="/demo?formato=vertical&modo=gravacao"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="chip-3d inline-flex h-10 items-center justify-center rounded-xl px-3 text-[0.8125rem] text-ink-100"
+          >
+            Vertical (Reels, TikTok) ↗
+          </Link>
+        </div>
+      </div>
+
       <ul className="grid min-w-0 gap-3 md:grid-cols-2 md:gap-4">
         {texts(link).map((t) => (
           <li key={t.id} className="card-3d flex min-w-0 flex-col gap-3 rounded-[22px] p-5">

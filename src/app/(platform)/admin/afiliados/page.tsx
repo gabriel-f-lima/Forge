@@ -4,6 +4,8 @@ import { plans } from "@/data/plans";
 import { AdminFrame } from "@/features/admin/AdminFrame";
 import { getAdminAffiliates, getAffiliateCosts, payable, statusLabel, whatsappLink, type AdminAffiliateRow } from "@/features/admin/affiliates";
 import { CostsForm } from "@/features/admin/CostsForm";
+import { listDemoCandidates } from "@/features/admin/demo-actions";
+import { DemoSearchPicker } from "@/features/admin/DemoSearchPicker";
 import { guardAdmin } from "@/features/admin/mfa";
 import { MfaGate } from "@/features/admin/MfaGate";
 import { PayoutButton } from "@/features/admin/PayoutButton";
@@ -159,7 +161,7 @@ export default async function AdminAffiliatesPage({ searchParams }: Props) {
     );
   }
   const raw = (await searchParams).periodo;
-  const [data, costs] = await Promise.all([getAdminAffiliates(typeof raw === "string" ? raw : null), getAffiliateCosts()]);
+  const [data, costs, demo] = await Promise.all([getAdminAffiliates(typeof raw === "string" ? raw : null), getAffiliateCosts(), listDemoCandidates()]);
 
   if (!data) {
     return (
@@ -233,6 +235,14 @@ export default async function AdminAffiliatesPage({ searchParams }: Props) {
       ) : (
         <p role="alert" className="mt-12 rounded-2xl border border-warn/40 bg-warn/5 px-4 py-3 text-sm text-ink-100">
           Custos da comissão indisponíveis: aplique no Supabase o SQL <code>20261213000000_affiliate_profit.sql</code>.
+        </p>
+      )}
+
+      {demo ? (
+        <DemoSearchPicker pinnedKey={demo.pinnedKey} items={demo.items} />
+      ) : (
+        <p role="alert" className="mt-10 rounded-2xl border border-warn/40 bg-warn/5 px-4 py-3 text-sm text-ink-100">
+          Busca da demonstração indisponível: aplique no Supabase o SQL <code>20261226000000_prospect_demo.sql</code>.
         </p>
       )}
     </AdminFrame>

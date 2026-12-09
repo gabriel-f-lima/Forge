@@ -49,6 +49,10 @@ export interface ProspectLimits {
   mapSelection: boolean;
 }
 
+/** Parte "o que buscar" da chave do cache (tipos da TomTom em ordem, ou o texto). */
+export const cacheWhat = ({ query, poiTypes }: { query: string; poiTypes?: readonly string[] }) =>
+  poiTypes?.length ? [...poiTypes].sort().join(",") : `q:${query.toLowerCase().normalize("NFC")}`;
+
 /** Limites por nível de acesso (admin entra como "pro"). */
 export function prospectLimits(access: AccessLevel): ProspectLimits | null {
   if (access === "pro") return { radius: 15_000, splitBudget: 10, mapSelection: true };
