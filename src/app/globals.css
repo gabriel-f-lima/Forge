@@ -550,18 +550,19 @@
   background: none;
   border: 0;
 }
+/* sem sombra nem brilho em cada alfinete (com dezenas, pesava no mapa e na renderização):
+   o contorno escuro já separa; só o escolhido ganha destaque */
 .map-pin svg {
   display: block;
   overflow: visible;
   transform-origin: 50% 100%;
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.7));
   transition: transform 0.15s ease;
 }
-.map-pin--alta svg {
-  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.7)) drop-shadow(0 0 6px rgb(45 255 133 / 0.45));
+.map-pin--baixa svg {
+  opacity: 0.75;
 }
 .map-pin--on svg {
-  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.8)) drop-shadow(0 0 10px rgb(255 255 255 / 0.35));
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.8));
 }
 .prospect-map .map-pin:hover svg {
   transform: scale(1.12);

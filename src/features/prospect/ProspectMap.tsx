@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef } from "react";
 import type { LonLat } from "@/integrations/tomtom";
-import { pinIcon, type PinChance } from "./pin";
+import { pinIcon, pinScale, type PinChance } from "./pin";
 
 interface ProspectMapProps {
   /** Chave pública da TomTom, restrita ao domínio no painel deles. */
@@ -33,9 +33,8 @@ const BRAZIL: L.LatLngExpression = [-15.8, -47.9];
 const ATTRIBUTION = "©TomTom, ©OpenStreetMap";
 const SIGNAL = "#2dff85";
 
-/** Alfinete de uma empresa: normal ou escolhida (maior, com contorno branco e por cima das outras). */
-const PIN = 24;
-const PIN_ON = 34;
+/** Alfinete escolhido: maior, com a pontuação, contorno branco e por cima dos outros. */
+const PIN_ON = 32;
 
 export default function ProspectMap(props: ProspectMapProps) {
   const { mapKey, centers, radius, leads, fitTo, focus, onPick, selectedId, onSelect, searching = false, scores } = props;
@@ -45,6 +44,7 @@ export default function ProspectMap(props: ProspectMapProps) {
   const markers = useRef<L.LayerGroup | null>(null);
   const byId = useRef(new Map<string, L.Marker>());
   const scoreOf = useRef(scores);
+  const scale = useRef(pinScale(0));
   const pick = useRef(onPick);
   const select = useRef(onSelect);
   const chosen = useRef(selectedId);
@@ -107,10 +107,20 @@ export default function ProspectMap(props: ProspectMapProps) {
     });
   }, [fitTo]);
 
+  // com muitos alfinetes, só o escolhido mostra a pontuação
+  const icon = (sc: { score: number; chance: PinChance } | undefined, on: boolean) =>
+    pinIcon({
+      chance: sc?.chance ?? "alta",
+      score: on || scale.current.numbered ? sc?.score : undefined,
+      size: on ? PIN_ON : scale.current.size,
+      selected: on,
+    });
+
   useEffect(() => {
     markers.current?.clearLayers();
     byId.current.clear();
     // os melhores ficam por cima quando os alfinetes se encostam
+    scale.current = pinScale(leads.length);
     const order = [...leads].sort((a, b) => (scores?.get(a.id)?.score ?? 0) - (scores?.get(b.id)?.score ?? 0));
     order.forEach((lead, i) => {
       // texto puro (nunca HTML): nomes vêm de fonte externa
@@ -120,7 +130,7 @@ export default function ProspectMap(props: ProspectMapProps) {
       const on = lead.id === chosen.current;
       // bubblingMouseEvents: false — tocar no alfinete escolhe a empresa, não um novo centro
       const marker = L.marker([lead.position[1], lead.position[0]], {
-        icon: pinIcon({ chance: sc?.chance ?? "alta", score: sc?.score, size: on ? PIN_ON : PIN, selected: on }),
+        icon: icon(sc, on),
         zIndexOffset: on ? 10_000 : i,
         bubblingMouseEvents: false,
         keyboard: false,
@@ -137,7 +147,7 @@ export default function ProspectMap(props: ProspectMapProps) {
       const marker = byId.current.get(id ?? "");
       if (!marker || !id) return;
       const sc = scoreOf.current?.get(id);
-      marker.setIcon(pinIcon({ chance: sc?.chance ?? "alta", score: sc?.score, size: on ? PIN_ON : PIN, selected: on }));
+      marker.setIcon(icon(sc, on));
       marker.setZIndexOffset(on ? 10_000 : 0);
     };
     restyle(chosen.current, false);
