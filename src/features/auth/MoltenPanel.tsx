@@ -32,8 +32,10 @@ float H(vec2 p, float t) {
   float w = fbm(p * 0.7 + vec2(t * 0.22, -t * 0.15));
   float w2 = fbm(p * 1.1 + vec2(-t * 0.18, t * 0.12) + 1.7 * w);
   float a = p.x * 3.4 + p.y * 5.2 + w * 6.0 + w2 * 3.6 - t * 1.5;
-  // dobra com vinco: metade lisa, metade marcada (como tecido de metal dobrado)
-  float crease = 1.0 - abs(sin(a * 0.5));
+  // dobra com vinco: metade lisa, metade marcada (como tecido de metal dobrado).
+  // abs() suavizado: o vinco fica nítido, mas sem quina — a quina virava degraus serrilhados no celular
+  float s = sin(a * 0.5);
+  float crease = (1.0 - sqrt(s * s + 0.005)) / (1.0 - sqrt(0.005));
   return 0.75 * sin(a) + 0.9 * crease * crease + 0.3 * sin(p.x * -6.0 + p.y * 3.4 + w2 * 5.0 + t * 1.0);
 }
 void main() {
@@ -62,6 +64,8 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }
 `;
+/** Teto de pixels desenhados por quadro (~1 megapixel): leve em qualquer celular. */
+const MAX_PIXELS = 1_000_000;
 const VERT = `attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
 
 /** Desenha o metal no canvas. Se o WebGL faltar, o canvas fica transparente e o degradê de trás aparece. */
@@ -106,8 +110,11 @@ function useMolten(canvas: React.RefObject<HTMLCanvasElement | null>) {
     const start = performance.now();
 
     const resize = () => {
-      // meia resolução: o metal é macio, não precisa de cada pixel
-      const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.5;
+      // resolução pelo tamanho: painel pequeno (celular) desenha com a densidade da tela, senão
+      // fica pixelado; painel grande fica num teto de pixels e nunca abaixo de meia resolução
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const area = Math.max(1, el.clientWidth * el.clientHeight);
+      const scale = Math.min(dpr, Math.max(dpr * 0.5, Math.sqrt(MAX_PIXELS / area)));
       const w = Math.max(1, Math.round(el.clientWidth * scale));
       const h = Math.max(1, Math.round(el.clientHeight * scale));
       if (el.width !== w || el.height !== h) {

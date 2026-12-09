@@ -8,6 +8,12 @@ import { cn } from "@/lib/utils/cn";
 import { maskEmail } from "@/lib/utils/masks";
 import { Turnstile } from "./Turnstile";
 
+/**
+ * Quantos números tem o código do e-mail. Tem que bater com Supabase → Authentication → Sign In / Providers →
+ * Email → "Email OTP Length" (o projeto envia 8). O campo aceita de 6 a 10, então mudar lá não trava ninguém.
+ */
+export const EMAIL_CODE_LENGTH = 8;
+
 const rise = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as React.CSSProperties;
 
 function GoogleIcon() {
@@ -51,7 +57,7 @@ function Steps({ step }: { step: 1 | 2 }) {
 function CodeBoxes() {
   const [value, setValue] = useState("");
   const [focus, setFocus] = useState(true);
-  const len = Math.max(6, value.length);
+  const len = Math.max(EMAIL_CODE_LENGTH, value.length);
   return (
     <div className="relative">
       <div aria-hidden="true" className="grid gap-2 sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${len}, minmax(0, 1fr))` }}>
@@ -110,7 +116,7 @@ function CodeStep({ email, pending, onRestart }: { email: string; pending: boole
       <input type="hidden" name="email" value={email} />
       <div className="rise-in grid gap-2" style={rise(80)}>
         <div className="flex items-baseline justify-between">
-          <span className="text-[0.8125rem] text-ink-300">Código de 6 números</span>
+          <span className="text-[0.8125rem] text-ink-300">Código de {EMAIL_CODE_LENGTH} números</span>
           <span className="font-mono text-[0.6875rem] text-ink-400">vale por alguns minutos</span>
         </div>
         <CodeBoxes />

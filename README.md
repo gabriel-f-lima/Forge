@@ -82,6 +82,8 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    Use um único endereço: redirecione `www.forgebuild.com.br` para `forgebuild.com.br` na Cloudflare.
 4. **Código por e-mail** — Authentication → Emails → Templates: nos modelos *Magic Link* e
    *Confirm signup*, troque o link por `{{ .Token }}` (ex.: "Seu código da FORGE: {{ .Token }}").
+   O código tem 8 números (Sign In / Providers → Email → *Email OTP Length*); se mudar lá, mude também
+   `EMAIL_CODE_LENGTH` em `src/features/auth/EmailSignIn.tsx` para a tela mostrar o número certo de casas.
    O envio sai pela **Resend** via SMTP — o Supabase continua gerando e conferindo o código, e o app
    não guarda nenhuma chave de e-mail:
    - Na Resend, verifique o domínio (registros DNS na Cloudflare) e crie uma API key com permissão
