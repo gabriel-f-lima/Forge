@@ -13,7 +13,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Como funciona a prospecção?",
-    a: "Você escolhe o nicho e um endereço. A FORGE busca as empresas perto, com telefone e site quando disponíveis, e marca quem ainda não tem site. No Explorer são 30 requisições de busca por mês, num raio de 3 km; no Builder, 100 por mês e 5 km; no Forge, 300 por mês, raio de 15 km e área no mapa.",
+    a: "Você escolhe o nicho e um endereço. A FORGE busca as empresas perto, com telefone e site quando disponíveis, e marca quem ainda não tem site. No Explorer são 30 requisições de busca por mês, num raio de 3 km; no Builder, 100 por mês e 5 km; no Forge, 200 por mês, raio de 15 km e área no mapa.",
   },
   {
     q: "Quem cobra o meu cliente?",
@@ -25,7 +25,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Qual a diferença entre os planos?",
-    a: "As ferramentas são as mesmas nos três; mudam a IA e os limites. Explorer: 1 site por dia, 30 requisições de prospecção e 10 mensagens do Agente por dia. Builder: 2 sites por dia, 100 requisições e 25 mensagens. Forge: a IA mais avançada, 3 sites por dia, 300 requisições num raio de 15 km, 2 sites no ar inclusos e o Agente com raciocínio profundo (75 mensagens por dia).",
+    a: "As ferramentas são as mesmas nos três; mudam a IA e os limites. Explorer: 1 site por dia, 3 fotos de IA por dia, 30 requisições de prospecção por mês e cerca de 50 mensagens do Agente por mês. Builder: 2 sites por dia, 10 fotos por dia, 100 requisições e cerca de 120 mensagens. Forge: a IA mais avançada na criação dos sites, 3 sites por dia, 10 fotos por dia, 200 requisições num raio de 15 km, 2 sites no ar inclusos e cerca de 200 mensagens do Agente por mês. Cada site é gerado com IA uma vez.",
   },
   {
     q: "Como pago? Posso cancelar?",

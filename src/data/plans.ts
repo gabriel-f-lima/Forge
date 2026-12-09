@@ -69,8 +69,8 @@ export const plans: PlanDefinition[] = [
     ],
     features: [
       "Tudo do Builder",
-      "300 requisições de prospecção por mês",
-      "Editor visual de sites com IA: 3 sites por dia, gerados uma vez cada, e 18 fotos de IA por dia",
+      "200 requisições de prospecção por mês",
+      "Editor visual de sites com IA: 3 sites por dia, gerados uma vez cada, e 10 fotos de IA por dia",
       "Agente FORGE: cerca de 200 mensagens por mês, com raciocínio profundo",
       "Laboratórios: 360 chamadas por mês",
       "2 sites no ar inclusos na hospedagem da FORGE",

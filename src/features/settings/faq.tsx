@@ -22,7 +22,7 @@ export const SUPPORT_FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Meu limite de prospecção acabou. E agora?",
-    a: "A cota é mensal e volta no dia 1. No plano Forge, o limite é de 300 requisições por mês. O uso de agora aparece em Configurações → Plano.",
+    a: "A cota é mensal e volta no dia 1. No plano Forge, o limite é de 200 requisições por mês. O uso de agora aparece em Configurações → Plano.",
   },
   {
     q: "Quem cobra o meu cliente: eu ou a FORGE?",

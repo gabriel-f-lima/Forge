@@ -1,13 +1,14 @@
 /**
  * Imagens do site com o GPT Image 2.5 Flare (só no servidor; chave OPENAI_API_KEY).
  * Tamanho e qualidade são decididos aqui, pelo papel da imagem — o navegador não
- * escolhe. Limite: até 2K (a abertura usa 1536×1024); o resto 1024×1024; miniaturas em low.
+ * escolhe. Limite: até 2K. Só a abertura (1536×1024) sai em medium; fotos de conteúdo e
+ * miniaturas saem em low (1024×1024), bem mais baratas.
  */
 export type ImageRole = "hero" | "content" | "thumb";
 
 export const IMAGE_POLICY: Record<ImageRole, { size: string; quality: "low" | "medium" }> = {
   hero: { size: "1536x1024", quality: "medium" },
-  content: { size: "1024x1024", quality: "medium" },
+  content: { size: "1024x1024", quality: "low" },
   thumb: { size: "1024x1024", quality: "low" },
 };
 

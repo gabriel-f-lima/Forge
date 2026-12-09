@@ -158,7 +158,7 @@ ok(/mfa_required/.test(await err(as(db, { ...D, amr: [{ method: "otp", timestamp
 const ctx1 = (await as(db, D1, "select public.account_context() c"))[0].c;
 const ctx2 = (await as(db, D, "select public.account_context() c"))[0].c;
 ok(ctx1.is_admin === true && ctx1.admin_verified === false && ctx2.admin_verified === true, "contexto separa admin na lista e admin verificado");
-ok((await as(db, D1, "select public.prospect_quota() q"))[0].q === 0 && (await as(db, D, "select public.prospect_quota() q"))[0].q === 300, "cota de admin só com 2 fatores");
+ok((await as(db, D1, "select public.prospect_quota() q"))[0].q === 0 && (await as(db, D, "select public.prospect_quota() q"))[0].q === 200, "cota de admin só com 2 fatores");
 const tries = [];
 for (let i = 0; i < 6; i++) tries.push((await as(db, D1, "select public.admin_mfa_attempt() ok"))[0].ok);
 ok(tries.slice(0, 5).every(Boolean) && tries[5] === false, "no máximo 5 tentativas de código a cada 15 minutos");

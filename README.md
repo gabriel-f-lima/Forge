@@ -73,7 +73,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql`, `20261224000000_plano_explorer.sql`, `20261225000000_afiliado_taxa_combinada.sql` e `20261226000000_prospect_demo.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql`, `20261224000000_plano_explorer.sql`, `20261225000000_afiliado_taxa_combinada.sql`, `20261226000000_prospect_demo.sql`, `20261227000000_cotas_ia.sql` e `20261228000000_forge_enxuto.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -192,7 +192,7 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
 - **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos dos sites, Opus 5.5 no Forge e Haiku 5.5 no Builder e no Explorer, e o Agente FORGE, Haiku 5.5; a conta da Anthropic
   precisa de créditos) e `"CHAVE" | npx wrangler secret put OPENAI_API_KEY` (imagens, GPT Image 2.5 Flare). Sem as
   chaves, o site começa com o modelo padrão do nicho e os botões de IA avisam que não está disponível. Tamanho e qualidade das imagens são fixos no servidor (abertura 1536×1024 medium,
-  conteúdo 1024 medium, miniaturas 1024 low).
+  conteúdo 1024 low, miniaturas 1024 low).
 - **Contra robôs nos sites publicados:** no painel da Cloudflare, em Security → WAF → Rate limiting rules, crie uma
   regra para `/sites/*` (por exemplo, 60 requisições por minuto por IP, ação Block por 10 minutos).
 - **Moderação:** o painel admin lista os sites no ar, só para consulta (link "Denunciar" no rodapé de todo site
@@ -201,7 +201,7 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
 
 ## Cotas de IA (custo previsível)
 
-Banco: `supabase/migrations/20261227000000_cotas_ia.sql` (depois de todas as outras).
+Banco: `supabase/migrations/20261227000000_cotas_ia.sql` e depois `20261228000000_forge_enxuto.sql` (depois de todas as outras, nessa ordem).
 
 - **Agente por tokens, no mês:** cada resposta soma créditos pelo peso do preço (entrada 1, escrita em cache 1,25, leitura do
   cache 0,1, saída 5 por token); 1 "mensagem média" = 20.000 créditos. Explorer 50, Builder 120, Forge e admin 200 por mês.
@@ -210,7 +210,10 @@ Banco: `supabase/migrations/20261227000000_cotas_ia.sql` (depois de todas as out
   só entram quando a pergunta atual ou a anterior falam do assunto (`pickModules`, sem chamar a IA). Histórico curto (16 mil
   caracteres, respostas antigas encurtadas), até 2 rodadas de ferramenta e teto de 4.000 tokens (8.000 no Forge) por chamada.
 - **Laboratórios:** 45 / 120 / 360 chamadas por mês.
-- **Prospecção:** buscas de local (endereço → mapa) até 1,5× a cota de buscas do mês.
+- **Fotos com IA por dia:** Explorer 3, Builder 10, Forge e admin 10 (trocar foto gasta do mesmo dia). Só a abertura sai em
+  qualidade medium; fotos de conteúdo e miniaturas saem em low.
+- **Prospecção:** Explorer 30, Builder 100, Forge e admin 200 requisições por mês. Buscas de local (endereço → mapa) até 1,5×
+  a cota do mês; com `PROSPECT_CACHE_SECRET` ligado, a busca de local também usa o cache (chave `g1|<local normalizado>`).
 
 ## Laboratórios
 

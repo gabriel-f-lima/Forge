@@ -79,8 +79,8 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
           <p className="text-[0.75rem] leading-relaxed text-ink-400">
             Estimativa com toda a cota do plano usada no mês, com US$ 1 = R$ 5,50: criação do site (Opus no Forge, Haiku nos outros) e textos
             (Haiku em todos), 1 geração por site, fotos (OpenAI, cota do dia), Agente (cota em tokens), Laboratórios, prospecção (TomTom: busca,
-            endereço e mapa) e taxa do cartão. Uso normal: Explorer ≈ R$ 32, Builder ≈ R$ 99 e Forge ≈ R$ 241. Teto (toda chamada no limite de
-            tokens): R$ 49, R$ 151 e R$ 414.
+            endereço e mapa) e taxa do cartão. Uso normal: Explorer ≈ R$ 19, Builder ≈ R$ 56 e Forge ≈ R$ 128. Teto (toda chamada no limite de
+            tokens): R$ 36, R$ 106 e R$ 262.
           </p>
 
           <p className="mt-2 text-[0.8125rem] font-medium text-ink-200">Custos fixos do mês</p>

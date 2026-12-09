@@ -2,9 +2,9 @@
 
 import { checkAreaAccess, getSession } from "@/auth";
 import { getArea } from "@/config/areas";
-import { attribution, geocodeArea, tomtomConfigured, type Lead, type LonLat } from "@/integrations/tomtom";
+import { attribution, tomtomConfigured, type Lead, type LonLat } from "@/integrations/tomtom";
 import { createClient } from "@/lib/supabase/server";
-import { cachedDiscover } from "./cache";
+import { cachedDiscover, cachedGeocode } from "./cache";
 import { prospectCategories, prospectLimits, SATURATED } from "./config";
 import { distance, insideBrazil, snap, splitCell, type Cell } from "./geo";
 
@@ -93,7 +93,7 @@ export async function prospectLocate(place: unknown): Promise<{ ok: true; title:
   if (!query) return { ok: false, error: "Informe a cidade ou o bairro (ex.: Piracicaba, SP)." };
   if (!(await allowGeocode(ctx.supabase))) return { ok: false, error: GEOCODE_LIMIT };
   try {
-    const area = await geocodeArea(query);
+    const area = await cachedGeocode(ctx.supabase, query);
     if (!area || !insideBrazil(area.center)) return { ok: false, error: "Não encontramos esse local no Brasil." };
     return { ok: true, ...area };
   } catch (e) {
@@ -137,7 +137,7 @@ export async function prospectSearch(input: {
   try {
     const area = mapCenter
       ? { title: text(input.areaLabel, 1, 120) ?? "área escolhida no mapa", center: mapCenter }
-      : await geocodeArea(place!);
+      : await cachedGeocode(ctx.supabase, place!);
     if (!area || !insideBrazil(area.center)) {
       return { ok: false, error: "Não encontramos esse local no Brasil. Tente cidade e estado, ex.: Piracicaba, SP." };
     }

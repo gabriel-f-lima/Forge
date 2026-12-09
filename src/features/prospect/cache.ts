@@ -1,4 +1,4 @@
-import { discover, type Lead, type LonLat } from "@/integrations/tomtom";
+import { discover, geocodeArea, type Lead, type LonLat } from "@/integrations/tomtom";
 import type { createClient } from "@/lib/supabase/server";
 import { cacheWhat } from "./config";
 
@@ -60,4 +60,41 @@ export async function cachedDiscover(supabase: Supabase, input: DiscoverInput): 
   // falha ao gravar não derruba a busca: só perde o reaproveitamento
   await supabase.rpc("prospect_cache_put", { cache_key: key, cache_payload: { body }, cache_signature: await sign(key, body, value) });
   return { leads, cached: false };
+}
+
+/** Nome do local normalizado: "Piracicaba, SP" e "piracicaba  sp" viram a mesma chave. */
+export function geocodeKey(place: string): string {
+  const norm = place
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  return `g1|${norm}`;
+}
+
+type Area = { title: string; center: LonLat };
+
+/** Busca de endereço (cidade → ponto no mapa) com cache, quando ligado. Só guarda acertos. */
+export async function cachedGeocode(supabase: Supabase, place: string): Promise<Area | null> {
+  const value = secret();
+  if (!value) return geocodeArea(place);
+
+  const key = geocodeKey(place);
+  const { data } = await supabase.rpc("prospect_cache_get", { cache_key: key });
+  const stored = data?.payload?.body;
+  if (typeof stored === "string" && typeof data.signature === "string" && same(await sign(key, stored, value), data.signature)) {
+    const area = JSON.parse(stored) as Partial<Area> | null;
+    const c = area?.center;
+    if (area && typeof area.title === "string" && Array.isArray(c) && c.length === 2 && c.every((n) => typeof n === "number" && Number.isFinite(n))) {
+      return { title: area.title, center: [c[0], c[1]] };
+    }
+  }
+
+  const area = await geocodeArea(place);
+  if (area) {
+    const body = JSON.stringify(area);
+    await supabase.rpc("prospect_cache_put", { cache_key: key, cache_payload: { body }, cache_signature: await sign(key, body, value) });
+  }
+  return area;
 }

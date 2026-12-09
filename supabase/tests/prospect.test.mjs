@@ -75,5 +75,22 @@ ok(/permission denied/.test(await err(as(db, null, "select public.prospect_saved
 const cols = (await db.query("select column_name from information_schema.columns where table_name = 'prospect_saved_queries'")).rows.map((r) => r.column_name);
 ok(!cols.some((c) => /lead|result|phone|name$/.test(c)), "nenhuma coluna guarda resultado da busca");
 
+// Forge enxuto: cota de 200 por mês e cache também para buscas de endereço
+const F = { id: "00000000-0000-4000-8000-000000000003", email: "fabi@teste.com" };
+await db.query("insert into auth.users (id, email) values ($1, $2)", [F.id, F.email]);
+await db.query("insert into public.subscriptions (user_id, plan, status) values ($1, 'forge', 'active')", [F.id]);
+const one = async (u, sql) => Object.values((await as(db, u, sql))[0])[0];
+ok((await one(F, "select public.prospect_quota() q")) === 200, "Forge: 200 requisições de prospecção por mês");
+const lim = (await db.query("select public.site_plan_limits($1) l", [F.id])).rows[0].l;
+ok(lim.plan === "forge" && lim.ai_images_per_day === 10 && lim.ai_images_per_site === 6, "Forge: 10 fotos de IA por dia");
+ok((await one(F, "select public.prospect_cache_get('g1|piracicaba sp') c")) === null, "sem busca no mês, não lê o cache");
+await one(F, "select public.consume_prospect_geocode() g");
+await db.query("insert into public.prospect_cache (key, payload, signature, expires_at) values ('g1|piracicaba sp', '{\"body\":\"{}\"}', 'x', now() + interval '1 day')");
+const hit = await one(F, "select public.prospect_cache_get('g1|piracicaba sp') c");
+ok(hit && hit.signature === "x", "depois de uma busca de endereço, pode ler o cache");
+ok((await one(F, "select public.prospect_cache_get('g1|piracicaba sp') c")) === null, "lê no máximo uma vez por busca feita");
+ok(!(await err(as(db, F, "select public.prospect_cache_put('g1|rio claro sp', '{\"body\":\"{}\"}'::jsonb, 'y')"))), "grava no cache depois de uma busca de endereço");
+ok(/forbidden/.test(await err(as(db, F, "select public.prospect_cache_put('g1|limeira sp', '{\"body\":\"{}\"}'::jsonb, 'z')"))), "gravações limitadas às buscas feitas");
+
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);
