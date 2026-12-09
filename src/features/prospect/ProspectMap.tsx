@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef } from "react";
 import type { LonLat } from "@/integrations/tomtom";
-import { pinIcon, pinScale, type PinChance } from "./pin";
+import { pinIcon, pinSize, type PinChance } from "./pin";
 
 interface ProspectMapProps {
   /** Chave pública da TomTom, restrita ao domínio no painel deles. */
@@ -23,7 +23,7 @@ interface ProspectMapProps {
   onSelect: (id: string) => void;
   /** Busca em andamento: o círculo pulsa. */
   searching?: boolean;
-  /** Pontuação e chance de cada empresa: cor e número do alfinete. */
+  /** Pontuação e chance de cada empresa: cor do alfinete e quem fica por cima. */
   scores?: Map<string, { score: number; chance: PinChance }>;
 }
 
@@ -33,8 +33,8 @@ const BRAZIL: L.LatLngExpression = [-15.8, -47.9];
 const ATTRIBUTION = "©TomTom, ©OpenStreetMap";
 const SIGNAL = "#2dff85";
 
-/** Alfinete escolhido: maior, com a pontuação, contorno branco e por cima dos outros. */
-const PIN_ON = 32;
+/** Alfinete escolhido: maior, com contorno branco e por cima dos outros. */
+const PIN_ON = 28;
 
 export default function ProspectMap(props: ProspectMapProps) {
   const { mapKey, centers, radius, leads, fitTo, focus, onPick, selectedId, onSelect, searching = false, scores } = props;
@@ -44,7 +44,7 @@ export default function ProspectMap(props: ProspectMapProps) {
   const markers = useRef<L.LayerGroup | null>(null);
   const byId = useRef(new Map<string, L.Marker>());
   const scoreOf = useRef(scores);
-  const scale = useRef(pinScale(0));
+  const size = useRef(pinSize(0));
   const pick = useRef(onPick);
   const select = useRef(onSelect);
   const chosen = useRef(selectedId);
@@ -107,20 +107,14 @@ export default function ProspectMap(props: ProspectMapProps) {
     });
   }, [fitTo]);
 
-  // com muitos alfinetes, só o escolhido mostra a pontuação
   const icon = (sc: { score: number; chance: PinChance } | undefined, on: boolean) =>
-    pinIcon({
-      chance: sc?.chance ?? "alta",
-      score: on || scale.current.numbered ? sc?.score : undefined,
-      size: on ? PIN_ON : scale.current.size,
-      selected: on,
-    });
+    pinIcon({ chance: sc?.chance ?? "alta", size: on ? PIN_ON : size.current, selected: on });
 
   useEffect(() => {
     markers.current?.clearLayers();
     byId.current.clear();
     // os melhores ficam por cima quando os alfinetes se encostam
-    scale.current = pinScale(leads.length);
+    size.current = pinSize(leads.length);
     const order = [...leads].sort((a, b) => (scores?.get(a.id)?.score ?? 0) - (scores?.get(b.id)?.score ?? 0));
     order.forEach((lead, i) => {
       // texto puro (nunca HTML): nomes vêm de fonte externa

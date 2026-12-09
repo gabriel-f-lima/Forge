@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef, useState } from "react";
-import { pinIcon, pinScale } from "@/features/prospect/pin";
+import { pinIcon, pinSize } from "@/features/prospect/pin";
 import type { DemoPoint } from "./data";
 
 interface Props {
@@ -55,7 +55,7 @@ export default function DemoMap({ mapKey, center, radius, points, label }: Props
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // alfinetes: os de chance alta por cima, e os de baixo para cima no mapa (sem cortar a ponta)
     const rank = { baixa: 0, media: 1, alta: 2 } as const;
-    const size = Math.max(11, pinScale(points.length).size - 3);
+    const size = Math.max(11, pinSize(points.length) - 2);
     const dots = [...points]
       .sort((a, b) => rank[a[2]] - rank[b[2]])
       .map(([lon, lat, chance], i) =>
