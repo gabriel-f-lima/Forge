@@ -23,9 +23,11 @@ import {
 } from "./templates";
 
 /**
- * Geração do site em duas etapas (as duas com o mesmo modelo: Opus 5.5 no Forge, Haiku 5.5 no Builder e no Explorer):
- *  1. diretor de arte: plano visual e criativo (o "prompt" do site e das imagens);
- *  2. redator: todos os textos, seguindo esse plano.
+ * Geração do site em duas etapas:
+ *  1. diretor de arte (cria o site): plano visual e criativo, com o modelo do plano
+ *     (Opus 5.5 no Forge, Haiku 5.5 no Builder e no Explorer);
+ *  2. redator: todos os textos, seguindo esse plano. Em todos os planos usa o modelo do Explorer
+ *     (Haiku 5.5 em xhigh): o texto segue o plano pronto e não precisa do modelo caro.
  * Só o nome e o tipo do negócio (e as notas do usuário) vão para a IA.
  *
  * O visual sai de um dos Estilos FORGE ("auto": a IA escolhe pelo nicho e pelas notas; ou o
@@ -218,6 +220,10 @@ export async function generateSite(
     notes: string;
     effort: Effort;
     model?: string;
+    /** Teto de tokens do diretor (o pensamento conta aqui). */
+    maxTokens?: number;
+    /** Modelo e esforço do redator (padrão: os mesmos do diretor). */
+    writer?: { model: string; effort: Effort };
     style?: StyleChoice;
   },
   onStep: (step: "brief" | "content", info?: StepInfo) => void,
@@ -246,6 +252,7 @@ export async function generateSite(
     schema: planSchema(mode),
     effort: input.effort,
     model: input.model,
+    maxTokens: input.maxTokens,
   });
   const r = (rawPlan && typeof rawPlan === "object" ? rawPlan : {}) as Record<
     string,
@@ -283,8 +290,8 @@ export async function generateSite(
     system: WRITER,
     user: `${business}\n\nPlano do diretor de arte (JSON):\n${JSON.stringify(brief)}`,
     schema: CONTENT_SCHEMA,
-    effort: input.effort,
-    model: input.model,
+    effort: input.writer?.effort ?? input.effort,
+    model: input.writer?.model ?? input.model,
   });
   const fallback = defaultContent(input.name, input.niche);
   const content = parseContent(

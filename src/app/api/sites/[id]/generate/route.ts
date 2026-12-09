@@ -47,12 +47,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { data: run, error } = await ctx.supabase.rpc("consume_site_ai_text", { sid: id });
   if (error) return json(error.message.includes("rate_limited") ? 429 : 400, { error: siteError(error.message) });
 
-  // Forge (e admin): Opus 5.5 pensando "medium". Builder: Haiku 5.5 pensando o máximo ("max").
-  // Explorer: Haiku 5.5 pensando "xhigh" (um degrau abaixo, mais barato).
+  // Criação do site (diretor de arte) com o modelo do plano: Forge (e admin) Opus 5.5 em "medium"
+  // (teto de 10 mil tokens), Builder Haiku 5.5 em "max", Explorer Haiku 5.5 em "xhigh".
+  // Os textos (redator) usam o modelo do Explorer em todos os planos: Haiku 5.5 em "xhigh".
   const pro = session.plan === "forge" || session.isAdmin;
+  const writer = { model: SITE_MODEL, effort: "xhigh" as const };
   const ai = pro
-    ? { model: SITE_MODEL_PRO, effort: "medium" as const }
-    : { model: SITE_MODEL, effort: session.plan === "explorer" ? ("xhigh" as const) : ("max" as const) };
+    ? { model: SITE_MODEL_PRO, effort: "medium" as const, maxTokens: 10_000, writer }
+    : { model: SITE_MODEL, effort: session.plan === "explorer" ? ("xhigh" as const) : ("max" as const), writer };
   // a IA falhou ou o resultado não foi salvo: a geração volta para a pessoa
   const giveBack = async () => {
     const { data: back, error: backError } = await ctx.supabase.rpc("release_site_ai_text", { sid: id, token: String(run.token ?? "") });

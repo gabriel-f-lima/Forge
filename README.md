@@ -146,7 +146,7 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   vêm do estilo; a IA decide o conceito, a ordem das seções, os textos e as fotos. "Livre" cria cores só para o site.
 - **Pelo Agente:** "crie o site da Pizzaria X" faz o Agente escolher o estilo pelo nicho e devolver o link do Novo
   site já preenchido (nome, nicho, estilo e notas). Nada é criado sem a pessoa tocar em Criar site.
-- **Geração em duas etapas (Forge e admin: Claude Opus 5.5 com effort `medium`; Builder: Claude Haiku 5.5 com effort `max`; Explorer: Haiku 5.5 com effort `xhigh`, e se ele pensar demais e não entregar o JSON, tenta de novo em `high`):** 1) o diretor de arte escreve o plano do site (conceito,
+- **Geração em duas etapas (criação do site, o diretor de arte, com o modelo do plano: Forge e admin Claude Opus 5.5 com effort `medium` e teto de 10 mil tokens, Builder Claude Haiku 5.5 com effort `max`, Explorer Haiku 5.5 com effort `xhigh`; os textos, o redator, usam Haiku 5.5 com effort `xhigh` em todos os planos, e se ele pensar demais e não entregar o JSON, tenta de novo em `high`):** 1) o diretor de arte escreve o plano do site (conceito,
   estilo, ordem das seções, instruções para o redator e os pedidos das fotos); 2) o redator escreve
   todos os textos seguindo esse plano. O servidor monta e valida o site, corrige o contraste das cores e salva; depois
   as fotos são geradas (o limite do plano menos 1, guardado para trocar depois). Gerar de novo mantém os dados do negócio e reaproveita as fotos.
