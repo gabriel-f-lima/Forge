@@ -71,7 +71,7 @@ export function LabsPage({
         <div className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-300">
           <span className="row-3d flex h-10 items-center gap-2.5 rounded-full px-4">
             <span>
-              Hoje: <strong className="font-semibold text-ink-50">{usage.used}</strong> de {usage.limit} chamadas
+              No mês: <strong className="font-semibold text-ink-50">{usage.used}</strong> de {usage.limit} chamadas
             </span>
             <span aria-hidden="true" className="block h-1.5 w-20 overflow-hidden rounded-full bg-white/[0.08]">
               <span className={cn("block h-full rounded-full", pct >= 100 ? "bg-warn" : "bg-signal")} style={{ width: `${pct}%` }} />

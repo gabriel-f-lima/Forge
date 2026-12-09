@@ -153,7 +153,7 @@ export function Playground({
             {!pending && <SlideArrow />}
           </button>
           <p className="text-[0.8125rem] text-ink-400">
-            {calls === 2 ? "Usa 2 chamadas" : "Usa 1 chamada"} · restam {Math.max(left, 0)} hoje
+            {calls === 2 ? "Usa 2 chamadas" : "Usa 1 chamada"} · restam {Math.max(left, 0)} no mês
           </p>
         </div>
         {error && (

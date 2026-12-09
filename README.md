@@ -175,7 +175,9 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   Teste local das regras: `npm run test:db` (Postgres real em memória, sem tocar no Supabase).
 - **Da prospecção ao site:** "Começar a produzir" cria o site só com o **nome** do estabelecimento. Telefone, endereço,
   horários e preços são combinados com o dono; a publicação só libera com a confirmação marcada.
-- **Limites (no banco):** Explorer 1 site/dia e 3 imagens de IA por site; Builder 2 sites/dia e 5 imagens; Forge 3/dia e 6 imagens. Salvamentos,
+- **Limites (no banco):** Explorer 1 site/dia; Builder 2; Forge 3. Cada site é gerado com IA **uma vez** (se a IA falhar ou o
+  resultado não for salvo, a geração volta: só o servidor tem o código de devolução). Fotos com IA saem de uma **cota do dia por
+  pessoa** (Explorer 3, Builder 10, Forge 18): a geração do site e a troca de foto depois usam a mesma cota. Salvamentos,
   envios, convites e publicações têm limite por minuto/hora/dia contra robôs.
 - **Hospedagem (plano separado):** sites no ar = incluídos no plano (Explorer 0, Builder 0, Forge 2) + pacote de hospedagem
   (Essencial 1 site R$ 19, Crescimento 3 sites R$ 39, Negócios 10 sites R$ 99). O servidor de pagamentos grava o
@@ -196,6 +198,19 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
 - **Moderação:** o painel admin lista os sites no ar, só para consulta (link "Denunciar" no rodapé de todo site
   publicado). Para tirar um site do ar, no SQL Editor:
   `update public.sites set published_version_id = null, published_at = null where slug = 'endereco-do-site';`
+
+## Cotas de IA (custo previsível)
+
+Banco: `supabase/migrations/20261227000000_cotas_ia.sql` (depois de todas as outras).
+
+- **Agente por tokens, no mês:** cada resposta soma créditos pelo peso do preço (entrada 1, escrita em cache 1,25, leitura do
+  cache 0,1, saída 5 por token); 1 "mensagem média" = 20.000 créditos. Explorer 50, Builder 120, Forge e admin 200 por mês.
+  Mensagem longa gasta mais. O servidor registra o gasto mesmo se a IA falhar no meio (`agent_add_usage`). A tela mostra o % do mês.
+- **Agente em partes:** a base das instruções vai sempre; as partes (sites, stack, clientes, FORGE, planos) e as ferramentas delas
+  só entram quando a pergunta atual ou a anterior falam do assunto (`pickModules`, sem chamar a IA). Histórico curto (16 mil
+  caracteres, respostas antigas encurtadas), até 2 rodadas de ferramenta e teto de 4.000 tokens (8.000 no Forge) por chamada.
+- **Laboratórios:** 45 / 120 / 360 chamadas por mês.
+- **Prospecção:** buscas de local (endereço → mapa) até 1,5× a cota de buscas do mês.
 
 ## Laboratórios
 
@@ -304,8 +319,8 @@ Em Configurações → Vitrine a pessoa liga uma página `/vitrine/<endereço>` 
 O plano de entrada, a R$ 89/mês (`src/data/plans.ts`, nível de acesso `explorer`, abaixo do Builder). Banco: rode
 `supabase/migrations/20261224000000_plano_explorer.sql` (depois de todas as outras).
 
-- **Limites:** sites com IA (Claude Haiku 5.5, effort `xhigh`) 1 por dia, 3 imagens e 2 gerações de texto por site; Agente
-  10 mensagens por dia (`low`); Laboratórios 15 chamadas por dia; Prospecção 30 requisições por mês, raio de 3 km.
+- **Limites:** sites com IA (Claude Haiku 5.5, effort `xhigh`) 1 por dia, gerado uma vez cada, e 3 fotos com IA por dia; Agente
+  cerca de 50 mensagens médias por mês (`low`); Laboratórios 45 chamadas por mês; Prospecção 30 requisições por mês, raio de 3 km.
 - **Incluído:** Biblioteca, Stack Builder, Ferramentas, Funil e Cobranças. Sem site no ar incluso (pacote de hospedagem à parte).
 - **Assinatura e afiliados:** mesmo checkout do Asaas (`/assinar?produto=explorer`); gera comissão como os outros planos.
   O custo por assinante do Explorer entra no formulário de custos do admin (começa em R$ 15).

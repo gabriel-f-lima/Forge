@@ -30,6 +30,8 @@ export interface EditorSite {
   publishedNumber: number | null;
   aiTextRuns: number;
   aiImages: number;
+  /** Fotos com IA de hoje de quem está editando (gerar o site e trocar foto saem daqui). */
+  imagesToday: { used: number; limit: number };
   limits: { ai_images_per_site: number; ai_text_per_site: number; max_published: number };
 }
 
@@ -491,8 +493,8 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
             </span>
             {props.ai.text && (
               <span className="hidden lg:flex">
-                <Button tone="ghost" icon="sparkles" onClick={() => openDialog("generate")} disabled={generation.running}>
-                  Gerar com IA
+                <Button tone="ghost" icon="sparkles" onClick={() => openDialog("generate")} disabled={generation.running || site.aiTextRuns >= site.limits.ai_text_per_site}>
+                  {site.aiTextRuns >= site.limits.ai_text_per_site ? "Gerado com IA" : "Gerar com IA"}
                 </Button>
               </span>
             )}

@@ -34,13 +34,13 @@ ok(/permission denied/.test(await err(as(db, null, "select public.lab_usage()"))
 
 // ── plano e cota ──
 ok((await usage(C)).limit === 0 && /plan_required/.test(await err(start(C, "playground", 1))), "sem plano: limite 0 e não roda");
-ok((await usage(A)).limit === 40 && (await usage(B)).limit === 120 && (await usage(D)).limit === 120, "limites por dia: Builder 40, Forge 120, admin 120");
+ok((await usage(A)).limit === 120 && (await usage(B)).limit === 360 && (await usage(D)).limit === 360, "cota do mês: Builder 120, Forge 360, admin 360");
 ok(/invalid_run/.test(await err(start(A, "Lab Ruim", 1))) && /invalid_run/.test(await err(start(A, "playground", 7))), "nome de laboratório e número de chamadas validados");
 ok(/too_long/.test(await err(start(A, "playground", 1, "x".repeat(8001)))), "instrução acima de 8.000 caracteres é recusada");
 
 // ── rodada completa ──
 const r1 = await start(A, "playground", 2, "Seja breve.", "Explique API", "Seja detalhado.");
-ok(r1.usage.used === 2 && r1.usage.limit === 40, "comparação A/B desconta 2 chamadas");
+ok(r1.usage.used === 2 && r1.usage.limit === 120, "comparação A/B desconta 2 chamadas");
 const u1 = await finish(A, r1.run_id, true, [{ label: "A", text: "ok" }, { label: "B", text: "ok" }], null);
 ok(u1.used === 2, "rodada concluída mantém o uso");
 ok(/not_found/.test(await err(finish(A, r1.run_id, true))), "rodada não fecha duas vezes");
@@ -55,15 +55,15 @@ ok((await usage(A)).used === before, "falha da IA devolve a chamada");
 ok(/not_found/.test(await err(finish(A, r2.run_id, false))), "devolução acontece uma vez só");
 
 // ── limite do dia ──
-await db.query("update public.rate_limits set hits = 39 where user_id = $1 and bucket like 'lab:%'", [A.id]);
-ok(/limit_reached/.test(await err(start(A, "cardapio-json", 2))), "não passa do limite (39 + 2 > 40)");
+await db.query("update public.rate_limits set hits = 119 where user_id = $1 and bucket like 'lab_m:%'", [A.id]);
+ok(/limit_reached/.test(await err(start(A, "cardapio-json", 2))), "não passa do limite (119 + 2 > 120)");
 const last = await start(A, "cardapio-json", 1);
-ok(last.usage.used === 40, "a última chamada do dia ainda entra");
+ok(last.usage.used === 120, "a última chamada do mês ainda entra");
 
 // ── experimento: progresso ──
 await finish(A, last.run_id, true, [{ label: "Amostra 1", text: "[]", ok: true }], true);
 const ov = await overview(A);
-ok(ov.progress["cardapio-json"] && ov.usage.used === 40, "experimento aprovado entra no progresso");
+ok(ov.progress["cardapio-json"] && ov.usage.used === 120, "experimento aprovado entra no progresso");
 const r3 = await start(B, "classificar-leads", 3);
 await finish(B, r3.run_id, true, [{ label: "Amostra 1", ok: false }], false);
 ok(!(await overview(B)).progress["classificar-leads"], "experimento reprovado não entra no progresso");

@@ -1,5 +1,5 @@
 import { getSession } from "@/auth";
-import { runAgentTurn } from "@/features/agent/chat";
+import { runAgentTurn, type TurnSpend } from "@/features/agent/chat";
 import { prepareHistory, type ChatTurn } from "@/features/agent/prompt";
 import { agentEffort, agentError, agentErrorStatus, loadAgent, parseUsage } from "@/features/agent/server";
 import { sitesContext } from "@/features/sites/server";
@@ -54,7 +54,22 @@ export async function POST(request: Request) {
   const history = prepareHistory((Array.isArray(started.history) ? started.history : []) as ChatTurn[]);
   const usage = parseUsage(started.usage);
   const effort = agentEffort(session);
-  const agent = await loadAgent(ctx.supabase, session);
+  // as partes das instruções saem das duas últimas perguntas (a atual e a anterior)
+  const questions = history.filter((t) => t.role === "user").map((t) => t.content);
+  const agent = await loadAgent(ctx.supabase, session, questions);
+  const spend: TurnSpend = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
+  // o gasto vai para a cota do mês (em tokens), com resposta ou sem
+  const charge = async () => {
+    if (!spend.input && !spend.output && !spend.cacheRead && !spend.cacheWrite) return null;
+    const { data, error: usageError } = await ctx.supabase.rpc("agent_add_usage", {
+      tokens_in: spend.input,
+      cache_write: spend.cacheWrite,
+      cache_read: spend.cacheRead,
+      tokens_out: spend.output,
+    });
+    if (usageError) console.error("[agente] não registrou o uso:", usageError.message.slice(0, 200));
+    return data ? parseUsage(data) : null;
+  };
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
@@ -72,14 +87,16 @@ export async function POST(request: Request) {
       send({ start: { id: conversationId, title: String(started.title ?? "") }, usage, effort });
       try {
         if (!history.length) throw new AiError("ai_invalid");
-        const result = await runAgentTurn({ ...agent, history, effort, onText: (delta) => send({ delta }), onTool: (tool) => send({ tool }) });
+        const result = await runAgentTurn({ ...agent, history, effort, spend, onText: (delta) => send({ delta }), onTool: (tool) => send({ tool }) });
         let text = result.text.trim();
         if (result.truncated || text.length > MAX_REPLY) text = `${text.slice(0, MAX_REPLY)}\n\n_(Resposta cortada por ser longa demais. Peça a continuação.)_`;
         const { error: saveError } = await ctx.supabase.rpc("agent_save_reply", { cid: conversationId, content: text, tokens_in: result.tokensIn, tokens_out: result.tokensOut });
         if (saveError) console.error("[agente] não salvou a resposta:", saveError.message.slice(0, 200));
-        send({ done: true, text });
+        send({ done: true, text, usage: await charge() });
       } catch (e) {
+        const after = await charge();
         await ctx.supabase.rpc("agent_turn_failed", { cid: conversationId });
+        if (after) send({ usage: after });
         if (!(e instanceof AiError)) console.error("[agente] falha:", e instanceof Error ? e.message.slice(0, 300) : e);
         send({ error: e instanceof AiError ? AI_ERRORS[e.code] : AI_ERRORS.ai_failed, removed: isNew });
       } finally {

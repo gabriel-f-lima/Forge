@@ -210,7 +210,7 @@ export function ExperimentView({
               Voltar à instrução inicial
             </button>
             <p className="text-[0.8125rem] text-ink-400">
-              Usa {calls} {calls === 1 ? "chamada" : "chamadas"} · restam {Math.max(left, 0)} hoje
+              Usa {calls} {calls === 1 ? "chamada" : "chamadas"} · restam {Math.max(left, 0)} no mês
             </p>
           </div>
           {error && (

@@ -35,14 +35,21 @@ ok(/permission denied/.test(await err(as(db, null, "select public.agent_usage()"
 // ── plano ──
 ok((await usage(C)).limit === 0, "sem plano: limite 0");
 ok(/plan_required/.test(await err(start(C, null, "Oi"))), "sem plano: não conversa");
-ok((await usage(A)).limit === 25 && (await usage(B)).limit === 75 && (await usage(D)).limit === 75, "limites: Builder 25, Forge 75, admin 75");
+ok((await usage(A)).limit === 120 && (await usage(B)).limit === 200 && (await usage(D)).limit === 200, "cota do mês: Builder 120, Forge 200, admin 200 mensagens médias");
+ok((await usage(A)).budget === 120 * 20000 && (await usage(A)).period === "month", "cota medida em créditos de tokens (1 mensagem média = 20.000)");
 
 // ── rodada completa ──
 const r1 = await start(A, null, "  Quero   abrir uma loja\n de bolos  ");
 const cid = r1.conversation_id;
 ok(r1.title === "Quero abrir uma loja de bolos", "título vem da 1ª mensagem, sem espaços repetidos");
 ok(r1.history.length === 1 && r1.history[0].role === "user", "histórico devolve a pergunta");
-ok(r1.usage.used === 1, "uso conta a mensagem");
+ok(r1.usage.used === 0, "mandar a pergunta não gasta nada sozinho: o gasto vem dos tokens");
+const spent = (await as(db, A, "select public.agent_add_usage(4000, 0, 0, 1000) r"))[0].r;
+ok(spent.credits === 9000 && spent.used === 0.5, "4.000 tokens de entrada + 1.000 de saída = 9.000 créditos (0,5 mensagem média)");
+const cached = (await as(db, A, "select public.agent_add_usage(0, 1000, 10000, 0) r"))[0].r;
+ok(cached.credits === 9000 + 1250 + 1000, "cache: escrita pesa 1,25 e leitura 0,1");
+ok((await as(db, A, "select public.agent_add_usage(-500, -1, -1, -9) r"))[0].r.credits === 11250, "valores negativos não diminuem o gasto");
+ok(/permission denied/.test(await err(as(db, A, "select * from public.ai_usage_month"))), "a tabela de uso não é lida nem mexida pelo navegador");
 await reply(A, cid, "Ótimo! Vamos planejar.");
 ok(/no_pending_turn/.test(await err(reply(A, cid, "Resposta inventada"))), "não grava resposta sem pergunta esperando");
 await resetBurst();
@@ -78,7 +85,7 @@ const before = (await usage(A)).used;
 const r3 = await start(A, null, "Pergunta que vai falhar");
 await as(db, A, "select public.agent_turn_failed($1)", [r3.conversation_id]);
 ok((await conv(A, r3.conversation_id)) === null, "falha na 1ª pergunta: conversa vazia some");
-ok((await usage(A)).used === before + 1, "falha não devolve o limite (sem brecha para usar de graça)");
+ok((await usage(A)).used === before, "falha sem tokens não gasta (o servidor registra os tokens que a IA chegou a usar)");
 await resetBurst();
 await start(A, cid, "Outra que falha");
 await as(db, A, "select public.agent_turn_failed($1)", [cid]);
@@ -101,11 +108,13 @@ for (let i = 0; i < 7 && !burst; i++) {
 }
 ok(burst?.i === 6 && /rate_limited/.test(burst.r), "7ª mensagem no mesmo minuto é bloqueada");
 
-// ── limite diário ──
+// ── cota do mês ──
 await resetBurst();
-await db.query("update public.rate_limits set hits = 25 where user_id = $1 and bucket like 'agent:%'", [A.id]);
-ok(/limit_agent_daily/.test(await err(start(A, cid, "Mais uma"))), "Builder: passou de 25 no dia, bloqueia");
-ok((await usage(A)).used === 25, "uso mostra 25 de 25");
+await db.query("update public.ai_usage_month set agent_credits = 120 * 20000 where user_id = $1", [A.id]);
+ok(/limit_agent_monthly/.test(await err(start(A, cid, "Mais uma"))), "Builder: gastou os créditos do mês, bloqueia");
+ok((await usage(A)).used === 120, "uso mostra 120 de 120");
+await db.query("update public.ai_usage_month set month = '2000-01' where user_id = $1", [A.id]);
+ok((await usage(A)).used === 0, "mês novo começa do zero");
 
 // ── limites de tamanho ──
 await db.query("insert into public.agent_messages (conversation_id, role, content) select $1, case when g % 2 = 1 then 'user' else 'assistant' end, 'm' from generate_series(1, 200 - 6) g", [cid]);

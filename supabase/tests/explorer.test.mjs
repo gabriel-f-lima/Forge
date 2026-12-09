@@ -27,8 +27,8 @@ const create = (u, name) => one(u, "select public.create_site($1, 'confeitarias'
 
 // ── limites dos sites ──
 const lim = await one(E, "select public.site_limits() l");
-ok(lim.plan === "explorer" && lim.sites_per_day === 1 && lim.ai_images_per_site === 3 && lim.ai_text_per_site === 2,
-  "Explorer: 1 site por dia, 3 imagens e 2 gerações de texto por site");
+ok(lim.plan === "explorer" && lim.sites_per_day === 1 && lim.ai_images_per_day === 3 && lim.ai_text_per_site === 1,
+  "Explorer: 1 site por dia, 3 fotos com IA por dia e 1 geração de texto por site");
 ok(lim.max_sites === 15 && lim.max_members === 1 && lim.max_published === 0, "Explorer: até 15 sites, 1 convidado, nenhum site no ar incluído");
 ok((await one(A, "select public.site_limits() l")).sites_per_day === 2, "Builder continua com 2 sites por dia");
 await create(E, "Doceria 1");
@@ -36,10 +36,10 @@ ok(/limit_sites_per_day/.test(await err(create(E, "Doceria 2"))), "Explorer: o 2
 
 // ── cotas ──
 ok((await one(E, "select public.prospect_quota() q")) === 30, "Prospecção: 30 buscas por mês");
-ok((await one(E, "select public.agent_usage() r")).limit === 10, "Agente: 10 mensagens por dia");
-ok((await one(E, "select public.lab_usage() r")).limit === 15, "Laboratórios: 15 chamadas por dia");
-ok((await one(A, "select public.prospect_quota() q")) === 100 && (await one(A, "select public.agent_usage() r")).limit === 25,
-  "Builder mantém 100 buscas e 25 mensagens");
+ok((await one(E, "select public.agent_usage() r")).limit === 50, "Agente: 50 mensagens médias por mês");
+ok((await one(E, "select public.lab_usage() r")).limit === 45, "Laboratórios: 45 chamadas por mês");
+ok((await one(A, "select public.prospect_quota() q")) === 100 && (await one(A, "select public.agent_usage() r")).limit === 120,
+  "Builder: 100 buscas e 120 mensagens médias por mês");
 ok((await one(C, "select public.prospect_quota() q")) === 0 && (await one(C, "select public.lab_usage() r")).limit === 0, "sem plano continua sem cota");
 
 // ── Funil e Cobranças incluídos ──

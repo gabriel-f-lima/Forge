@@ -9,7 +9,7 @@ export const MAX_OUTPUT = 4000;
 export const LAB_ERRORS: Record<string, string> = {
   not_authenticated: "Entre na sua conta para usar os Laboratórios.",
   plan_required: "Os Laboratórios fazem parte dos planos Explorer, Builder e Forge.",
-  limit_reached: "Você usou todas as chamadas de hoje. Amanhã libera de novo.",
+  limit_reached: "Você usou todas as chamadas do mês. A cota renova no dia 1º.",
   invalid_run: "Pedido inválido. Recarregue a página e tente de novo.",
   too_long: "Texto grande demais (máximo de 8.000 caracteres por campo).",
   not_found: "Rodada não encontrada. Tente de novo.",

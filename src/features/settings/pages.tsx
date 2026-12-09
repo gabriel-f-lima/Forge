@@ -236,7 +236,7 @@ function PlanUsage({ usage }: { usage: NonNullable<Awaited<ReturnType<typeof get
     <div className="grid gap-5">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <UsageBar label="Prospecção no mês" used={usage.prospect.used} limit={usage.prospect.quota} hint="Volta a zero no dia 1." />
-        <UsageBar label="Mensagens ao Agente hoje" used={usage.agent_today.used} limit={usage.agent_today.limit} hint="Volta a zero à meia-noite." />
+        <UsageBar label="Agente no mês (mensagens médias)" used={usage.agent_today.used} limit={usage.agent_today.limit} hint="Medido em tokens: respostas longas gastam mais. Volta a zero no dia 1." />
         <UsageBar label="Sites criados hoje" used={s.sites_today} limit={s.sites_per_day} hint={`${s.sites_total} de ${s.max_sites} sites guardados.`} />
         <UsageBar
           label="Sites no ar"
@@ -244,7 +244,7 @@ function PlanUsage({ usage }: { usage: NonNullable<Awaited<ReturnType<typeof get
           limit={s.max_published}
           hint={s.max_published > 0 ? (s.hosting_package ? `Inclui a hospedagem ${hostingPackages.find((h) => h.id === s.hosting_package)?.name ?? ""}.` : undefined) : "Contrate um pacote de hospedagem para pôr sites no ar."}
         />
-        <UsageBar label="Rodadas nos Laboratórios hoje" used={usage.labs_today.used} limit={usage.labs_today.limit} />
+        <UsageBar label="Chamadas nos Laboratórios no mês" used={usage.labs_today.used} limit={usage.labs_today.limit} hint="Volta a zero no dia 1." />
         <UsageBar label="Imagens guardadas" used={s.images_total} limit={s.max_images} />
       </div>
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.06] md:grid-cols-4">

@@ -110,7 +110,7 @@ await srv("apply_payment", { order: oB, payment: "pay_bia_1", gross: 1, net: 1, 
 let plan = await one(B, "select public.settings_plan() r");
 ok(plan.receipts.length === 1 && plan.receipts[0].cents === 29990 && plan.receipts[0].payment === "pay_bia_1" && plan.receipts[0].refunded === false, "recibo com o valor pago (reenvio do aviso não muda)");
 ok(plan.status.plan.plan === "forge" && plan.status.plan.status === "active", "situação do plano junto");
-ok(plan.usage.prospect.quota === 300 && plan.usage.agent_today.limit === 75 && plan.usage.sites.max_published === 2, "uso e limites do plano Forge");
+ok(plan.usage.prospect.quota === 300 && plan.usage.agent_today.limit === 200 && plan.usage.sites.max_published === 2, "uso e limites do plano Forge");
 ok(plan.withdrawal.orders.length === 1 && plan.withdrawal.orders[0].cents === 29990 && plan.withdrawal.blocked === false, "dentro de 7 dias: pode desistir");
 ok((await one(A, "select public.settings_plan() r")).receipts.length === 0, "recibos de uma pessoa não aparecem para outra");
 ok((await one(B, "select public.my_receipt($1) r", ["pay_bia_1"])) === true, "recibo é da própria pessoa");

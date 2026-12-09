@@ -53,6 +53,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const ai = pro
     ? { model: SITE_MODEL_PRO, effort: "medium" as const }
     : { model: SITE_MODEL, effort: session.plan === "explorer" ? ("xhigh" as const) : ("max" as const) };
+  // a IA falhou ou o resultado não foi salvo: a geração volta para a pessoa
+  const giveBack = async () => {
+    const { data: back, error: backError } = await ctx.supabase.rpc("release_site_ai_text", { sid: id, token: String(run.token ?? "") });
+    if (backError) console.error("[sites] não devolveu a geração:", backError.message.slice(0, 200));
+    return back === true;
+  };
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -73,10 +79,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         carryOverImages(current, doc);
         const { data: saved, error: saveError } = await ctx.supabase.rpc("save_site_doc", { sid: id, new_doc: doc, expected_revision: body.revision });
         if (saveError) throw new Error(saveError.message);
-        if (saved?.conflict) send({ error: "O site mudou enquanto a IA trabalhava. Recarregue a página e tente de novo." });
-        else send({ done: true, doc, revision: Number(saved.revision), concept: result.concept, style: result.style?.id ?? null });
+        if (saved?.conflict) {
+          await giveBack();
+          send({ error: "O site mudou enquanto a IA trabalhava. Recarregue a página e tente de novo (a geração foi devolvida).", refunded: true });
+        } else send({ done: true, doc, revision: Number(saved.revision), concept: result.concept, style: result.style?.id ?? null });
       } catch (e) {
-        send({ error: e instanceof AiError ? AI_ERRORS[e.code] : siteError(e) });
+        const refunded = await giveBack();
+        send({ error: e instanceof AiError ? AI_ERRORS[e.code] : siteError(e), refunded });
       } finally {
         controller.close();
       }

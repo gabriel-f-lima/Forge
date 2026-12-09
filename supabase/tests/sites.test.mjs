@@ -87,14 +87,16 @@ const rest = (await as(db, A, "select public.restore_site_version($1, 5) r", [ve
 ok(rest.ok && rest.doc.business.name === "Doce Encanto", "restaurar versão volta o conteúdo para o rascunho");
 ok(/permission denied/.test(await err(as(db, A, "select public.insert_site_version($1, 'published')", [s1]))), "criar versão 'publicada' direto pela API é bloqueado");
 
-// ── imagens: cota de IA por site e uploads só em caminho reservado ──
-for (let i = 0; i < 5; i++) await as(db, A, "select public.reserve_site_image($1, 'ai', 'webp')", [s1]);
-ok(/limit_ai_images/.test(await err(as(db, A, "select public.reserve_site_image($1, 'ai', 'webp')", [s1]))), "Builder: 6ª imagem de IA no site é bloqueada (5/site)");
+// ── imagens: cota de fotos com IA do dia (por pessoa) e uploads só em caminho reservado ──
+for (let i = 0; i < 10; i++) await as(db, A, "select public.reserve_site_image($1, 'ai', 'webp')", [s1]);
+ok(/limit_ai_images_day/.test(await err(as(db, A, "select public.reserve_site_image($1, 'ai', 'webp')", [s1]))), "Builder: 11ª foto com IA do dia é bloqueada (10/dia)");
+const today = (await as(db, A, "select public.get_site($1) s", [s1]))[0].s.images_today;
+ok(today.used === 10 && today.limit === 10, "o editor recebe as fotos usadas hoje (10 de 10)");
 const img = (await as(db, A, "select public.list_site_images($1) l", [s1]))[0].l;
 ok(img.length === 0, "reservas sem arquivo não aparecem na biblioteca");
 const some = (await db.query("select id from public.site_images where site_id = $1 limit 1", [s1])).rows[0].id;
 await as(db, A, "select public.delete_site_image($1)", [some]);
-ok(/limit_ai_images/.test(await err(as(db, A, "select public.reserve_site_image($1, 'ai', 'webp')", [s1]))), "apagar imagem não devolve geração de IA");
+ok(/limit_ai_images_day/.test(await err(as(db, A, "select public.reserve_site_image($1, 'ai', 'webp')", [s1]))), "apagar imagem não devolve foto da cota do dia");
 const up = (await as(db, A, "select public.reserve_site_image($1, 'upload', 'jpg') r", [s1]))[0].r;
 ok(up.path.startsWith(A.id + "/") && up.path.endsWith(".jpg"), "caminho reservado fica na pasta do dono");
 await as(db, A, "insert into storage.objects (bucket_id, name) values ('site-images', $1)", [up.path]);
@@ -105,9 +107,16 @@ const bup = (await as(db, B, "select public.reserve_site_image($1, 'upload', 'pn
 ok(bup.path.startsWith(A.id + "/"), "editor envia imagem para a pasta (e cota) do dono");
 ok(/invalid_image/.test(await err(as(db, A, "select public.reserve_site_image($1, 'upload', 'svg')", [s1]))), "SVG é recusado");
 
-// ── IA de texto ──
-for (let i = 0; i < 3; i++) await as(db, A, "select public.consume_site_ai_text($1)", [s1]);
-ok(/limit_ai_text/.test(await err(as(db, A, "select public.consume_site_ai_text($1)", [s1]))), "IA de texto: no máximo 3 gerações por site");
+// ── IA de texto: 1 geração por site; volta só com o código do servidor ──
+const gen = (await as(db, A, "select public.consume_site_ai_text($1) r", [s1]))[0].r;
+ok(typeof gen.token === "string" && gen.runs === 1, "1ª geração devolve o código de devolução ao servidor");
+ok(/limit_ai_text/.test(await err(as(db, A, "select public.consume_site_ai_text($1)", [s1]))), "IA de texto: 1 geração por site");
+ok((await as(db, A, "select public.release_site_ai_text($1, 'chute') r", [s1]))[0].r === false, "devolver sem o código certo não funciona");
+ok((await as(db, A, "select public.release_site_ai_text($1, $2) r", [s1, gen.token]))[0].r === true, "a IA falhou: o servidor devolve a geração");
+ok((await as(db, A, "select public.release_site_ai_text($1, $2) r", [s1, gen.token]))[0].r === false, "o mesmo código não devolve duas vezes");
+await as(db, A, "select public.consume_site_ai_text($1)", [s1]);
+ok(/limit_ai_text/.test(await err(as(db, A, "select public.consume_site_ai_text($1)", [s1]))), "depois de devolvida, dá para gerar de novo só uma vez");
+ok(/permission denied|42501/.test(await err(as(db, A, "select ai_text_pending from public.sites"))), "o código guardado não é lido pelo navegador");
 
 // ── frequência (robôs) ──
 let blocked = null;

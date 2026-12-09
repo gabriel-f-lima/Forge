@@ -15,8 +15,19 @@ export interface TurnResult {
   truncated: boolean;
 }
 
+/** Tokens gastos na mensagem, separados pelo preço (vai para a cota do mês, mesmo se a IA falhar no meio). */
+export interface TurnSpend {
+  input: number;
+  cacheWrite: number;
+  cacheRead: number;
+  output: number;
+}
+
 /** Rodadas de ferramenta por mensagem; na última a IA só pode responder em texto. */
-const MAX_TOOL_ROUNDS = 3;
+const MAX_TOOL_ROUNDS = 2;
+
+/** Teto de tokens por chamada (o pensamento conta aqui). */
+export const AGENT_MAX_TOKENS = { low: 4000, high: 8000 } as const;
 
 /**
  * Uma resposta do agente, em streaming. Roda as ferramentas que a IA pedir (com limite)
@@ -30,6 +41,8 @@ export async function runAgentTurn(input: {
   runTool: ToolRunner;
   onText: (delta: string) => void;
   onTool: (name: string) => void;
+  /** Somado a cada chamada; quem chama registra no banco no fim (deu certo ou não). */
+  spend?: TurnSpend;
 }): Promise<TurnResult> {
   const client = anthropicClient(180_000);
   if (!client) throw new AiError("ai_not_configured");
@@ -45,10 +58,9 @@ export async function runAgentTurn(input: {
   for (let round = 0; ; round++) {
     const stream = client.messages.stream({
       model: AGENT_MODEL,
-      max_tokens: input.effort === "high" ? 16000 : 8000,
+      max_tokens: AGENT_MAX_TOKENS[input.effort],
       system: input.system,
-      tools: input.tools,
-      ...(round >= MAX_TOOL_ROUNDS ? { tool_choice: { type: "none" as const } } : {}),
+      ...(input.tools.length ? { tools: input.tools, ...(round >= MAX_TOOL_ROUNDS ? { tool_choice: { type: "none" as const } } : {}) } : {}),
       output_config: { effort: input.effort },
       messages,
     });
@@ -73,6 +85,12 @@ export async function runAgentTurn(input: {
     const u = message.usage;
     tokensIn += u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
     tokensOut += u.output_tokens;
+    if (input.spend) {
+      input.spend.input += u.input_tokens;
+      input.spend.cacheWrite += u.cache_creation_input_tokens ?? 0;
+      input.spend.cacheRead += u.cache_read_input_tokens ?? 0;
+      input.spend.output += u.output_tokens;
+    }
 
     // recusa pode cortar o texto no meio: nada desta resposta é aproveitado
     if (message.stop_reason === "refusal") throw new AiError("ai_refused");

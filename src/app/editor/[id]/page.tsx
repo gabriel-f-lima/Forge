@@ -43,6 +43,7 @@ export default async function EditorPage({ params, searchParams }: Props) {
         revision: Number(data.revision),
         aiTextRuns: Number(data.ai_text_runs ?? 0),
         aiImages: Number(data.ai_images ?? 0),
+        imagesToday: { used: Number(data.images_today?.used ?? 0), limit: Number(data.images_today?.limit ?? 0) },
         limits: {
           ai_images_per_site: Number(data.limits?.ai_images_per_site ?? 0),
           ai_text_per_site: Number(data.limits?.ai_text_per_site ?? 0),

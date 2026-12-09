@@ -105,7 +105,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
   const set = (fn: (n: ImageNode) => void, merge?: string) => update(editNode<ImageNode>(node.id, fn), merge);
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<"upload" | "ai" | null>(null);
-  const left = site.limits.ai_images_per_site - site.aiImages;
+  const left = site.imagesToday.limit - site.imagesToday.used;
 
   const upload = async (f: File | undefined) => {
     if (!f) return;
@@ -135,7 +135,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
     const res = await generateImageAction(site.id, node.role, node.prompt);
     setBusy(null);
     if (!res.ok) return notify(res.error, "error");
-    patchSite({ aiImages: site.aiImages + 1 });
+    patchSite({ aiImages: site.aiImages + 1, imagesToday: { ...site.imagesToday, used: site.imagesToday.used + 1 } });
     set((n) => {
       n.src = res.path;
       if (!n.alt) n.alt = cleanText(doc.business.name, MAX.alt);
@@ -193,7 +193,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
               className={inputClass}
             />
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-[0.6875rem] text-ink-400">{left > 0 ? `${left} de ${site.limits.ai_images_per_site} restantes` : "Limite deste site atingido"}</span>
+              <span className="text-[0.6875rem] text-ink-400">{left > 0 ? `${left} de ${site.imagesToday.limit} fotos hoje` : "Cota de fotos de hoje usada"}</span>
               <Button size="sm" icon="sparkles" disabled={!!busy || left <= 0 || node.prompt.trim().length < 8} onClick={() => void generate()}>
                 Gerar
               </Button>

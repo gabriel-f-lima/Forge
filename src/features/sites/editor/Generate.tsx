@@ -67,12 +67,14 @@ export function useGeneration(deps: Deps): Generation {
 
   const runImages = useCallback(async (doc: SiteDoc) => {
     const d = ref.current;
-    const budget = Math.max(0, d.site.limits.ai_images_per_site - d.site.aiImages - 1); // guarda 1 para trocar depois
+    // até o limite de fotos por geração, sem passar da cota de fotos do dia (trocar foto depois sai da mesma cota)
+    const budget = Math.max(0, Math.min(d.site.limits.ai_images_per_site, d.site.imagesToday.limit - d.site.imagesToday.used));
     const queue = d.aiImages ? imageQueue(doc).slice(0, budget) : [];
     if (!queue.length) return patch({ step: "done" });
     const total = queue.length; // a fila vai sendo consumida pelos dois trabalhadores
     setState((s) => (s ? { ...s, step: "images", images: { done: 0, total, failed: 0 } } : s));
     let used = d.site.aiImages;
+    let today = d.site.imagesToday.used;
     let stop = false;
     const worker = async () => {
       while (queue.length && !stop) {
@@ -80,7 +82,8 @@ export function useGeneration(deps: Deps): Generation {
         const res = await generateImageAction(d.site.id, node.role, node.prompt);
         if (res.ok) {
           used++;
-          ref.current.patchSite({ aiImages: used });
+          today++;
+          ref.current.patchSite({ aiImages: used, imagesToday: { ...ref.current.site.imagesToday, used: today } });
           ref.current.update((draft) => {
             const n = findNode(draft, node.id)?.node;
             if (n?.kind === "image" && !n.src) n.src = res.path;
@@ -118,7 +121,7 @@ export function useGeneration(deps: Deps): Generation {
         const data = await res.json().catch(() => ({}));
         return patch({ error: data.error ?? "Não foi possível gerar agora." });
       }
-      // o servidor aceitou: a geração já conta no limite do site, mesmo se a IA falhar depois
+      // o servidor aceitou: a geração conta no limite do site (volta se a IA falhar)
       ref.current.patchSite({ aiTextRuns: ref.current.site.aiTextRuns + 1 });
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -137,7 +140,10 @@ export function useGeneration(deps: Deps): Generation {
           } catch {
             continue;
           }
-          if (typeof event.error === "string") return patch({ error: event.error });
+          if (typeof event.error === "string") {
+            if (event.refunded === true) ref.current.patchSite({ aiTextRuns: Math.max(0, ref.current.site.aiTextRuns - 1) });
+            return patch({ error: event.error });
+          }
           if (event.done && event.doc) finished = { doc: event.doc as SiteDoc, revision: Number(event.revision) };
           else if (typeof event.step === "string")
             patch({
@@ -430,7 +436,7 @@ export function GenerateDialog() {
   const [notes, setNotes] = useState("");
   const [style, setStyle] = useState<StyleChoice>("auto");
   const left = Math.max(0, site.limits.ai_text_per_site - site.aiTextRuns);
-  const images = Math.max(0, site.limits.ai_images_per_site - site.aiImages - 1);
+  const images = Math.max(0, Math.min(site.limits.ai_images_per_site, site.imagesToday.limit - site.imagesToday.used));
   return (
     <Dialog
       title="Gerar o site com IA"
@@ -476,7 +482,7 @@ export function GenerateDialog() {
           </li>
           <li className="flex items-start gap-2">
             <Icon name="check" size={15} className="mt-0.5 text-signal" />
-            {ai.images ? (images > 0 ? `Depois, até ${images} fotos são criadas para o site.` : "O limite de fotos com IA deste site já foi usado; envie as suas.") : "As fotos com IA ainda não estão disponíveis; envie as suas."}
+            {ai.images ? (images > 0 ? `Depois, até ${images} fotos são criadas para o site (saem da sua cota de fotos de hoje).` : "Sua cota de fotos com IA de hoje acabou; envie as suas ou gere amanhã.") : "As fotos com IA ainda não estão disponíveis; envie as suas."}
           </li>
           <li className="flex items-start gap-2">
             <Icon name="alert" size={15} className="mt-0.5 text-warn" />
@@ -484,7 +490,9 @@ export function GenerateDialog() {
           </li>
         </ul>
         <p className="mt-4 text-[0.75rem] text-ink-400">
-          {left > 0 ? `${left} de ${site.limits.ai_text_per_site} gerações restantes neste site.` : "Você já usou todas as gerações deste site."}
+          {left > 0
+            ? "Cada site é gerado com IA uma vez. Depois, ajuste os textos e as fotos direto no editor. Se a IA falhar, a geração volta."
+            : "Este site já foi gerado com IA. Ajuste os textos e as fotos direto no editor."}
         </p>
       </Field>
     </Dialog>

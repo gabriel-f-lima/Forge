@@ -208,12 +208,13 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
     const decoder = new TextDecoder();
     let pending = "";
     const handle = (event: Record<string, unknown>) => {
+      // cota do mês: chega no início e de novo no fim (com o gasto desta resposta em tokens)
+      if (event.usage && typeof event.usage === "object") setUsage(event.usage as { used: number; limit: number });
       if (event.start && typeof event.start === "object") {
         const s = event.start as { id: string; title: string };
         conversationId = s.id;
         setActiveId(s.id);
         upsert({ id: s.id, title: s.title || "Nova conversa", updated_at: new Date().toISOString() });
-        if (event.usage) setUsage(event.usage as { used: number; limit: number });
       } else if (typeof event.delta === "string") {
         buffer.current += event.delta;
         if (frame.current === null) {
@@ -400,12 +401,12 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
           )}
           {exhausted ? (
             <p className="rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3 text-[0.8125rem] text-ink-300">
-              Você usou as {usage.limit} mensagens de hoje. Amanhã libera de novo.
+              Você usou a cota do Agente deste mês. Ela renova no dia 1º (horário de Brasília).
               {canUpgrade && (
                 <>
                   {" "}
                   <Link href="/planos" className="text-signal underline underline-offset-2">
-                    No Forge são 75 por dia, com raciocínio profundo.
+                    No Forge são cerca de 200 mensagens por mês, com raciocínio profundo.
                   </Link>
                 </>
               )}
@@ -450,14 +451,15 @@ export function AgentChat({ initialConversations, initialConversation, initialUs
   );
 }
 
+/** Cota do mês em tokens; used e limit vêm em "mensagens médias" (mensagem longa gasta mais). */
 function Usage({ used, limit, effort }: { used: number; limit: number; effort: "low" | "high" }) {
   const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
   return (
     <div className="flex items-center gap-3" title={effort === "high" ? "Modo profundo: o Agente pensa mais antes de responder" : "Modo rápido: respostas diretas"}>
       <span className={cn("label-sys text-[0.625rem]", effort === "high" ? "text-signal" : "text-ink-400")}>{effort === "high" ? "Modo profundo" : "Modo rápido"}</span>
       <span className="grid gap-1">
-        <span className="font-mono text-[0.6875rem] text-ink-300">
-          {used}/{limit} hoje
+        <span className="font-mono text-[0.6875rem] text-ink-300" title={`Cerca de ${Math.max(0, Math.floor(limit - used))} mensagens médias restantes. Respostas longas gastam mais.`}>
+          {pct}% do mês
         </span>
         <span aria-hidden="true" className="block h-1 w-16 overflow-hidden rounded-full bg-white/[0.08]">
           <span className={cn("block h-full rounded-full", pct >= 90 ? "bg-warn" : "bg-signal")} style={{ width: `${pct}%` }} />
