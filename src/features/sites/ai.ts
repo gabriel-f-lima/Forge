@@ -23,7 +23,7 @@ import {
 } from "./templates";
 
 /**
- * Geração do site em duas etapas (as duas com o mesmo modelo: Sonnet 5.5 no Forge, Haiku 5.5 no Builder e no Explorer):
+ * Geração do site em duas etapas (as duas com o mesmo modelo: Opus 5.5 no Forge, Haiku 5.5 no Builder e no Explorer):
  *  1. diretor de arte: plano visual e criativo (o "prompt" do site e das imagens);
  *  2. redator: todos os textos, seguindo esse plano.
  * Só o nome e o tipo do negócio (e as notas do usuário) vão para a IA.

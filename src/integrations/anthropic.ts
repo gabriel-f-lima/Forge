@@ -6,7 +6,7 @@ import Anthropic from "@anthropic-ai/sdk";
  */
 export const SITE_MODEL = "claude-haiku-5-5";
 /** Modelo dos sites no plano Forge (e no admin): escreve melhor, custa mais. */
-export const SITE_MODEL_PRO = "claude-sonnet-5-5";
+export const SITE_MODEL_PRO = "claude-opus-5-5";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 /** Agente FORGE: mesmo modelo em todos os planos; muda o quanto ele pensa (effort). */
 export const AGENT_MODEL = "claude-haiku-5-5";
@@ -67,7 +67,7 @@ export async function claudeJson(input: {
 }): Promise<unknown> {
   // Effort alto pensa mais: o pensamento conta no max_tokens e demora, então sobe o teto e o tempo limite.
   const deep = input.effort === "xhigh" || input.effort === "max";
-  const client = anthropicClient(deep ? 300_000 : input.effort === "high" ? 180_000 : 120_000);
+  const client = anthropicClient(deep ? 300_000 : input.effort === "high" || input.effort === "medium" ? 180_000 : 120_000);
   if (!client) throw new AiError("ai_not_configured");
   let response: Anthropic.Message;
   try {

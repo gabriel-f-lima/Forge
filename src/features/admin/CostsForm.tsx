@@ -77,9 +77,10 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
             </label>
           </div>
           <p className="text-[0.75rem] leading-relaxed text-ink-400">
-            Estimativa no uso máximo do plano, com US$ 1 = R$ 5,50: Agente (Claude Haiku), textos dos sites (Claude Sonnet no Forge, Haiku nos
-            outros), fotos (OpenAI) e prospecção (TomTom, cerca de R$ 0,10 por busca depois das 5 mil grátis do mês). Explorer ≈ R$ 15, Builder ≈
-            R$ 44 e Forge ≈ R$ 142 por mês.
+            Estimativa com toda a cota do plano usada no mês, com US$ 1 = R$ 5,50: Agente (Claude Haiku), textos dos sites (Claude Opus no
+            Forge, Haiku nos outros), fotos (OpenAI), Laboratórios e prospecção (TomTom, cerca de R$ 0,15 por busca depois das 5 mil grátis do
+            mês). Uso normal: Explorer ≈ R$ 37, Builder ≈ R$ 117 e Forge ≈ R$ 505. Teto (toda chamada no limite de tokens): R$ 103, R$ 293 e
+            R$ 1.850.
           </p>
 
           <p className="mt-2 text-[0.8125rem] font-medium text-ink-200">Custos fixos do mês</p>
