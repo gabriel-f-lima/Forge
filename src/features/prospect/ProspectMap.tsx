@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef } from "react";
 import type { LonLat } from "@/integrations/tomtom";
+import { pinIcon, type PinChance } from "./pin";
 
 interface ProspectMapProps {
   /** Chave pública da TomTom, restrita ao domínio no painel deles. */
@@ -22,6 +23,8 @@ interface ProspectMapProps {
   onSelect: (id: string) => void;
   /** Busca em andamento: o círculo pulsa. */
   searching?: boolean;
+  /** Pontuação e chance de cada empresa: cor e número do alfinete. */
+  scores?: Map<string, { score: number; chance: PinChance }>;
 }
 
 type MapLead = { id: string; name: string; position: LonLat };
@@ -30,17 +33,18 @@ const BRAZIL: L.LatLngExpression = [-15.8, -47.9];
 const ATTRIBUTION = "©TomTom, ©OpenStreetMap";
 const SIGNAL = "#2dff85";
 
-/** Mapa escuro da TomTom: toque para escolher o centro da busca. */
-const DOT = { radius: 3.5, color: "#9dffc6", weight: 1, fillColor: SIGNAL, fillOpacity: 0.9 };
-const CHOSEN = { radius: 8, color: "#ffffff", weight: 2, fillColor: SIGNAL, fillOpacity: 1 };
+/** Alfinete de uma empresa: normal ou escolhida (maior, com contorno branco e por cima das outras). */
+const PIN = 24;
+const PIN_ON = 34;
 
 export default function ProspectMap(props: ProspectMapProps) {
-  const { mapKey, centers, radius, leads, fitTo, focus, onPick, selectedId, onSelect, searching = false } = props;
+  const { mapKey, centers, radius, leads, fitTo, focus, onPick, selectedId, onSelect, searching = false, scores } = props;
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const area = useRef<L.LayerGroup | null>(null);
   const markers = useRef<L.LayerGroup | null>(null);
-  const byId = useRef(new Map<string, L.CircleMarker>());
+  const byId = useRef(new Map<string, L.Marker>());
+  const scoreOf = useRef(scores);
   const pick = useRef(onPick);
   const select = useRef(onSelect);
   const chosen = useRef(selectedId);
@@ -48,7 +52,8 @@ export default function ProspectMap(props: ProspectMapProps) {
   useEffect(() => {
     pick.current = onPick;
     select.current = onSelect;
-  }, [onPick, onSelect]);
+    scoreOf.current = scores;
+  }, [onPick, onSelect, scores]);
 
   useEffect(() => {
     if (!el.current) return;
@@ -105,27 +110,39 @@ export default function ProspectMap(props: ProspectMapProps) {
   useEffect(() => {
     markers.current?.clearLayers();
     byId.current.clear();
-    leads.forEach((lead) => {
+    // os melhores ficam por cima quando os alfinetes se encostam
+    const order = [...leads].sort((a, b) => (scores?.get(a.id)?.score ?? 0) - (scores?.get(b.id)?.score ?? 0));
+    order.forEach((lead, i) => {
       // texto puro (nunca HTML): nomes vêm de fonte externa
       const label = document.createElement("span");
       label.textContent = lead.name;
-      // bubblingMouseEvents: false — tocar no ponto escolhe a empresa, não um novo centro
-      const marker = L.circleMarker([lead.position[1], lead.position[0]], {
-        ...(lead.id === chosen.current ? CHOSEN : DOT),
+      const sc = scores?.get(lead.id);
+      const on = lead.id === chosen.current;
+      // bubblingMouseEvents: false — tocar no alfinete escolhe a empresa, não um novo centro
+      const marker = L.marker([lead.position[1], lead.position[0]], {
+        icon: pinIcon({ chance: sc?.chance ?? "alta", score: sc?.score, size: on ? PIN_ON : PIN, selected: on }),
+        zIndexOffset: on ? 10_000 : i,
         bubblingMouseEvents: false,
+        keyboard: false,
       })
         .bindTooltip(label)
         .on("click", () => select.current(lead.id))
         .addTo(markers.current!);
       byId.current.set(lead.id, marker);
     });
-  }, [leads]);
+  }, [leads, scores]);
 
   useEffect(() => {
-    byId.current.get(chosen.current ?? "")?.setStyle(DOT).setRadius(DOT.radius);
+    const restyle = (id: string | null, on: boolean) => {
+      const marker = byId.current.get(id ?? "");
+      if (!marker || !id) return;
+      const sc = scoreOf.current?.get(id);
+      marker.setIcon(pinIcon({ chance: sc?.chance ?? "alta", score: sc?.score, size: on ? PIN_ON : PIN, selected: on }));
+      marker.setZIndexOffset(on ? 10_000 : 0);
+    };
+    restyle(chosen.current, false);
     chosen.current = selectedId;
-    const marker = byId.current.get(selectedId ?? "");
-    marker?.setStyle(CHOSEN).setRadius(CHOSEN.radius).bringToFront();
+    restyle(selectedId, true);
   }, [selectedId]);
 
   return (

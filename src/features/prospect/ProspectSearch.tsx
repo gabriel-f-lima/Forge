@@ -743,6 +743,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                 selectedId={selected}
                 onSelect={onSelect}
                 searching={pending}
+                scores={scores}
               />
             </div>
           </div>

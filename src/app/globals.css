@@ -541,6 +541,31 @@
   color: var(--color-ink-300);
   font-size: 10px;
 }
+/* mapa apagado (cinza e escuro): as ruas e os nomes ficam no fundo e os alfinetes saltam */
+.prospect-map .leaflet-tile-pane {
+  filter: grayscale(0.9) brightness(0.62) contrast(1.25);
+}
+/* alfinetes das empresas (prospecção e demonstração) */
+.map-pin {
+  background: none;
+  border: 0;
+}
+.map-pin svg {
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.7));
+  transition: transform 0.15s ease;
+}
+.map-pin--alta svg {
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.7)) drop-shadow(0 0 6px rgb(45 255 133 / 0.45));
+}
+.map-pin--on svg {
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.8)) drop-shadow(0 0 10px rgb(255 255 255 / 0.35));
+}
+.prospect-map .map-pin:hover svg {
+  transform: scale(1.12);
+}
 .prospect-map .leaflet-tooltip {
   background: var(--color-ink-900);
   color: var(--color-ink-50);
@@ -1501,6 +1526,10 @@
   font-family: var(--font-geist-sans), sans-serif;
   cursor: default;
 }
+/* ruas e nomes bem apagados: o mapa vira fundo e os alfinetes ganham todo o contraste */
+.demo-map .leaflet-tile-pane {
+  filter: grayscale(1) brightness(0.5) contrast(1.35);
+}
 .demo-map.leaflet-container .leaflet-control-attribution {
   background: rgb(3 4 3 / 0.75);
   color: var(--color-ink-300);
@@ -1520,18 +1549,20 @@
     transform: rotate(360deg);
   }
 }
-.demo-dot {
+/* o alfinete "cai" quando o radar passa (o atraso vem do ângulo; o Leaflet posiciona o div, então anima o svg) */
+.demo-dot svg {
   opacity: 0;
-  animation: demo-dot-in 0.45s ease-out forwards;
+  animation: demo-dot-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+  animation-delay: inherit;
 }
 @keyframes demo-dot-in {
   0% {
     opacity: 0;
-    stroke-width: 6px;
-    stroke: #2dff85;
+    transform: translateY(-6px) scale(0.6);
   }
   100% {
     opacity: 1;
+    transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

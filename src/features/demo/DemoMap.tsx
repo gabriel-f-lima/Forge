@@ -3,7 +3,8 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useRef, useState } from "react";
-import { CHANCE_COLOR, type DemoPoint } from "./data";
+import { pinIcon } from "@/features/prospect/pin";
+import type { DemoPoint } from "./data";
 
 interface Props {
   /** Chave pública dos mapas da TomTom (restrita ao domínio). Sem ela, só o fundo escuro. */
@@ -52,9 +53,18 @@ export default function DemoMap({ mapKey, center, radius, points, label }: Props
     L.circleMarker(latLng, { radius: 5, color: "#030403", weight: 2, fillColor: SIGNAL, fillOpacity: 1, interactive: false }).addTo(m);
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dots = points.map(([lon, lat, chance]) =>
-      L.circleMarker([lat, lon], { radius: 4, color: "#030403", weight: 1, fillColor: CHANCE_COLOR[chance], fillOpacity: 0.95, interactive: false, className: calm ? undefined : "demo-dot" }).addTo(m),
-    );
+    // alfinetes: os de chance alta por cima, e os de baixo para cima no mapa (sem cortar a ponta)
+    const rank = { baixa: 0, media: 1, alta: 2 } as const;
+    const dots = [...points]
+      .sort((a, b) => rank[a[2]] - rank[b[2]])
+      .map(([lon, lat, chance], i) =>
+        L.marker([lat, lon], {
+          icon: pinIcon({ chance, size: 20, className: calm ? undefined : "demo-dot" }),
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: rank[chance] * 1000 + i,
+        }).addTo(m),
+      );
 
     let first = true;
     const fit = () => {
@@ -68,8 +78,8 @@ export default function DemoMap({ mapKey, center, radius, points, label }: Props
         dots.forEach((d) => {
           const p = m.latLngToContainerPoint(d.getLatLng());
           const deg = ((Math.atan2(p.x - c.x, c.y - p.y) * 180) / Math.PI + 360) % 360;
-          const path = d.getElement() as SVGElement | undefined;
-          if (path) path.style.animationDelay = `${((deg / 360) * SWEEP_SECONDS).toFixed(2)}s`;
+          const pin = d.getElement();
+          if (pin) pin.style.animationDelay = `${((deg / 360) * SWEEP_SECONDS).toFixed(2)}s`;
         });
         first = false;
       }
