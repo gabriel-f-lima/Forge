@@ -39,8 +39,9 @@ export default async function PlansPage() {
           </div>
           <Reveal className="lg:col-span-4" delay={200}>
             <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 md:text-lg">
-              Os três planos trazem a IA de prompt, a IA construtora de sites e a prospecção. O Explorer é a porta de entrada, o
-              Builder amplia os limites e o Forge roda tudo na IA mais avançada da FORGE, com mais alcance.
+              Comece só com a prospecção, a partir de R$ 39,90. Quando quiser criar o site do cliente, os planos com IA trazem a
+              construtora de sites, o Agente e a prospecção: o Explorer é a porta de entrada, o Builder amplia os limites e o Forge
+              roda tudo na IA mais avançada da FORGE.
             </p>
           </Reveal>
         </div>
@@ -48,7 +49,44 @@ export default async function PlansPage() {
 
       <MatrixDivider seed={21} />
 
-      <section className="container-forge py-12 md:py-20" aria-label="Planos disponíveis">
+      <section id="prospeccao" aria-labelledby="prospeccao-titulo" className="scroll-mt-24">
+        <div className="container-forge py-16 md:py-24">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <SectionLabel>Só prospecção</SectionLabel>
+              <h2 id="prospeccao-titulo" className="font-display mt-6 text-display-lg">
+                <span className="block text-ink-50">Só quer achar clientes?</span>
+                <span className="block text-ink-400">Prospecte sem pagar pela IA.</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 lg:col-span-5">
+              Estes planos abrem só a Prospecção, com o botão de WhatsApp de cada empresa. Não incluem sites, fotos, Agente, Laboratórios, Funil
+              nem Cobranças. Quando quiser mostrar o site pronto ao cliente, suba para o Explorer, o Builder ou o Forge.
+            </p>
+          </div>
+          <div className="mx-auto mt-14 grid max-w-4xl grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+            {prospectPlans.map((plan, i) => (
+              <Reveal key={plan.id} delay={i * 120} className="h-full">
+                <PlanCard plan={plan} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="container-forge border-t border-ink-700 py-16 md:py-24" aria-label="Planos disponíveis">
+        <div className="mb-14 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <SectionLabel>Planos com IA</SectionLabel>
+            <h2 className="font-display mt-6 text-display-lg">
+              <span className="block text-ink-50">Prospecte, crie o site</span>
+              <span className="block text-ink-400">e feche o cliente.</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 lg:col-span-5">
+            Tudo da prospecção, mais a IA que cria os sites, o Agente FORGE, os Laboratórios, o Funil e as Cobranças.
+          </p>
+        </div>
         {scarcity.enabled && (
           <div role="note" className="mx-auto mb-10 flex max-w-6xl flex-col gap-2 border border-warn/60 bg-warn/10 px-5 py-4 md:flex-row md:items-center md:gap-5 md:px-6">
             <span className="label-sys flex shrink-0 items-center gap-2 text-[0.6875rem] text-warn">
@@ -76,31 +114,6 @@ export default async function PlansPage() {
         </p>
         <div className="mx-auto mt-16 max-w-6xl">
           <AffiliateBanner variant="compact" />
-        </div>
-      </section>
-
-      <section id="prospeccao" aria-labelledby="prospeccao-titulo" className="scroll-mt-24 border-t border-ink-700">
-        <div className="container-forge py-16 md:py-24">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <SectionLabel>Só prospecção</SectionLabel>
-              <h2 id="prospeccao-titulo" className="font-display mt-6 text-display-lg">
-                <span className="block text-ink-50">Só quer achar clientes?</span>
-                <span className="block text-ink-400">Prospecte sem pagar pela IA.</span>
-              </h2>
-            </div>
-            <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 lg:col-span-5">
-              Estes planos abrem só a Prospecção, com o botão de WhatsApp de cada empresa. Não incluem sites, fotos, Agente, Laboratórios, Funil
-              nem Cobranças. Quando quiser mostrar o site pronto ao cliente, suba para o Explorer, o Builder ou o Forge.
-            </p>
-          </div>
-          <div className="mx-auto mt-14 grid max-w-4xl grid-cols-1 items-stretch gap-6 md:grid-cols-2">
-            {prospectPlans.map((plan, i) => (
-              <Reveal key={plan.id} delay={i * 120} className="h-full">
-                <PlanCard plan={plan} />
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 
