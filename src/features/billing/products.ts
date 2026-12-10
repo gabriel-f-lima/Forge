@@ -1,8 +1,8 @@
-import { hostingPackages, plans } from "@/data/plans";
+import { findPlan, hostingPackages } from "@/data/plans";
 import { validCpf } from "@/features/affiliates/config";
 
 /** O que se compra pelo Asaas. Preços vêm da página de Planos (fonte única). */
-export type ProductId = "explorer" | "builder" | "forge" | "essencial" | "crescimento" | "negocios";
+export type ProductId = "explorer" | "builder" | "forge" | "prospect_basic" | "prospect_pro" | "essencial" | "crescimento" | "negocios";
 export interface Product {
   id: ProductId;
   kind: "plan" | "hosting";
@@ -15,7 +15,7 @@ export interface Product {
 const cents = (reais: number) => Math.round(reais * 100);
 
 export function getProduct(id: string): Product | null {
-  const plan = plans.find((p) => p.id === id);
+  const plan = findPlan(id);
   if (plan?.price) {
     return {
       id: plan.id,

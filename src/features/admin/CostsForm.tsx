@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { buttonClass } from "@/components/ui/Button";
-import { plans } from "@/data/plans";
+import { findPlan } from "@/data/plans";
 import { brl } from "@/features/affiliates/config";
 import { cn } from "@/lib/utils/cn";
 import type { AffiliateCosts } from "./affiliates";
@@ -26,6 +26,8 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
   const [explorer, setExplorer] = useState(toInput(costs.plan_costs.explorer ?? 1500));
   const [builder, setBuilder] = useState(toInput(costs.plan_costs.builder));
   const [forge, setForge] = useState(toInput(costs.plan_costs.forge));
+  const [pBasic, setPBasic] = useState(toInput(costs.plan_costs.prospect_basic ?? 1500));
+  const [pPro, setPPro] = useState(toInput(costs.plan_costs.prospect_pro ?? 2800));
   const [items, setItems] = useState(costs.fixed_items.map((i) => ({ name: i.name, value: toInput(i.cents) })));
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -33,17 +35,27 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
   const e = toCents(explorer);
   const b = toCents(builder);
   const f = toCents(forge);
+  const pb = toCents(pBasic);
+  const pp = toCents(pPro);
   const parsed = items.map((i) => ({ name: i.name.trim(), cents: toCents(i.value) }));
-  const valid = e !== null && b !== null && f !== null && parsed.every((i) => i.name && i.cents !== null);
+  const valid = e !== null && b !== null && f !== null && pb !== null && pp !== null && parsed.every((i) => i.name && i.cents !== null);
   const fixedTotal = parsed.reduce((s, i) => s + (i.cents ?? 0), 0);
   const scenarios = [...new Set([Math.max(costs.payers_31d, 1), 10, 30, 100])].sort((x, y) => x - y);
-  const price = (id: "explorer" | "builder" | "forge") => Math.round((plans.find((p) => p.id === id)?.price?.monthly ?? 0) * 100);
+  const price = (id: "explorer" | "builder" | "forge" | "prospect_basic" | "prospect_pro") => Math.round((findPlan(id)?.price?.monthly ?? 0) * 100);
+
+  const cols = [
+    { id: "explorer" as const, label: "Explorer", cost: e },
+    { id: "builder" as const, label: "Builder", cost: b },
+    { id: "forge" as const, label: "Forge", cost: f },
+    { id: "prospect_basic" as const, label: "Prosp. Básico", cost: pb },
+    { id: "prospect_pro" as const, label: "Prosp. Avançado", cost: pp },
+  ];
 
   const save = () => {
     if (!valid) return setMsg({ ok: false, text: "Confira os valores: use números como 150 ou 150,50 e dê nome a cada custo." });
     setMsg(null);
     start(async () => {
-      const r = await saveAffiliateCostsAction({ explorer: e, builder: b, forge: f }, parsed.map((i) => ({ name: i.name, cents: i.cents ?? 0 })));
+      const r = await saveAffiliateCostsAction({ explorer: e, builder: b, forge: f, prospect_basic: pb, prospect_pro: pp }, parsed.map((i) => ({ name: i.name, cents: i.cents ?? 0 })));
       setMsg(r.ok ? { ok: true, text: "Custos salvos. Valem para os próximos pagamentos; comissões já registradas não mudam." } : { ok: false, text: r.error });
     });
   };
@@ -76,11 +88,21 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
               <input value={forge} onChange={(e) => setForge(e.target.value)} inputMode="decimal" className={cn(field, f === null && "border-danger/60")} />
             </label>
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
+              Prospecção Básico (R$)
+              <input value={pBasic} onChange={(e) => setPBasic(e.target.value)} inputMode="decimal" className={cn(field, pb === null && "border-danger/60")} />
+            </label>
+            <label className="grid gap-1.5 text-[0.75rem] text-ink-400">
+              Prospecção Avançado (R$)
+              <input value={pPro} onChange={(e) => setPPro(e.target.value)} inputMode="decimal" className={cn(field, pp === null && "border-danger/60")} />
+            </label>
+          </div>
           <p className="text-[0.75rem] leading-relaxed text-ink-400">
             Estimativa com toda a cota do plano usada no mês, com US$ 1 = R$ 5,50: criação do site (Opus no Forge, Haiku nos outros) e textos
             (Haiku em todos), 1 geração por site, fotos (OpenAI, cota do dia), Agente (cota em tokens), Laboratórios, prospecção (TomTom: busca,
             endereço e mapa) e taxa do cartão. Uso normal: Explorer ≈ R$ 19, Builder ≈ R$ 56 e Forge ≈ R$ 128. Teto (toda chamada no limite de
-            tokens): R$ 36, R$ 106 e R$ 262.
+            tokens): R$ 36, R$ 106 e R$ 262. Planos só de prospecção (sem IA): Básico ≈ R$ 14 (teto R$ 23) e Avançado ≈ R$ 28 (teto R$ 46).
           </p>
 
           <p className="mt-2 text-[0.8125rem] font-medium text-ink-200">Custos fixos do mês</p>
@@ -140,35 +162,31 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
               <thead>
                 <tr className="bg-white/[0.03] text-left text-ink-400">
                   <th className="px-3 py-2 font-normal">Clientes pagantes</th>
-                  <th className="px-3 py-2 text-right font-normal">Explorer</th>
-                  <th className="px-3 py-2 text-right font-normal">Builder</th>
-                  <th className="px-3 py-2 text-right font-normal">Forge</th>
+                  {cols.map((c) => (
+                    <th key={c.id} className="px-3 py-2 text-right font-normal">
+                      {c.label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {scenarios.map((n) => {
                   const share = Math.ceil(fixedTotal / n);
-                  const pe = Math.max(0, price("explorer") - (e ?? 0) - share);
-                  const pb = Math.max(0, price("builder") - (b ?? 0) - share);
-                  const pf = Math.max(0, price("forge") - (f ?? 0) - share);
                   return (
                     <tr key={n} className="border-t border-white/[0.06]">
                       <td className="px-3 py-2 text-ink-200">
                         {n} {n === Math.max(costs.payers_31d, 1) && <span className="text-[0.6875rem] text-signal">· hoje</span>}
                         <span className="block text-[0.6875rem] text-ink-400">fixo {brl(share)} por cliente</span>
                       </td>
-                      <td className="px-3 py-2 text-right font-mono text-ink-100">
-                        {brl(pe)}
-                        <span className="block text-[0.6875rem] text-ink-400">30%: {brl(Math.floor(pe * 0.3))}</span>
-                      </td>
-                      <td className="px-3 py-2 text-right font-mono text-ink-100">
-                        {brl(pb)}
-                        <span className="block text-[0.6875rem] text-ink-400">30%: {brl(Math.floor(pb * 0.3))}</span>
-                      </td>
-                      <td className="px-3 py-2 text-right font-mono text-ink-100">
-                        {brl(pf)}
-                        <span className="block text-[0.6875rem] text-ink-400">30%: {brl(Math.floor(pf * 0.3))}</span>
-                      </td>
+                      {cols.map((c) => {
+                        const left = Math.max(0, price(c.id) - (c.cost ?? 0) - share);
+                        return (
+                          <td key={c.id} className="px-3 py-2 text-right font-mono text-ink-100">
+                            {brl(left)}
+                            <span className="block text-[0.6875rem] text-ink-400">30%: {brl(Math.floor(left * 0.3))}</span>
+                          </td>
+                        );
+                      })}
                     </tr>
                   );
                 })}
@@ -176,7 +194,8 @@ export function CostsForm({ costs }: { costs: AffiliateCosts }) {
             </table>
           </div>
           <p className="text-[0.75rem] leading-relaxed text-ink-400">
-            Preço cheio dos planos (Explorer {brl(price("explorer"))}, Builder {brl(price("builder"))}, Forge {brl(price("forge"))}). No pagamento real ainda sai a taxa do Asaas e,
+            Preço cheio dos planos (Explorer {brl(price("explorer"))}, Builder {brl(price("builder"))}, Forge {brl(price("forge"))}, Prospecção Básico{" "}
+            {brl(price("prospect_basic"))} e Avançado {brl(price("prospect_pro"))}). No pagamento real ainda sai a taxa do Asaas e,
             no 1º mês do Forge, vale o preço de lançamento.
           </p>
         </div>

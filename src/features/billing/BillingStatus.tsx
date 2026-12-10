@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 import { routes } from "@/config/site";
-import { hostingPackages, plans } from "@/data/plans";
+import { findPlan, hostingPackages } from "@/data/plans";
 import { createClient } from "@/lib/supabase/server";
 import { CancelRenewal } from "./CancelRenewal";
 import { formatCents, getProduct } from "./products";
@@ -27,7 +27,7 @@ export interface BillingStatusData {
 const when = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const nameOf = (product: string) =>
-  plans.find((p) => p.id === product) ? `Plano ${plans.find((p) => p.id === product)!.name}` : `Hospedagem ${hostingPackages.find((h) => h.id === product)?.name ?? product}`;
+  findPlan(product) ? `Plano ${findPlan(product)!.name}` : `Hospedagem ${hostingPackages.find((h) => h.id === product)?.name ?? product}`;
 const cents = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
 /** Valor da renovação gravado no pedido; sem ele (banco sem a migração 20261211), o preço atual do produto. */
 const renewal = (o: Order) => (cents(o.monthly_cents) ? o.monthly_cents : (getProduct(o.product)?.monthlyCents ?? null));

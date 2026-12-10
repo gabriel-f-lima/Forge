@@ -44,9 +44,9 @@ type Context =
 async function context(): Promise<Context> {
   const session = await getSession();
   if (!session) return { ok: false, error: "Sua sessão expirou. Entre novamente para buscar." };
-  const limits = prospectLimits(session.access);
+  const limits = prospectLimits(session.access, session.plan);
   if (!checkAreaAccess(getArea("prospeccao"), session).allowed || !limits) {
-    return { ok: false, error: "A prospecção faz parte dos planos Explorer, Builder e Forge." };
+    return { ok: false, error: "A prospecção faz parte dos planos Prospecção, Explorer, Builder e Forge." };
   }
   const supabase = await createClient();
   if (!supabase || !tomtomConfigured()) return { ok: false, error: UNAVAILABLE };
@@ -84,11 +84,11 @@ const toCenter = (value: unknown): LonLat | null => {
   return insideBrazil(center) ? center : null;
 };
 
-/** Leva o mapa até uma cidade ou bairro (Forge). Não gasta a cota de busca. */
+/** Leva o mapa até uma cidade ou bairro (Forge e Prospecção Avançado). Não gasta a cota de busca. */
 export async function prospectLocate(place: unknown): Promise<{ ok: true; title: string; center: LonLat } | { ok: false; error: string }> {
   const ctx = await context();
   if (!ctx.ok) return ctx;
-  if (!ctx.limits.mapSelection) return { ok: false, error: "A escolha de área no mapa faz parte do plano Forge." };
+  if (!ctx.limits.mapSelection) return { ok: false, error: "A escolha de área no mapa faz parte dos planos Forge e Prospecção Avançado." };
   const query = text(place, 2, 80);
   if (!query) return { ok: false, error: "Informe a cidade ou o bairro (ex.: Piracicaba, SP)." };
   if (!(await allowGeocode(ctx.supabase))) return { ok: false, error: GEOCODE_LIMIT };
@@ -110,7 +110,7 @@ const toView = (leads: Iterable<Lead>, center: LonLat, radius: number): Prospect
 
 /**
  * Busca inicial: 1 requisição, as 100 empresas mais próximas do centro.
- * O centro vem do nome do local (geocodificado) ou, no Forge, do ponto escolhido no mapa.
+ * O centro vem do nome do local (geocodificado) ou, no Forge e no Prospecção Avançado, do ponto escolhido no mapa.
  */
 export async function prospectSearch(input: {
   place?: unknown;
@@ -123,7 +123,7 @@ export async function prospectSearch(input: {
   if (!ctx.ok) return { ok: false, error: ctx.error };
 
   const fromMap = input.center !== undefined;
-  if (fromMap && !ctx.limits.mapSelection) return { ok: false, error: "A escolha de área no mapa faz parte do plano Forge." };
+  if (fromMap && !ctx.limits.mapSelection) return { ok: false, error: "A escolha de área no mapa faz parte dos planos Forge e Prospecção Avançado." };
   const mapCenter = fromMap ? toCenter(input.center) : null;
   if (fromMap && !mapCenter) return { ok: false, error: "Escolha um ponto no Brasil tocando no mapa." };
   const place = fromMap ? null : text(input.place, 2, 80);
@@ -171,7 +171,7 @@ export async function prospectSearch(input: {
 /**
  * Busca a área inteira dividindo-a em células menores (só com nicho da lista).
  * Cada célula é 1 requisição, reservada antes; células que saturam são
- * divididas de novo enquanto couber no limite do plano (Explorer 2, Builder 4, Forge 10).
+ * divididas de novo enquanto couber no limite do plano (Explorer e Prospecção Básico 2, Builder 4, Prospecção Avançado 6, Forge 10).
  */
 export async function prospectSplit(input: { center: unknown; categoryId: unknown; area?: unknown }): Promise<ProspectResponse> {
   const ctx = await context();

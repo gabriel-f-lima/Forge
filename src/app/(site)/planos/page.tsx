@@ -8,7 +8,7 @@ import { areaMetadata } from "@/config/metadata";
 import { routes } from "@/config/site";
 import { AffiliateBanner } from "@/features/affiliates/AffiliateBanner";
 import { recommendedKnowledge } from "@/features/plans/knowledge";
-import { hostingIncludes, hostingPackages, scarcity } from "@/data/plans";
+import { hostingIncludes, hostingPackages, prospectPlans, scarcity } from "@/data/plans";
 import { PlanCard } from "@/features/plans/PlanCard";
 import { cn } from "@/lib/utils/cn";
 import { getLibraryEntries } from "@/services/library.service";
@@ -76,6 +76,31 @@ export default async function PlansPage() {
         </p>
         <div className="mx-auto mt-16 max-w-6xl">
           <AffiliateBanner variant="compact" />
+        </div>
+      </section>
+
+      <section id="prospeccao" aria-labelledby="prospeccao-titulo" className="scroll-mt-24 border-t border-ink-700">
+        <div className="container-forge py-16 md:py-24">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <SectionLabel>Só prospecção</SectionLabel>
+              <h2 id="prospeccao-titulo" className="font-display mt-6 text-display-lg">
+                <span className="block text-ink-50">Só quer achar clientes?</span>
+                <span className="block text-ink-400">Prospecte sem pagar pela IA.</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-base leading-relaxed text-pretty text-ink-300 lg:col-span-5">
+              Estes planos abrem só a Prospecção, com o botão de WhatsApp de cada empresa. Não incluem sites, fotos, Agente, Laboratórios, Funil
+              nem Cobranças. Quando quiser mostrar o site pronto ao cliente, suba para o Explorer, o Builder ou o Forge.
+            </p>
+          </div>
+          <div className="mx-auto mt-14 grid max-w-4xl grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+            {prospectPlans.map((plan, i) => (
+              <Reveal key={plan.id} delay={i * 120} className="h-full">
+                <PlanCard plan={plan} />
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 

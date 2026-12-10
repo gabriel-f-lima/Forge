@@ -4,9 +4,10 @@ import type { AccessLevel } from "@/types/forge";
 const RANK: Record<AccessLevel, number> = {
   public: 0,
   member: 1,
-  explorer: 2,
-  builder: 3,
-  pro: 4,
+  prospect: 2,
+  explorer: 3,
+  builder: 4,
+  pro: 5,
 };
 
 export function accessRank(level: AccessLevel): number {
@@ -20,6 +21,7 @@ export function satisfies(granted: AccessLevel, required: AccessLevel): boolean 
 export const accessLabels: Record<AccessLevel, string> = {
   public: "Aberto",
   member: "Membro",
+  prospect: "Prospecção Básico",
   explorer: "Explorer",
   builder: "Builder",
   pro: "Forge",

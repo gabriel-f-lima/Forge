@@ -96,8 +96,8 @@ export function whatsappLink(phone: string, text: string) {
 
 /** Custos usados no cálculo do lucro (base da comissão). Valores em centavos. */
 export interface AffiliateCosts {
-  /** explorer pode faltar se a migração do plano Explorer ainda não rodou */
-  plan_costs: { explorer?: number; builder: number; forge: number };
+  /** explorer e os planos de prospecção podem faltar se as migrações deles ainda não rodaram */
+  plan_costs: { explorer?: number; builder: number; forge: number; prospect_basic?: number; prospect_pro?: number };
   fixed_items: { name: string; cents: number }[];
   fixed_total: number;
   payers_31d: number;

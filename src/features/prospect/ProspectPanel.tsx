@@ -1,4 +1,5 @@
 import { getSession } from "@/auth";
+import { isProspectOnly } from "@/data/plans";
 import { tomtomConfigured } from "@/integrations/tomtom";
 import { createClient } from "@/lib/supabase/server";
 import { cacheEnabled } from "./cache";
@@ -9,9 +10,11 @@ import { ProspectTips } from "./ProspectTips";
 /** Conteúdo da área de prospecção (o AreaScreen já garante login e plano). */
 export async function ProspectPanel() {
   const session = await getSession();
-  const limits = session ? prospectLimits(session.access) : null;
+  const limits = session ? prospectLimits(session.access, session.plan) : null;
   if (!session || !limits) return null;
 
+  // planos só de prospecção: sem botão de criar site e sem Agente (o banco também recusa)
+  const prospectOnly = !session.isAdmin && isProspectOnly(session.plan);
   const supabase = await createClient();
   if (!supabase || !tomtomConfigured()) {
     return (
@@ -27,8 +30,8 @@ export async function ProspectPanel() {
   const mapKey = limits.mapSelection ? (process.env.TOMTOM_MAP_KEY?.trim() ?? null) : null;
   return (
     <>
-      <ProspectSearch limits={limits} initialUsage={usage} mapKey={mapKey || null} cacheOn={cacheEnabled()} userId={session.user.id} />
-      <ProspectTips />
+      <ProspectSearch limits={limits} initialUsage={usage} mapKey={mapKey || null} cacheOn={cacheEnabled()} userId={session.user.id} sitesIncluded={!prospectOnly} />
+      <ProspectTips aiIncluded={!prospectOnly} />
     </>
   );
 }

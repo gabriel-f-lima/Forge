@@ -108,6 +108,11 @@ interface Props {
   cacheOn: boolean;
   /** A busca guardada é da conta (outra pessoa no mesmo navegador não vê). */
   userId: string;
+  /**
+   * O plano cria sites e usa a IA. Nos planos só de prospecção é false: nada de "Começar a produzir"
+   * nem de Agente (o banco também recusa), só o WhatsApp e o convite para subir de plano.
+   */
+  sitesIncluded: boolean;
 }
 
 const noop = () => () => {};
@@ -121,7 +126,7 @@ export function ProspectSearch(props: Props) {
   return browser ? <Search {...props} /> : <div aria-busy="true" className="mt-10 min-h-[720px] md:mt-12" />;
 }
 
-function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
+function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }: Props) {
   const withMap = mapKey !== null;
   const storageKey = savedKey(userId);
   const [saved] = useState(() => readSaved(storageKey));
@@ -149,7 +154,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
   const [savedList, setSavedList] = useState<SavedQuery[] | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ center: LonLat; zoom: number } | null>(
-    saved?.picked && !saved.result ? { center: saved.picked, zoom: limits.radius > 10_000 ? 10 : 12 } : null,
+    saved?.picked && !saved.result ? { center: saved.picked, zoom: limits.radius >= 10_000 ? 10 : 12 } : null,
   );
   const [place, setPlace] = useState(saved?.place ?? "");
   const [query, setQuery] = useState(saved?.query ?? "");
@@ -248,7 +253,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
       if (!res.ok) return setError(res.error);
       setError(null);
       placeArea({ center: res.center, label: res.title });
-      setFocus({ center: res.center, zoom: limits.radius > 10_000 ? 10 : 12 });
+      setFocus({ center: res.center, zoom: limits.radius >= 10_000 ? 10 : 12 });
     });
   };
 
@@ -273,7 +278,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
         setError(null);
         const center: LonLat = [round4(pos.coords.longitude), round4(pos.coords.latitude)];
         placeArea({ center, label: "sua localização" });
-        setFocus({ center, zoom: limits.radius > 10_000 ? 11 : 13 });
+        setFocus({ center, zoom: limits.radius >= 10_000 ? 11 : 13 });
       },
       () => {
         setLocating(false);
@@ -352,7 +357,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
     if (q.place) setPlace(q.place);
     if (withMap && nextAreas.length) {
       setAreas(nextAreas);
-      setFocus({ center: nextAreas[0].center, zoom: limits.radius > 10_000 ? 10 : 12 });
+      setFocus({ center: nextAreas[0].center, zoom: limits.radius >= 10_000 ? 10 : 12 });
     }
     setSavedMsg(null);
     start(() => run({ catId, text: q.query ?? "", place: q.place ?? undefined, areas: withMap && nextAreas.length ? nextAreas : undefined }));
@@ -417,7 +422,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
             Salvar esta busca
           </button>
           {/* só o nicho escolhido vai para o Agente: nada dos resultados da busca */}
-          {category && (
+          {category && sitesIncluded && (
             <Link
               href={agentHref(
                 `Vou oferecer site para ${category.label.toLowerCase()} que ainda não têm site. Escreva um roteiro curto de ligação, uma mensagem de WhatsApp para marcar a conversa e quanto cobrar por um site simples.`,
@@ -578,7 +583,13 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId }: Props) {
                       Sem telefone: vá pessoalmente
                     </span>
                   )}
-                  <StartSiteButton name={lead.name} niche={result.categoryId} />
+                  {sitesIncluded ? (
+                    <StartSiteButton name={lead.name} niche={result.categoryId} />
+                  ) : (
+                    <Link href="/planos" className={buttonClass("primary", "md", "h-11")}>
+                      Criar o site: ver planos com IA
+                    </Link>
+                  )}
                   {!wa && tel && <p className="text-[0.75rem] text-ink-400 sm:col-span-2">Número fixo: sem WhatsApp, ligue.</p>}
                 </div>
               )}

@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { plans } from "@/data/plans";
+import { findPlan } from "@/data/plans";
 import { satisfies } from "@/domain/access";
 import { createClient } from "@/lib/supabase/server";
 import type { AreaDefinition } from "@/types/forge";
@@ -28,7 +28,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const { data: context } = await supabase.rpc("account_context");
   if (context?.deletion_pending === true) return null;
   const isAdmin = context?.is_admin === true && context?.admin_verified === true;
-  const plan = plans.find((p) => p.id === context?.plan);
+  const plan = findPlan(context?.plan);
 
   const email = text(claims.email) ?? "";
   const meta = claims.user_metadata ?? {};

@@ -25,7 +25,8 @@ export type AreaScope = "site" | "platform";
 export type AreaStatus = "available" | "building" | "planned";
 
 /** Nível de acesso necessário — usado pela camada de autenticação. */
-export type AccessLevel = "public" | "member" | "explorer" | "builder" | "pro";
+/** "prospect" = planos só de prospecção: abre a Prospecção e nada que use IA. */
+export type AccessLevel = "public" | "member" | "prospect" | "explorer" | "builder" | "pro";
 
 export interface AreaDefinition {
   id: AreaId;
@@ -56,7 +57,7 @@ export interface ModuleDefinition {
 }
 
 export interface PlanDefinition {
-  id: "explorer" | "builder" | "forge";
+  id: "explorer" | "builder" | "forge" | "prospect_basic" | "prospect_pro";
   name: string;
   /** Selo curto no topo do cartão ("Para começar"). */
   kicker: string;
@@ -73,4 +74,6 @@ export interface PlanDefinition {
   tools: { name: string; detail: string }[];
   features: string[];
   highlight?: boolean;
+  /** Plano só de prospecção: sem IA, sem sites, sem Funil e sem Cobranças. */
+  prospectOnly?: boolean;
 }

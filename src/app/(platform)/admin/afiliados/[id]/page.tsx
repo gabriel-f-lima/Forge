@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { plans } from "@/data/plans";
+import { findPlan } from "@/data/plans";
 import { AdminFrame } from "@/features/admin/AdminFrame";
 import { getAdminAffiliate, statusLabel, whatsappLink } from "@/features/admin/affiliates";
 import { guardAdmin } from "@/features/admin/mfa";
@@ -24,7 +24,7 @@ type Props = { params: Promise<{ id: string }> };
 
 const when = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 const at = (iso: string) => when.format(new Date(iso));
-const planName = (p: string) => plans.find((x) => x.id === p)?.name ?? p;
+const planName = (p: string) => findPlan(p)?.name ?? p;
 const EVENTS: Record<string, string> = {
   registered: "Cadastro no programa",
   profile_updated: "Dados de pagamento alterados",

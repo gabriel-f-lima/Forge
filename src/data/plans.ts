@@ -83,6 +83,66 @@ export const plans: PlanDefinition[] = [
 ];
 
 /**
+ * Planos só de prospecção: abrem a Prospecção (com o botão de WhatsApp de cada empresa) e nada
+ * que use IA. Sem sites, fotos, Agente, Laboratórios, Funil e Cobranças — o banco confere tudo
+ * (as cotas listam os planos um a um e estes não estão nelas). Para criar o site do cliente, sobe
+ * para o Explorer, o Builder ou o Forge.
+ */
+export const prospectPlans: PlanDefinition[] = [
+  {
+    id: "prospect_basic",
+    name: "Prospecção Básico",
+    kicker: "Só prospecção",
+    tagline: "Para achar clientes perto de você e chamar no WhatsApp, sem pagar pela IA.",
+    price: { monthly: 39.9, currency: "BRL" },
+    access: "prospect",
+    ai: "Só prospecção",
+    prospectOnly: true,
+    tools: [
+      { name: "Prospecção", detail: "3 km do centro" },
+      { name: "WhatsApp", detail: "mensagem pronta" },
+    ],
+    features: [
+      "50 requisições de prospecção por mês",
+      "Busca por nicho, com telefone e site quando disponíveis, e quem ainda não tem site",
+      "Botão de WhatsApp com a mensagem pronta para cada empresa",
+      "Buscas salvas para repetir depois",
+      "Sem IA: para criar o site do cliente, suba para o Explorer, o Builder ou o Forge",
+    ],
+  },
+  {
+    id: "prospect_pro",
+    name: "Prospecção Avançado",
+    kicker: "Só prospecção",
+    tagline: "Mais buscas, raio maior e área no mapa, para prospectar a cidade inteira.",
+    price: { monthly: 69.9, currency: "BRL" },
+    access: "prospect",
+    ai: "Só prospecção",
+    prospectOnly: true,
+    tools: [
+      { name: "Prospecção", detail: "10 km · área no mapa" },
+      { name: "WhatsApp", detail: "mensagem pronta" },
+    ],
+    features: [
+      "100 requisições de prospecção por mês",
+      "Raio de 10 km e escolha da área tocando no mapa",
+      "Botão de WhatsApp com a mensagem pronta para cada empresa",
+      "Buscas salvas para repetir depois",
+      "Sem IA: para criar o site do cliente, suba para o Explorer, o Builder ou o Forge",
+    ],
+  },
+];
+
+/** Todos os planos que se assinam (os três completos e os dois só de prospecção). */
+export const allPlans: PlanDefinition[] = [...plans, ...prospectPlans];
+
+/** Plano pelo id (inclui os de prospecção). */
+export const findPlan = (id: string | null | undefined) => allPlans.find((p) => p.id === id);
+
+/** Plano só de prospecção (sem IA, sem sites)? */
+export const isProspectOnly = (id: string | null | undefined) => Boolean(findPlan(id)?.prospectOnly);
+
+/**
  * Hospedagem de sites, contratada à parte dos planos (o Forge já inclui 2 sites no ar).
  * Não gera comissão de afiliado. Sem limite fixo de visitas: uso justo (Termos de compra).
  */

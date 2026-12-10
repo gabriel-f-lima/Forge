@@ -3,7 +3,7 @@ import type { Session } from "@/auth";
 import { Button } from "@/components/ui/Button";
 import { legal, legalRoutes } from "@/config/legal";
 import { routes } from "@/config/site";
-import { hostingPackages, plans } from "@/data/plans";
+import { findPlan, hostingPackages, isProspectOnly } from "@/data/plans";
 import { DeleteAccount } from "@/features/auth/DeleteAccount";
 import { BillingStatus, PaymentNotice } from "@/features/billing/BillingStatus";
 import { formatCents } from "@/features/billing/products";
@@ -29,7 +29,7 @@ import { ShowcaseForm } from "@/features/showcase/ShowcaseForm";
 type Params = Record<string, string | string[] | undefined>;
 
 const productName = (id: string) => {
-  const plan = plans.find((p) => p.id === id);
+  const plan = findPlan(id);
   if (plan) return `Plano ${plan.name}`;
   return `Hospedagem ${hostingPackages.find((h) => h.id === id)?.name ?? id}`;
 };
@@ -230,8 +230,22 @@ export async function PrivacySection({ session, params }: { session: Session; pa
 
 // ── Plano ──
 
-function PlanUsage({ usage }: { usage: NonNullable<Awaited<ReturnType<typeof getSettingsPlan>>>["usage"] }) {
+function PlanUsage({ usage, prospectOnly }: { usage: NonNullable<Awaited<ReturnType<typeof getSettingsPlan>>>["usage"]; prospectOnly: boolean }) {
   const s = usage.sites;
+  // plano só de prospecção: só a cota de buscas (sites, Agente e Laboratórios não fazem parte dele)
+  if (prospectOnly) {
+    return (
+      <div className="grid gap-4">
+        <UsageBar label="Prospecção no mês" used={usage.prospect.used} limit={usage.prospect.quota} hint="Volta a zero no dia 1." />
+        <p className="text-[0.875rem] leading-relaxed text-ink-300">
+          Sites com IA, Agente FORGE, Laboratórios, Funil e Cobranças fazem parte dos planos Explorer, Builder e Forge.{" "}
+          <Link href={routes.plans} className="text-signal underline underline-offset-2">
+            Ver planos
+          </Link>
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="grid gap-5">
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -266,7 +280,7 @@ function PlanUsage({ usage }: { usage: NonNullable<Awaited<ReturnType<typeof get
 
 export async function PlanSection({ session, params }: { session: Session; params: Params }) {
   const data = await getSettingsPlan();
-  const plan = plans.find((p) => p.id === session.plan);
+  const plan = findPlan(session.plan);
   const status = data?.status ?? null;
   const w = data?.withdrawal;
   const open = w && !w.blocked ? w.orders : [];
@@ -299,7 +313,7 @@ export async function PlanSection({ session, params }: { session: Session; param
                       <span data-money>{formatCents(Math.round(plan.price.monthly * 100))}</span>/mês ·{" "}
                     </>
                   )}
-                  IA {plan.ai}
+                  {plan.prospectOnly ? "Só prospecção, sem IA" : `IA ${plan.ai}`}
                 </p>
               )}
               {!plan && !session.isAdmin && <p className="mt-1 text-[0.875rem] text-ink-300">Biblioteca e ferramentas abertas. Assine para criar sites, prospectar e cobrar.</p>}
@@ -330,7 +344,7 @@ export async function PlanSection({ session, params }: { session: Session; param
 
         {data && (session.plan || session.isAdmin) && (
           <Panel title="Uso" id="uso">
-            <PlanUsage usage={data.usage} />
+            <PlanUsage usage={data.usage} prospectOnly={!session.isAdmin && isProspectOnly(session.plan)} />
           </Panel>
         )}
 
@@ -417,7 +431,9 @@ function Integration({ name, status, tone, children, action }: { name: string; s
 
 export async function IntegrationsSection({ session }: { session: Session }) {
   const paid = !!session.plan || session.isAdmin;
-  const [pay, prefs] = paid ? await Promise.all([getPayOverview(), getNotifyPrefs()]) : [null, null];
+  // Cobranças não fazem parte dos planos só de prospecção
+  const payIncluded = session.isAdmin || (!!session.plan && !isProspectOnly(session.plan));
+  const [pay, prefs] = paid ? await Promise.all([payIncluded ? getPayOverview() : null, getNotifyPrefs()]) : [null, null];
   const conn = pay?.connection ?? null;
   return (
     <>
@@ -426,7 +442,7 @@ export async function IntegrationsSection({ session }: { session: Session }) {
         <Integration
           name="Asaas (suas cobranças)"
           tone={conn ? "ok" : "off"}
-          status={conn ? (conn.mode === "watch" ? "Só acompanhando" : "Ligado") : paid ? "Não ligado" : "Nos planos"}
+          status={conn ? (conn.mode === "watch" ? "Só acompanhando" : "Ligado") : payIncluded ? "Não ligado" : "Nos planos com IA"}
           action={
             <Button href="/cobrancas" variant="secondary" size="sm">
               {conn ? "Abrir Cobranças" : "Ligar nas Cobranças"}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { routes } from "@/config/site";
-import { plans } from "@/data/plans";
+import { findPlan } from "@/data/plans";
 import { AdminFrame } from "@/features/admin/AdminFrame";
 import { guardAdmin } from "@/features/admin/mfa";
 import { MfaGate } from "@/features/admin/MfaGate";
@@ -45,7 +45,7 @@ export default async function AdminSupportPage() {
                     <p className="flex flex-wrap items-center gap-2 text-[1rem] font-semibold text-ink-50">
                       {TOPIC_LABEL[t.topic]}
                       <span className="text-[0.875rem] font-normal text-ink-300">
-                        · {t.name ?? "Sem nome"} · {plans.find((p) => p.id === t.plan)?.name ?? "sem plano"}
+                        · {t.name ?? "Sem nome"} · {findPlan(t.plan)?.name ?? "sem plano"}
                       </span>
                     </p>
                     <p className="mt-1 text-[0.75rem] text-ink-400">

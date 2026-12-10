@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { Session } from "@/auth";
 import { libraryDocs } from "@/content/library";
-import { plans } from "@/data/plans";
+import { allPlans } from "@/data/plans";
 import { formatPlanFirst, formatPlanPrice } from "@/domain/plans";
 import type { Supabase } from "@/features/sites/server";
 import type { AgentEffort, ToolRunner } from "./chat";
@@ -55,7 +55,7 @@ type SiteRef = AgentSite & { id: string };
 
 /** Planos como a IA deve conhecer (mesmos textos da página de planos). */
 const planInfo = () =>
-  plans.map((p) => {
+  allPlans.map((p) => {
     const first = formatPlanFirst(p);
     return { name: p.name, price: first ? `1º pagamento ${first}, depois ${formatPlanPrice(p)}/mês` : `${formatPlanPrice(p)}/mês`, features: p.features };
   });
@@ -79,7 +79,8 @@ export async function loadAgent(
   const ctx: AgentContext = {
     // nome do perfil (nunca o e-mail ou parte dele)
     firstName: session.user.name.split(/\s+/)[0] ?? "",
-    plan: session.isAdmin ? "admin" : session.plan === "forge" ? "forge" : session.plan === "explorer" ? "explorer" : "builder",
+    // só chega aqui com plano que tem o Agente (o banco recusa os planos só de prospecção)
+    plan: session.isAdmin ? "admin" : session.plan === "forge" ? "forge" : session.plan === "builder" ? "builder" : "explorer",
     sites,
     today: today(),
   };

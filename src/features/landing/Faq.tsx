@@ -28,6 +28,10 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: "As ferramentas são as mesmas nos três; mudam a IA e os limites. Explorer: 1 site por dia, 3 fotos de IA por dia, 30 requisições de prospecção por mês e cerca de 50 mensagens do Agente por mês. Builder: 2 sites por dia, 10 fotos por dia, 100 requisições e cerca de 120 mensagens. Forge: a IA mais avançada na criação dos sites, 3 sites por dia, 10 fotos por dia, 200 requisições num raio de 15 km, 2 sites no ar inclusos e cerca de 200 mensagens do Agente por mês. Cada site é gerado com IA uma vez.",
   },
   {
+    q: "Tem plano só para prospectar?",
+    a: "Tem. O Prospecção Básico (R$ 39,90 por mês: 50 requisições, raio de 3 km) e o Prospecção Avançado (R$ 69,90: 100 requisições, raio de 10 km e área no mapa) abrem só a prospecção, com o botão de WhatsApp de cada empresa. Eles não incluem IA: nada de sites, fotos, Agente, Laboratórios, Funil ou Cobranças. Para criar o site do cliente, é só subir para o Explorer, o Builder ou o Forge.",
+  },
+  {
     q: "Como pago? Posso cancelar?",
     a: "Pix ou cartão, pelo Asaas: a FORGE nunca vê os dados do seu cartão. Não há fidelidade. Cancele a renovação quando quiser e o acesso continua até o fim do período já pago.",
   },

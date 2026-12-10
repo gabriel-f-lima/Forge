@@ -53,9 +53,17 @@ export interface ProspectLimits {
 export const cacheWhat = ({ query, poiTypes }: { query: string; poiTypes?: readonly string[] }) =>
   poiTypes?.length ? [...poiTypes].sort().join(",") : `q:${query.toLowerCase().normalize("NFC")}`;
 
-/** Limites por nível de acesso (admin entra como "pro"). */
-export function prospectLimits(access: AccessLevel): ProspectLimits | null {
+/**
+ * Limites pelo nível de acesso e pelo plano (admin entra como "pro").
+ * Os planos só de prospecção têm o mesmo nível ("prospect") e diferem no alcance.
+ */
+export function prospectLimits(access: AccessLevel, plan?: string | null): ProspectLimits | null {
   if (access === "pro") return { radius: 15_000, splitBudget: 10, mapSelection: true };
+  if (access === "prospect") {
+    if (plan === "prospect_pro") return { radius: 10_000, splitBudget: 6, mapSelection: true };
+    if (plan === "prospect_basic") return { radius: 3_000, splitBudget: 2, mapSelection: false };
+    return null;
+  }
   if (access === "builder") return { radius: 5_000, splitBudget: 4, mapSelection: false };
   if (access === "explorer") return { radius: 3_000, splitBudget: 2, mapSelection: false };
   return null;

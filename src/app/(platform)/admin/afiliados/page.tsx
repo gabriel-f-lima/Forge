@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { plans } from "@/data/plans";
+import { allPlans } from "@/data/plans";
 import { AdminFrame } from "@/features/admin/AdminFrame";
 import { getAdminAffiliates, getAffiliateCosts, payable, statusLabel, whatsappLink, type AdminAffiliateRow } from "@/features/admin/affiliates";
 import { CostsForm } from "@/features/admin/CostsForm";
@@ -51,7 +51,8 @@ function AffiliateRow({ a, period, future }: { a: AdminAffiliateRow; period: str
     : `Olá, ${first}! Aqui é da FORGE, sobre o programa de afiliados.`;
   const subs = a.subscriptions;
   const none = { active: 0, pending: 0, canceled: 0 };
-  const counts = plans.map((p) => ({ letter: p.name[0], c: subs[p.id] ?? none }));
+  // sigla do plano: E, B, F, PB (Prospecção Básico) e PA (Prospecção Avançado)
+  const counts = allPlans.map((p) => ({ letter: p.name.split(" ").map((w) => w[0]).join(""), c: subs[p.id] ?? none }));
   const total = (k: keyof typeof none) => counts.reduce((n, x) => n + x.c[k], 0);
   const byPlan = (k: keyof typeof none) => counts.map((x) => `${x.letter} ${x.c[k]}`).join(" · ");
 

@@ -4,7 +4,7 @@ import { getSession } from "@/auth";
 import { signInPath } from "@/auth/paths";
 import { AreaIcon } from "@/components/ui/AreaIcon";
 import { routes } from "@/config/site";
-import { plans } from "@/data/plans";
+import { findPlan } from "@/data/plans";
 import { SECTIONS, settingsPath, type SectionId } from "@/features/settings/sections";
 import { getShowcase } from "@/features/showcase/server";
 import { cn } from "@/lib/utils/cn";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils/cn";
 export default async function SettingsPage() {
   const session = await getSession();
   if (!session) redirect(signInPath(routes.account));
-  const plan = plans.find((p) => p.id === session.plan);
+  const plan = findPlan(session.plan);
   const name = session.user.name;
   const initial = (name.trim().charAt(0) || "?").toLocaleUpperCase("pt-BR");
   const showcase = await getShowcase();

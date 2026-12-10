@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { areas } from "@/config/areas";
 import { routes } from "@/config/site";
-import { plans } from "@/data/plans";
+import { findPlan } from "@/data/plans";
 import { AdminFrame } from "@/features/admin/AdminFrame";
 import { BillingHealth } from "@/features/admin/BillingHealth";
 import { getAdminAffiliates, payable } from "@/features/admin/affiliates";
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 const providerLabel = (p: string) => (p === "google" ? "Google" : p === "email" ? "E-mail" : p);
-const planName = (id: string | null) => plans.find((p) => p.id === id)?.name ?? "—";
+const planName = (id: string | null) => findPlan(id)?.name ?? "—";
 const statusLabel: Record<string, string> = { active: "Ativa", past_due: "Pagamento pendente", canceled: "Cancelada" };
 
 const fmtShort = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });

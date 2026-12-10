@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { routes } from "@/config/site";
-import { hostingPackages, plans, scarcity } from "@/data/plans";
+import { hostingPackages, plans, prospectPlans, scarcity } from "@/data/plans";
 import { formatPlanFirst, formatPlanPrice } from "@/domain/plans";
 import { cn } from "@/lib/utils/cn";
 import type { PlanDefinition } from "@/types/forge";
@@ -128,6 +128,32 @@ export function Pricing() {
                 <span className={cn("text-[0.6875rem]", "highlight" in h && h.highlight ? "text-ink-400" : "text-ink-400")}>
                   {h.sites} {h.sites === 1 ? "site" : "sites"}
                 </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* planos só de prospecção: sem IA, mais baratos; para criar o site, sobe para um plano completo */}
+        <div className="mt-5 grid gap-6 rounded-[32px] bg-white p-7 ring-1 ring-void/[0.08] md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center">
+          <div>
+            <p className="eyebrow text-signal-deep">Só prospecção</p>
+            <p className="font-headline mt-4 text-[1.75rem] md:text-[2.125rem]">Quer só achar clientes e chamar no WhatsApp?</p>
+            <p className="mt-2 text-[0.9375rem] text-ink-600">
+              Planos sem IA, só com a prospecção e o botão de WhatsApp. Quando quiser criar o site do cliente, suba para um plano completo.
+            </p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {prospectPlans.map((p) => (
+              <li key={p.id} className="grid gap-3 rounded-2xl bg-void/[0.04] p-5">
+                <span className="text-[0.875rem] font-semibold">{p.name}</span>
+                <span className="font-headline text-[1.75rem] leading-none">
+                  {formatPlanPrice(p)}
+                  <span className="text-[0.75rem] font-normal tracking-normal text-ink-400">/mês</span>
+                </span>
+                <span className="text-[0.8125rem] leading-snug text-ink-600">{p.features.slice(0, 2).join(" · ")}</span>
+                <CtaLink href={`${routes.checkout}?produto=${p.id}`} tone="dark" className="mt-1 w-full">
+                  Assinar
+                </CtaLink>
               </li>
             ))}
           </ul>

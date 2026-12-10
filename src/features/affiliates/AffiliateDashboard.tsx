@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
-import { plans } from "@/data/plans";
+import { allPlans } from "@/data/plans";
+import type { PlanDefinition } from "@/types/forge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LIST, ROW } from "@/components/ui/ListRow";
 import { QrCode } from "@/components/ui/QrCode";
@@ -29,7 +30,7 @@ export interface AffiliateSummary {
   signups: Counts;
   plans: Counts;
   /** explorer pode faltar se a migração do plano Explorer ainda não rodou */
-  subscriptions: { explorer?: PlanCounts; builder: PlanCounts; forge: PlanCounts };
+  subscriptions: Partial<Record<PlanDefinition["id"], PlanCounts>>;
   earnings: Counts;
   period: string;
   due_cents: number;
@@ -93,7 +94,7 @@ export function PlanTable({ subs }: { subs: AffiliateSummary["subscriptions"] })
           </tr>
         </thead>
         <tbody>
-          {plans.map(({ id, name }) => {
+          {allPlans.map(({ id, name }) => {
             const c = subs[id] ?? { active: 0, pending: 0, canceled: 0 };
             return (
               <tr key={id} className="border-t border-white/[0.06]">

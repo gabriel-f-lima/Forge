@@ -19,11 +19,13 @@ const cents = (v: unknown) => (Number.isSafeInteger(v) && (v as number) >= 0 && 
 
 /** Salva os custos usados no lucro (base da comissão). O banco exige admin com 2 fatores e registra a mudança. */
 export async function saveAffiliateCostsAction(planCosts: unknown, items: unknown): Promise<Result> {
-  const pc = planCosts as { explorer?: unknown; builder?: unknown; forge?: unknown } | null;
+  const pc = planCosts as { explorer?: unknown; builder?: unknown; forge?: unknown; prospect_basic?: unknown; prospect_pro?: unknown } | null;
   const explorer = cents(pc?.explorer);
   const builder = cents(pc?.builder);
   const forge = cents(pc?.forge);
-  const costs = [explorer, builder, forge];
+  const prospect_basic = cents(pc?.prospect_basic);
+  const prospect_pro = cents(pc?.prospect_pro);
+  const costs = [explorer, builder, forge, prospect_basic, prospect_pro];
   if (costs.some((c) => c === null || c > 1_000_000) || !Array.isArray(items) || items.length > 20) return fail("invalid_costs");
   const clean: { name: string; cents: number }[] = [];
   for (const it of items) {
@@ -34,7 +36,7 @@ export async function saveAffiliateCostsAction(planCosts: unknown, items: unknow
   }
   const supabase = await createClient();
   if (!supabase) return fail("forbidden");
-  const { error } = await supabase.rpc("admin_set_affiliate_costs", { p_plan_costs: { explorer, builder, forge }, p_fixed_items: clean });
+  const { error } = await supabase.rpc("admin_set_affiliate_costs", { p_plan_costs: { explorer, builder, forge, prospect_basic, prospect_pro }, p_fixed_items: clean });
   if (error) return fail(error.message);
   revalidatePath("/admin/afiliados");
   return { ok: true };

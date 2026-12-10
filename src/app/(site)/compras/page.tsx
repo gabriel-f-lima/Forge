@@ -20,6 +20,11 @@ export default function PurchasesPage() {
         contratada à parte dos planos Explorer, Builder e Forge.
       </p>
       <p>
+        <strong>Planos só de prospecção:</strong> o Prospecção Básico e o Prospecção Avançado dão acesso apenas à Prospecção (com
+        os links de WhatsApp de cada empresa). Eles não incluem os recursos com IA (sites, fotos, Agente e Laboratórios), nem o
+        Funil e as Cobranças. Para usar esses recursos, troque para o Explorer, o Builder ou o Forge.
+      </p>
+      <p>
         <strong>Desconto no primeiro pagamento:</strong> quando a página de Planos anunciar um valor de entrada (por exemplo,
         Forge por R$ 299,90 no 1º pagamento), o desconto vale só para a primeira cobrança. A partir da segunda, a assinatura
         é cobrada pelo valor mensal cheio informado junto da oferta (no Forge, R$ 399,90/mês).

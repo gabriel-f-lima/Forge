@@ -85,7 +85,7 @@ export const areas: AreaDefinition[] = [
     scope: "platform",
     module: "prospect",
     status: "available",
-    access: "explorer",
+    access: "prospect",
     glyph: "prospect",
     summary: "Encontre empresas perto de você, escolha quem abordar e comece o site do cliente na hora.",
     planned: [],

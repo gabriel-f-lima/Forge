@@ -41,7 +41,7 @@ animação — o motor de quadrados é próprio.
 | `/biblioteca` | Biblioteca: catálogo com busca, filtros facetados, ordenação e favoritos |
 | `/biblioteca/[slug]` | Guias e conceitos com diagramas, código anotado, mocks de interface, playgrounds e checklist |
 | `/guias` | Redireciona para a Biblioteca filtrada em guias (sem página duplicada) |
-| `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Explorer, Builder e Forge |
+| `/prospeccao` | Busca de empresas por cidade e tipo (TomTom), com cota mensal em requisições e divisão de áreas saturadas. Planos Prospecção Básico e Avançado, Explorer, Builder e Forge |
 | `/agente` | Agente FORGE: chat com IA (Haiku 5.5) que conhece a FORGE e os sites da pessoa; planeja, escreve propostas, recomenda stack (com o motor do Stack Builder) e destrava erros. Conversas salvas, atalhos prontos e limite por dia (Builder 25, respostas rápidas; Forge 75, raciocínio profundo). Lê os textos dos sites da pessoa quando ela pede e prepara sites novos com o estilo escolhido pelo nicho (link do formulário preenchido; a pessoa confirma); Stack Builder, Biblioteca, Projetos, Painel e Prospecção têm atalhos que abrem o Agente com a pergunta pronta (`/agente?pergunta=`, nunca envia sozinho) |
 | `/ferramentas` | Catálogo curado (32 ferramentas em 11 categorias: IA, programar com IA, criar sem programar, frameworks, banco, hospedagem, pagamentos, automação, e-mail/WhatsApp, divulgação, monitoramento) com busca e filtros por categoria, custo, nível e "bom no Brasil"; kit inicial por tipo de projeto (com link para o Stack Builder), comparativos prontos e comparação lado a lado de até 3. O endereço guarda filtros e comparação. Preços iguais aos do Stack Builder. Planos Builder e Forge |
 | `/laboratorios` | Shell da plataforma + tela da área (status, acesso, o que está planejado). Exige login e plano |
@@ -73,7 +73,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql`, `20261224000000_plano_explorer.sql`, `20261225000000_afiliado_taxa_combinada.sql`, `20261226000000_prospect_demo.sql`, `20261227000000_cotas_ia.sql` e `20261228000000_forge_enxuto.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql`, `20261224000000_plano_explorer.sql`, `20261225000000_afiliado_taxa_combinada.sql`, `20261226000000_prospect_demo.sql`, `20261227000000_cotas_ia.sql`, `20261228000000_forge_enxuto.sql` e `20261229000000_planos_prospeccao.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -212,7 +212,7 @@ Banco: `supabase/migrations/20261227000000_cotas_ia.sql` e depois `2026122800000
 - **Laboratórios:** 45 / 120 / 360 chamadas por mês.
 - **Fotos com IA por dia:** Explorer 3, Builder 10, Forge e admin 10 (trocar foto gasta do mesmo dia). Só a abertura sai em
   qualidade medium; fotos de conteúdo e miniaturas saem em low.
-- **Prospecção:** Explorer 30, Builder 100, Forge e admin 200 requisições por mês. Buscas de local (endereço → mapa) até 1,5×
+- **Prospecção:** Explorer 30, Prospecção Básico 50, Builder e Prospecção Avançado 100, Forge e admin 200 requisições por mês. Buscas de local (endereço → mapa) até 1,5×
   a cota do mês; com `PROSPECT_CACHE_SECRET` ligado, a busca de local também usa o cache (chave `g1|<local normalizado>`).
 
 ## Laboratórios
@@ -327,6 +327,19 @@ O plano de entrada, a R$ 89/mês (`src/data/plans.ts`, nível de acesso `explore
 - **Incluído:** Biblioteca, Stack Builder, Ferramentas, Funil e Cobranças. Sem site no ar incluso (pacote de hospedagem à parte).
 - **Assinatura e afiliados:** mesmo checkout do Asaas (`/assinar?produto=explorer`); gera comissão como os outros planos.
   O custo por assinante do Explorer entra no formulário de custos do admin (começa em R$ 15).
+
+## Planos só de prospecção
+
+Dois planos para quem só quer achar clientes (`src/data/plans.ts`, nível de acesso `prospect`, abaixo do Explorer). Banco: rode
+`supabase/migrations/20261229000000_planos_prospeccao.sql` (depois de todas as outras).
+
+- **Prospecção Básico (`prospect_basic`), R$ 39,90/mês:** 50 requisições por mês, raio de 3 km, até 2 divisões de área.
+- **Prospecção Avançado (`prospect_pro`), R$ 69,90/mês:** 100 requisições por mês, raio de 10 km, até 6 divisões e área no mapa.
+- **Incluído:** Prospecção, buscas salvas e o botão "Enviar no WhatsApp" com a mensagem pronta.
+- **Bloqueado no banco (não só na tela):** sites (0 por dia), textos e fotos com IA, Agente e Laboratórios (`plan_required`),
+  Funil e Cobranças. No lugar de "Começar a produzir", a Prospecção mostra o convite para os planos com IA.
+- **Assinatura e afiliados:** `/assinar?produto=prospect_basic` ou `prospect_pro`; geram comissão. Custo por assinante no
+  formulário de custos do admin (começa em R$ 15 e R$ 28). Trocar para Explorer, Builder ou Forge libera o resto na hora.
 
 ## Admin com 2 fatores
 

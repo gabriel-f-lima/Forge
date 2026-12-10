@@ -6,7 +6,8 @@ import { LogoMark } from "@/components/ui/Logo";
 import { SlideArrow } from "@/components/ui/PixelArrow";
 import { getArea } from "@/config/areas";
 import { routes } from "@/config/site";
-import { plans } from "@/data/plans";
+import { findPlan } from "@/data/plans";
+import { prospectLimits } from "@/features/prospect/config";
 import { brl, TIERS } from "@/features/affiliates/config";
 import { agentHref } from "@/features/agent/link";
 import { getSitesOverview } from "@/features/sites/overview/data";
@@ -77,23 +78,32 @@ export async function Dashboard() {
   const trend = pay ? salesSeries(pay) : null;
   const stageBars = board ? funnelStages(board) : null;
   const lost = board?.leads.filter((x) => !x.archived && x.stage === "perdido").length ?? 0;
-  const plan = plans.find((p) => p.id === session.plan);
+  const plan = findPlan(session.plan);
+  // plano só de prospecção: o Painel fala de prospecção e convida para os planos com IA
+  const prospectOnly = !session.isAdmin && Boolean(plan?.prospectOnly);
   const rows = overview?.rows ?? [];
   const l = overview?.limits;
   const first = session.user.name.split(" ")[0];
   const hello = first.charAt(0).toLocaleUpperCase("pt-BR") + first.slice(1);
   const { word, day } = greeting();
-  const steps = [
+  const steps = prospectOnly
+    ? [
+        { done: true, label: "Escolher um plano", text: "", href: routes.plans, cta: "Ver planos" },
+        { done: (usage?.used ?? 0) > 0, label: "Encontrar um cliente na prospecção", text: "Busque negócios da sua cidade e filtre quem ainda não tem site.", href: routes.prospect, cta: "Prospectar" },
+        { done: false, label: "Chamar no WhatsApp", text: "Abra a empresa na lista e toque em “Enviar no WhatsApp”: a mensagem já vai pronta.", href: routes.prospect, cta: "Abrir a lista" },
+        { done: rows.length > 0, label: "Criar o site do cliente com IA", text: "Nos planos Explorer, Builder e Forge, a IA monta o site em cerca de 1 minuto.", href: routes.plans, cta: "Ver planos com IA" },
+      ]
+    : [
     { done: !!plan || session.isAdmin, label: "Escolher um plano", text: "Explorer, Builder ou Forge liberam a prospecção e o criador de sites.", href: routes.plans, cta: "Ver planos" },
     { done: (usage?.used ?? 0) > 0, label: "Encontrar um cliente na prospecção", text: "Busque negócios da sua cidade e filtre quem ainda não tem site.", href: routes.prospect, cta: "Prospectar" },
     { done: rows.length > 0, label: "Criar um site com IA", text: "Em “Começar a produzir”, a IA monta o site em cerca de 1 minuto.", href: routes.projects, cta: "Criar site" },
     { done: rows.some((r) => r.confirmed), label: "Confirmar os dados com o dono", text: "Ligue ou visite: telefone, endereço, horário e preços.", href: routes.projects, cta: "Abrir projetos" },
     { done: rows.some((r) => r.live), label: "Pôr o primeiro site no ar", text: "Publique na FORGE ou baixe para a Vercel ou a Cloudflare.", href: routes.projects, cta: "Publicar" },
-  ];
+      ];
   const doneCount = steps.filter((s) => s.done).length;
   const next = steps.find((s) => !s.done);
   const base = imageBase();
-  const canAsk = !!plan || session.isAdmin;
+  const canAsk = (!!plan && !prospectOnly) || session.isAdmin;
   const toConfirm = rows.filter((r) => !r.confirmed).length;
   const top = TIERS[TIERS.length - 1].rate;
 
@@ -131,14 +141,32 @@ export async function Dashboard() {
           sub: `${funnel.open_count} ${funnel.open_count === 1 ? "cliente" : "clientes"} em andamento · ${funnel.closed_month} ${funnel.closed_month === 1 ? "fechado" : "fechados"} este mês`,
           link: { href: getArea("funil").href, label: "Abrir o funil" },
         }
-      : { label: "Sites na conta", value: rows.length, sub: l?.sitesPerDay ? `${l.sitesToday} de ${l.sitesPerDay} criados hoje` : "Crie sites com um plano Explorer, Builder ou Forge." };
-  const metrics: Metric[] = [
+      : prospectOnly
+        ? {
+            label: "Requisições restantes no mês",
+            value: Math.max(0, (usage?.quota ?? 0) - (usage?.used ?? 0)),
+            sub: `${usage?.used ?? 0} de ${usage?.quota ?? 0} usadas · a cota volta no dia 1`,
+            link: { href: routes.prospect, label: "Prospectar" },
+          }
+        : { label: "Sites na conta", value: rows.length, sub: l?.sitesPerDay ? `${l.sitesToday} de ${l.sitesPerDay} criados hoje` : "Crie sites com um plano Explorer, Builder ou Forge." };
+  const metrics: Metric[] = prospectOnly
+    ? [
+        { label: "Prospecção no mês", value: usage?.used ?? 0, of: usage?.quota ?? 0 },
+        { label: "Raio da busca", value: `${Math.round((prospectLimits(session.access, session.plan)?.radius ?? 0) / 1000)} km` },
+      ]
+    : [
     { label: "Sites no ar", value: l?.publishedTotal ?? 0, of: l?.maxPublished ?? 0 },
     funnel
       ? { label: "Tarefas até amanhã", value: funnel.tasks.length, alert: funnel.late > 0 ? `${funnel.late} atrasada${funnel.late === 1 ? "" : "s"}` : undefined }
       : { label: "Prospecção no mês", value: usage?.used ?? 0, of: usage?.quota ?? 0 },
   ];
-  const actions: { href: string; label: string; icon: AreaIconName }[] = canAsk
+  const actions: { href: string; label: string; icon: AreaIconName }[] = prospectOnly
+    ? [
+        { href: routes.prospect, label: "Prospectar", icon: "prospeccao" },
+        { href: routes.plans, label: "Planos com IA", icon: "planos" },
+        { href: routes.affiliates, label: "Afiliados", icon: "afiliados" },
+      ]
+    : canAsk
     ? [
         { href: routes.prospect, label: "Prospectar", icon: "prospeccao" },
         { href: `${routes.projects}#novo-site`, label: "Novo site", icon: "novo" },
@@ -168,7 +196,7 @@ export async function Dashboard() {
               {hello ? `${word}, ${hello}.` : `${word}!`}
             </h1>
             <p className="mt-3 max-w-xl text-[1rem] leading-relaxed text-[#cdeedb]">
-              {session.isAdmin ? "Administrador · acesso total." : plan ? `Plano ${plan.name} · IA ${plan.ai}.` : "Você ainda não tem um plano."}{" "}
+              {session.isAdmin ? "Administrador · acesso total." : plan ? (prospectOnly ? `Plano ${plan.name} · só prospecção.` : `Plano ${plan.name} · IA ${plan.ai}.`) : "Você ainda não tem um plano."}{" "}
               {next ? (
                 <>
                   Próximo passo:{" "}
@@ -344,6 +372,21 @@ export async function Dashboard() {
           hint={usage?.quota ? `restam ${Math.max(0, usage.quota - usage.used)} requisições` : "requisições"}
           link={{ label: "prospectar", to: routes.prospect }}
         />
+        {prospectOnly && rows.length === 0 ? (
+          <Link href={routes.plans} className="card-3d tint-mint group relative col-span-2 flex min-w-0 flex-col gap-3 overflow-hidden rounded-[22px] p-4 sm:gap-4 sm:rounded-[24px] sm:p-5">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <span className="tile-3d size-8 shrink-0 rounded-xl sm:size-9">
+                <AreaIcon name="projetos" size={16} />
+              </span>
+              <p className="text-[0.75rem] leading-snug text-ink-300 sm:text-[0.8125rem]">Site do cliente com IA</p>
+            </div>
+            <p className="text-[1.125rem] font-semibold leading-snug text-ink-50 sm:text-[1.25rem]">Achou o cliente? Mostre o site dele pronto.</p>
+            <p className="mt-auto text-[0.75rem] leading-snug text-ink-300 sm:text-[0.8125rem]">
+              Nos planos Explorer, Builder e Forge, a IA monta o site em cerca de 1 minuto. <span className="text-signal group-hover:underline">Ver planos</span>
+            </p>
+          </Link>
+        ) : (
+        <>
         <StatCard
           icon="projetos"
           tint="tint-mint"
@@ -360,6 +403,8 @@ export async function Dashboard() {
           hint={l?.maxPublished ? `${Math.max(0, l.maxPublished - l.publishedTotal)} ${l.maxPublished - l.publishedTotal === 1 ? "vaga livre" : "vagas livres"}` : "nenhuma vaga de hospedagem"}
           link={{ label: l?.maxPublished ? "mais vagas" : "ver hospedagem", to: `${routes.plans}#hospedagem` }}
         />
+        </>
+        )}
         {affiliate ? (
           <StatCard icon="planos" tint="tint-mint" label={`Afiliado · ${affiliate.summary.rate}%`} value={brl(Math.max(0, affiliate.summary.due_cents))} money hint="próximo repasse" link={{ label: "abrir painel", to: routes.affiliatePanel }} />
         ) : (
@@ -401,13 +446,15 @@ export async function Dashboard() {
                     <Button href={routes.prospect} size="sm" arrow>
                       Prospectar
                     </Button>
-                    <Button href={`${routes.projects}#novo-site`} size="sm" variant="secondary">
-                      Criar site
+                    <Button href={prospectOnly ? routes.plans : `${routes.projects}#novo-site`} size="sm" variant="secondary">
+                      {prospectOnly ? "Ver planos com IA" : "Criar site"}
                     </Button>
                   </div>
                 }
               >
-                Comece pela prospecção: escolha um negócio sem site e a IA monta a primeira versão.
+                {prospectOnly
+                  ? "Seu plano é só de prospecção. Para criar o site do cliente com IA, suba para o Explorer, o Builder ou o Forge."
+                  : "Comece pela prospecção: escolha um negócio sem site e a IA monta a primeira versão."}
               </EmptyState>
             </div>
           ) : (

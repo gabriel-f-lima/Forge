@@ -107,7 +107,7 @@ export default function AffiliatesPage() {
               ))}
             </ol>
             <p className="well-3d mt-6 rounded-2xl px-4 py-3.5 text-[0.8125rem] leading-relaxed text-ink-400">
-              A porcentagem vale sobre o lucro de cada mensalidade recebida dos planos Explorer, Builder e Forge: o valor líquido (já sem as taxas do meio
+              A porcentagem vale sobre o lucro de cada mensalidade recebida dos planos (Explorer, Builder, Forge e os dois de Prospecção): o valor líquido (já sem as taxas do meio
               de pagamento) menos o custo de operação do plano e a parte dos custos fixos da plataforma. O degrau considera as assinaturas ativas
               no momento de cada pagamento. Detalhes nos{" "}
               <Link href="/afiliados/termos" className="text-signal underline underline-offset-2">
