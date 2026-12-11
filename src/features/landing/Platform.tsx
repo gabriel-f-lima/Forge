@@ -1,6 +1,6 @@
 import { SiteView } from "@/features/sites/SiteView";
 import { AutoScrollSite } from "./AutoScrollSite";
-import { AgentMock, DashboardMock, EditorMock, ProspectMock } from "./mocks";
+import { AgentMock, DashboardMock, EditorMock, FunnelMock } from "./mocks";
 import { type PlatformPanel, PlatformTabs } from "./PlatformTabs";
 import { showcaseSites, topOf, SHOWCASE_IMAGES } from "./showcase";
 import { BrowserFrame, SectionHead } from "./ui";
@@ -17,16 +17,9 @@ const framed = (url: string, body: React.ReactNode) => (
   </BrowserFrame>
 );
 
-/** A plataforma por dentro: as quatro telas principais, em abas. */
+/** A plataforma por dentro: as quatro telas principais, em abas (a Prospecção tem seção própria, com o mapa). */
 export function Platform() {
   const panels: PlatformPanel[] = [
-    {
-      id: "prospeccao",
-      label: "Prospecção",
-      title: "Clientes no mapa, quem não tem site em destaque",
-      text: "Busque por nicho e bairro, filtre quem ainda não tem site e comece o site do cliente com um toque.",
-      node: framed("forgebuild.com.br/prospeccao", <ProspectMock />),
-    },
     {
       id: "editor",
       label: "Editor",
@@ -42,6 +35,13 @@ export function Platform() {
           }
         />,
       ),
+    },
+    {
+      id: "funil",
+      label: "Funil",
+      title: "Cada cliente numa etapa, até o pagamento",
+      text: "Um cartão por cliente. Criar o site leva para Fazendo o site, publicar leva para Proposta enviada e a cobrança paga no Asaas fecha sozinha. Tarefas, notas e WhatsApp no mesmo cartão.",
+      node: framed("forgebuild.com.br/funil", <FunnelMock />),
     },
     {
       id: "agente",

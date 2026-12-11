@@ -161,14 +161,12 @@ export function CityMap({
   view = `0 0 ${W} ${H}`,
   card = false,
   second = true,
-  tags = true,
   className,
 }: {
   uid: string;
   view?: string;
   card?: boolean;
   second?: boolean;
-  tags?: boolean;
   className?: string;
 }) {
   const id = (s: string) => `cm-${uid}-${s}`;
@@ -248,8 +246,8 @@ export function CityMap({
       <circle cx={AREA_1.x} cy={AREA_1.y} r={10} fill="#f4f7f5" stroke="#030403" strokeWidth={2} />
       <circle cx={AREA_1.x} cy={AREA_1.y} r={3.2} fill="#030403" />
 
-      {tags && <AreaTag x={AREA_1.x} y={AREA_1.y - AREA_1.r} text="Área 1 · Centro" />}
-      {tags && second && <AreaTag x={AREA_2.x} y={AREA_2.y + AREA_2.r} text="Área 2 · Jardim Europa" />}
+      <AreaTag x={AREA_1.x} y={AREA_1.y - AREA_1.r} text="Área 1 · Centro" />
+      {second && <AreaTag x={AREA_2.x} y={AREA_2.y + AREA_2.r} text="Área 2 · Jardim Europa" />}
 
       {/* a empresa escolhida */}
       <circle className="city-ping" cx={PICK.x} cy={PICK.y} r={12} fill="none" stroke={C.alta} strokeWidth={2} />

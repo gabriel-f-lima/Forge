@@ -5,8 +5,6 @@
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils/cn";
-import { CityMap } from "./CityMap";
-import { MapReveal } from "./MapReveal";
 import { SelectedTitle } from "./SelectedTitle";
 
 const Dot = ({ on = true }: { on?: boolean }) => <span aria-hidden="true" className={cn("inline-block size-1.5 rounded-full", on ? "bg-signal" : "bg-ink-500")} />;
@@ -23,32 +21,46 @@ function Chip({ children, on = false }: { children: ReactNode; on?: boolean }) {
   return <span className={cn("rounded-full border px-2.5 py-1 text-[0.6875rem] whitespace-nowrap", on ? "border-signal/50 bg-signal/10 text-signal" : "border-white/10 bg-void/60 text-ink-200")}>{children}</span>;
 }
 
-// ── mapa da prospecção ───────────────────────────────────────────────────
+// ── passo 1: a lista da prospecção ───────────────────────────────────────
 
-/** Mapa da prospecção: a cidade desenhada (CityMap), recortada para a moldura; os pinos entram em onda. */
-export function MapMock({ className, uid, view, card = false, tags = true }: { className?: string; uid: string; view?: string; card?: boolean; tags?: boolean }) {
-  return (
-    <MapReveal className={cn("relative overflow-hidden bg-void", className)}>
-      <CityMap uid={uid} view={view} card={card} tags={tags} second={false} />
-    </MapReveal>
-  );
-}
+const CHANCE = {
+  alta: { label: "Boa chance", dot: "bg-signal", chip: "bg-signal/15 text-signal" },
+  media: { label: "Chance média", dot: "bg-warn", chip: "bg-warn/15 text-warn" },
+  baixa: { label: "Chance baixa", dot: "bg-ink-500", chip: "bg-white/[0.06] text-ink-300" },
+} as const;
 
-/** Passo 1: mapa com filtros. */
+/** Empresas fictícias com a chance e o motivo, nas mesmas palavras de features/prospect/score.ts. */
+const FOUND: { name: string; niche: string; chance: keyof typeof CHANCE; why: string }[] = [
+  { name: "Lume Pizzaria", niche: "Pizzaria", chance: "alta", why: "sem site · tem WhatsApp · a 350 m" },
+  { name: "Casa Sálvia", niche: "Restaurante", chance: "media", why: "sem site · só telefone fixo · a 1,9 km" },
+  { name: "Bistrô Alecrim", niche: "Restaurante", chance: "baixa", why: "já tem site · tem WhatsApp · a 1,4 km" },
+];
+
+/** Passo 1: o resultado da busca em lista, com a chance de cada empresa e o porquê (o mapa fica na seção da Prospecção). */
 export function StepFind() {
   return (
-    <div className="relative h-full overflow-hidden rounded-2xl border border-white/8">
-      <div className="absolute inset-0">
-        <MapMock uid="passo" view="330 210 540 470" tags={false} className="h-full" />
-      </div>
-      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden rounded-2xl border border-white/8 bg-void/60 p-3.5 md:p-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         <Chip>Restaurantes</Chip>
-        <Chip>Raio 5 km</Chip>
-        <Chip on>Só sem site</Chip>
+        <Chip>Centro · 5 km</Chip>
+        <span className="ml-auto text-[0.6875rem] text-ink-400">
+          <span className="font-semibold text-ink-50">43</span> encontradas · <span className="font-semibold text-signal">35</span> sem site
+        </span>
       </div>
-      <p className="absolute right-3 bottom-3 rounded-full bg-void/85 px-3 py-1.5 text-[0.6875rem] text-ink-100 ring-1 ring-white/10">
-        <span className="font-semibold text-signal">23</span> sem site perto de você
-      </p>
+      <ul className="grid content-start gap-1.5">
+        {FOUND.map((f, i) => (
+          <li key={f.name} className={cn("flex min-w-0 items-center gap-3 rounded-xl px-3 py-2 md:py-2.5", i === 0 ? "bg-white/[0.06] ring-1 ring-white/10" : "bg-white/[0.025]")}>
+            <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", CHANCE[f.chance].dot)} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[0.8125rem] font-medium text-ink-50">
+                {f.name} <span className="font-normal text-ink-400">· {f.niche}</span>
+              </span>
+              <span className="block truncate text-[0.6875rem] text-ink-400">{f.why}</span>
+            </span>
+            <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold", CHANCE[f.chance].chip)}>{CHANCE[f.chance].label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -138,14 +150,6 @@ export function StepPublish() {
 
 // ── telas da plataforma (vitrine com abas) ───────────────────────────────
 
-const LEADS = [
-  { name: "Lume Pizzaria", meta: "Pizzaria · 350 m", phone: true, site: false },
-  { name: "Osteria Fiori", meta: "Restaurante · 900 m", phone: true, site: false },
-  { name: "Bistrô Alecrim", meta: "Restaurante · 1,4 km", phone: true, site: true },
-  { name: "Casa Sálvia", meta: "Restaurante · 1,9 km", phone: true, site: false },
-  { name: "Mercado Origem", meta: "Empório · 2,3 km", phone: false, site: false },
-];
-
 function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("min-w-0 border-white/[0.06] bg-[#070908]", className)}>{children}</div>;
 }
@@ -157,47 +161,118 @@ const MiniButton = ({ children, className, line = false }: { children: ReactNode
   <span className={cn("btn-forge px-3 py-1.5 text-[0.625rem] [--cut:5px]", line && "btn-line font-medium", className)}>{children}</span>
 );
 
-export function ProspectMock() {
+type Stage = "contato" | "site" | "proposta" | "fechado";
+
+/** Cartões fictícios do Funil (etapas e chips como em features/crm). */
+const FUNNEL: { stage: Stage; label: string; cards: { name: string; sub: string; value: string; chips: { t: string; tone?: "ok" | "late" }[]; star?: boolean }[] }[] = [
+  {
+    stage: "contato",
+    label: "Primeiro contato",
+    cards: [
+      { name: "Osteria Fiori", sub: "Restaurante · Centro", value: "R$ 900", chips: [{ t: "tarefa hoje" }], star: true },
+      { name: "Casa Sálvia", sub: "Restaurante · Jardim Europa", value: "R$ 800", chips: [{ t: "1 tarefa atrasada", tone: "late" }] },
+    ],
+  },
+  {
+    stage: "site",
+    label: "Fazendo o site",
+    cards: [{ name: "Lume Pizzaria", sub: "Pizzaria · Centro", value: "R$ 1.200", chips: [{ t: "site em rascunho" }, { t: "2 notas" }] }],
+  },
+  {
+    stage: "proposta",
+    label: "Proposta enviada",
+    cards: [
+      { name: "Barbearia do Centro", sub: "Barbearia · Centro", value: "R$ 1.200", chips: [{ t: "site no ar", tone: "ok" }, { t: "tarefa amanhã" }] },
+      { name: "Maison Clara", sub: "Confeitaria · Bela Vista", value: "R$ 1.500", chips: [{ t: "site no ar", tone: "ok" }] },
+    ],
+  },
+  {
+    stage: "fechado",
+    label: "Fechado",
+    cards: [{ name: "Bistrô Alecrim", sub: "Restaurante · Porto", value: "R$ 1.800", chips: [{ t: "site no ar", tone: "ok" }] }],
+  },
+];
+
+const MockChip = ({ t, tone }: { t: string; tone?: "ok" | "late" }) => (
+  <span className={cn("rounded-full px-2 py-0.5 text-[0.625rem] font-medium whitespace-nowrap", tone === "ok" ? "bg-signal/12 text-signal" : tone === "late" ? "bg-danger/15 text-[#ff8f8f]" : "bg-white/[0.06] text-ink-300")}>{t}</span>
+);
+
+function WaGlyph() {
   return (
-    <div className="grid h-full min-w-0 grid-cols-1 grid-rows-[minmax(14rem,1fr)_auto] md:grid-cols-[210px_minmax(0,1fr)_270px] md:grid-rows-1">
-      <Panel className="hidden gap-4 border-r p-4 md:grid md:content-start">
-        <Label>Nicho</Label>
-        <p className="-mt-2 rounded-xl border border-white/10 px-3 py-2 text-[0.75rem] text-ink-100">Restaurantes</p>
-        <Label>Perto de</Label>
-        <p className="-mt-2 rounded-xl border border-white/10 px-3 py-2 text-[0.75rem] text-ink-100">Centro, sua cidade</p>
-        <Label>Raio · 5 km</Label>
-        <span className="-mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
-          <span className="block h-full w-1/3 rounded-full bg-signal" />
-        </span>
-        <MiniButton className="flex w-full py-2 text-[0.75rem]">Buscar empresas</MiniButton>
-        <p className="text-[0.625rem] leading-relaxed text-ink-400">Usou 2 requisições · 98 restantes no mês</p>
-      </Panel>
-      <MapMock uid="tela" view="350 170 560 560" card className="min-h-56" />
-      <Panel className="grid content-start gap-1.5 p-3 max-md:border-t md:border-l">
-        <div className="flex items-center justify-between gap-2 px-1 pb-1.5">
-          <p className="text-[0.75rem] font-semibold text-ink-50">23 empresas</p>
-          <span className="shrink-0 rounded-full bg-signal/10 px-2 py-0.5 text-[0.625rem] text-signal">Só sem site</span>
-        </div>
-        {LEADS.map((l, i) => (
-          <div key={l.name} className={cn("grid min-w-0 gap-2 rounded-xl px-2.5 py-2.5", i === 0 ? "bg-white/[0.05] ring-1 ring-white/10" : "", i > 2 && "max-md:hidden")}>
-            <div className="flex min-w-0 items-start justify-between gap-2">
-              <span className="min-w-0">
-                <span className="block truncate text-[0.75rem] font-medium text-ink-50">{l.name}</span>
-                <span className="block truncate text-[0.625rem] text-ink-400">{l.meta}</span>
-              </span>
-              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold", l.site ? "bg-white/[0.06] text-ink-400" : "bg-signal/15 text-signal")}>{l.site ? "Tem site" : "Sem site"}</span>
-            </div>
-            {i === 0 && (
-              <div className="flex gap-1.5">
-                <MiniButton className="flex-1 py-1.5">Começar a produzir</MiniButton>
-                <MiniButton line className="py-1.5">
-                  Ligar
-                </MiniButton>
-              </div>
-            )}
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5">
+      <path d="M4 20l1.2-3.6A8 8 0 1 1 8 19.2Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M9 9.5c.3 2 1.8 3.6 4 4.4l1.1-1.1 1.6.8-.4 1.4c-3.3.2-6.8-3-7-6.4l1.4-.4.8 1.6Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Funil de clientes: os números do topo, os filtros e o quadro por etapa (como em features/crm). */
+export function FunnelMock() {
+  const stats = [
+    { l: "Em aberto (previsto)", v: "R$ 5.600", h: "5 clientes em andamento" },
+    { l: "Recebido dos fechados", v: "R$ 1.800", h: "1 cliente fechado", ok: true },
+    { l: "Taxa de fechamento", v: "50%", h: "de 2 decididos" },
+    { l: "Tarefas atrasadas", v: "1", h: "abra o cartão e resolva", late: true },
+  ];
+  return (
+    <div className="grid h-full min-w-0 grid-rows-[auto_auto_minmax(0,1fr)] gap-3 overflow-hidden bg-[#070908] p-3 md:gap-4 md:p-5">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+        {stats.map((st, i) => (
+          <div key={st.l} className={cn("rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5", i > 1 && "max-md:hidden")}>
+            <p className="truncate text-[0.625rem] text-ink-400">{st.l}</p>
+            <p className={cn("mt-0.5 text-[1.0625rem] font-semibold tabular-nums md:text-xl", st.ok ? "text-signal" : st.late ? "text-[#ff8f8f]" : "text-ink-50")}>{st.v}</p>
+            <p className="truncate text-[0.625rem] text-ink-400">{st.h}</p>
           </div>
         ))}
-      </Panel>
+      </div>
+      <div className="flex min-w-0 items-center gap-1.5">
+        <Chip on>Em andamento</Chip>
+        <span className="max-sm:hidden">
+          <Chip>Prioritários</Chip>
+        </span>
+        <span className="max-sm:hidden">
+          <Chip>Tarefa atrasada · 1</Chip>
+        </span>
+        <MiniButton className="ml-auto">+ Novo cliente</MiniButton>
+      </div>
+      <div className="grid min-h-0 grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+        {FUNNEL.map((col) => (
+          <div key={col.stage} className={cn("grid min-h-0 content-start gap-2 rounded-2xl bg-white/[0.02] p-2 ring-1 ring-white/[0.05]", (col.stage === "contato" || col.stage === "site") && "max-md:hidden")}>
+            <p className="flex items-center justify-between px-1.5 pt-0.5 text-[0.6875rem] font-semibold text-ink-100">
+              <span className={cn("truncate", col.stage === "fechado" && "text-signal")}>{col.label}</span>
+              <span className="rounded-full bg-white/[0.08] px-1.5 text-[0.625rem] tabular-nums text-ink-300">{col.cards.length}</span>
+            </p>
+            {col.cards.map((c) => (
+              <div key={c.name} className={cn("grid gap-2 rounded-xl border bg-white/[0.04] p-2.5", col.stage === "fechado" ? "border-signal/30" : "border-white/[0.07]")}>
+                <div className="flex min-w-0 items-start justify-between gap-2 max-md:flex-col max-md:gap-0.5">
+                  <span className="min-w-0 max-md:w-full">
+                    <span className="flex items-center gap-1 text-[0.75rem] leading-snug font-medium text-ink-50">
+                      {c.star && <span className="text-warn">★</span>}
+                      <span className="truncate">{c.name}</span>
+                    </span>
+                    <span className="block truncate text-[0.625rem] text-ink-400">{c.sub}</span>
+                  </span>
+                  <span className={cn("shrink-0 text-[0.6875rem] font-semibold tabular-nums", col.stage === "fechado" ? "text-signal" : "text-ink-100")}>{c.value}</span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {c.chips.map((ch) => (
+                    <MockChip key={ch.t} {...ch} />
+                  ))}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="flex h-6 min-w-0 flex-1 items-center justify-between rounded-lg border border-white/10 px-2 text-[0.625rem] text-ink-300">
+                    <span className="truncate">{col.label}</span>
+                    <span aria-hidden="true">▾</span>
+                  </span>
+                  <span className="grid size-6 shrink-0 place-items-center rounded-lg border border-white/10 text-ink-200">
+                    <WaGlyph />
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
