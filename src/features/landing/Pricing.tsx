@@ -4,6 +4,7 @@ import { hostingPackages, plans, prospectPlans, scarcity } from "@/data/plans";
 import { formatPlanFirst, formatPlanPrice } from "@/domain/plans";
 import { cn } from "@/lib/utils/cn";
 import type { PlanDefinition } from "@/types/forge";
+import { PixelEdge } from "./PixelEdge";
 import { Eyebrow, CtaLink } from "./ui";
 
 function Check({ dark }: { dark: boolean }) {
@@ -94,6 +95,8 @@ function Plan({ plan, wide }: { plan: PlanDefinition; wide?: boolean }) {
 export function Pricing() {
   return (
     <section id="planos" aria-labelledby="planos-titulo" className="bg-lines-dark relative scroll-mt-24 bg-ink-50 px-(--gutter) py-24 text-void md:py-32">
+      <PixelEdge side="top" seed={21} />
+      <PixelEdge side="bottom" seed={34} />
       <div className="mx-auto max-w-6xl">
         <div className="mx-auto grid max-w-3xl justify-items-center gap-6 text-center">
           <Eyebrow light>Planos</Eyebrow>

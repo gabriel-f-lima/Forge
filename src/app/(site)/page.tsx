@@ -6,7 +6,9 @@ import { Gallery } from "@/features/landing/Gallery";
 import { Hero } from "@/features/landing/Hero";
 import { HowItWorks } from "@/features/landing/HowItWorks";
 import { Platform } from "@/features/landing/Platform";
+import { Presentation } from "@/features/landing/Presentation";
 import { Pricing } from "@/features/landing/Pricing";
+import { ProspectShowcase } from "@/features/landing/ProspectShowcase";
 import { TechStrip } from "@/features/landing/TechStrip";
 import { Turn } from "@/features/landing/Turn";
 
@@ -15,8 +17,12 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      {/* o vídeo de apresentação fica logo abaixo da abertura */}
+      <Presentation />
       <TechStrip />
       <Turn />
+      {/* logo depois da virada (procurar empresa por empresa no mapa): a prospecção de verdade */}
+      <ProspectShowcase />
       <HowItWorks />
       <Platform />
       <Gallery />

@@ -965,17 +965,6 @@
     animation-direction: reverse;
   }
 
-  /* cartões que flutuam devagar na abertura */
-  .float-slow {
-    animation: float-y 7s ease-in-out infinite;
-  }
-  .float-slow[data-delay="1"] {
-    animation-delay: -2.3s;
-  }
-  .float-slow[data-delay="2"] {
-    animation-delay: -4.6s;
-  }
-
   /* site da vitrine rolando sozinho dentro da moldura */
   .site-scroll {
     animation: site-scroll var(--scroll-time, 22s) ease-in-out infinite alternate;
@@ -985,11 +974,6 @@
 @keyframes marquee {
   to {
     transform: translateX(-50%);
-  }
-}
-@keyframes float-y {
-  50% {
-    transform: translateY(-10px);
   }
 }
 @keyframes site-scroll {
@@ -1004,10 +988,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* faixas e site da vitrine seguem mais devagar (regra no fim do arquivo); só os cartões param de flutuar */
-  .float-slow {
-    animation: none;
-  }
+  /* faixas e site da vitrine seguem mais devagar (regra no fim do arquivo) */
   a.card-3d:hover,
   .chip-3d,
   .chip-3d:hover,
@@ -1569,5 +1550,57 @@
 @media (prefers-reduced-motion: reduce) {
   .demo-radar {
     animation: none;
+  }
+}
+
+/* mapa da prospecção na página inicial (cidade em SVG): radar, pulsos e pinos que aparecem em onda */
+.city-sweep {
+  animation: city-sweep 6s linear infinite;
+}
+@keyframes city-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.city-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: city-ping 2.6s ease-out infinite;
+}
+@keyframes city-ping {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.city-pin {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: var(--d, 0ms);
+}
+[data-map="wait"] .city-pin {
+  opacity: 0;
+  transform: scale(0.2);
+}
+.city-card {
+  transition: opacity 0.6s ease 1.5s;
+}
+[data-map="wait"] .city-card {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-sweep {
+    animation: none;
+  }
+  .city-ping {
+    animation: none;
+    opacity: 0;
   }
 }

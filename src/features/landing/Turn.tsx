@@ -1,3 +1,4 @@
+import { PixelEdge } from "./PixelEdge";
 import { Eyebrow } from "./ui";
 
 const BEFORE = [
@@ -17,6 +18,8 @@ const AFTER = [
 export function Turn() {
   return (
     <section aria-labelledby="virada" className="bg-lines-dark relative bg-ink-50 px-(--gutter) py-24 text-void md:py-32">
+      <PixelEdge side="top" seed={7} />
+      <PixelEdge side="bottom" seed={13} />
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto grid max-w-4xl justify-items-center gap-6 text-center">
           <Eyebrow light>A virada</Eyebrow>

@@ -5,6 +5,8 @@
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils/cn";
+import { CityMap } from "./CityMap";
+import { MapReveal } from "./MapReveal";
 import { SelectedTitle } from "./SelectedTitle";
 
 const Dot = ({ on = true }: { on?: boolean }) => <span aria-hidden="true" className={cn("inline-block size-1.5 rounded-full", on ? "bg-signal" : "bg-ink-500")} />;
@@ -23,53 +25,12 @@ function Chip({ children, on = false }: { children: ReactNode; on?: boolean }) {
 
 // ── mapa da prospecção ───────────────────────────────────────────────────
 
-/** Pinos num quadrado centrado (0–100); o raio da busca é o círculo de 35 em volta do centro. */
-const PINS = [
-  { x: 33, y: 36, on: true, label: "Lume Pizzaria" },
-  { x: 45, y: 61, on: true, label: "Osteria Fiori" },
-  { x: 66, y: 27, on: false },
-  { x: 71, y: 72, on: true },
-  { x: 34, y: 77, on: false },
-  { x: 61, y: 46, on: true },
-  { x: 21, y: 53, on: true },
-  { x: 88, y: 42, on: false },
-  { x: 9, y: 22, on: false },
-  { x: 92, y: 80, on: false },
-];
-
-/**
- * Mapa da prospecção. O raio da busca é sempre um círculo: mede pelo lado menor do mapa
- * (unidades de contêiner), e os pinos ficam num quadrado centrado do mesmo tamanho.
- */
-export function MapMock({ className, labels = true }: { className?: string; labels?: boolean }) {
+/** Mapa da prospecção: a cidade desenhada (CityMap), recortada para a moldura; os pinos entram em onda. */
+export function MapMock({ className, uid, view, card = false, tags = true }: { className?: string; uid: string; view?: string; card?: boolean; tags?: boolean }) {
   return (
-    <div className={cn("relative overflow-hidden bg-[#06100a] [container-type:size]", className)}>
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[size:28px_28px]" />
-      <svg aria-hidden="true" viewBox="0 0 400 260" preserveAspectRatio="none" className="absolute inset-0 size-full text-white/[0.09]">
-        <path d="M-10 80 C 80 60, 140 120, 230 100 S 360 40, 420 70" fill="none" stroke="currentColor" strokeWidth="7" />
-        <path d="M60 -10 C 90 80, 70 170, 120 270" fill="none" stroke="currentColor" strokeWidth="5" />
-        <path d="M250 -10 C 240 90, 300 160, 280 270" fill="none" stroke="currentColor" strokeWidth="5" />
-        <path d="M-10 200 C 120 180, 220 230, 420 190" fill="none" stroke="currentColor" strokeWidth="4" />
-      </svg>
-      <div className="absolute top-1/2 left-1/2 size-[min(100cqw,100cqh)] -translate-x-1/2 -translate-y-1/2">
-        <div aria-hidden="true" className="absolute inset-[15%] rounded-full border border-dashed border-signal/40 bg-signal/[0.05]" />
-        {PINS.map((p, i) => (
-          <span key={i} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
-            <span className={cn("relative grid size-4 place-items-center rounded-full", p.on ? "bg-signal/25" : "bg-white/10")}>
-              <span className={cn("size-2 rounded-full", p.on ? "bg-signal shadow-[0_0_12px_rgb(45_255_133/0.9)]" : "bg-ink-400")} />
-            </span>
-            {labels && p.label && (
-              <span className="absolute top-1/2 left-5 -translate-y-1/2 rounded-md bg-void/90 px-2 py-1 text-[0.625rem] whitespace-nowrap text-ink-100 ring-1 ring-white/10">
-                {p.label} · <span className="text-signal">sem site</span>
-              </span>
-            )}
-          </span>
-        ))}
-        <span aria-hidden="true" className="absolute top-1/2 left-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink-50 shadow-[0_0_0_6px_rgb(244_247_245/0.15)]">
-          <span className="size-1.5 rounded-full bg-void" />
-        </span>
-      </div>
-    </div>
+    <MapReveal className={cn("relative overflow-hidden bg-void", className)}>
+      <CityMap uid={uid} view={view} card={card} tags={tags} second={false} />
+    </MapReveal>
   );
 }
 
@@ -78,7 +39,7 @@ export function StepFind() {
   return (
     <div className="relative h-full overflow-hidden rounded-2xl border border-white/8">
       <div className="absolute inset-0">
-        <MapMock className="h-full" />
+        <MapMock uid="passo" view="330 210 540 470" tags={false} className="h-full" />
       </div>
       <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
         <Chip>Restaurantes</Chip>
@@ -211,7 +172,7 @@ export function ProspectMock() {
         <MiniButton className="flex w-full py-2 text-[0.75rem]">Buscar empresas</MiniButton>
         <p className="text-[0.625rem] leading-relaxed text-ink-400">Usou 2 requisições · 98 restantes no mês</p>
       </Panel>
-      <MapMock className="min-h-56" />
+      <MapMock uid="tela" view="350 170 560 560" card className="min-h-56" />
       <Panel className="grid content-start gap-1.5 p-3 max-md:border-t md:border-l">
         <div className="flex items-center justify-between gap-2 px-1 pb-1.5">
           <p className="text-[0.75rem] font-semibold text-ink-50">23 empresas</p>

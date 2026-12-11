@@ -28,7 +28,8 @@ const csp = [
   `img-src 'self' data: blob: https://api.tomtom.com https://*.supabase.co${storageOrigin ? ` ${storageOrigin}` : ""}`,
   "font-src 'self'",
   "connect-src 'self'",
-  "media-src 'self'",
+  // blob:: o vídeo da página inicial toca em partes (HLS) pelo hls.js nos navegadores sem HLS nativo
+  "media-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
