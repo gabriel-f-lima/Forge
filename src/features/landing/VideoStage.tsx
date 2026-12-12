@@ -149,7 +149,7 @@ export function VideoStage({ children }: { children?: ReactNode }) {
                         : "border border-white/15 bg-white/[0.06] text-ink-300 backdrop-blur-md",
                     )}
                   >
-                    <PlayGlyph className="ml-1 size-6 md:size-9" />
+                    <PlayGlyph className="size-6 md:size-9" />
                   </span>
                 </span>
                 <span className="grid justify-items-center gap-1 px-6 text-center">
