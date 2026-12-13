@@ -417,7 +417,8 @@ período pago (o banco confere a cada minuto). Os sites publicados ficam mais 7 
    ao banco**: o servidor ensina ao banco o segredo que tem (o banco guarda só o hash). Trocou o segredo no Worker? Clique
    em **Reconectar**. O quadro também mostra o último aviso recebido do Asaas.
    O ambiente sai da própria chave: `$aact_hmlg_…` vai para o sandbox e `$aact_prod_…` cobra de verdade.
-5. **Forge com desconto no 1º pagamento:** depois do 1º pagamento, o servidor muda a assinatura para R$ 399,90. No
+5. **Desconto no 1º pagamento** (hoje nenhum plano tem; o Forge saiu da promoção e custa R$ 399,90 desde a 1ª cobrança.
+   Quem assinou com o desconto segue nesta regra): depois do 1º pagamento, o servidor muda a assinatura para o mensal. No
    cartão, o Asaas só deixa mudar o valor com a tokenização de cartão ativa na conta (peça ao suporte do Asaas). Se
    não der, o log mostra `VALOR NÃO AJUSTADO` e a assinatura segue com o valor do 1º pagamento. Para conferir:
    `select id, user_id from public.billing_orders where status = 'active' and first_cents <> monthly_cents and not price_updated;`

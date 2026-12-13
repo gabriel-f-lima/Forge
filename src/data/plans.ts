@@ -3,8 +3,8 @@ import type { PlanDefinition } from "@/types/forge";
 /**
  * Três planos, as mesmas três ferramentas: muda a IA por trás delas, o alcance
  * da prospecção e os limites. Preço `null` exibe "Em breve".
- * Forge com desconto só no 1º pagamento (últimas vagas); do 2º mês em diante, R$ 399,90.
- * Ao encerrar a promoção, apague `first` e `note` e desligue `scarcity`.
+ * Desconto só no 1º pagamento: `price.first` (valor de entrada) e `price.note` (a condição);
+ * o checkout cobra `first` uma vez e depois o mensal. Hoje nenhum plano tem desconto.
  */
 export const plans: PlanDefinition[] = [
   {
@@ -59,7 +59,7 @@ export const plans: PlanDefinition[] = [
     name: "Forge",
     kicker: "O mais completo",
     tagline: "A IA mais avançada da FORGE e o maior alcance, para construir e vender em escala.",
-    price: { monthly: 399.9, first: 299.9, note: "Desconto de lançamento só no 1º pagamento, enquanto durarem as últimas vagas.", currency: "BRL" },
+    price: { monthly: 399.9, currency: "BRL" },
     access: "pro",
     ai: "Forge 5.0 Ultra",
     tools: [
@@ -166,7 +166,8 @@ export const hostingIncludes = [
  * enganosa (Código de Defesa do Consumidor, art. 37). Para desligar: enabled: false.
  */
 export const scarcity = {
-  enabled: true,
+  // desligado: o texto fala da condição de lançamento, que acabou (o Forge voltou para R$ 399,90)
+  enabled: false,
   badge: "Últimas vagas",
   title: "Últimas vagas com a condição de lançamento",
   text: "As vagas desta turma estão acabando. Garanta a sua antes que o valor de lançamento feche.",

@@ -25,9 +25,9 @@ export default function PurchasesPage() {
         Funil e as Cobranças. Para usar esses recursos, troque para o Explorer, o Builder ou o Forge.
       </p>
       <p>
-        <strong>Desconto no primeiro pagamento:</strong> quando a página de Planos anunciar um valor de entrada (por exemplo,
-        Forge por R$ 299,90 no 1º pagamento), o desconto vale só para a primeira cobrança. A partir da segunda, a assinatura
-        é cobrada pelo valor mensal cheio informado junto da oferta (no Forge, R$ 399,90/mês).
+        <strong>Desconto no primeiro pagamento:</strong> quando a página de Planos anunciar um valor de entrada (um preço
+        menor só no 1º pagamento), o desconto vale só para a primeira cobrança. A partir da segunda, a assinatura é cobrada
+        pelo valor mensal cheio informado junto da oferta.
       </p>
 
       <h2>2. Pagamento e renovação</h2>
