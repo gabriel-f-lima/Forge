@@ -649,6 +649,246 @@
   opacity: 0.4;
 }
 
+/* ── Animações dos sites (theme.motion; marcações no SiteView) ─────────
+   Só CSS, sem JavaScript e sem custo por visita. O que acompanha a rolagem usa
+   animation-timeline: view(): navegador sem suporte mostra tudo parado (nada fica
+   escondido, o estado inicial só existe dentro dos keyframes). Quem pede menos
+   movimento no aparelho (prefers-reduced-motion) não vê nenhuma animação.
+   "soft": abertura entra com calma, conteúdo sobe ao rolar, cartões reagem ao mouse.
+   "lively": soma zoom e profundidade na foto da abertura, fotos que se revelam com
+   zoom, linhas do cardápio que se desenham e detalhes que flutuam. */
+@keyframes s-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes s-in-lively {
+  from {
+    opacity: 0;
+    translate: 0 34px;
+    filter: blur(10px);
+  }
+}
+@keyframes s-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes s-kb {
+  from {
+    scale: var(--s-kb, 1.08);
+  }
+}
+@keyframes s-depth {
+  to {
+    translate: 0 22%;
+  }
+}
+@keyframes s-rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+@keyframes s-wipe {
+  from {
+    clip-path: inset(24% 0 0 0);
+    opacity: 0.2;
+  }
+}
+@keyframes s-zoom {
+  from {
+    scale: 1.22;
+  }
+}
+@keyframes s-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes s-draw {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes s-slide-left {
+  from {
+    opacity: 0;
+    translate: -40px 32px;
+  }
+}
+@keyframes s-slide-right {
+  from {
+    opacity: 0;
+    translate: 40px 32px;
+  }
+}
+@keyframes s-drift {
+  to {
+    translate: -48px 36px;
+    scale: 1.15;
+  }
+}
+@keyframes s-ring {
+  from {
+    opacity: 0.75;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.75;
+  }
+}
+@keyframes s-shadow {
+  to {
+    box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* abertura: cada parte entra em sequência ao abrir a página */
+  .site-view[data-motion] [data-hero] > * {
+    animation: s-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .site-view[data-motion="lively"] [data-hero] > * {
+    animation-name: s-in-lively;
+    animation-duration: 1.1s;
+  }
+  .site-view[data-motion] [data-hero] > :nth-child(2) {
+    animation-delay: 0.12s;
+  }
+  .site-view[data-motion] [data-hero] > :nth-child(3) {
+    animation-delay: 0.24s;
+  }
+  .site-view[data-motion] [data-hero] > :nth-child(n + 4) {
+    animation-delay: 0.36s;
+  }
+  .site-view[data-motion] [data-hero-late] {
+    animation: s-in 0.9s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* foto ao lado do título: aparece com zoom lento; nas marcantes, se revela de baixo para cima */
+  .site-view[data-motion] [data-hero-img] {
+    animation: s-fade 1.1s 0.2s ease-out both;
+  }
+  .site-view[data-motion] [data-hero-img] > img {
+    animation: s-kb 2.4s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .site-view[data-motion="lively"] [data-hero-img] {
+    animation: s-wipe 1.3s 0.25s cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  .site-view[data-motion="lively"] [data-hero-img] > img {
+    --s-kb: 1.25;
+  }
+  .site-view[data-motion="lively"] [data-hero-decor="left"] {
+    animation: s-slide-left 1.2s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .site-view[data-motion="lively"] [data-hero-decor="right"] {
+    animation: s-slide-right 1.2s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* foto de fundo da abertura: zoom lento ao abrir */
+  .site-view[data-motion] img[data-kb] {
+    animation: s-kb 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .site-view[data-motion="lively"] img[data-kb] {
+    --s-kb: 1.16;
+    animation-duration: 3.2s;
+  }
+
+  /* cartões sobem e fotos aproximam com o mouse */
+  .site-view[data-motion] [data-card] {
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.35s;
+  }
+  .site-view[data-motion] [data-card]:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 44px -24px rgb(0 0 0 / 0.4);
+  }
+  .site-view[data-motion] [data-zoom] > img {
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .site-view[data-motion] [data-zoom]:hover > img {
+    transform: scale(1.045);
+  }
+
+  /* botão do WhatsApp: três chamadas discretas depois de alguns segundos */
+  .site-view[data-motion] [data-wa]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid #25d366;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: s-ring 1.8s 2.5s ease-out 3 forwards;
+  }
+  .site-view[data-motion="lively"] [data-orb] {
+    animation: s-drift 9s ease-in-out infinite alternate;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* conteúdo sobe ao entrar na tela; lado a lado, cada item um pouco depois do outro */
+    .site-view[data-motion] :is([data-rv], [data-rvh] > *) {
+      animation: s-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 240px;
+    }
+    .site-view[data-motion] [data-rv="1"] {
+      animation-range: entry 40px entry 290px;
+    }
+    .site-view[data-motion] [data-rv="2"] {
+      animation-range: entry 80px entry 340px;
+    }
+    /* cartão e faixa final: crescem um pouco (o que está dentro não anima de novo) */
+    .site-view[data-motion] [data-pop] {
+      animation: s-pop linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 300px;
+    }
+    .site-view[data-motion] [data-pop] [data-rvh] > * {
+      animation: none;
+    }
+    /* cabeçalho fixo ganha sombra depois que a página rola */
+    .site-view[data-motion] [data-head] {
+      animation: s-shadow linear both;
+      animation-timeline: scroll();
+      animation-range: 0px 160px;
+    }
+    /* linha pontilhada entre o item e o preço se desenha */
+    .site-view[data-motion] [data-leader] {
+      transform-origin: left;
+      animation: s-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+
+    /* marcantes: fotos se revelam de baixo para cima e a imagem se afasta (zoom) ao rolar */
+    .site-view[data-motion="lively"] [data-rv][data-zoom] {
+      animation-name: s-wipe;
+    }
+    .site-view[data-motion="lively"] [data-zoom]:not([data-hero-img]) > img {
+      animation: s-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+    .site-view[data-motion="lively"] [data-decor="left"] {
+      animation: s-slide-left linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    /* foto de fundo da abertura: desce mais devagar que a página (profundidade) */
+    .site-view[data-motion="lively"] img[data-kb] {
+      animation:
+        s-kb 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+        s-depth linear both;
+      animation-timeline: auto, view();
+      animation-range: normal, exit 0% exit 100%;
+    }
+  }
+}
+
 /* ══════════════════════════════════════════════════════════════════
    Site público (landing): títulos grandes, brilho verde, textura e
    cartões arredondados. Mesmas cores da FORGE (preto + verde-sinal).

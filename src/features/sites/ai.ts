@@ -113,6 +113,7 @@ Decida:
 
 const DIRECTOR_REST = `- sections: de 7 a 9 seções na ordem do site, começando em hero e terminando em footer, sempre com contact e testimonials (testimonials fica oculto até o dono enviar depoimentos reais). Cada tipo uma vez. Para cada seção: layout (varie para dar ritmo, veja a skill de layout) e tone (base, soft, inverse ou brand, veja a skill de cor). Inclua gallery com layout mosaic ou strip para mostrar as fotos.
 - art: typeScale (editorial, balanced ou compact), spacing (airy, regular ou tight) e eyebrows (all, some ou none), coerentes com o mundo de referência.
+- motion: as animações do site. soft (suaves: o conteúdo aparece com calma ao rolar) para negócios tranquilos, elegantes ou de confiança (clínicas, cafés, ateliês, escritórios, pousadas); lively (marcantes: fotos com zoom e profundidade na abertura) para negócios com energia (bares, hamburguerias, academias, eventos, estúdios criativos).
 - writerBrief: instruções objetivas para o redator (tom, palavras a usar e evitar, o que destacar, itens típicos para cardápio ou serviços, a ação principal dos botões), com até 900 caracteres.
 - images: descrições em inglês, como um diretor de fotografia, seguindo a skill de fotografia: hero (cena principal, horizontal), about (processo ou bastidor) e gallery com 3 fotos diferentes entre si (textura, produto, ambiente).`;
 

@@ -219,6 +219,8 @@ export function applyStyle(doc: SiteDoc, style: SiteStyle): SiteDoc {
     fontBody: style.fontBody,
     buttons: style.buttons,
     radius: style.radius,
+    // o estilo muda o visual; as animações escolhidas ficam
+    motion: doc.theme.motion,
   };
   for (const section of next.sections) {
     const layout = style.layouts[section.type];
@@ -260,6 +262,12 @@ export function styleSections(style: SiteStyle): string {
  * DESIGN.md do site: a direção visual em texto (cores, fontes, formas e seções) para usar
  * com outra IA ou ferramenta. Só o visual: nenhum dado do negócio além do nome.
  */
+const MOTION_MD: Record<SiteTheme["motion"], string> = {
+  none: "Sem animações: tudo aparece parado.",
+  soft: "Animações suaves: a abertura entra com calma e o conteúdo sobe devagar ao rolar a página.",
+  lively: "Animações marcantes: abertura com zoom lento e profundidade ao rolar, fotos que se revelam com zoom e detalhes que se movem.",
+};
+
 export function designMd(doc: SiteDoc, opts: { name: string; style?: SiteStyle | null }): string {
   const t = doc.theme;
   const c = t.colors;
@@ -303,6 +311,11 @@ export function designMd(doc: SiteDoc, opts: { name: string; style?: SiteStyle |
     `- Botões: ${BUTTONS[t.buttons]}.`,
     `- Cantos de fotos e cartões: ${RADIUS[t.radius]}.`,
     `- Espaço vertical das seções (px): ${Object.values(PADDINGS).join(" / ")}.`,
+    "",
+    "## Movimento",
+    "",
+    `- ${MOTION_MD[t.motion]}`,
+    "- Quem pede menos movimento no aparelho (prefers-reduced-motion) vê tudo parado.",
     "",
     "## Seções (na ordem)",
     "",

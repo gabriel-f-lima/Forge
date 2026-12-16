@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/auth";
 import { signInPath } from "@/auth/paths";
-import { cleanText, parseSiteDoc } from "@/features/sites/doc";
+import { cleanText, MOTION_PLANS, parseSiteDoc } from "@/features/sites/doc";
 import { SiteEditor } from "@/features/sites/editor/SiteEditor";
 import { imageBase } from "@/features/sites/server";
 import { parseStyleChoice } from "@/features/sites/styles";
@@ -30,11 +30,15 @@ export default async function EditorPage({ params, searchParams }: Props) {
   if (error || !data) notFound();
 
   const doc = parseSiteDoc(data.doc) ?? starterDoc(String(data.name), data.niche ?? null);
+  // plano do dono do site (o mesmo dos limites): sem Builder ou Forge, o site fica sem animações
+  const plan = typeof data.limits?.plan === "string" ? data.limits.plan : null;
+  if (!MOTION_PLANS.includes(String(plan))) doc.theme.motion = "none";
   return (
     <SiteEditor
       site={{
         id,
         role: data.role === "owner" ? "owner" : "editor",
+        plan,
         userId: session.user.id,
         niche: data.niche ?? null,
         slug: data.slug ?? null,

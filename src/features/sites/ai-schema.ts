@@ -70,6 +70,7 @@ const PLAN_PROPS = {
       eyebrows: { type: "string", enum: [...EYEBROW_USES] },
     },
   },
+  motion: { type: "string", enum: ["soft", "lively"] },
   writerBrief: str,
   images: {
     type: "object",

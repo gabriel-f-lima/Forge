@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { routes } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
 import { contrast } from "../color";
-import { BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONTS, LAYOUTS, SECTION_LABELS, THEME_RADII, walk, type FontId } from "../doc";
+import { BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONTS, LAYOUTS, MOTION_PLANS, MOTIONS, SECTION_LABELS, THEME_RADII, walk, type FontId, type Motion } from "../doc";
 import { designMd, stylesFor } from "../styles";
 import { PALETTES } from "../templates";
 import { downloadText, StyleSwatch } from "./StylesDialog";
@@ -74,6 +76,12 @@ function SectionsTab() {
 const RADIUS_LABEL = { none: "Retos", sm: "Leves", md: "Médios", lg: "Redondos" } as const;
 const BUTTON_LABEL = { pill: "Pílula", rounded: "Arredondado", square: "Reto" } as const;
 const BUTTON_RADIUS = { pill: "999px", rounded: "6px", square: "0px" } as const;
+const MOTION_OPTION: Record<Motion, string> = { none: "Nenhuma", soft: "Suaves", lively: "Marcantes" };
+const MOTION_HINT: Record<Motion, string> = {
+  none: "O site aparece todo parado.",
+  soft: "A abertura entra com calma e o conteúdo sobe devagar ao rolar a página. Role a prévia para ver.",
+  lively: "Soma zoom lento e profundidade na foto da abertura e fotos que se revelam ao rolar. Role a prévia para ver.",
+};
 
 function StyleTab() {
   const { doc, update, site, openDialog } = useEditor();
@@ -182,6 +190,24 @@ function StyleTab() {
       <Field label="Cantos de fotos e cartões">
         <Segmented label="Cantos" value={t.radius} options={THEME_RADII.map((r) => ({ value: r, label: RADIUS_LABEL[r] }))} onChange={(v) => update((d) => (d.theme.radius = v))} />
       </Field>
+      <Divider />
+      {MOTION_PLANS.includes(String(site.plan)) ? (
+        <Field label="Animações" hint={`${MOTION_HINT[t.motion]}${t.motion === "none" ? "" : " Quem pede menos movimento no aparelho vê o site parado."}`}>
+          <Segmented label="Animações" value={t.motion} options={MOTIONS.map((m) => ({ value: m, label: MOTION_OPTION[m] }))} onChange={(v) => update((d) => (d.theme.motion = v))} />
+        </Field>
+      ) : (
+        <Field label="Animações">
+          <p className="text-[0.6875rem] leading-relaxed text-ink-400">
+            Conteúdo que aparece ao rolar, zoom nas fotos e abertura com movimento.{" "}
+            {site.role === "owner" ? "Faz parte dos planos Builder e Forge." : "Liberadas quando o dono do site tem o plano Builder ou Forge."}
+          </p>
+          {site.role === "owner" && (
+            <Link href={routes.plans} className="mt-2 inline-flex text-[0.75rem] text-signal underline-offset-4 hover:underline">
+              Ver planos
+            </Link>
+          )}
+        </Field>
+      )}
       <Divider />
       <Field label="DESIGN.md">
         <p className="mb-2 text-[0.6875rem] leading-relaxed text-ink-400">A direção visual deste site em texto (cores, fontes, formas e seções), para usar com outra IA ou ferramenta.</p>

@@ -7,7 +7,7 @@ import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { cn } from "@/lib/utils/cn";
 import type { SiteImage } from "../actions";
 import { listImagesAction } from "../actions";
-import { cleanText, findNode, LAYOUTS, MAX, SECTION_LABELS, type SiteDoc } from "../doc";
+import { cleanText, findNode, LAYOUTS, MAX, MOTION_PLANS, SECTION_LABELS, type SiteDoc } from "../doc";
 import { SiteView } from "../SiteView";
 import { siteFontVariables } from "../fonts";
 import { AddSectionDialog, LibraryDialog, PublishDialog, SettingsDialog } from "./dialogs";
@@ -23,6 +23,8 @@ export interface EditorSite {
   id: string;
   revision: number;
   role: "owner" | "editor";
+  /** Plano do dono do site (define as animações e os limites). */
+  plan: string | null;
   userId: string;
   niche: string | null;
   slug: string | null;
@@ -529,7 +531,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
           <main className="min-w-0 flex-1 overflow-auto bg-[#0b0c0e] [background-image:radial-gradient(rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:18px_18px]" onClick={(e) => e.target === e.currentTarget && select(null)}>
             <div className={cn("mx-auto px-2 pt-3 pb-24 md:px-8 md:pt-8 lg:pb-12", preview && "md:px-0 md:pt-0")} style={{ maxWidth: preview ? DEVICES[device].width : `calc(${DEVICES[device].width} + 4rem)` }}>
               <div ref={canvasRef} onClickCapture={preview ? (e) => (e.target as HTMLElement).closest("a") && e.preventDefault() : onCanvasClick} className="relative overflow-clip bg-white shadow-[0_24px_80px_-24px_rgb(0_0_0/0.9)] ring-1 ring-ink-800 transition-[max-width] duration-300">
-                <SiteView doc={doc} imageBase={props.imageBase} edit={preview ? null : { selectedId, onTextCommit }} />
+                <SiteView doc={doc} imageBase={props.imageBase} edit={preview ? null : { selectedId, onTextCommit }} animate={MOTION_PLANS.includes(String(site.plan))} />
                 {!preview && <SelectionBar canvas={canvasRef} />}
               </div>
             </div>

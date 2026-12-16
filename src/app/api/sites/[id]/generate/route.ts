@@ -1,6 +1,6 @@
 import { getSession } from "@/auth";
 import { generateSite } from "@/features/sites/ai";
-import { parseSiteDoc } from "@/features/sites/doc";
+import { MOTION_PLANS, parseSiteDoc } from "@/features/sites/doc";
 import { siteError, sitesContext } from "@/features/sites/server";
 import { parseStyleChoice } from "@/features/sites/styles";
 import { carryOverImages, composeSite } from "@/features/sites/templates";
@@ -79,6 +79,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         // dados do estabelecimento ficam como estão: só o dono confirma
         const doc = parseSiteDoc(composeSite({ name, plan: result.plan, content: result.content, business: current.business }))!;
         carryOverImages(current, doc);
+        // animações: só nos planos Builder e Forge (o plano é o do dono do site)
+        if (!MOTION_PLANS.includes(String(site?.limits?.plan))) doc.theme.motion = "none";
         const { data: saved, error: saveError } = await ctx.supabase.rpc("save_site_doc", { sid: id, new_doc: doc, expected_revision: body.revision });
         if (saveError) throw new Error(saveError.message);
         if (saved?.conflict) {

@@ -139,6 +139,13 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   seção) com prévia do próprio site; aplicar mantém textos e fotos e Ctrl+Z desfaz. "Baixar DESIGN.md" leva a
   direção visual em texto para outra ferramenta. Blocos favoritos ficam em "Adicionar seção".
 
+- **Animações (Builder e Forge):** na aba Estilo, "Nenhuma", "Suaves" (a abertura entra com calma e o conteúdo
+  sobe ao rolar) ou "Marcantes" (soma zoom e profundidade na foto da abertura e fotos que se revelam ao rolar). A IA
+  escolhe o nível pelo clima do negócio ao gerar. É só CSS (sem custo por visita, vale também no .zip exportado) e
+  quem pede menos movimento no aparelho vê o site parado. No Explorer o controle aparece bloqueado com o motivo, e a
+  geração e o editor deixam o site sem animação. Um site publicado antes de o plano mudar mantém as animações até
+  ser publicado de novo.
+
 - **Estilo escolhido pelo nicho:** ao criar (e em "Gerar com IA"), a pessoa escolhe entre "A IA escolhe" (padrão),
   um dos Estilos FORGE ou "Livre". No padrão, o diretor de arte recebe os estilos recomendados para o nicho (o
   indicado vem marcado: pizzaria → Cantina, barbearia → Barbearia clássica, pousada → Pousada natural…), escolhe um

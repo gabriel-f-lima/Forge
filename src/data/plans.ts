@@ -46,6 +46,7 @@ export const plans: PlanDefinition[] = [
     features: [
       "100 requisições de prospecção por mês",
       "Editor visual de sites com IA: 2 sites por dia, gerados uma vez cada, e 10 fotos de IA por dia",
+      "Animações nos sites: conteúdo que aparece ao rolar, zoom nas fotos e abertura com movimento",
       "Sites no ar com um pacote de hospedagem (ou exporte para a Vercel ou a Cloudflare)",
       "Busca por tipo de estabelecimento, com telefone e site quando disponíveis",
       "Agente FORGE: cerca de 120 mensagens por mês, respostas rápidas",

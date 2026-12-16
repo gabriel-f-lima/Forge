@@ -63,6 +63,17 @@ const LEGACY_FONTS: Record<string, FontId> = { sans: "inter", geist: "dmsans", s
 export const BUTTON_STYLES = ["pill", "rounded", "square"] as const;
 export type ButtonStyle = (typeof BUTTON_STYLES)[number];
 
+/**
+ * Animações do site (só CSS, sem custo por visita): "soft" faz o conteúdo aparecer ao rolar;
+ * "lively" soma zoom nas fotos, profundidade na abertura e detalhes que se movem.
+ * Liberadas nos planos Builder e Forge (o editor e a geração conferem o plano do dono).
+ */
+export const MOTIONS = ["none", "soft", "lively"] as const;
+export type Motion = (typeof MOTIONS)[number];
+export const MOTION_LABELS: Record<Motion, string> = { none: "Sem animação", soft: "Suaves", lively: "Marcantes" };
+/** Planos (do dono do site) que têm animações. */
+export const MOTION_PLANS: readonly string[] = ["builder", "forge"];
+
 export const SECTION_TYPES = ["hero", "about", "features", "gallery", "menu", "testimonials", "contact", "cta", "footer"] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 export const SECTION_LABELS: Record<SectionType, string> = {
@@ -218,6 +229,7 @@ export interface SiteTheme {
   fontBody: FontId;
   radius: (typeof THEME_RADII)[number];
   buttons: ButtonStyle;
+  motion: Motion;
 }
 
 export interface SiteDoc {
@@ -391,6 +403,7 @@ export function parseSiteDoc(input: unknown): SiteDoc | null {
       fontBody: font(t.fontBody, "inter"),
       radius: pick(t.radius, THEME_RADII, "md"),
       buttons: pick(t.buttons, BUTTON_STYLES, "rounded"),
+      motion: pick(t.motion, MOTIONS, "none"),
     },
     business: {
       name: cleanText(b.name, 120),

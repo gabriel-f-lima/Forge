@@ -21,7 +21,7 @@ import {
   type SiteMembers,
   type SiteVersion,
 } from "../actions";
-import { findNode, LAYOUTS, SECTION_LABELS, SECTION_TYPES, walk, type Business, type SectionType } from "../doc";
+import { findNode, LAYOUTS, MOTION_PLANS, SECTION_LABELS, SECTION_TYPES, walk, type Business, type SectionType } from "../doc";
 import { newSection } from "../templates";
 import { prepareImage } from "./compress";
 import { LayoutThumb } from "./LayoutThumb";
@@ -415,7 +415,7 @@ const DOCS = {
 type Host = "forge" | "vercel" | "cloudflare";
 
 function DownloadZip() {
-  const { doc, imageBase, notify, openDialog } = useEditor();
+  const { doc, imageBase, notify, openDialog, site } = useEditor();
   const [busy, setBusy] = useState(false);
   if (!doc.business.confirmed) {
     return (
@@ -436,7 +436,7 @@ function DownloadZip() {
         setBusy(true);
         try {
           const { buildSiteZip } = await import("./exportSite");
-          const blob = await buildSiteZip(doc, imageBase);
+          const blob = await buildSiteZip(doc, imageBase, MOTION_PLANS.includes(String(site.plan)));
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
           a.download = `${slugify(doc.business.name) || "site"}.zip`;

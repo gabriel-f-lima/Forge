@@ -127,9 +127,10 @@ Cloudflare Pages
 Para atualizar o site, baixe de novo na FORGE e publique outra vez.
 `;
 
-export async function buildSiteZip(doc: SiteDoc, imageBase: string): Promise<Blob> {
+/** `animate`: o plano do dono tem animações (o CSS delas já vai no estilos.css). */
+export async function buildSiteZip(doc: SiteDoc, imageBase: string, animate = false): Promise<Blob> {
   const { renderToStaticMarkup } = await import("react-dom/server");
-  const markup = renderToStaticMarkup(createElement(SiteView, { doc, imageBase: IMAGES }));
+  const markup = renderToStaticMarkup(createElement(SiteView, { doc, imageBase: IMAGES, animate }));
   const { css, fonts } = await collectCss(doc);
   const enc = new TextEncoder();
   const files: { name: string; data: Uint8Array }[] = [];

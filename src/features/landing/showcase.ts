@@ -273,6 +273,9 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
+/** Exemplos com animações marcantes (os outros, suaves): a página do exemplo mostra o recurso do Builder e do Forge. */
+const LIVELY = new Set(["burger", "foto", "barbearia", "pizzaria", "pet"]);
+
 function build(s: Showcase): ShowcaseSite {
   const base = defaultPlan(s.niche);
   const plan: SitePlan = {
@@ -284,6 +287,7 @@ function build(s: Showcase): ShowcaseSite {
     buttons: s.buttons ?? base.buttons,
     radius: s.radius ?? base.radius,
     sections: s.sections.map(([type, layout]) => ({ type, layout })),
+    motion: LIVELY.has(s.id) ? "lively" : "soft",
   };
   const content: SiteContent = {
     ...s.content,

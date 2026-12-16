@@ -15,6 +15,7 @@ import {
   type FontId,
   type GroupNode,
   type ImageNode,
+  type Motion,
   type Section,
   type SectionType,
   type SiteDoc,
@@ -112,6 +113,8 @@ export interface SitePlan {
   sections: { type: SectionType; layout: string; tone?: Tone }[];
   /** Direção de arte da IA (escala dos títulos, respiro, sobretítulos). Sem ela, o visual padrão. */
   art?: ArtDirection;
+  /** Animações que a IA escolheu (a rota de geração zera se o plano do dono não tiver). */
+  motion?: Motion;
 }
 
 const plan = (palette: string, fontHeading: FontId, fontBody: FontId, buttons: ButtonStyle, radius: SiteTheme["radius"], sections: [SectionType, string][]): SitePlan => ({
@@ -432,6 +435,7 @@ export function composeSite(input: { name: string; plan: SitePlan; content: Site
       fontBody: p.fontBody,
       radius: p.radius,
       buttons: p.buttons,
+      motion: p.motion ?? "none",
     },
     business: input.business ?? emptyBusiness(name),
     sections: composeSections(p, content, name),
@@ -509,6 +513,7 @@ export function parsePlan(raw: unknown, niche: string | null): SitePlan {
     radius: oneOf(r.radius, THEME_RADII, base.radius),
     sections: sections.length >= 4 ? sections : base.sections,
     ...(r.art && typeof r.art === "object" ? { art: parseArt(r.art) } : {}),
+    ...(r.motion === "soft" || r.motion === "lively" ? { motion: r.motion } : {}),
   };
 }
 

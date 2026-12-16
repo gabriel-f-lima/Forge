@@ -67,5 +67,10 @@ ok(safeUrl("javascript:alert(1)") === null && safeUrl("data:text/html,x") === nu
 ok(cleanText("a\u0007b\n\n\n\nc", 100, true) === "ab\n\nc", "texto multilinha limpo");
 ok(brPhone("(19) 99999-0000") === "5519999990000" && brPhone("123") === null, "telefone vira formato internacional");
 
+// animações do tema
+ok(parseSiteDoc({ v: 1 })!.theme.motion === "none", "site antigo (sem o campo) fica sem animação");
+ok(parseSiteDoc({ v: 1, theme: { motion: "lively" } })!.theme.motion === "lively" && parseSiteDoc({ v: 1, theme: { motion: "soft" } })!.theme.motion === "soft", "níveis de animação válidos passam");
+ok(parseSiteDoc({ v: 1, theme: { motion: "url(javascript:alert(1))" } })!.theme.motion === "none", "nível de animação fora da lista volta para nenhuma");
+
 console.log(`\n${pass} passaram, ${fail} falharam`);
 if (fail) process.exit(1);

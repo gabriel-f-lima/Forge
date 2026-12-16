@@ -1,7 +1,7 @@
 import { applyStyle, designMd, nicheStyle, parseStyleChoice, planWithStyle, SITE_STYLES, stylesFor } from "../styles.ts";
 import { contrast } from "../color.ts";
 import { LAYOUTS, type SectionType } from "../doc.ts";
-import { defaultPlan, PALETTES, starterDoc } from "../templates.ts";
+import { composeSite, defaultContent, defaultPlan, PALETTES, parsePlan, starterDoc } from "../templates.ts";
 import { planSchema } from "../ai-schema.ts";
 
 let pass = 0;
@@ -50,6 +50,15 @@ ok(keys("auto").includes("style") && keys("auto").includes("styleReason") && !ke
 ok(!keys("fixed").includes("style") && !keys("fixed").includes("colors") && keys("fixed").includes("images"), "estilo da pessoa: nem estilo nem cores no esquema");
 ok(keys("livre").includes("colors") && !keys("livre").includes("style"), "modo livre: cores e fontes só deste site");
 ok(["auto", "fixed", "livre"].every((m) => { const sc = planSchema(m as "auto") as { required: string[]; properties: object }; return sc.required.length === Object.keys(sc.properties).length; }), "todo campo do esquema é obrigatório (saída estruturada)");
+
+// ── animações ──
+ok(["auto", "fixed", "livre"].every((m) => keys(m as "auto").includes("motion")), "a IA escolhe as animações em todos os modos");
+ok(starterDoc("Café", "cafeterias").theme.motion === "none", "site inicial (antes da IA) fica sem animação");
+const moving = { ...doc, theme: { ...doc.theme, motion: "lively" as const } };
+ok(applyStyle(moving, style).theme.motion === "lively", "trocar de estilo mantém as animações escolhidas");
+ok(parsePlan({ motion: "lively" }, null).motion === "lively" && parsePlan({ motion: "rápido" }, null).motion === undefined, "nível da IA validado");
+ok(composeSite({ name: "X", plan: { ...defaultPlan(null), motion: "soft" }, content: defaultContent("X", null) }).theme.motion === "soft", "o site gerado leva as animações do plano");
+ok(designMd(moving, { name: "X" }).includes("## Movimento") && designMd(moving, { name: "X" }).includes("marcantes"), "DESIGN.md descreve as animações");
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

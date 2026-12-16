@@ -46,7 +46,8 @@ export default async function PublicSite({ params }: Props) {
   const report = `mailto:${legal.contactEmail}?subject=${encodeURIComponent(`Denúncia: ${siteConfig.url}/sites/${(await params).slug}`)}`;
   return (
     <div className="min-h-svh" style={{ background: doc.theme.colors.bg }}>
-      <SiteView doc={doc} imageBase={imageBase()} />
+      {/* animações: o editor e a geração só deixam ligar nos planos Builder e Forge */}
+      <SiteView doc={doc} imageBase={imageBase()} animate />
       <p className="px-4 py-3 text-center text-[11px]" style={{ background: doc.theme.colors.bg, color: doc.theme.colors.muted }}>
         Site criado com{" "}
         <a href={siteConfig.url} className="underline underline-offset-2">

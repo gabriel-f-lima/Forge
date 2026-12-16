@@ -27,6 +27,11 @@ import { siteFontVariables } from "./fonts";
  * Desenha um site a partir do documento. Sem hooks: roda no servidor (página
  * pública) e no navegador (editor, com `edit`). Responsivo pela largura do próprio
  * site (container queries), então a pré-visualização de celular no editor é fiel.
+ *
+ * Animações (theme.motion, só com `animate`): os elementos ganham marcações `data-*`
+ * e o CSS do site (globals.css, "Animações dos sites") faz o resto, sem JavaScript.
+ * O que acompanha a rolagem usa `animation-timeline: view()`; por isso caixas que cortam
+ * a foto usam `overflow-clip` (overflow-hidden viraria a área de rolagem da animação).
  */
 
 export interface EditHooks {
@@ -141,6 +146,7 @@ function ImageView({
   className,
   label = "Escolher imagem",
   background = false,
+  motion = false,
 }: {
   node: ImageNode;
   ctx: Ctx;
@@ -149,6 +155,8 @@ function ImageView({
   label?: string;
   /** Fundo da seção: o aviso vai para o canto (no meio, ficaria embaixo do título). */
   background?: boolean;
+  /** Foto de fundo da abertura: zoom lento ao abrir e profundidade ao rolar. */
+  motion?: boolean;
 }) {
   const width = typeof node.width === "number" ? node.width : IMAGE_WIDTHS[node.width];
   const style: CSSProperties = fill
@@ -185,6 +193,7 @@ function ImageView({
     // eslint-disable-next-line @next/next/no-img-element -- imagens enviadas pelo usuário, proporção definida no CSS
     <img
       {...mark(ctx, node.id)}
+      {...(motion ? { "data-kb": "" } : {})}
       src={ctx.imageBase + node.src}
       alt={node.alt}
       loading="lazy"
@@ -195,12 +204,39 @@ function ImageView({
   );
 }
 
-/** Caixa com proporção e cantos para uma imagem que preenche. */
-function Frame({ node, ctx, ratio, className, radius, label }: { node: ImageNode; ctx: Ctx; ratio?: string; className?: string; radius?: string; label?: string }) {
+/** Aparece ao rolar; `i` (0 a 2) atrasa um pouco os itens lado a lado numa grade. */
+const reveal = (i = 0) => ({ "data-rv": i % 3 });
+
+/**
+ * Caixa com proporção e cantos para uma imagem que preenche. `motion`: "reveal" aparece ao
+ * rolar (com zoom na foto nas animações marcantes); "hero" entra junto com a abertura;
+ * "zoom" só o zoom (a foto já está dentro de um cartão que aparece ao rolar).
+ */
+function Frame({
+  node,
+  ctx,
+  ratio,
+  className,
+  radius,
+  label,
+  motion = "reveal",
+  index = 0,
+}: {
+  node: ImageNode;
+  ctx: Ctx;
+  ratio?: string;
+  className?: string;
+  radius?: string;
+  label?: string;
+  motion?: "reveal" | "hero" | "zoom";
+  index?: number;
+}) {
   if (!node.src && !ctx.edit) return null;
   return (
     <div
-      className={cn("relative w-full overflow-hidden", className)}
+      {...(motion === "hero" ? { "data-hero-img": "" } : motion === "reveal" ? reveal(index) : {})}
+      data-zoom=""
+      className={cn("relative w-full overflow-clip", className)}
       style={{ aspectRatio: ratio ?? (node.ratio === "auto" ? "4 / 3" : node.ratio.replace(":", " / ")), borderRadius: radius ?? IMAGE_RADIUS[node.radius] }}
     >
       <ImageView node={node} ctx={ctx} fill label={label} />
@@ -249,7 +285,20 @@ function ButtonView({ node, ctx }: { node: ButtonNode; ctx: Ctx }) {
 }
 
 /** Textos e botões em ordem; botões seguidos ficam na mesma linha. */
-function Content({ nodes, ctx, h1 = false, className }: { nodes: LeafNode[]; ctx: Ctx; h1?: boolean; className?: string }) {
+function Content({
+  nodes,
+  ctx,
+  h1 = false,
+  className,
+  motion,
+}: {
+  nodes: LeafNode[];
+  ctx: Ctx;
+  h1?: boolean;
+  className?: string;
+  /** "hero": cada parte entra em sequência ao abrir a página; "reveal": cada parte sobe ao rolar. */
+  motion?: "hero" | "reveal";
+}) {
   const out: ReactNode[] = [];
   let row: ButtonNode[] = [];
   const flush = () => {
@@ -276,7 +325,12 @@ function Content({ nodes, ctx, h1 = false, className }: { nodes: LeafNode[]; ctx
     }
   }
   flush();
-  return <div className={cn("flex flex-col gap-4", className)}>{out}</div>;
+  const attrs = motion === "hero" ? { "data-hero": "" } : motion === "reveal" ? { "data-rvh": "" } : {};
+  return (
+    <div {...attrs} className={cn("flex flex-col gap-4", className)}>
+      {out}
+    </div>
+  );
 }
 
 const ICONS: Record<string, ReactNode> = {
@@ -346,7 +400,7 @@ function BusinessInfo({ ctx, layout = "list", className }: { ctx: Ctx; layout?: 
   const rows = infoRows(ctx.business).filter((r) => ctx.edit || r.value);
   if (!rows.length) return null;
   return (
-    <dl {...(ctx.edit ? { "data-business": "" } : {})} className={cn("grid gap-x-8 gap-y-5", layout === "row" ? "@2xl:grid-cols-2 @4xl:grid-cols-3" : "", className)}>
+    <dl {...(ctx.edit ? { "data-business": "" } : {})} data-rvh="" className={cn("grid gap-x-8 gap-y-5", layout === "row" ? "@2xl:grid-cols-2 @4xl:grid-cols-3" : "", className)}>
       {rows.map((r) => (
         <div key={r.label} className={cn("flex gap-3.5", layout === "row" && "flex-col items-center text-center")}>
           <span className="mt-0.5 grid size-10 shrink-0 place-items-center" style={{ background: `color-mix(in srgb, ${v("primary")} 12%, transparent)`, color: v("primary"), borderRadius: "999px" }}>
@@ -393,10 +447,10 @@ function parts(section: Section): Parts {
 /** Fundo dos cartões: contrasta com o fundo da seção (nas faixas fortes, "surface" vira um tom da própria faixa). */
 const cardBg = (section: Section): ColorToken => (section.bg === "surface" ? "bg" : "surface");
 
-function Item({ group, ctx, className, style, children }: { group: GroupNode; ctx: Ctx; className?: string; style?: CSSProperties; children?: ReactNode }) {
+function Item({ group, ctx, className, style, children, index = 0, card = false }: { group: GroupNode; ctx: Ctx; className?: string; style?: CSSProperties; children?: ReactNode; index?: number; card?: boolean }) {
   if (!ctx.edit && group.children.every(isEmpty)) return null;
   return (
-    <div {...mark(ctx, group.id)} className={className} style={style}>
+    <div {...mark(ctx, group.id)} {...reveal(index)} {...(card ? { "data-card": "" } : {})} className={className} style={style}>
       {children ?? <Content nodes={group.children} ctx={ctx} className="gap-2" />}
     </div>
   );
@@ -407,13 +461,13 @@ const others = (group: GroupNode, used: (LeafNode | undefined)[]) => group.child
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 function Hero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts; first: boolean }) {
-  const header = <Content nodes={p.leaves} ctx={ctx} h1={first} className="gap-5" />;
+  const header = <Content nodes={p.leaves} ctx={ctx} h1={first} className="gap-5" motion="hero" />;
   const img = p.images[0];
   if (section.variant === "center") {
     return (
       <div className={WRAP} style={{ paddingBlock: padding(section.padding) }}>
         <div className="mx-auto max-w-3xl">{header}</div>
-        {img && <Frame node={img} ctx={ctx} ratio="21 / 9" className="mt-14" radius={IMAGE_RADIUS.lg} label="Escolher imagem de destaque" />}
+        {img && <Frame node={img} ctx={ctx} ratio="21 / 9" className="mt-14" radius={IMAGE_RADIUS.lg} label="Escolher imagem de destaque" motion="hero" />}
       </div>
     );
   }
@@ -424,8 +478,8 @@ function Hero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts
         <div className={cn(left && "@3xl:order-2")}>{header}</div>
         {img ? (
           <div className={cn("relative", left && "@3xl:order-1")}>
-            <div aria-hidden="true" className="absolute -bottom-4 w-3/4" style={{ [left ? "left" : "right"]: "-16px", top: "18%", background: v("accent"), opacity: 0.45, borderRadius: IMAGE_RADIUS.lg }} />
-            <Frame node={img} ctx={ctx} ratio="4 / 5" className="relative" radius={IMAGE_RADIUS.lg} label="Escolher imagem de destaque" />
+            <div aria-hidden="true" data-hero-decor={left ? "left" : "right"} className="absolute -bottom-4 w-3/4" style={{ [left ? "left" : "right"]: "-16px", top: "18%", background: v("accent"), opacity: 0.45, borderRadius: IMAGE_RADIUS.lg }} />
+            <Frame node={img} ctx={ctx} ratio="4 / 5" className="relative" radius={IMAGE_RADIUS.lg} label="Escolher imagem de destaque" motion="hero" />
           </div>
         ) : null}
       </div>
@@ -436,12 +490,12 @@ function Hero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts
 function CoverHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts; first: boolean }) {
   const img = p.images[0];
   return (
-    <div className="relative isolate flex min-h-[var(--hero-h,clamp(540px,86vh,860px))] items-end overflow-hidden" style={{ background: v("text") }}>
-      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" /> : null}
+    <div className="relative isolate flex min-h-[var(--hero-h,clamp(540px,86vh,860px))] items-end overflow-clip" style={{ background: v("text") }}>
+      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" motion /> : null}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 32%, rgba(0,0,0,0.78) 100%)" }} />
       <div className={cn(WRAP, "pointer-events-none")} style={{ paddingTop: "140px", paddingBottom: padding(section.padding) }}>
         <div className="pointer-events-auto max-w-[44rem]">
-          <Content nodes={p.leaves} ctx={{ ...ctx, onImage: true }} h1={first} className="gap-5" />
+          <Content nodes={p.leaves} ctx={{ ...ctx, onImage: true }} h1={first} className="gap-5" motion="hero" />
         </div>
       </div>
     </div>
@@ -494,10 +548,10 @@ function ImmersiveHero({ section, ctx, p, first }: { section: Section; ctx: Ctx;
   const img = p.images[0];
   return (
     <div
-      className="relative isolate flex min-h-[var(--hero-h,clamp(620px,100vh,940px))] flex-col overflow-hidden"
+      className="relative isolate flex min-h-[var(--hero-h,clamp(620px,100vh,940px))] flex-col overflow-clip"
       style={{ background: `linear-gradient(140deg, color-mix(in srgb, ${v("primary")} 55%, #0a0a0a), #0a0a0a 70%)` }}
     >
-      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" /> : null}
+      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" motion /> : null}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
@@ -505,10 +559,10 @@ function ImmersiveHero({ section, ctx, p, first }: { section: Section; ctx: Ctx;
       />
       <div className={cn(WRAP, "pointer-events-none flex flex-1 flex-col justify-center")} style={{ paddingTop: "150px", paddingBottom: "36px" }}>
         <div className="pointer-events-auto mx-auto max-w-[62rem]">
-          <Content nodes={p.leaves} ctx={{ ...ctx, onImage: true }} h1={first} className="gap-6" />
+          <Content nodes={p.leaves} ctx={{ ...ctx, onImage: true }} h1={first} className="gap-6" motion="hero" />
         </div>
       </div>
-      <div className={cn(WRAP, "pointer-events-auto")} style={{ paddingBottom: padding(section.padding) === "0px" ? "32px" : "clamp(24px, 4cqi, 48px)" }}>
+      <div data-hero-late="" className={cn(WRAP, "pointer-events-auto")} style={{ paddingBottom: padding(section.padding) === "0px" ? "32px" : "clamp(24px, 4cqi, 48px)" }}>
         <InfoBar ctx={ctx} />
       </div>
     </div>
@@ -517,7 +571,7 @@ function ImmersiveHero({ section, ctx, p, first }: { section: Section; ctx: Ctx;
 
 function About({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
   const img = p.images[0];
-  const header = <Content nodes={p.leaves} ctx={ctx} className="gap-5" />;
+  const header = <Content nodes={p.leaves} ctx={ctx} className="gap-5" motion="reveal" />;
   if (section.variant === "quote") {
     return (
       <div className="mx-auto max-w-4xl text-center">
@@ -532,7 +586,7 @@ function About({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
     <div className="grid items-center gap-12 @3xl:grid-cols-2 @3xl:gap-20">
       {img ? (
         <div className={cn("relative", right && "@3xl:order-2", overlap && "pb-6 pl-6")}>
-          {overlap && <div aria-hidden="true" className="absolute bottom-0 left-0 h-[78%] w-[78%]" style={{ background: v("primary"), opacity: 0.9, borderRadius: IMAGE_RADIUS.lg }} />}
+          {overlap && <div aria-hidden="true" data-decor="left" className="absolute bottom-0 left-0 h-[78%] w-[78%]" style={{ background: v("primary"), opacity: 0.9, borderRadius: IMAGE_RADIUS.lg }} />}
           <Frame node={img} ctx={ctx} ratio={overlap ? "1 / 1" : "4 / 5"} className="relative" radius={IMAGE_RADIUS.lg} />
         </div>
       ) : null}
@@ -543,7 +597,7 @@ function About({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
 
 function SectionHeader({ p, ctx, center }: { p: Parts; ctx: Ctx; center?: boolean }) {
   if (!p.leaves.length) return null;
-  return <Content nodes={p.leaves} ctx={ctx} className={cn("gap-4", center ? "mx-auto max-w-3xl" : "max-w-3xl")} />;
+  return <Content nodes={p.leaves} ctx={ctx} className={cn("gap-4", center ? "mx-auto max-w-3xl" : "max-w-3xl")} motion="reveal" />;
 }
 
 function Features({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
@@ -583,6 +637,8 @@ function Features({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts })
             key={g.id}
             group={g}
             ctx={ctx}
+            index={i}
+            card={!lines}
             className={cn("flex flex-col gap-3", lines ? "border-t-2 pt-6" : "p-7 @3xl:p-8")}
             style={lines ? { borderColor: i === 0 ? v("primary") : `color-mix(in srgb, ${v("text")} 16%, transparent)` } : { background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }}
           >
@@ -604,9 +660,9 @@ function Menu({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
   if (section.variant === "cards") {
     body = (
       <div className="grid gap-6 @2xl:grid-cols-2 @4xl:grid-cols-3">
-        {items.map(({ g, title, price, image }) => (
-          <Item key={g.id} group={g} ctx={ctx} className="flex flex-col overflow-hidden" style={{ background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }}>
-            {image && <Frame node={image} ctx={ctx} ratio="4 / 3" radius="0px" />}
+        {items.map(({ g, title, price, image }, i) => (
+          <Item key={g.id} group={g} ctx={ctx} index={i} card className="flex flex-col overflow-clip" style={{ background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }}>
+            {image && <Frame node={image} ctx={ctx} ratio="4 / 3" radius="0px" motion="zoom" />}
             <div className="flex flex-1 flex-col gap-2 p-6">
               {title && <TextView node={title} ctx={ctx} />}
               <Content nodes={others(g, [title, price])} ctx={ctx} className="gap-2" />
@@ -636,11 +692,11 @@ function Menu({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
   } else {
     body = (
       <div className="grid gap-x-16 gap-y-8 @3xl:grid-cols-2">
-        {items.map(({ g, title, price, image }) => (
-          <Item key={g.id} group={g} ctx={ctx} className="flex gap-4">
+        {items.map(({ g, title, price, image }, i) => (
+          <Item key={g.id} group={g} ctx={ctx} index={i} className="flex gap-4">
             {image && (image.src || ctx.edit) && (
               <div className="w-20 shrink-0">
-                <Frame node={image} ctx={ctx} ratio="1 / 1" radius={IMAGE_RADIUS.sm} label="Foto" />
+                <Frame node={image} ctx={ctx} ratio="1 / 1" radius={IMAGE_RADIUS.sm} label="Foto" motion="zoom" />
               </div>
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -648,7 +704,7 @@ function Menu({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
                 {title && <TextView node={title} ctx={ctx} />}
                 {price && (
                   <>
-                    <span aria-hidden="true" className="min-w-6 flex-1 translate-y-[-4px] border-b-2 border-dotted" style={{ borderColor: `color-mix(in srgb, ${v("text")} 22%, transparent)` }} />
+                    <span aria-hidden="true" data-leader="" className="min-w-6 flex-1 translate-y-[-4px] border-b-2 border-dotted" style={{ borderColor: `color-mix(in srgb, ${v("text")} 22%, transparent)` }} />
                     <span className="shrink-0">
                       <TextView node={price} ctx={ctx} />
                     </span>
@@ -680,7 +736,9 @@ function Gallery({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) 
         {images.map((img, i) => (
           <div
             key={img.id}
-            className={cn("relative overflow-hidden", i === 0 || images.length === 2 ? "col-span-2 row-span-2" : images.length === 3 && "col-span-2")}
+            {...reveal(i)}
+            data-zoom=""
+            className={cn("relative overflow-clip", i === 0 || images.length === 2 ? "col-span-2 row-span-2" : images.length === 3 && "col-span-2")}
             style={{ borderRadius: IMAGE_RADIUS.md }}
           >
             <ImageView node={img} ctx={ctx} fill />
@@ -692,15 +750,15 @@ function Gallery({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) 
     body = (
       <div className="grid grid-cols-2 gap-4 @3xl:grid-cols-3 @3xl:gap-6">
         {images.map((img, i) => (
-          <Frame key={img.id} node={img} ctx={ctx} ratio="3 / 4" className={cn(i % 3 === 1 && "@3xl:mt-12")} radius={IMAGE_RADIUS.md} />
+          <Frame key={img.id} node={img} ctx={ctx} ratio="3 / 4" className={cn(i % 3 === 1 && "@3xl:mt-12")} radius={IMAGE_RADIUS.md} index={i} />
         ))}
       </div>
     );
   } else {
     body = (
       <div className={cn("grid gap-4 @3xl:gap-5", images.length === 2 ? "@2xl:grid-cols-2" : "grid-cols-2 @3xl:grid-cols-3")}>
-        {images.map((img) => (
-          <Frame key={img.id} node={img} ctx={ctx} ratio={images.length === 2 ? "4 / 3" : "1 / 1"} radius={IMAGE_RADIUS.md} />
+        {images.map((img, i) => (
+          <Frame key={img.id} node={img} ctx={ctx} ratio={images.length === 2 ? "4 / 3" : "1 / 1"} radius={IMAGE_RADIUS.md} index={i} />
         ))}
       </div>
     );
@@ -733,8 +791,8 @@ function Testimonials({ section, ctx, p }: { section: Section; ctx: Ctx; p: Part
         )}
         {rest.length > 0 && (
           <div className="mt-12 grid gap-6 @3xl:grid-cols-2">
-            {rest.map((g) => (
-              <Item key={g.id} group={g} ctx={ctx} className="p-6 text-left" style={{ background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }} />
+            {rest.map((g, i) => (
+              <Item key={g.id} group={g} ctx={ctx} index={i} card className="p-6 text-left" style={{ background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }} />
             ))}
           </div>
         )}
@@ -745,8 +803,8 @@ function Testimonials({ section, ctx, p }: { section: Section; ctx: Ctx; p: Part
     <>
       <SectionHeader p={p} ctx={ctx} center={center} />
       <div className={cn("grid gap-6 @2xl:grid-cols-2 @4xl:grid-cols-3", p.leaves.length && "mt-14")}>
-        {p.groups.map((g) => (
-          <Item key={g.id} group={g} ctx={ctx} className="flex flex-col gap-4 p-7" style={{ background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }}>
+        {p.groups.map((g, i) => (
+          <Item key={g.id} group={g} ctx={ctx} index={i} card className="flex flex-col gap-4 p-7" style={{ background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }}>
             {quote}
             <Content nodes={g.children} ctx={ctx} className="gap-4" />
           </Item>
@@ -767,7 +825,7 @@ function Contact({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) 
   }
   if (section.variant === "card") {
     return (
-      <div className="grid gap-12 p-[clamp(24px,5cqi,64px)] @3xl:grid-cols-2" style={{ background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.lg }}>
+      <div data-pop="" className="grid gap-12 p-[clamp(24px,5cqi,64px)] @3xl:grid-cols-2" style={{ background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.lg }}>
         <Content nodes={p.leaves} ctx={ctx} className="gap-4" />
         <BusinessInfo ctx={ctx} />
       </div>
@@ -775,7 +833,7 @@ function Contact({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) 
   }
   return (
     <div className="grid items-start gap-12 @3xl:grid-cols-[1fr_1.1fr] @3xl:gap-20">
-      <Content nodes={p.leaves} ctx={ctx} className="gap-4" />
+      <Content nodes={p.leaves} ctx={ctx} className="gap-4" motion="reveal" />
       <BusinessInfo ctx={ctx} className="p-[clamp(22px,4cqi,40px)]" />
     </div>
   );
@@ -784,8 +842,8 @@ function Contact({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) 
 function Cta({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
   if (section.variant === "card") {
     return (
-      <div className="relative overflow-hidden px-[clamp(24px,6cqi,80px)] py-[clamp(40px,7cqi,96px)]" style={{ background: v("primary"), borderRadius: IMAGE_RADIUS.lg }}>
-        <div aria-hidden="true" className="absolute -top-24 -right-24 size-72 rounded-full" style={{ background: v("onPrimary"), opacity: 0.08 }} />
+      <div data-pop="" className="relative overflow-clip px-[clamp(24px,6cqi,80px)] py-[clamp(40px,7cqi,96px)]" style={{ background: v("primary"), borderRadius: IMAGE_RADIUS.lg }}>
+        <div aria-hidden="true" data-orb="" className="absolute -top-24 -right-24 size-72 rounded-full" style={{ background: v("onPrimary"), opacity: 0.08 }} />
         <Content nodes={p.leaves} ctx={ctx} className="relative mx-auto max-w-3xl gap-4" />
       </div>
     );
@@ -795,12 +853,12 @@ function Cta({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
     const texts = p.leaves.filter((n) => n.kind !== "button");
     return (
       <div className="flex flex-col gap-8 @3xl:flex-row @3xl:items-center @3xl:justify-between">
-        <Content nodes={texts} ctx={ctx} className="max-w-2xl gap-3" />
-        <Content nodes={buttons} ctx={ctx} className="shrink-0" />
+        <Content nodes={texts} ctx={ctx} className="max-w-2xl gap-3" motion="reveal" />
+        <Content nodes={buttons} ctx={ctx} className="shrink-0" motion="reveal" />
       </div>
     );
   }
-  return <Content nodes={p.leaves} ctx={ctx} className="mx-auto max-w-3xl gap-4" />;
+  return <Content nodes={p.leaves} ctx={ctx} className="mx-auto max-w-3xl gap-4" motion="reveal" />;
 }
 
 function Footer({ section, ctx, p, nav }: { section: Section; ctx: Ctx; p: Parts; nav: NavLink[] }) {
@@ -885,6 +943,7 @@ function SiteHeader({ ctx, nav, overlay, glass = false }: { ctx: Ctx; nav: NavLi
   return (
     <header
       {...(ctx.edit ? { "data-business": "" } : {})}
+      {...(overlay ? {} : { "data-head": "" })}
       className={cn("z-30 w-full", overlay ? "absolute inset-x-0 top-0" : "sticky top-0 border-b")}
       style={overlay ? { color: "#ffffff" } : { background: `color-mix(in srgb, ${v("bg")} 90%, transparent)`, backdropFilter: "blur(12px)", borderColor: `color-mix(in srgb, ${v("text")} 10%, transparent)`, color: v("text") }}
     >
@@ -999,7 +1058,20 @@ function SectionView({ section, ctx, first, contactAnchor, nav }: { section: Sec
   );
 }
 
-export function SiteView({ doc, imageBase, edit = null, preview = false }: { doc: SiteDoc; imageBase: string; edit?: EditHooks | null; preview?: boolean }) {
+export function SiteView({
+  doc,
+  imageBase,
+  edit = null,
+  preview = false,
+  animate = false,
+}: {
+  doc: SiteDoc;
+  imageBase: string;
+  edit?: EditHooks | null;
+  preview?: boolean;
+  /** Liga as animações do tema (site no ar, editor e .zip). Miniaturas ficam paradas. */
+  animate?: boolean;
+}) {
   const c = doc.theme.colors;
   const style = {
     "--s-bg": c.bg,
@@ -1023,8 +1095,14 @@ export function SiteView({ doc, imageBase, edit = null, preview = false }: { doc
   const heroVariant = visible[0]?.type === "hero" ? visible[0].variant : null;
   const overlay = heroVariant === "cover" || heroVariant === "immersive";
   const wa = brPhone(doc.business.whatsapp);
+  const motion = animate && doc.theme.motion && doc.theme.motion !== "none" ? doc.theme.motion : undefined;
   return (
-    <div id={preview ? undefined : "topo"} className={cn("site-view @container relative min-h-full antialiased", siteFontVariables, edit && "site-edit")} style={style}>
+    <div
+      id={preview ? undefined : "topo"}
+      data-motion={motion}
+      className={cn("site-view @container relative min-h-full antialiased", siteFontVariables, edit && "site-edit")}
+      style={style}
+    >
       {doc.business.name && <SiteHeader ctx={ctx} nav={nav} overlay={overlay} glass={heroVariant === "immersive"} />}
       {doc.sections.map((s, i) => (
         <SectionView key={s.id} section={s} ctx={ctx} first={!preview && (s === visible[0] || i === 0)} contactAnchor={i === contactIndex} nav={nav} />
@@ -1034,7 +1112,8 @@ export function SiteView({ doc, imageBase, edit = null, preview = false }: { doc
           <a
             {...linkAttrs(ctx, `https://wa.me/${wa}`, true)}
             aria-label="Conversar no WhatsApp"
-            className="pointer-events-auto grid size-14 place-items-center rounded-full text-white shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)] transition-transform hover:scale-105"
+            data-wa=""
+            className="pointer-events-auto relative grid size-14 place-items-center rounded-full text-white shadow-[0_10px_30px_-8px_rgb(0_0_0/0.5)] transition-transform hover:scale-105"
             style={{ background: "#25d366" }}
           >
             <Icon name="whatsapp" size={28} />

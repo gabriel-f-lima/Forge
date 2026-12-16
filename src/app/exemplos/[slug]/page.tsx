@@ -48,7 +48,7 @@ export default async function ExampleSite({ params }: Props) {
         </Link>
       </header>
       <main style={{ background: site.doc.theme.colors.bg }}>
-        <SiteView doc={site.doc} imageBase={SHOWCASE_IMAGES} preview />
+        <SiteView doc={site.doc} imageBase={SHOWCASE_IMAGES} preview animate />
       </main>
     </div>
   );
