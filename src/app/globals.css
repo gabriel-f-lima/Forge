@@ -990,10 +990,10 @@
     animation: s-slide-right 1.2s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
   /* foto de fundo da abertura: zoom lento ao abrir */
-  .site-view[data-motion] img[data-kb] {
+  .site-view[data-motion] [data-kb] {
     animation: s-kb 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-  .site-view[data-motion="lively"] img[data-kb] {
+  .site-view[data-motion="lively"] [data-kb] {
     --s-kb: 1.16;
     animation-duration: 3.2s;
   }
@@ -1081,7 +1081,7 @@
       animation-range: entry 0% cover 40%;
     }
     /* foto de fundo da abertura: desce mais devagar que a página (profundidade) */
-    .site-view[data-motion="lively"] img[data-kb] {
+    .site-view[data-motion="lively"] [data-kb] {
       animation:
         s-kb 3.2s cubic-bezier(0.2, 0.7, 0.2, 1) both,
         s-depth linear both;

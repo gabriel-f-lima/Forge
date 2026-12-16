@@ -13,6 +13,7 @@ import { siteFontVariables } from "../fonts";
 import { AddSectionDialog, LibraryDialog, PublishDialog, SettingsDialog } from "./dialogs";
 import { StylesDialog } from "./StylesDialog";
 import { GenerateDialog, GenerationOverlay, useGeneration, type Generation } from "./Generate";
+import { useHeroVideo, type HeroVideoApi, type VideoJobState } from "./HeroVideo";
 import { Inspector } from "./Inspector";
 import { LeftPanel } from "./LeftPanel";
 import { duplicateNode, duplicateSection, moveNode, moveSection, removeNode, removeSection } from "./mutations";
@@ -35,6 +36,8 @@ export interface EditorSite {
   /** Fotos com IA de hoje de quem está editando (gerar o site e trocar foto saem daqui). */
   imagesToday: { used: number; limit: number };
   limits: { ai_images_per_site: number; ai_text_per_site: number; max_published: number };
+  /** Vídeos da abertura do mês de quem está editando e o último pedido do site. */
+  video: VideoJobState | null;
 }
 
 export type DialogName = "add" | "settings" | "publish" | "library" | "generate" | "styles";
@@ -53,7 +56,7 @@ interface EditorApi {
   selectedId: string | null;
   select: (id: string | null, scroll?: boolean) => void;
   imageBase: string;
-  ai: { text: boolean; images: boolean };
+  ai: { text: boolean; images: boolean; video: boolean };
   flush: () => Promise<boolean>;
   revision: () => number;
   notify: (text: string, tone?: "ok" | "error", action?: ToastAction) => void;
@@ -68,6 +71,8 @@ interface EditorApi {
   closeDialog: () => void;
   settingsTab: SettingsTab;
   generation: Generation;
+  /** Vídeo da abertura (a IA anima a foto). */
+  video: HeroVideoApi;
 }
 
 const EditorContext = createContext<EditorApi | null>(null);
@@ -142,7 +147,13 @@ function SelectionBar({ canvas }: { canvas: React.RefObject<HTMLDivElement | nul
   );
 }
 
-export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; imageBase: string; ai: { text: boolean; images: boolean }; autoGenerate?: { style: StyleChoice; notes: string } | null }) {
+export function SiteEditor(props: {
+  site: EditorSite;
+  initialDoc: SiteDoc;
+  imageBase: string;
+  ai: { text: boolean; images: boolean; video: boolean };
+  autoGenerate?: { style: StyleChoice; notes: string } | null;
+}) {
   const [site, setSite] = useState(props.site);
   const [doc, setDoc] = useState(props.initialDoc);
   const [past, setPast] = useState<SiteDoc[]>([]);
@@ -412,6 +423,7 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
   }, [site.id, notify]);
 
   const patchSite = useCallback((patch: Partial<EditorSite>) => setSite((s) => ({ ...s, ...patch })), []);
+  const video = useHeroVideo({ siteId: site.id, plan: site.plan, configured: props.ai.video, initial: site.video, imageBase: props.imageBase, docRef, update, notify });
   const generation = useGeneration({ site, patchSite, flush, revision: () => revisionRef.current, replaceDoc, update, notify, docRef, aiImages: props.ai.images, reloadImages });
 
   // criado pela prospecção ou em "Novo site": a IA monta o site sozinha
@@ -445,8 +457,9 @@ export function SiteEditor(props: { site: EditorSite; initialDoc: SiteDoc; image
       closeDialog,
       settingsTab,
       generation,
+      video,
     }),
-    [site, patchSite, doc, update, replaceDoc, selectedId, select, props.imageBase, props.ai, flush, notify, remove, images, reloadImages, pickTarget, openDialog, closeDialog, settingsTab, generation],
+    [site, patchSite, doc, update, replaceDoc, selectedId, select, props.imageBase, props.ai, flush, notify, remove, images, reloadImages, pickTarget, openDialog, closeDialog, settingsTab, generation, video],
   );
 
   const live = !!site.slug && !!site.publishedAt;

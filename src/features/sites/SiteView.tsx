@@ -23,6 +23,7 @@ import {
 } from "./doc";
 import { bandVars } from "./art";
 import { siteFontVariables } from "./fonts";
+import { HeroVideoLayer } from "./HeroVideoLayer";
 
 /**
  * Desenha um site a partir do documento. Sem hooks: roda no servidor (página
@@ -49,6 +50,8 @@ interface Ctx {
   onImage?: boolean;
   /** Vitrine (página inicial): sem links reais, sem h1 e sem ids que se repetem. */
   preview?: boolean;
+  /** Toca o vídeo da abertura (site no ar, exemplos e pré-visualização do editor). */
+  play?: boolean;
 }
 
 /** Atributos de link; na vitrine o <a> fica sem destino (não é link nem recebe foco). */
@@ -555,11 +558,36 @@ function Hero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts
   );
 }
 
+/**
+ * Fundo das aberturas com foto (capa e imersiva): a foto ou, com vídeo, a camada que mostra o
+ * 1º quadro e, no site, o vídeo que anda com a rolagem.
+ */
+function HeroBackground({ img, ctx }: { img: ImageNode | undefined; ctx: Ctx }) {
+  if (!img || !(img.src || img.video || ctx.edit)) return null;
+  if (!img.video) return <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" motion />;
+  const url = (path: string) => ctx.imageBase + path;
+  return (
+    <HeroVideoLayer
+      poster={url(img.video.poster)}
+      mp4={url(img.video.mp4)}
+      webm={img.video.webm ? url(img.video.webm) : undefined}
+      alt={img.alt}
+      play={!!ctx.play}
+      zoom
+      nodeProps={mark(ctx, img.id)}
+    />
+  );
+}
+
+/** Com o vídeo tocando, a abertura ocupa a tela toda: presa no topo, nada da página aparece embaixo dela. */
+const videoHeight = (img: ImageNode | undefined, ctx: Ctx, min: number): CSSProperties =>
+  img?.video && ctx.play ? ({ "--hero-h": `max(${min}px, 100vh)` } as CSSProperties) : {};
+
 function CoverHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts; first: boolean }) {
   const img = p.images[0];
   return (
-    <div className="relative isolate flex min-h-[var(--hero-h,clamp(540px,86vh,860px))] items-end overflow-clip" style={{ background: v("text") }}>
-      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" motion /> : null}
+    <div className="relative isolate flex min-h-[var(--hero-h,clamp(540px,86vh,860px))] items-end overflow-clip" style={{ background: v("text"), ...videoHeight(img, ctx, 540) }}>
+      <HeroBackground img={img} ctx={ctx} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 32%, rgba(0,0,0,0.78) 100%)" }} />
       <div className={cn(WRAP, "pointer-events-none")} style={{ paddingTop: "140px", paddingBottom: padding(section.padding) }}>
         <div className="pointer-events-auto max-w-[44rem]">
@@ -603,9 +631,9 @@ function ImmersiveHero({ section, ctx, p, first }: { section: Section; ctx: Ctx;
   return (
     <div
       className="relative isolate flex min-h-[var(--hero-h,clamp(620px,100vh,940px))] flex-col overflow-clip"
-      style={{ background: `linear-gradient(140deg, color-mix(in srgb, ${v("primary")} 55%, #0a0a0a), #0a0a0a 70%)` }}
+      style={{ background: `linear-gradient(140deg, color-mix(in srgb, ${v("primary")} 55%, #0a0a0a), #0a0a0a 70%)`, ...videoHeight(img, ctx, 620) }}
     >
-      {img && (img.src || ctx.edit) ? <ImageView node={img} ctx={ctx} fill background className="-z-20" label="Escolher imagem de fundo" motion /> : null}
+      <HeroBackground img={img} ctx={ctx} />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
@@ -1161,7 +1189,7 @@ export function SiteView({
     color: c.text,
     fontFamily: "var(--s-font-b)",
   } as CSSProperties;
-  const ctx: Ctx = { business: doc.business, theme: doc.theme, imageBase, edit, preview };
+  const ctx: Ctx = { business: doc.business, theme: doc.theme, imageBase, edit, preview, play: animate && !edit };
   const visible = doc.sections.filter((s) => edit || (!s.hidden && hasContent(s)));
   const contactIndex = doc.sections.findIndex((s) => s.type === "contact" && visible.includes(s));
   const nav = navLinks(doc, !!edit);

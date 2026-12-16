@@ -128,6 +128,10 @@ export type Motion = (typeof MOTIONS)[number];
 export const MOTION_LABELS: Record<Motion, string> = { none: "Sem animação", soft: "Suaves", lively: "Marcantes" };
 /** Planos (do dono do site) que têm animações. */
 export const MOTION_PLANS: readonly string[] = ["builder", "forge"];
+/** Planos (do dono do site) com vídeo na abertura (a IA anima a foto). Os mesmos das animações. */
+export const VIDEO_PLANS = MOTION_PLANS;
+/** Aberturas com foto de fundo, as únicas que mostram o vídeo. */
+export const VIDEO_LAYOUTS: readonly string[] = ["immersive", "cover"];
 
 export const SECTION_TYPES = ["hero", "about", "features", "gallery", "menu", "testimonials", "contact", "cta", "footer"] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
@@ -230,6 +234,20 @@ export interface ImageNode {
   fit: "cover" | "contain";
   /** Descrição usada para gerar a imagem com IA. */
   prompt: string;
+  /** Vídeo da abertura (Builder e Forge): anda com a rolagem nas aberturas com foto de fundo. */
+  video?: HeroVideo;
+}
+
+/**
+ * Vídeo da abertura feito a partir da foto. `poster` é o 1º quadro (16:9): é a foto mostrada antes
+ * do vídeo carregar e para quem pede menos movimento. Caminhos do nosso armazenamento.
+ */
+export interface HeroVideo {
+  poster: string;
+  /** H.264: toca em qualquer navegador. */
+  mp4: string;
+  /** VP9 em resolução maior, para telas largas (opcional; o celular usa o mp4). */
+  webm?: string;
 }
 
 export interface ButtonNode {
@@ -301,6 +319,7 @@ export const MAX = { sections: 30, nodes: 40, children: 8, groups: 12, text: 120
 const ID = /^[a-z0-9]{4,24}$/;
 const HEX = /^#[0-9a-f]{6}$/i;
 export const IMAGE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|png|jpg)$/;
+export const VIDEO_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(mp4|webm)$/;
 const SINGLE_LINE: ReadonlySet<string> = new Set(["eyebrow", "title", "caption", "price"]);
 
 type Raw = Record<string, unknown>;
@@ -338,6 +357,22 @@ export function safeUrl(v: unknown): string | null {
   }
 }
 
+/** Vídeo da abertura válido (só caminhos do nosso armazenamento) ou nada. */
+function heroVideo(raw: unknown): { video?: HeroVideo } {
+  const v = obj(raw);
+  if (!v || typeof v.poster !== "string" || !IMAGE_PATH.test(v.poster) || typeof v.mp4 !== "string" || !VIDEO_PATH.test(v.mp4) || !v.mp4.endsWith(".mp4")) return {};
+  const webm = (x: unknown) => (typeof x === "string" && VIDEO_PATH.test(x) && x.endsWith(".webm") ? x : undefined);
+  const video: HeroVideo = { poster: v.poster, mp4: v.mp4 };
+  if (webm(v.webm)) video.webm = webm(v.webm);
+  return { video };
+}
+
+/** Tira os vídeos da abertura (plano do dono sem vídeo). Altera o documento recebido. */
+export function stripVideos(doc: SiteDoc): SiteDoc {
+  for (const s of doc.sections) for (const n of s.nodes.flatMap((x) => (x.kind === "group" ? x.children : [x]))) if (n.kind === "image") delete n.video;
+  return doc;
+}
+
 function parseLeaf(raw: unknown, ids: Set<string>): LeafNode | null {
   const n = obj(raw);
   if (!n || typeof n.id !== "string" || !ID.test(n.id) || ids.has(n.id)) return null;
@@ -369,6 +404,7 @@ function parseLeaf(raw: unknown, ids: Set<string>): LeafNode | null {
       radius: pick(n.radius, RADII, "md"),
       fit: pick(n.fit, ["cover", "contain"] as const, "cover"),
       prompt: cleanText(n.prompt, MAX.prompt),
+      ...heroVideo(n.video),
     };
   }
   if (n.kind === "button") {

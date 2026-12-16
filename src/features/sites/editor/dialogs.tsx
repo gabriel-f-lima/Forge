@@ -688,7 +688,10 @@ export function LibraryDialog() {
     if (!pickTarget || target?.kind !== "image") return;
     update((d) => {
       const n = findNode(d, pickTarget)?.node;
-      if (n?.kind === "image") n.src = path;
+      if (n?.kind === "image" && n.src !== path) {
+        n.src = path;
+        delete n.video; // o vídeo era da foto antiga
+      }
     });
     select(pickTarget);
     closeDialog();
@@ -719,7 +722,16 @@ export function LibraryDialog() {
     if (!window.confirm(used ? "Esta imagem está no site. Apagar mesmo assim?" : "Apagar esta imagem da biblioteca?")) return;
     const res = await deleteImageAction(id);
     if (!res.ok) return notify(res.error, "error");
-    if (used) update((d) => d.sections.forEach((s) => [...walk(s)].forEach((n) => n.kind === "image" && n.src === path && (n.src = null))));
+    if (used)
+      update((d) =>
+        d.sections.forEach((s) =>
+          [...walk(s)].forEach((n) => {
+            if (n.kind !== "image" || n.src !== path) return;
+            n.src = null;
+            delete n.video;
+          }),
+        ),
+      );
     void reloadImages();
   };
 

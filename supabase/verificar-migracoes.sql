@@ -35,6 +35,16 @@ from (values
   (26, '20261221000000_configuracoes.sql',         to_regclass('public.billing_withdrawals') is not null
                                                     and to_regprocedure('public.settings_plan()') is not null),
   (27, '20261222000000_vitrine.sql',               to_regprocedure('public.showcase_public(text)') is not null),
-  (28, '20261223000000_funil_site_cliente.sql',    to_regprocedure('public.crm_lead_take_site(uuid, uuid)') is not null)
+  (28, '20261223000000_funil_site_cliente.sql',    to_regprocedure('public.crm_lead_take_site(uuid, uuid)') is not null),
+  (29, '20261224000000_plano_explorer.sql',        exists (select 1 from pg_proc where proname = 'billing_is_plan' and prosrc like '%explorer%')),
+  (30, '20261225000000_afiliado_taxa_combinada.sql', to_regprocedure('public.admin_set_affiliate_min_rate(uuid, integer)') is not null),
+  (31, '20261226000000_prospect_demo.sql',         to_regclass('public.prospect_demo_settings') is not null),
+  (32, '20261227000000_cotas_ia.sql',              to_regprocedure('public.sp_month()') is not null
+                                                    and to_regprocedure('public.site_ai_images_today()') is not null),
+  (33, '20261228000000_forge_enxuto.sql',          exists (select 1 from pg_proc where proname = 'site_plan_limits'
+                                                          and prosrc like '%''forge'', ''sites_per_day'', 3, ''ai_images_per_site'', 6, ''ai_images_per_day'', 10%')),
+  (34, '20261229000000_planos_prospeccao.sql',     exists (select 1 from pg_proc where proname = 'billing_is_plan' and prosrc like '%prospect_pro%')),
+  (35, '20261230000000_video_abertura.sql',        to_regclass('public.site_videos') is not null
+                                                    and to_regprocedure('public.site_video_state(uuid)') is not null)
 ) as m(ordem, arquivo, aplicada)
 order by ordem;

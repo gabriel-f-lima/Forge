@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { FONTS, type SiteDoc } from "../doc";
+import { heroScrub } from "../heroScrub";
 import { SiteView } from "../SiteView";
 
 /**
@@ -140,7 +141,8 @@ export async function buildSiteZip(doc: SiteDoc, imageBase: string, animate = fa
     return new Uint8Array(await res.arrayBuffer());
   };
   for (const f of fonts) files.push({ name: f.name, data: await fetchBytes(f.url) });
-  const images = [...new Set([...markup.matchAll(/src="imagens\/([^"]+)"/g)].map((m) => m[1]))];
+  // fotos e o vídeo da abertura (data-hv-mp4 / data-hv-webm)
+  const images = [...new Set([...markup.matchAll(/(?:src|data-hv-mp4|data-hv-webm)="imagens\/([^"]+)"/g)].map((m) => m[1]))];
   for (const path of images) files.push({ name: IMAGES + path, data: await fetchBytes(imageBase + path) });
 
   const hero = doc.sections.find((s) => s.type === "hero" && !s.hidden);
@@ -156,7 +158,7 @@ ${subtitle?.kind === "text" ? `<meta name="description" content="${escapeHtml(su
 </head>
 <body style="margin:0;background:${doc.theme.colors.bg}">
 ${markup}
-</body>
+${animate && markup.includes("data-hv=") ? `<script>(function(){var run=${heroScrub.toString()};document.querySelectorAll("[data-hv]").forEach(function(el){run(el)})})();</script>\n` : ""}</body>
 </html>
 `;
   files.unshift({ name: "index.html", data: enc.encode(html) }, { name: "estilos.css", data: enc.encode(css) }, { name: "LEIA-ME.txt", data: enc.encode(README) });

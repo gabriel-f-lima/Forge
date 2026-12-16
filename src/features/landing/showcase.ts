@@ -81,7 +81,7 @@ const SHOWCASE: Showcase[] = [
     fontBody: "manrope",
     buttons: "line",
     radius: "lg",
-    sections: [["hero", "split"], ["features", "cards"], ["about", "overlap"], ["menu", "list"], ["gallery", "grid"], ["contact", "card"], ["cta", "card"], ["footer", "simple"]],
+    sections: [["hero", "cover"], ["features", "cards"], ["about", "overlap"], ["menu", "list"], ["gallery", "grid"], ["contact", "card"], ["cta", "card"], ["footer", "simple"]],
     content: {
       hero: { eyebrow: "Confeitaria autoral · Sob encomenda", title: "Bolos autorais para celebrar o que importa", subtitle: "Receitas próprias, ingredientes selecionados e decoração pensada para a sua festa. Encomendas com 3 dias de antecedência.", button: "Encomendar bolo" },
       features: { eyebrow: "Do forno para você", title: "Feito para o seu dia", items: [{ title: "Receitas autorais", text: "Massas e recheios criados aqui." }, { title: "Decoração exclusiva", text: "Desenhada a partir da sua ideia." }, { title: "Entrega agendada", text: "Chega na hora certa da festa." }] },
@@ -127,7 +127,7 @@ const SHOWCASE: Showcase[] = [
     fontBody: "nunito",
     buttons: "offset",
     radius: "md",
-    sections: [["hero", "split-left"], ["features", "cards"], ["about", "split"], ["menu", "cards"], ["gallery", "grid"], ["contact", "split"], ["cta", "band"], ["footer", "simple"]],
+    sections: [["hero", "immersive"], ["features", "cards"], ["about", "split"], ["menu", "cards"], ["gallery", "grid"], ["contact", "split"], ["cta", "band"], ["footer", "simple"]],
     content: {
       hero: { eyebrow: "Banho, tosa e boutique", title: "Banho e tosa com leva e traz no seu bairro", subtitle: "Agende pelo WhatsApp. Buscamos seu pet, cuidamos com calma e devolvemos cheiroso.", button: "Agendar banho" },
       features: { eyebrow: "Por que o Bigode", title: "Cuidado em cada detalhe", items: [{ title: "Leva e traz", text: "Busca e entrega no bairro." }, { title: "Produtos suaves", text: "Shampoo hipoalergênico." }, { title: "Fotos no WhatsApp", text: "Você acompanha o banho." }] },
@@ -172,7 +172,7 @@ const SHOWCASE: Showcase[] = [
     fontHeading: "fraunces",
     fontBody: "inter",
     buttons: "block",
-    sections: [["hero", "split"], ["features", "lines"], ["about", "overlap"], ["menu", "list"], ["gallery", "mosaic"], ["contact", "split"], ["cta", "band"], ["footer", "simple"]],
+    sections: [["hero", "cover"], ["features", "lines"], ["about", "overlap"], ["menu", "list"], ["gallery", "mosaic"], ["contact", "split"], ["cta", "band"], ["footer", "simple"]],
     content: {
       hero: { eyebrow: "Cafés especiais · Torra própria", title: "O café da manhã que faz o dia render", subtitle: "Grãos torrados aqui, pão de fermentação natural e um cantinho tranquilo para trabalhar.", button: "Ver cardápio" },
       features: { eyebrow: "Grão Nobre", title: "Do grão à xícara", items: [{ title: "Torra própria", text: "Toda semana, em pequenos lotes." }, { title: "Pães da casa", text: "Fermentação natural de 24 h." }, { title: "Wi-Fi e tomada", text: "Fique o tempo que quiser." }] },
@@ -303,7 +303,11 @@ function build(s: Showcase): ShowcaseSite {
     let k = 0;
     for (const n of section.nodes.flatMap((x) => (x.kind === "group" ? x.children : [x]))) {
       if (n.kind !== "image") continue;
-      if (section.type === "hero") n.src = `${s.id}-hero.webp`;
+      if (section.type === "hero") {
+        // 1º quadro do vídeo (16:9) + o vídeo da abertura que anda com a rolagem
+        n.src = `${s.id}-hero.webp`;
+        n.video = { poster: `${s.id}-hero.webp`, mp4: `${s.id}-hero.mp4`, webm: `${s.id}-hero.webm` };
+      }
       else if (section.type === "about" && s.photos?.about) n.src = `${s.id}-sobre.webp`;
       else if (section.type === "gallery" && s.photos?.gallery && k < 3) n.src = `${s.id}-galeria-${++k}.webp`;
     }

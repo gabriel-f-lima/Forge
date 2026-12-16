@@ -73,7 +73,7 @@ protegidas levam ao login, que avisa que ainda está indisponível.
    `20261127000000_subscriptions.sql`, `20261128000000_account_deletion.sql` e
    `20261128010000_admin.sql`. Depois, `20261129000000_prospect_usage.sql` (cota da prospecção), `20261130000000_prospect_cache.sql` e
    `20261201000000_prospect_hardening.sql` (limites contra uso direto da API do banco), `20261202000000_sites.sql`,
-   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql`, `20261224000000_plano_explorer.sql`, `20261225000000_afiliado_taxa_combinada.sql`, `20261226000000_prospect_demo.sql`, `20261227000000_cotas_ia.sql`, `20261228000000_forge_enxuto.sql` e `20261229000000_planos_prospeccao.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
+   `20261203000000_affiliates.sql`, `20261204000000_admin_security.sql`, `20261205000000_hosting.sql`, `20261206000000_billing.sql`, `20261207000000_billing_secret.sql`, `20261208000000_billing_connect.sql`, `20261209000000_billing_card_ready.sql`, `20261210000000_billing_rate_limit.sql`, `20261211000000_billing_status_prices.sql`, `20261212000000_agent.sql`, `20261213000000_affiliate_profit.sql`, `20261214000000_labs.sql`, `20261215000000_cobrancas.sql`, `20261216000000_cobrancas_v2.sql`, `20261217000000_affiliate_signup.sql`, `20261218000000_prospect_saved.sql`, `20261219000000_cobrancas_v3.sql`, `20261220000000_funil.sql`, `20261221000000_configuracoes.sql`, `20261222000000_vitrine.sql`, `20261223000000_funil_site_cliente.sql`, `20261224000000_plano_explorer.sql`, `20261225000000_afiliado_taxa_combinada.sql`, `20261226000000_prospect_demo.sql`, `20261227000000_cotas_ia.sql`, `20261228000000_forge_enxuto.sql`, `20261229000000_planos_prospeccao.sql` e `20261230000000_video_abertura.sql` (sempre nessa ordem; todas podem rodar de novo). Para tornar alguém admin (depois do primeiro login dessa pessoa):
    `insert into public.admins (user_id) select id from auth.users where email = 'EMAIL';` O segundo usa o
    pg_cron; se ele não estiver ativo, ative em Database → Extensions e rode de novo.
 3. **URLs** — Authentication → URL Configuration: *Site URL* = `https://forgebuild.com.br`
@@ -146,6 +146,17 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   geração e o editor deixam o site sem animação. Um site publicado antes de o plano mudar mantém as animações até
   ser publicado de novo.
 
+- **Vídeo da abertura (Builder e Forge):** com a abertura Imersiva ou Foto de fundo, clicar na foto da abertura mostra
+  "Animar a foto da abertura". A IA (Kling 2.5 Turbo Pro, pela fal) transforma a foto num vídeo de 5 s em 2 a 5
+  minutos; o editor deixa o vídeo leve (1280×720, H.264, quadro-chave a cada 0,25 s, ~1,5 MB) e guarda junto com a
+  foto. No site, o vídeo anda com a rolagem (a abertura fica presa enquanto o vídeo avança, com suavização), só é
+  baixado depois que a página abre, e quem pede menos movimento no aparelho, economia de dados ou internet 2G vê a
+  foto parada. Cota por mês: Builder 5, Forge 10 (falha da IA devolve a cota). Banco:
+  `supabase/migrations/20261230000000_video_abertura.sql`. Servidor: `"CHAVE" | npx wrangler secret put FAL_KEY`
+  (fal.ai → Settings → API Keys; nunca em variável `NEXT_PUBLIC_`). Custo: ~US$ 0,35 por vídeo (R$ 1,93), mais
+  ~US$ 0,01 quando o navegador não tem WebCodecs e a fal comprime. Os 10 sites de exemplo (`/exemplos/<nome>`) já
+  vêm com vídeo (`public/landing/sites/<id>-hero.{mp4,webm}`).
+
 - **Estilo escolhido pelo nicho:** ao criar (e em "Gerar com IA"), a pessoa escolhe entre "A IA escolhe" (padrão),
   um dos Estilos FORGE ou "Livre". No padrão, o diretor de arte recebe os estilos recomendados para o nicho (o
   indicado vem marcado: pizzaria → Cantina, barbearia → Barbearia clássica, pousada → Pousada natural…), escolhe um
@@ -211,7 +222,7 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   reativar). Sem limite de visitas, com uso justo nos termos de compra. Hospedagem não gera comissão de afiliado.
 - **Publicar:** o diálogo oferece a FORGE (recomendada) ou hospedar por conta própria na Vercel ou na Cloudflare
   Pages: o botão "Baixar o site (.zip)" monta, no navegador, uma página estática (HTML, CSS, fontes e fotos, sem
-  scripts) com um LEIA-ME de como subir.
+  scripts; com vídeo na abertura, leva o vídeo e um script pequeno da rolagem) com um LEIA-ME de como subir.
 - **Fotos em cache:** os sites mostram as fotos por `/img/<caminho>`, que busca no Storage uma vez e guarda no
   cache da Cloudflare por 7 dias. Só aceita caminhos de fotos de sites (não é um proxy aberto).
 - **IA:** `"CHAVE" | npx wrangler secret put ANTHROPIC_API_KEY` (plano e textos dos sites, Opus 5.5 no Forge e Haiku 5.5 no Builder e no Explorer, e o Agente FORGE, Haiku 5.5; a conta da Anthropic
@@ -235,6 +246,7 @@ Banco: `supabase/migrations/20261227000000_cotas_ia.sql` e depois `2026122800000
   só entram quando a pergunta atual ou a anterior falam do assunto (`pickModules`, sem chamar a IA). Histórico curto (16 mil
   caracteres, respostas antigas encurtadas), até 2 rodadas de ferramenta e teto de 4.000 tokens (8.000 no Forge) por chamada.
 - **Laboratórios:** 45 / 120 / 360 chamadas por mês.
+- **Vídeo da abertura por mês:** Builder 5, Forge e admin 10 (a IA anima a foto; falha devolve a cota).
 - **Fotos com IA por dia:** Explorer 3, Builder 10, Forge e admin 10 (trocar foto gasta do mesmo dia). Só a abertura sai em
   qualidade medium; fotos de conteúdo e miniaturas saem em low.
 - **Prospecção:** Explorer 30, Prospecção Básico 50, Builder e Prospecção Avançado 100, Forge e admin 200 requisições por mês. Buscas de local (endereço → mapa) até 1,5×

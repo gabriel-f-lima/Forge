@@ -28,6 +28,7 @@ import {
 import { applyLayout } from "../templates";
 import { prepareImage } from "./compress";
 import { LayoutThumb } from "./LayoutThumb";
+import { HeroVideoField } from "./HeroVideo";
 import { addImage, addItem, duplicateSection } from "./mutations";
 import { useEditor } from "./SiteEditor";
 import { Button, Divider, Field, Icon, inputClass, Note, Range, Segmented, Swatches } from "./ui";
@@ -118,6 +119,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
       if (!res.ok) throw new Error(data.error ?? "Não foi possível enviar a imagem.");
       set((n) => {
         n.src = data.path;
+        delete n.video; // o vídeo era da foto antiga
         if (!n.alt) n.alt = cleanText(f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), MAX.alt);
       });
       void reloadImages();
@@ -138,6 +140,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
     patchSite({ aiImages: site.aiImages + 1, imagesToday: { ...site.imagesToday, used: site.imagesToday.used + 1 } });
     set((n) => {
       n.src = res.path;
+      delete n.video;
       if (!n.alt) n.alt = cleanText(doc.business.name, MAX.alt);
     });
     void reloadImages();
@@ -173,12 +176,23 @@ function ImageInspector({ node }: { node: ImageNode }) {
           </Button>
         </div>
         {node.src && (
-          <button type="button" disabled={!!busy} onClick={() => set((n) => (n.src = null))} className="mt-2 text-[0.75rem] text-ink-400 hover:text-danger">
+          <button type="button" disabled={!!busy} onClick={() =>
+              set((n) => {
+                n.src = null;
+                delete n.video;
+              })
+            } className="mt-2 text-[0.75rem] text-ink-400 hover:text-danger">
             Tirar a imagem
           </button>
         )}
         <p className="mt-2 text-[0.6875rem] leading-relaxed text-ink-400">JPG, PNG ou WebP. A foto é reduzida e os dados de localização são removidos antes do envio.</p>
       </Field>
+      {node.role === "hero" && (
+        <>
+          <Divider />
+          <HeroVideoField node={node} />
+        </>
+      )}
       {ai.images && (
         <>
           <Divider />
