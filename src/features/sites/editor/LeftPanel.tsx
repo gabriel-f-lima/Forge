@@ -5,7 +5,7 @@ import { useState } from "react";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
 import { contrast } from "../color";
-import { BODY_FONT_IDS, BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONT_KIND_LABELS, FONTS, LAYOUTS, MOTION_PLANS, MOTIONS, SECTION_LABELS, THEME_RADII, walk, type FontId, type FontKind, type Motion } from "../doc";
+import { BODY_FONT_IDS, BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONT_KIND_LABELS, FONTS, LAYOUTS, MOTION_PLANS, MOTIONS, SECTION_LABELS, THEME_RADII, walk, type ButtonStyle, type FontId, type FontKind, type Motion } from "../doc";
 import { designMd, stylesFor } from "../styles";
 import { PALETTES } from "../templates";
 import { downloadText, StyleSwatch } from "./StylesDialog";
@@ -74,8 +74,28 @@ function SectionsTab() {
 }
 
 const RADIUS_LABEL = { none: "Retos", sm: "Leves", md: "Médios", lg: "Redondos" } as const;
-const BUTTON_LABEL = { pill: "Pílula", rounded: "Arredondado", square: "Reto" } as const;
-const BUTTON_RADIUS = { pill: "999px", rounded: "6px", square: "0px" } as const;
+const BUTTON_LABEL: Record<ButtonStyle, string> = { block: "Bloco com seta", offset: "Sombra marcada", line: "Sublinhado" };
+
+/** Miniatura de cada forma de botão, nas cores do site. */
+function ButtonSample({ shape, primary }: { shape: ButtonStyle; primary: string }) {
+  if (shape === "block") {
+    return (
+      <span className="flex h-6 w-16 overflow-hidden" style={{ borderRadius: 2 }}>
+        <span className="flex-1" style={{ background: primary }} />
+        <span className="grid w-6 place-items-center text-[0.6875rem] text-white" style={{ background: `color-mix(in srgb, ${primary} 70%, #000)` }}>
+          →
+        </span>
+      </span>
+    );
+  }
+  // borda e sombra na cor do texto do painel (escuro): a do site some no fundo escuro
+  if (shape === "offset") return <span className="h-6 w-16" style={{ background: primary, border: "2px solid currentColor", boxShadow: "3px 3px 0 currentColor", borderRadius: 4 }} />;
+  return (
+    <span className="flex h-6 w-16 items-center justify-center gap-1 text-[0.75rem] font-semibold text-ink-50" style={{ borderBottom: `3px solid ${primary}` }}>
+      Aa →
+    </span>
+  );
+}
 const MOTION_OPTION: Record<Motion, string> = { none: "Nenhuma", soft: "Suaves", lively: "Marcantes" };
 const MOTION_HINT: Record<Motion, string> = {
   none: "O site aparece todo parado.",
@@ -181,7 +201,7 @@ function StyleTab() {
               onClick={() => update((d) => (d.theme.buttons = b))}
               className={cn("flex flex-col items-center gap-2 border px-2 py-3 text-[0.6875rem]", t.buttons === b ? "border-signal text-ink-50" : "border-ink-700 text-ink-300 hover:border-ink-500")}
             >
-              <span className="h-5 w-14" style={{ background: t.colors.primary, borderRadius: BUTTON_RADIUS[b] }} />
+              <ButtonSample shape={b} primary={t.colors.primary} />
               {BUTTON_LABEL[b]}
             </button>
           ))}

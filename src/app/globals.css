@@ -637,36 +637,176 @@
   transform: scaleX(1);
   transform-origin: left;
 }
-/* botão do cabeçalho e botões contornados sobre a foto: preenchem de branco no hover */
-.site-view .s-head-cta {
+/*
+ * Botões dos sites: as cores vêm do SiteView em variáveis (buttonVars) e a forma vem de
+ * data-shape. Três formas com cara própria, nenhuma pílula com sombra suave:
+ * - block: rótulo + quadrado da seta à parte; no hover o rótulo assume a cor do quadrado;
+ * - offset: borda grossa e sombra dura deslocada; no hover o botão afunda na sombra;
+ * - line: texto grande sublinhado; no hover o sublinhado sobe e vira fundo.
+ * Em todas a seta sai por um lado e volta pelo outro no hover.
+ */
+.site-view .s-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: var(--b-fg);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.site-view .s-btn-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.site-view .s-btn [data-arrow] {
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* bloco com a seta num quadrado à parte */
+.site-view .s-btn[data-shape="block"] {
+  gap: 0;
+  align-items: stretch;
+  border: 1.5px solid var(--b-line);
+  border-radius: min(var(--s-radius), 4px);
+  overflow: hidden;
+  background: var(--b-bg);
   transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+.site-view .s-btn[data-shape="block"] .s-btn-label {
+  display: flex;
+  align-items: center;
+  padding: var(--b-py) var(--b-px);
+}
+.site-view .s-btn[data-shape="block"] [data-arrow] {
+  width: calc(1.2em + 2 * var(--b-py));
+  flex-shrink: 0;
+  background: var(--b-tile);
+  color: var(--b-tile-fg);
+}
+.site-view .s-btn[data-shape="block"]:is(:hover, :focus-visible) {
+  background: var(--b-hbg);
+  color: var(--b-hfg);
+  border-color: var(--b-hline, var(--b-line));
+}
+
+/* borda e sombra dura deslocada */
+.site-view .s-btn[data-shape="offset"] {
+  padding: var(--b-py) var(--b-px);
+  background: var(--b-bg);
+  border: 2px solid var(--b-line);
+  border-radius: min(var(--s-radius), 12px);
+  box-shadow: 4px 4px 0 0 var(--b-shadow);
+  transition:
+    transform 0.16s cubic-bezier(0.3, 0.7, 0.4, 1),
+    box-shadow 0.16s cubic-bezier(0.3, 0.7, 0.4, 1),
     background-color 0.25s,
-    color 0.25s,
-    border-color 0.25s,
-    transform 0.25s;
+    color 0.25s;
 }
-.site-view .s-head-cta:not(.s-head-cta-clear):hover {
-  transform: translateY(-1px);
+.site-view .s-btn[data-shape="offset"]:is(:hover, :focus-visible) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 0 var(--b-shadow);
+  background: var(--b-hbg);
+  color: var(--b-hfg);
 }
-.site-view .s-head-cta svg:last-child {
-  transition: transform 0.25s;
+.site-view .s-btn[data-shape="offset"]:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 0 var(--b-shadow);
 }
-.site-view .s-head-cta-clear:hover,
-.site-view .s-head-cta-clear:focus-visible,
-.site-view .s-btn-clear:hover,
-.site-view .s-btn-clear:focus-visible {
-  background: #ffffff !important;
-  border-color: #ffffff !important;
-  color: #111111 !important;
+
+/* link grande sublinhado que se preenche, com a seta num círculo */
+.site-view .s-btn[data-shape="line"] {
+  gap: 0.7em;
 }
-.site-view .s-head-cta-clear:hover svg:last-child {
-  transform: translate(2px, -2px);
+.site-view .s-btn[data-shape="line"] .s-btn-label {
+  padding: 0.3em 0.15em 0.35em;
+  background: linear-gradient(var(--b-hbg), var(--b-hbg)) no-repeat 0 100% / 100% 0,
+    linear-gradient(var(--b-line), var(--b-line)) no-repeat 0 100% / 100% var(--b-thick);
+  transition:
+    background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 0.3s;
+}
+.site-view .s-btn[data-shape="line"] [data-arrow] {
+  width: 2.3em;
+  height: 2.3em;
+  flex-shrink: 0;
+  border: 1.5px solid var(--b-line);
+  border-radius: 999px;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+.site-view .s-btn[data-shape="line"]:is(:hover, :focus-visible) .s-btn-label {
+  background-size:
+    100% 100%,
+    100% var(--b-thick);
+  color: var(--b-hfg);
+}
+.site-view .s-btn[data-shape="line"]:is(:hover, :focus-visible) [data-arrow] {
+  background: var(--b-hbg);
+  border-color: var(--b-hbg);
+  color: var(--b-hfg);
+}
+
+.site-view .s-btn:is(:hover, :focus-visible) [data-arrow="next"] > svg {
+  animation: s-arrow-next 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.site-view .s-btn:is(:hover, :focus-visible) [data-arrow="out"] > svg {
+  animation: s-arrow-out 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes s-arrow-next {
+  45% {
+    transform: translateX(140%);
+    opacity: 0;
+  }
+  46% {
+    transform: translateX(-140%);
+    opacity: 0;
+  }
+}
+@keyframes s-arrow-out {
+  45% {
+    transform: translate(120%, -120%);
+    opacity: 0;
+  }
+  46% {
+    transform: translate(-120%, 120%);
+    opacity: 0;
+  }
+}
+/* botão flutuante do WhatsApp: com foto na abertura, só aparece depois dela */
+@supports (animation-timeline: scroll()) {
+  .site-view [data-wa-late] {
+    animation: s-wa-late linear both;
+    animation-timeline: scroll();
+    animation-range: 55vh 85vh;
+  }
+}
+@keyframes s-wa-late {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-view .s-nav::after,
-  .site-view .s-head-cta,
-  .site-view .s-head-cta svg:last-child {
+  .site-view .s-btn {
     transition: none;
+  }
+  .site-view .s-btn [data-arrow] > svg {
+    animation: none !important;
   }
 }
 .site-edit [data-node],

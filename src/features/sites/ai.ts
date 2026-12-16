@@ -146,7 +146,7 @@ const styleLine = (x: SiteStyle) =>
 const DIRECTOR_FREE = `${DIRECTOR_BASE}
 - palette: a paleta-base da lista. colors: as 7 cores finais em hexadecimal #rrggbb; ajuste a base para o site ficar único. bg = fundo; surface = fundo alternativo próximo do bg; text = texto principal, com contraste alto sobre bg; muted = texto secundário; primary = destaque (botões); accent = detalhe suave; onPrimary = texto sobre primary.
 - fontHeading e fontBody: uma combinação da lista; títulos com personalidade e texto bem legível. As fontes de impacto e as desenhadas à mão chamam muita atenção: escolha quando combinam com o tipo de negócio (veja a descrição de cada uma) e sempre com uma sem serifa neutra no texto.
-- buttons e radius: forma dos botões e dos cantos, coerentes com a marca.
+- buttons: forma dos botões. block = bloco com a seta num quadrado à parte (serviços, saúde, oficinas, barbearias, hamburguerias); offset = borda e sombra dura deslocada (negócios divertidos: pet, açaí, doces, pizzarias, bares); line = link grande sublinhado (moda, joias, beleza, cafés, pousadas, fotografia). radius: cantos de fotos e cartões, coerentes com a marca.
 ${DIRECTOR_REST}
 
 Paletas: ${PALETTE_IDS.map((id) => `${id} (${PALETTES[id].label})`).join(", ")}.

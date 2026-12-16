@@ -34,7 +34,7 @@ const SHOWCASE: Showcase[] = [
     palette: "terra",
     fontHeading: "lobster",
     fontBody: "dmsans",
-    buttons: "pill",
+    buttons: "offset",
     sections: [["hero", "immersive"], ["features", "lines"], ["about", "overlap"], ["menu", "list"], ["gallery", "mosaic"], ["contact", "split"], ["cta", "band"], ["footer", "columns"]],
     content: {
       hero: { eyebrow: "Pizza napolitana · Forno a lenha", title: "Massa de 48 horas, forno a 450 °C", subtitle: "Fermentação natural, ingredientes italianos e borda que estala. Reserve sua mesa ou peça para levar.", button: "Reservar mesa" },
@@ -56,7 +56,7 @@ const SHOWCASE: Showcase[] = [
     palette: "grafite",
     fontHeading: "dmserif",
     fontBody: "manrope",
-    buttons: "square",
+    buttons: "block",
     radius: "none",
     sections: [["hero", "immersive"], ["menu", "cards"], ["about", "split-right"], ["gallery", "strip"], ["features", "lines"], ["contact", "center"], ["cta", "card"], ["footer", "simple"]],
     content: {
@@ -79,7 +79,7 @@ const SHOWCASE: Showcase[] = [
     palette: "rosa",
     fontHeading: "dancing",
     fontBody: "manrope",
-    buttons: "pill",
+    buttons: "line",
     radius: "lg",
     sections: [["hero", "split"], ["features", "cards"], ["about", "overlap"], ["menu", "list"], ["gallery", "grid"], ["contact", "card"], ["cta", "card"], ["footer", "simple"]],
     content: {
@@ -102,7 +102,7 @@ const SHOWCASE: Showcase[] = [
     palette: "lavanda",
     fontHeading: "cormorant",
     fontBody: "inter",
-    buttons: "pill",
+    buttons: "line",
     radius: "lg",
     sections: [["hero", "immersive"], ["menu", "center"], ["about", "split"], ["gallery", "strip"], ["features", "cards"], ["contact", "card"], ["cta", "card"], ["footer", "simple"]],
     content: {
@@ -125,7 +125,7 @@ const SHOWCASE: Showcase[] = [
     palette: "oceano",
     fontHeading: "fredoka",
     fontBody: "nunito",
-    buttons: "rounded",
+    buttons: "offset",
     radius: "md",
     sections: [["hero", "split-left"], ["features", "cards"], ["about", "split"], ["menu", "cards"], ["gallery", "grid"], ["contact", "split"], ["cta", "band"], ["footer", "simple"]],
     content: {
@@ -148,7 +148,7 @@ const SHOWCASE: Showcase[] = [
     palette: "menta",
     fontHeading: "fraunces",
     fontBody: "dmsans",
-    buttons: "pill",
+    buttons: "offset",
     radius: "md",
     sections: [["hero", "immersive"], ["gallery", "mosaic"], ["features", "cards"], ["menu", "list"], ["about", "split-right"], ["contact", "split"], ["cta", "band"], ["footer", "simple"]],
     content: {
@@ -171,7 +171,7 @@ const SHOWCASE: Showcase[] = [
     palette: "creme",
     fontHeading: "fraunces",
     fontBody: "inter",
-    buttons: "pill",
+    buttons: "block",
     sections: [["hero", "split"], ["features", "lines"], ["about", "overlap"], ["menu", "list"], ["gallery", "mosaic"], ["contact", "split"], ["cta", "band"], ["footer", "simple"]],
     content: {
       hero: { eyebrow: "Cafés especiais · Torra própria", title: "O café da manhã que faz o dia render", subtitle: "Grãos torrados aqui, pão de fermentação natural e um cantinho tranquilo para trabalhar.", button: "Ver cardápio" },
@@ -193,7 +193,7 @@ const SHOWCASE: Showcase[] = [
     palette: "noite",
     fontHeading: "syne",
     fontBody: "inter",
-    buttons: "rounded",
+    buttons: "line",
     radius: "sm",
     sections: [["hero", "immersive"], ["gallery", "strip"], ["features", "lines"], ["menu", "cards"], ["about", "split"], ["contact", "center"], ["cta", "band"], ["footer", "simple"]],
     content: {
@@ -216,7 +216,7 @@ const SHOWCASE: Showcase[] = [
     palette: "brasa",
     fontHeading: "anton",
     fontBody: "inter",
-    buttons: "square",
+    buttons: "block",
     radius: "sm",
     sections: [["hero", "immersive"], ["menu", "list"], ["about", "split-right"], ["gallery", "mosaic"], ["features", "cards"], ["contact", "center"], ["cta", "band"], ["footer", "columns"]],
     content: {
@@ -239,7 +239,7 @@ const SHOWCASE: Showcase[] = [
     palette: "rosa",
     fontHeading: "playfair",
     fontBody: "manrope",
-    buttons: "pill",
+    buttons: "offset",
     radius: "lg",
     sections: [["hero", "immersive"], ["features", "cards"], ["menu", "center"], ["about", "split-right"], ["contact", "card"], ["cta", "card"], ["footer", "simple"]],
     content: {

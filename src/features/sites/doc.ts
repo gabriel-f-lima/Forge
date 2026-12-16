@@ -103,8 +103,20 @@ export const FONT_KIND_LABELS: Record<FontKind, string> = { serif: "Com serifa",
 /** Nomes das versões anteriores do editor. */
 const LEGACY_FONTS: Record<string, FontId> = { sans: "inter", geist: "dmsans", serif: "fraunces", elegant: "playfair", rounded: "nunito" };
 
-export const BUTTON_STYLES = ["pill", "rounded", "square"] as const;
+/**
+ * Formas dos botões, cada uma com cara própria (nada de pílula genérica com sombra suave):
+ * "block" = retângulo com a seta num quadrado à parte, "offset" = borda e sombra dura deslocada
+ * que afunda no hover, "line" = link grande sublinhado que se preenche no hover.
+ */
+export const BUTTON_STYLES = ["block", "offset", "line"] as const;
 export type ButtonStyle = (typeof BUTTON_STYLES)[number];
+/** Sites salvos com as formas antigas: pílula vira sombra marcada; arredondado e reto viram bloco. */
+const LEGACY_BUTTONS: Record<string, ButtonStyle> = { pill: "offset", rounded: "block", square: "block" };
+export function buttonStyle(v: unknown, fallback: ButtonStyle = "block"): ButtonStyle {
+  if (typeof v !== "string") return fallback;
+  if ((BUTTON_STYLES as readonly string[]).includes(v)) return v as ButtonStyle;
+  return Object.hasOwn(LEGACY_BUTTONS, v) ? LEGACY_BUTTONS[v] : fallback;
+}
 
 /**
  * Animações do site (só CSS, sem custo por visita): "soft" faz o conteúdo aparecer ao rolar;
@@ -450,7 +462,7 @@ export function parseSiteDoc(input: unknown): SiteDoc | null {
       fontHeading: font(t.fontHeading, "fraunces"),
       fontBody: bodyFont(t.fontBody),
       radius: pick(t.radius, THEME_RADII, "md"),
-      buttons: pick(t.buttons, BUTTON_STYLES, "rounded"),
+      buttons: buttonStyle(t.buttons),
       motion: pick(t.motion, MOTIONS, "none"),
     },
     business: {

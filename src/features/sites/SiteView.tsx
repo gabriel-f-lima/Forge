@@ -9,6 +9,7 @@ import {
   TEXT_SIZES,
   type Business,
   type ButtonNode,
+  type ButtonStyle,
   type ColorToken,
   type GroupNode,
   type ImageNode,
@@ -61,7 +62,6 @@ const ON: Partial<Record<ColorToken, ColorToken>> = { primary: "onPrimary", onPr
 /** Cor do texto sobre um fundo cheio na cor `t` (nas faixas fortes, `--s-on-*` corrige o contraste). */
 const on = (t: ColorToken) => `var(--s-on-${t}, ${v(ON[t] ?? "bg")})`;
 const THEME_RADIUS = { none: "0px", sm: "6px", md: "14px", lg: "26px" } as const;
-const BUTTON_RADIUS = { pill: "999px", rounded: "var(--s-radius)", square: "0px" } as const;
 const IMAGE_RADIUS = { none: "0px", sm: "6px", md: "var(--s-radius)", lg: "calc(var(--s-radius) * 2)", full: "9999px" } as const;
 const SINGLE_LINE = new Set(["eyebrow", "title", "caption", "price"]);
 const WRAP = "mx-auto w-full max-w-[1180px] px-[clamp(18px,5cqi,56px)]";
@@ -265,24 +265,88 @@ function buttonHref(node: ButtonNode, b: Business): { href: string; external: bo
   }
 }
 
+/**
+ * Cores do botão em variáveis (o CSS de globals.css desenha a forma e troca no hover sem
+ * !important). Cada forma tem as suas:
+ * - block: rótulo + quadrado da seta com as cores invertidas; no hover o rótulo também inverte
+ *   e os dois viram um bloco só;
+ * - offset: borda e sombra dura na cor do texto (na faixa de destaque, `--s-edge`); no hover o
+ *   botão afunda na sombra;
+ * - line: texto com sublinhado grosso na cor de destaque; no hover o sublinhado sobe e preenche.
+ * Sobre a foto: branco e #111 (lê em qualquer foto), com a cor da marca no quadrado ou na sombra.
+ */
+export function buttonVars(shape: ButtonStyle, solid: boolean, onImage: boolean | undefined, color: ColorToken): Record<string, string> {
+  const W = "#ffffff";
+  const K = "#111111";
+  // borda/sombra dura: cor do texto, ou a da faixa de destaque (art.ts) que contrasta com o botão
+  const edge = `var(--s-edge, ${v("text")})`;
+  if (shape === "block") {
+    // o quadrado da seta é o inverso do rótulo; sobre a foto, na cor de destaque da marca
+    const c = onImage
+      ? solid
+        ? { bg: W, fg: K, line: W, tile: color === "primary" ? v("primary") : K, tfg: color === "primary" ? on("primary") : W }
+        : { bg: "transparent", fg: W, line: W, tile: W, tfg: K }
+      : solid
+        ? { bg: v(color), fg: on(color), line: v(color), tile: on(color), tfg: v(color) }
+        : { bg: "transparent", fg: v(color), line: v(color), tile: v(color), tfg: on(color) };
+    return { "--b-bg": c.bg, "--b-fg": c.fg, "--b-line": c.line, "--b-tile": c.tile, "--b-tile-fg": c.tfg, "--b-hbg": c.tile, "--b-hfg": c.tfg, "--b-hline": c.line };
+  }
+  if (shape === "offset") {
+    if (onImage) {
+      return solid
+        ? { "--b-bg": W, "--b-fg": K, "--b-line": K, "--b-shadow": color === "primary" ? v("primary") : K, "--b-hbg": W, "--b-hfg": K }
+        : { "--b-bg": "transparent", "--b-fg": W, "--b-line": W, "--b-shadow": W, "--b-hbg": W, "--b-hfg": K };
+    }
+    return solid
+      ? { "--b-bg": v(color), "--b-fg": on(color), "--b-line": edge, "--b-shadow": edge, "--b-hbg": v(color), "--b-hfg": on(color) }
+      : { "--b-bg": on("text"), "--b-fg": v("text"), "--b-line": edge, "--b-shadow": edge, "--b-hbg": on("text"), "--b-hfg": v("text") };
+  }
+  if (onImage) {
+    return solid
+      ? { "--b-fg": W, "--b-line": W, "--b-thick": "3px", "--b-hbg": W, "--b-hfg": K }
+      : { "--b-fg": W, "--b-line": "rgba(255,255,255,0.6)", "--b-thick": "1.5px", "--b-hbg": W, "--b-hfg": K };
+  }
+  return solid
+    ? { "--b-fg": v("text"), "--b-line": v(color), "--b-thick": "3px", "--b-hbg": v(color), "--b-hfg": on(color) }
+    : { "--b-fg": v("text"), "--b-line": `color-mix(in srgb, ${v("text")} 55%, transparent)`, "--b-thick": "1.5px", "--b-hbg": v("text"), "--b-hfg": on("text") };
+}
+
+/** Rótulo em caixa-alta espaçada no bloco e com fontes de título em caixa-alta (Anton, Bebas…). */
+const buttonCaps = (t: SiteTheme) => t.buttons === "block" || !!FONTS[t.fontHeading].caps;
+const BUTTON_FONT = { sm: 14, md: 15, lg: 17 } as const;
+const BUTTON_PAD = { sm: ["10px", "16px"], md: ["14px", "22px"], lg: ["17px", "28px"] } as const;
+
+/**
+ * Botão do conteúdo, na forma do tema (bloco, sombra marcada ou sublinhado), com a seta no fim
+ * no lugar do ícone do WhatsApp: ↗ quando sai do site, → quando leva a outra parte da página.
+ */
 function ButtonView({ node, ctx }: { node: ButtonNode; ctx: Ctx }) {
   const { href, external } = buttonHref(node, ctx.business);
-  const pad = node.size === "sm" ? "9px 18px" : node.size === "lg" ? "16px 30px" : "12px 24px";
-  const outlineColor = ctx.onImage ? "#ffffff" : v(node.color);
-  const style: CSSProperties =
-    node.variant === "solid"
-      ? { background: v(node.color), color: on(node.color), border: `1.5px solid ${v(node.color)}` }
-      : { color: outlineColor, border: `1.5px solid ${outlineColor}` };
+  const shape = ctx.theme.buttons;
+  const caps = shape !== "line" && buttonCaps(ctx.theme);
+  const base = BUTTON_FONT[node.size] ?? 15;
+  const fontSize = shape === "line" ? base + 3 : Math.round(base * (caps ? 0.84 : 1));
   return (
     <a
       {...mark(ctx, node.id)}
       {...linkAttrs(ctx, href, external)}
-      className={cn("s-btn inline-flex items-center justify-center gap-2 font-semibold transition-[transform,opacity,background-color,color] hover:-translate-y-px", ctx.onImage && node.variant !== "solid" ? "s-btn-clear" : "hover:opacity-90")}
-      style={{ ...style, padding: pad, borderRadius: BUTTON_RADIUS[ctx.theme.buttons], fontSize: node.size === "lg" ? 17 : node.size === "sm" ? 14 : 15, fontFamily: "var(--s-font-b)" }}
+      data-variant={node.variant}
+      data-shape={shape}
+      className={cn("s-btn", caps && "s-btn-caps")}
+      style={{ ...buttonVars(shape, node.variant === "solid", ctx.onImage, node.color), "--b-py": (BUTTON_PAD[node.size] ?? BUTTON_PAD.md)[0], "--b-px": (BUTTON_PAD[node.size] ?? BUTTON_PAD.md)[1], fontSize, fontFamily: "var(--s-font-b)" } as CSSProperties}
     >
-      {node.action === "whatsapp" && <Icon name="whatsapp" size={node.size === "lg" ? 19 : 17} />}
-      {node.label}
+      <span className="s-btn-label">{node.label}</span>
+      <Arrow out={external} size={node.size === "lg" ? 18 : 16} />
     </a>
+  );
+}
+
+/** Seta do fim do botão: ↗ quando sai do site, → quando fica nele. No hover sai e volta. */
+function Arrow({ out, size = 16 }: { out: boolean; size?: number }) {
+  return (
+    <span data-arrow={out ? "out" : "next"} aria-hidden="true">
+      <Icon name={out ? "arrow" : "next"} size={size} />
+    </span>
   );
 }
 
@@ -359,6 +423,7 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   arrow: <path d="M7 17 17 7M9 7h8v8" />,
+  next: <path d="M5 12h14m-5-5 5 5-5 5" />,
   instagram: (
     <>
       <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
@@ -505,17 +570,17 @@ function CoverHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: 
   );
 }
 
-/** Barra da abertura imersiva: horário, endereço e o botão de contato (dados que o dono confirma), direto sobre a foto. */
+/**
+ * Barra da abertura imersiva: horário e endereço direto sobre a foto, com linhas finas.
+ * Sem botão: a abertura já tem o seu e o cabeçalho tem o contato (nada de três botões iguais).
+ */
 function InfoBar({ ctx }: { ctx: Ctx }) {
   const b = ctx.business;
-  const wa = brPhone(b.whatsapp);
-  const tel = brPhone(b.phone);
   const cells = [
     { label: "Horário", value: b.hours.split("\n")[0] },
     { label: "Onde", value: b.address.split("\n")[0] },
   ].filter((c) => c.value || ctx.edit);
   if (!cells.length) return null;
-  const cta = wa ? { href: `https://wa.me/${wa}`, label: "Chamar no WhatsApp", external: true } : tel ? { href: `tel:+${tel}`, label: "Ligar agora", external: false } : null;
   const line = "rgba(255,255,255,0.3)";
   return (
     <div className="mx-auto grid w-full max-w-[920px] text-left text-white @2xl:flex @2xl:items-center" style={{ borderTop: `1px solid ${line}` }}>
@@ -525,18 +590,6 @@ function InfoBar({ ctx }: { ctx: Ctx }) {
           <p className="mt-1 truncate text-[15px] font-medium">{c.value || <em className="opacity-70">a confirmar com o dono</em>}</p>
         </div>
       ))}
-      {cta && (
-        <div className="flex items-center pt-2 pb-1 @2xl:py-3 @2xl:pl-6">
-          <a
-            {...linkAttrs(ctx, cta.href, cta.external)}
-            className="s-btn inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap transition-[transform,opacity] hover:-translate-y-px hover:opacity-90"
-            style={{ background: "#ffffff", color: "#111111", borderRadius: BUTTON_RADIUS[ctx.theme.buttons] }}
-          >
-            {wa && <Icon name="whatsapp" size={17} />}
-            {cta.label}
-          </a>
-        </div>
-      )}
     </div>
   );
 }
@@ -843,7 +896,7 @@ function Contact({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) 
 function Cta({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
   if (section.variant === "card") {
     return (
-      <div data-pop="" className="relative overflow-clip px-[clamp(24px,6cqi,80px)] py-[clamp(40px,7cqi,96px)]" style={{ background: v("primary"), borderRadius: IMAGE_RADIUS.lg }}>
+      <div data-pop="" className="relative overflow-clip px-[clamp(24px,6cqi,80px)] py-[clamp(40px,7cqi,96px)]" style={{ background: ctx.theme.colors.primary, ...bandVars("primary", ctx.theme.colors), borderRadius: IMAGE_RADIUS.lg }}>
         <div aria-hidden="true" data-orb="" className="absolute -top-24 -right-24 size-72 rounded-full" style={{ background: v("onPrimary"), opacity: 0.08 }} />
         <Content nodes={p.leaves} ctx={ctx} className="relative mx-auto max-w-3xl gap-4" />
       </div>
@@ -935,10 +988,15 @@ function navLinks(doc: SiteDoc, edit: boolean): NavLink[] {
   return out.slice(0, 4);
 }
 
+/** Botão do cabeçalho: contornado, na mesma forma dos botões do site; branco sobre a foto. */
+function headerCtaVars(shape: ButtonStyle, overlay: boolean): Record<string, string> {
+  return buttonVars(shape, false, overlay, "text");
+}
+
 /**
- * Cabeçalho: sobre a foto da abertura é 100% transparente (texto branco, botão contornado
- * que se preenche no hover); nas outras aberturas é 100% sólido na cor do fundo. Nada de
- * vidro meio transparente. Links com sublinhado que cresce no hover (CSS .s-nav).
+ * Cabeçalho: sobre a foto da abertura é 100% transparente (texto branco); nas outras aberturas
+ * é 100% sólido na cor do fundo. Nada de vidro meio transparente. O contato é um botão
+ * contornado que se preenche no hover; links com sublinhado que cresce no hover (CSS .s-nav).
  */
 function SiteHeader({ ctx, nav, overlay }: { ctx: Ctx; nav: NavLink[]; overlay: boolean }) {
   const b = ctx.business;
@@ -971,12 +1029,21 @@ function SiteHeader({ ctx, nav, overlay }: { ctx: Ctx; nav: NavLink[]; overlay: 
         </nav>
         <a
           {...linkAttrs(ctx, cta.href, cta.external)}
-          className={cn("s-head-cta ml-auto inline-flex shrink-0 items-center gap-2 px-4 py-2 text-[14px] font-semibold @3xl:ml-0", overlay && "s-head-cta-clear")}
-          style={overlay ? { border: "1px solid rgba(255,255,255,0.75)", borderRadius: BUTTON_RADIUS[ctx.theme.buttons] } : { background: v("primary"), color: v("onPrimary"), borderRadius: BUTTON_RADIUS[ctx.theme.buttons] }}
+          data-variant="outline"
+          data-shape={ctx.theme.buttons}
+          className={cn("s-btn s-head-cta ml-auto shrink-0 @3xl:ml-0", ctx.theme.buttons !== "line" && buttonCaps(ctx.theme) && "s-btn-caps")}
+          style={
+            {
+              // contornado nos dois casos: o botão cheio da página fica sendo o da abertura
+              ...headerCtaVars(ctx.theme.buttons, overlay),
+              "--b-py": "9px",
+              "--b-px": "16px",
+              fontSize: ctx.theme.buttons === "line" ? 15 : buttonCaps(ctx.theme) ? 12 : 14,
+            } as CSSProperties
+          }
         >
-          {wa && <Icon name="whatsapp" size={16} />}
-          {cta.label}
-          {overlay && !wa && <Icon name="arrow" size={15} />}
+          <span className="s-btn-label">{cta.label}</span>
+          <Arrow out={cta.external} size={15} />
         </a>
       </div>
     </header>
@@ -1113,8 +1180,10 @@ export function SiteView({
       {doc.sections.map((s, i) => (
         <SectionView key={s.id} section={s} ctx={ctx} first={!preview && (s === visible[0] || i === 0)} contactAnchor={i === contactIndex} nav={nav} />
       ))}
-      {wa && (
-        <div className="pointer-events-none sticky bottom-5 z-30 -mt-16 flex h-16 justify-end px-5">
+      {/* botão flutuante só quando o cabeçalho não acompanha a rolagem (abertura com foto ou site
+          sem nome); com foto, ele aparece depois da abertura, onde o botão dela já não está na tela */}
+      {wa && (overlay || !doc.business.name) && (
+        <div {...(overlay && doc.business.name ? { "data-wa-late": "" } : {})} className="pointer-events-none sticky bottom-5 z-30 -mt-16 flex h-16 justify-end px-5">
           <a
             {...linkAttrs(ctx, `https://wa.me/${wa}`, true)}
             aria-label="Conversar no WhatsApp"

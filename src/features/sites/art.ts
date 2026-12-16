@@ -117,7 +117,8 @@ const best = (options: string[], bg: string, min: number) => options.find((c) =>
  * Quando o fundo da seção é forte (destaque, ou uma cor em que o texto normal não se lê),
  * as cores de dentro da seção são trocadas por variáveis locais: texto, texto suave,
  * superfície dos cartões e destaque passam a contrastar com a faixa. `--s-on-*` é a cor do
- * texto dos botões cheios. Fundo claro (bg/surface) não muda nada.
+ * texto dos botões cheios e `--s-edge` a borda/sombra dura dos botões na faixa de destaque.
+ * Fundo claro (bg/surface) não muda nada.
  */
 export function bandVars(token: ColorToken, c: ThemeColors): Record<string, string> | null {
   if (token === "bg" || token === "surface") return null;
@@ -132,6 +133,9 @@ export function bandVars(token: ColorToken, c: ThemeColors): Record<string, stri
       "--s-primary": ink,
       "--s-on-primary": band,
       "--s-on-onPrimary": band,
+      "--s-on-text": band,
+      // borda e sombra dura dos botões: contrasta com o botão (cor do texto da faixa)
+      "--s-edge": best([c.text, "#111111", c.bg, "#ffffff"], ink, 3),
     };
   }
   if (contrast(c.text, band) >= 4.5) return null; // faixa clara: o texto normal já se lê

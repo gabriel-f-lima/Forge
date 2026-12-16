@@ -25,7 +25,7 @@ const before = JSON.stringify(doc);
 const style = SITE_STYLES.find((s) => s.id === "barbearia")!;
 const next = applyStyle(doc, style);
 ok(JSON.stringify(doc) === before, "aplicar não altera o original (cópia)");
-ok(next.theme.palette === "grafite" && next.theme.fontHeading === "dmserif" && next.theme.buttons === "square" && next.theme.radius === "none", "tema do estilo aplicado");
+ok(next.theme.palette === "grafite" && next.theme.fontHeading === "dmserif" && next.theme.buttons === "block" && next.theme.radius === "none", "tema do estilo aplicado");
 ok(next.sections.find((s) => s.type === "hero")?.variant === "cover" && next.sections.find((s) => s.type === "menu")?.variant === "list", "layout de cada seção trocado");
 ok(next.sections.length === doc.sections.length && next.business.name === doc.business.name, "seções, textos e dados do negócio ficam");
 const textsBefore = JSON.stringify(doc.sections.map((s) => s.nodes.filter((n) => n.kind === "text").map((n) => (n.kind === "text" ? n.text : ""))));
@@ -34,7 +34,7 @@ ok(textsBefore === textsAfter, "textos continuam os mesmos");
 
 const md = designMd(next, { name: "Barbearia do Zé", style });
 ok(md.startsWith("# DESIGN.md · Barbearia do Zé") && md.includes("Barbearia clássica") && md.includes(PALETTES.grafite.colors.primary), "DESIGN.md com nome, estilo e cores");
-ok(md.includes("DM Serif Display") && md.includes("Botões: retos") && md.includes("1. Abertura: foto de fundo"), "DESIGN.md com fontes, formas e seções");
+ok(md.includes("DM Serif Display") && md.includes("Botões: bloco com a seta") && md.includes("1. Abertura: foto de fundo"), "DESIGN.md com fontes, formas e seções");
 ok(!md.includes(doc.business.phone || "@@") && !/whatsapp\s*:\s*\d/i.test(md), "DESIGN.md não leva dados do negócio além do nome");
 
 // ── estilo escolhido pelo nicho (item 34) ──
@@ -43,7 +43,7 @@ ok(stylesFor("japones")[0].style.id === "noite" && stylesFor("japones")[0].recom
 ok(parseStyleChoice("livre") === "livre" && parseStyleChoice("boutique") === "boutique" && parseStyleChoice("x;drop") === "auto" && parseStyleChoice(undefined) === "auto", "escolha de estilo validada (padrão: a IA escolhe)");
 const base = defaultPlan("pizzarias");
 const dressed = planWithStyle({ ...base, sections: [{ type: "hero", layout: "split" }, { type: "about", layout: "split" }, { type: "footer", layout: "simple" }] }, style);
-ok(dressed.palette === "grafite" && dressed.fontHeading === "dmserif" && dressed.buttons === "square" && dressed.radius === "none" && dressed.colors.bg === PALETTES.grafite.colors.bg, "plano vestido com o tema do estilo");
+ok(dressed.palette === "grafite" && dressed.fontHeading === "dmserif" && dressed.buttons === "block" && dressed.radius === "none" && dressed.colors.bg === PALETTES.grafite.colors.bg, "plano vestido com o tema do estilo");
 ok(dressed.sections.map((s) => `${s.type}:${s.layout}`).join(",") === "hero:cover,about:split,footer:columns", "ordem das seções da IA, layout de cada uma do estilo");
 const keys = (m: "auto" | "fixed" | "livre") => Object.keys((planSchema(m) as { properties: object }).properties);
 ok(keys("auto").includes("style") && keys("auto").includes("styleReason") && !keys("auto").includes("palette"), "modo auto: a IA escolhe o estilo e diz por quê, sem inventar paleta");
@@ -70,6 +70,15 @@ ok(parsePlan({ fontHeading: "lobster", fontBody: "lobster" }, "pizzarias").fontB
 for (const id of ["brasa", "carvao", "tomate"]) {
   const c = PALETTES[id].colors;
   ok(contrast(c.text, c.bg) >= 7 && contrast(c.muted, c.bg) >= 4.5 && contrast(c.onPrimary, c.primary) >= 4.5, `paleta ${id} com contraste AA`);
+}
+
+// botões sem repetição: com chamada final, o contato não repete o botão
+{
+  const withCta = composeSite({ name: "Lume", plan: { ...defaultPlan("pizzarias"), sections: [{ type: "hero", layout: "immersive" }, { type: "contact", layout: "split" }, { type: "cta", layout: "band" }, { type: "footer", layout: "simple" }] }, content: defaultContent("Lume", "pizzarias") });
+  const noCta = composeSite({ name: "Lume", plan: { ...defaultPlan("pizzarias"), sections: [{ type: "hero", layout: "immersive" }, { type: "contact", layout: "split" }, { type: "footer", layout: "simple" }] }, content: defaultContent("Lume", "pizzarias") });
+  const buttons = (d: typeof withCta, t: string) => d.sections.filter((x) => x.type === t).flatMap((x) => x.nodes).filter((n) => n.kind === "button").length;
+  ok(buttons(withCta, "contact") === 0 && buttons(withCta, "cta") === 1 && buttons(withCta, "hero") === 1, "com chamada final: contato sem botão (abertura e chamada final com um cada)");
+  ok(buttons(noCta, "contact") === 1, "sem chamada final: o contato mantém o botão");
 }
 
 console.log(`\n${pass} passaram, ${fail} falharam`);

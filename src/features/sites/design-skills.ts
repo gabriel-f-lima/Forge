@@ -73,6 +73,7 @@ Visual:
 - sobretítulo em caixa-alta em cima de todo título;
 - todas as seções centralizadas, com o mesmo fundo e o mesmo espaçamento;
 - três cartões iguais com ícone em todas as seções;
+- o mesmo botão repetido em toda seção e na mesma tela (um botão principal por tela basta; o contato já lista WhatsApp e telefone);
 - degradê roxo-azul, brilho neon e sombras exageradas;
 - fotos de banco de imagens sem relação com o negócio.
 Texto (não use estas fórmulas):

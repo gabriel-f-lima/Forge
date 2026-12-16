@@ -179,6 +179,17 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
 - **Cabeçalho:** sobre a foto da abertura fica 100% transparente (texto branco e botão contornado que se preenche de
   branco no hover); nas outras aberturas, 100% sólido na cor do fundo. Os links ganham um sublinhado que cresce no
   hover. Sem vidro meio transparente.
+- **Botões dos sites:** três formas com cara própria, escolhidas pelo estilo (e trocáveis no editor): **bloco com
+  seta** (rótulo e um quadrado à parte com a seta em cores invertidas; no hover os dois viram um bloco só), **sombra
+  marcada** (borda grossa e sombra dura deslocada; no hover o botão afunda nela) e **sublinhado** (texto grande
+  sublinhado com a seta num círculo; no hover o sublinhado sobe e preenche). No lugar do ícone do WhatsApp, uma seta
+  no fim (↗ quando sai do site, → quando leva a outra parte) que sai e volta no hover. Sobre a foto os botões ficam
+  em branco e preto com a cor da marca no quadrado ou na sombra; nas faixas coloridas a borda e a sombra contrastam
+  com o botão. Sites salvos com as formas antigas (pílula, arredondado, reto) são convertidos ao abrir.
+- **Sem botão repetido:** a primeira tela tem só o botão do cabeçalho (contornado) e o da abertura (cheio); a barra
+  de horário/endereço não leva botão; com chamada final, o contato lista WhatsApp, telefone e endereço sem repetir o
+  botão; o botão flutuante do WhatsApp só aparece depois da abertura com foto e some quando o cabeçalho fixo já tem
+  o contato.
 - **Editor:** à esquerda, Seções (ordem, ocultar, adicionar com miniaturas) e Estilo (paleta, fontes, botões, cantos);
   à direita, o inspetor do que estiver selecionado (layout por miniaturas, texto, imagem, botão); no topo, Gerar com
   IA, Configurações (dados do negócio, equipe, versões) e Publicar. No celular, barra inferior com folha.

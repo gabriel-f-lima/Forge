@@ -70,14 +70,14 @@ for (const [id, p] of Object.entries(PALETTES)) {
     console.log("  botão na faixa escura", id);
   }
   const br = bandVars("primary", c)!;
-  if (contrast(br["--s-text"], c.primary) < 4.5 || contrast(br["--s-muted"], c.primary) < 4.5 || contrast(br["--s-on-primary"], br["--s-primary"]) < 4.5) {
+  if (contrast(br["--s-text"], c.primary) < 4.5 || contrast(br["--s-muted"], c.primary) < 4.5 || contrast(br["--s-on-primary"], br["--s-primary"]) < 4.5 || contrast(br["--s-edge"], br["--s-primary"]) < 3) {
     allBrand = false;
     console.log("  faixa de destaque", id);
   }
 }
 ok(allText, "faixa escura: texto e texto suave legíveis (4,5:1) em todas as paletas");
 ok(allButtons, "faixa escura: botão visível e com texto legível em todas as paletas");
-ok(allBrand, "faixa de destaque: textos e botões legíveis em todas as paletas");
+ok(allBrand, "faixa de destaque: textos, botões e a sombra dura dos botões visíveis em todas as paletas");
 ok(bandVars("bg", PALETTES.creme.colors) === null && bandVars("surface", PALETTES.noite.colors) === null, "fundos claros não mudam nada");
 ok(bandVars("accent", PALETTES.creme.colors) === null, "faixa clara (detalhe em paleta clara) mantém o texto normal");
 

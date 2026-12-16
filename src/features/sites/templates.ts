@@ -2,7 +2,7 @@ import { prospectCategories } from "@/features/prospect/config";
 import { applyArt, applyTone, parseArt, parseTone, resolveTones, type ArtDirection, type Tone } from "./art";
 import { fixColors } from "./color";
 import {
-  BUTTON_STYLES,
+  buttonStyle,
   cleanText,
   BODY_FONT_IDS,
   FONT_IDS,
@@ -132,19 +132,19 @@ const plan = (palette: string, fontHeading: FontId, fontBody: FontId, buttons: B
 });
 
 const PLANS: Record<NicheGroup, SitePlan> = {
-  Comida: plan("terra", "fraunces", "dmsans", "pill", "md", [
+  Comida: plan("terra", "fraunces", "dmsans", "offset", "md", [
     ["hero", "immersive"], ["about", "overlap"], ["menu", "list"], ["gallery", "mosaic"], ["features", "lines"], ["testimonials", "cards"], ["contact", "split"], ["cta", "band"], ["footer", "columns"],
   ]),
-  Beleza: plan("rosa", "playfair", "manrope", "pill", "lg", [
+  Beleza: plan("rosa", "playfair", "manrope", "line", "lg", [
     ["hero", "split-left"], ["features", "cards"], ["about", "split-right"], ["menu", "center"], ["gallery", "strip"], ["testimonials", "quote"], ["contact", "card"], ["cta", "card"], ["footer", "simple"],
   ]),
-  "Moda e casa": plan("areia", "cormorant", "inter", "square", "none", [
+  "Moda e casa": plan("areia", "cormorant", "inter", "line", "none", [
     ["hero", "immersive"], ["gallery", "strip"], ["about", "split"], ["features", "split"], ["menu", "cards"], ["testimonials", "cards"], ["contact", "split"], ["cta", "split"], ["footer", "columns"],
   ]),
-  "Eventos e serviços": plan("oceano", "bricolage", "dmsans", "rounded", "md", [
+  "Eventos e serviços": plan("oceano", "bricolage", "dmsans", "block", "md", [
     ["hero", "immersive"], ["features", "cards"], ["about", "split-right"], ["menu", "cards"], ["gallery", "grid"], ["testimonials", "cards"], ["contact", "center"], ["cta", "band"], ["footer", "columns"],
   ]),
-  Geral: plan("oliva", "outfit", "inter", "rounded", "md", [
+  Geral: plan("oliva", "outfit", "inter", "block", "md", [
     ["hero", "immersive"], ["about", "split"], ["features", "cards"], ["menu", "list"], ["gallery", "grid"], ["testimonials", "cards"], ["contact", "split"], ["cta", "band"], ["footer", "simple"],
   ]),
 };
@@ -450,8 +450,11 @@ export function composeSite(input: { name: string; plan: SitePlan; content: Site
 function composeSections(p: SitePlan, content: SiteContent, name: string): Section[] {
   const ordered = normalizeOrder(p.sections);
   const tones = resolveTones(ordered);
+  const hasCta = ordered.some((s) => s.type === "cta");
   return ordered.map((s, i) => {
     const section = buildSection(s.type, s.layout, content, name);
+    // com chamada final no site, o contato não repete o botão: já lista WhatsApp, telefone e endereço
+    if (hasCta && section.type === "contact") section.nodes = section.nodes.filter((n) => n.kind !== "button");
     applyTone(section, tones[i]);
     if (p.art) applyArt(section, p.art);
     return section;
@@ -513,7 +516,7 @@ export function parsePlan(raw: unknown, niche: string | null): SitePlan {
     colors: custom ? (Object.fromEntries(keys.map((k) => [k, (rc[k] as string).toLowerCase()])) as ThemeColors) : PALETTES[palette].colors,
     fontHeading: oneOf(r.fontHeading, FONT_IDS, base.fontHeading),
     fontBody: oneOf(r.fontBody, BODY_FONT_IDS, base.fontBody),
-    buttons: oneOf(r.buttons, BUTTON_STYLES, base.buttons),
+    buttons: buttonStyle(r.buttons, base.buttons),
     radius: oneOf(r.radius, THEME_RADII, base.radius),
     sections: sections.length >= 4 ? sections : base.sections,
     ...(r.art && typeof r.art === "object" ? { art: parseArt(r.art) } : {}),
