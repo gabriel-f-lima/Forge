@@ -1,5 +1,6 @@
 import {
   BUTTON_STYLES,
+  BODY_FONT_IDS,
   FONT_IDS,
   SECTION_TYPES,
   THEME_RADII,
@@ -47,7 +48,7 @@ const PLAN_PROPS = {
     "onPrimary",
   ]),
   fontHeading: { type: "string", enum: FONT_IDS },
-  fontBody: { type: "string", enum: FONT_IDS },
+  fontBody: { type: "string", enum: BODY_FONT_IDS },
   buttons: { type: "string", enum: [...BUTTON_STYLES] },
   radius: { type: "string", enum: [...THEME_RADII] },
   sections: list({

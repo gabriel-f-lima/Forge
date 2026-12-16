@@ -5,7 +5,7 @@ import { useState } from "react";
 import { routes } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
 import { contrast } from "../color";
-import { BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONTS, LAYOUTS, MOTION_PLANS, MOTIONS, SECTION_LABELS, THEME_RADII, walk, type FontId, type Motion } from "../doc";
+import { BODY_FONT_IDS, BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONT_KIND_LABELS, FONTS, LAYOUTS, MOTION_PLANS, MOTIONS, SECTION_LABELS, THEME_RADII, walk, type FontId, type FontKind, type Motion } from "../doc";
 import { designMd, stylesFor } from "../styles";
 import { PALETTES } from "../templates";
 import { downloadText, StyleSwatch } from "./StylesDialog";
@@ -219,24 +219,39 @@ function StyleTab() {
   );
 }
 
+const FONT_KINDS: FontKind[] = ["serif", "sans", "display", "script"];
+
+/** Fontes agrupadas por tipo; nos textos só aparecem as de leitura (com e sem serifa). */
 function FontGrid({ value, onChange, heading = false }: { value: FontId; onChange: (v: FontId) => void; heading?: boolean }) {
+  const ids = heading ? FONT_IDS : BODY_FONT_IDS;
   return (
-    <div role="radiogroup" aria-label={heading ? "Fonte dos títulos" : "Fonte dos textos"} className="grid grid-cols-2 gap-1.5">
-      {FONT_IDS.map((id) => (
-        <button
-          key={id}
-          type="button"
-          role="radio"
-          aria-checked={value === id}
-          onClick={() => onChange(id)}
-          className={cn("flex items-baseline gap-2 border px-2.5 py-2 text-left", value === id ? "border-signal bg-signal-ghost/40" : "border-ink-700 hover:border-ink-500")}
-        >
-          <span className="text-[1.125rem] leading-none text-ink-50" style={{ fontFamily: FONTS[id].stack, fontWeight: heading ? FONTS[id].bold : 400 }}>
-            Aa
-          </span>
-          <span className="truncate text-[0.6875rem] text-ink-300">{FONTS[id].label}</span>
-        </button>
-      ))}
+    <div role="radiogroup" aria-label={heading ? "Fonte dos títulos" : "Fonte dos textos"} className="grid gap-3">
+      {FONT_KINDS.map((kind) => {
+        const group = ids.filter((id) => FONTS[id].kind === kind);
+        if (!group.length) return null;
+        return (
+          <div key={kind}>
+            <p className="mb-1 text-[0.625rem] font-medium tracking-[0.12em] text-ink-500 uppercase">{FONT_KIND_LABELS[kind]}</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {group.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={value === id}
+                  onClick={() => onChange(id)}
+                  className={cn("flex items-baseline gap-2 border px-2.5 py-2 text-left", value === id ? "border-signal bg-signal-ghost/40" : "border-ink-700 hover:border-ink-500")}
+                >
+                  <span className="text-[1.125rem] leading-none text-ink-50" style={{ fontFamily: FONTS[id].stack, fontWeight: heading ? FONTS[id].bold : 400 }}>
+                    Aa
+                  </span>
+                  <span className="truncate text-[0.6875rem] text-ink-300">{FONTS[id].label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { applyStyle, designMd, nicheStyle, parseStyleChoice, planWithStyle, SITE_STYLES, stylesFor } from "../styles.ts";
 import { contrast } from "../color.ts";
-import { LAYOUTS, type SectionType } from "../doc.ts";
+import { BODY_FONT_IDS, FONTS, LAYOUTS, type SectionType } from "../doc.ts";
 import { composeSite, defaultContent, defaultPlan, PALETTES, parsePlan, starterDoc } from "../templates.ts";
 import { planSchema } from "../ai-schema.ts";
 
@@ -38,7 +38,7 @@ ok(md.includes("DM Serif Display") && md.includes("Botões: retos") && md.includ
 ok(!md.includes(doc.business.phone || "@@") && !/whatsapp\s*:\s*\d/i.test(md), "DESIGN.md não leva dados do negócio além do nome");
 
 // ── estilo escolhido pelo nicho (item 34) ──
-ok(nicheStyle("pizzarias").id === "cantina" && nicheStyle("barbearias").id === "barbearia" && nicheStyle("hoteis").id === "pousada" && nicheStyle(null).id === "confianca", "cada nicho tem um estilo indicado (e um padrão sem nicho)");
+ok(nicheStyle("pizzarias").id === "forno" && nicheStyle("restaurantes").id === "cantina" && nicheStyle("barbearias").id === "barbearia" && nicheStyle("hoteis").id === "pousada" && nicheStyle(null).id === "confianca", "cada nicho tem um estilo indicado (e um padrão sem nicho)");
 ok(stylesFor("japones")[0].style.id === "noite" && stylesFor("japones")[0].recommended, "o indicado para o nicho vem primeiro na lista");
 ok(parseStyleChoice("livre") === "livre" && parseStyleChoice("boutique") === "boutique" && parseStyleChoice("x;drop") === "auto" && parseStyleChoice(undefined) === "auto", "escolha de estilo validada (padrão: a IA escolhe)");
 const base = defaultPlan("pizzarias");
@@ -59,6 +59,18 @@ ok(applyStyle(moving, style).theme.motion === "lively", "trocar de estilo manté
 ok(parsePlan({ motion: "lively" }, null).motion === "lively" && parsePlan({ motion: "rápido" }, null).motion === undefined, "nível da IA validado");
 ok(composeSite({ name: "X", plan: { ...defaultPlan(null), motion: "soft" }, content: defaultContent("X", null) }).theme.motion === "soft", "o site gerado leva as animações do plano");
 ok(designMd(moving, { name: "X" }).includes("## Movimento") && designMd(moving, { name: "X" }).includes("marcantes"), "DESIGN.md descreve as animações");
+
+// fontes por tipo de negócio
+ok(nicheStyle("hamburguerias").fontHeading === "anton" && nicheStyle("acai").fontHeading === "pacifico" && nicheStyle("tatuagem").fontHeading === "bebas" && nicheStyle("joias").fontHeading === "cinzel", "nichos com fonte de título marcante (lanchonete, açaí, tatuagem, joias)");
+ok(SITE_STYLES.every((s) => BODY_FONT_IDS.includes(s.fontBody)), "todo estilo usa fonte de leitura no texto");
+ok(SITE_STYLES.every((s) => PALETTES[s.palette]), "todo estilo aponta para uma paleta existente");
+ok(new Set(SITE_STYLES.map((s) => s.id)).size === SITE_STYLES.length, "ids dos estilos não se repetem");
+ok((planSchema("livre").properties.fontBody as { enum: string[] }).enum.every((id) => FONTS[id as keyof typeof FONTS].kind !== "script" && FONTS[id as keyof typeof FONTS].kind !== "display"), "IA só escolhe fonte de leitura para o texto");
+ok(parsePlan({ fontHeading: "lobster", fontBody: "lobster" }, "pizzarias").fontBody !== "lobster" && parsePlan({ fontHeading: "lobster", fontBody: "lobster" }, "pizzarias").fontHeading === "lobster", "plano da IA com fonte desenhada no texto é corrigido");
+for (const id of ["brasa", "carvao", "tomate"]) {
+  const c = PALETTES[id].colors;
+  ok(contrast(c.text, c.bg) >= 7 && contrast(c.muted, c.bg) >= 4.5 && contrast(c.onPrimary, c.primary) >= 4.5, `paleta ${id} com contraste AA`);
+}
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

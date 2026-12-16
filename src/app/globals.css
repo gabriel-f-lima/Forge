@@ -607,6 +607,68 @@
 .site-view .s-link:hover {
   text-decoration-color: currentColor;
 }
+/* fontes de um peso só (Anton, Lobster…): nada de negrito falso */
+.site-view {
+  font-synthesis-weight: none;
+}
+/* links do cabeçalho: o sublinhado cresce da esquerda no hover e some pela direita */
+.site-view .s-nav {
+  position: relative;
+  opacity: 0.82;
+  transition: opacity 0.25s;
+}
+.site-view .s-nav::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -5px;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.site-view .s-nav:hover,
+.site-view .s-nav:focus-visible {
+  opacity: 1;
+}
+.site-view .s-nav:hover::after,
+.site-view .s-nav:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+/* botão do cabeçalho e botões contornados sobre a foto: preenchem de branco no hover */
+.site-view .s-head-cta {
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.25s;
+}
+.site-view .s-head-cta:not(.s-head-cta-clear):hover {
+  transform: translateY(-1px);
+}
+.site-view .s-head-cta svg:last-child {
+  transition: transform 0.25s;
+}
+.site-view .s-head-cta-clear:hover,
+.site-view .s-head-cta-clear:focus-visible,
+.site-view .s-btn-clear:hover,
+.site-view .s-btn-clear:focus-visible {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #111111 !important;
+}
+.site-view .s-head-cta-clear:hover svg:last-child {
+  transform: translate(2px, -2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-view .s-nav::after,
+  .site-view .s-head-cta,
+  .site-view .s-head-cta svg:last-child {
+    transition: none;
+  }
+}
 .site-edit [data-node],
 .site-edit [data-section],
 .site-edit [data-business] {

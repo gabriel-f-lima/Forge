@@ -20,6 +20,13 @@ Um site profissional nasce de UMA ideia forte, não de uma lista de seções.
 export const TYPOGRAPHY_SKILL = `# Skill: tipografia
 - Títulos com personalidade e texto neutro e muito legível: serifa expressiva + sem serifa limpa, ou sem serifa forte + sem serifa neutra. Nunca duas fontes de personalidade forte juntas.
 - Serifas pedem sofisticação, tradição ou acolhimento (restaurante, confeitaria, advocacia, moda); sem serifa geométrica ou grotesca pede energia e precisão (academia, tecnologia, estética, oficina); arredondada só para público infantil ou muito leve.
+- A fonte do título é a voz da marca; escolha a que o cliente reconheceria na fachada do negócio:
+  - impacto condensada em caixa-alta (anton, bebas, oswald) = lanchonete, academia, oficina, tatuagem, esportes;
+  - desenhada à mão (lobster, pacifico, dancing, yellowtail, caveat, marker) = pizzaria, açaí, doceria, café artesanal, barbearia vintage. Só em títulos curtos de até 6 palavras;
+  - monumental ou fina (cinzel, italiana) = joalheria, vinhos, estética premium, noivas;
+  - larga e ousada (syne, unbounded) = estúdio criativo, fotografia, eventos;
+  - retrô e placa (righteous, bungee, alfaslab, abril) = sorveteria, food truck, cervejaria, confeitaria chique.
+- O texto corrido é sempre uma fonte de leitura (inter, dmsans, manrope, nunito, lora): nunca use a fonte de impacto ou desenhada no texto.
 - Escala de títulos (typeScale): editorial = títulos enormes e poucas palavras, contraste dramático entre título e texto (moda, gastronomia autoral, beleza premium, arte); balanced = equilíbrio para a maioria dos negócios; compact = títulos contidos quando há muita informação prática (serviços técnicos, saúde, cursos).
 - Sobretítulos (eyebrows), o texto pequeno em caixa-alta acima do título, são tempero: usados em todas as seções viram muleta de site feito por IA. Prefira "some" (só onde orientam a leitura) ou "none" em sites editoriais.`;
 

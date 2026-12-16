@@ -93,9 +93,11 @@ function TextView({ node, ctx, h1 = false }: { node: TextNode; ctx: Ctx; h1?: bo
   if (!ctx.edit && (node.draft || !node.text)) return null;
   const Tag = node.role === "title" ? (h1 ? "h1" : "h2") : "p";
   const editing = ctx.edit?.selectedId === node.id;
-  const heading = node.font === "heading";
-  const font = FONTS[heading ? ctx.theme.fontHeading : ctx.theme.fontBody];
   const px = typeof node.size === "number" ? node.size : TEXT_SIZES[node.size];
+  const headingFont = FONTS[ctx.theme.fontHeading];
+  // letra desenhada à mão só nos títulos grandes; nos pequenos (nome do prato, do serviço) fica a do texto
+  const heading = node.font === "heading" && !(headingFont.kind === "script" && px < 26);
+  const font = heading ? headingFont : FONTS[ctx.theme.fontBody];
   const weight = node.weight === "bold" ? (heading ? font.bold : 700) : node.weight === "medium" ? (heading ? Math.min(font.bold, 500) : 600) : 400;
   const light = node.role === "title" || node.color === "text" ? "#ffffff" : "rgba(255,255,255,0.86)";
   const style: CSSProperties = {
@@ -104,12 +106,12 @@ function TextView({ node, ctx, h1 = false }: { node: TextNode; ctx: Ctx; h1?: bo
     fontWeight: weight,
     textAlign: node.align === "start" ? "left" : node.align === "end" ? "right" : "center",
     fontFamily: heading ? "var(--s-font-h)" : "var(--s-font-b)",
-    lineHeight: node.role === "title" ? (px >= 48 ? 1.04 : 1.14) : node.role === "eyebrow" || node.role === "price" ? 1.3 : 1.65,
-    letterSpacing: node.role === "eyebrow" ? "0.18em" : heading && px >= 28 ? font.tracking : undefined,
+    lineHeight: node.role === "title" ? (px >= 48 ? 1.04 : 1.14) + (heading ? (font.lead ?? 0) : 0) : node.role === "eyebrow" || node.role === "price" ? 1.3 : 1.65,
+    letterSpacing: node.role === "eyebrow" ? "0.18em" : heading && (px >= 28 || font.caps) ? font.tracking : undefined,
     textWrap: node.role === "title" ? "balance" : "pretty",
     whiteSpace: "pre-line",
     overflowWrap: "anywhere",
-    ...(node.role === "eyebrow" ? { textTransform: "uppercase" } : {}),
+    ...(node.role === "eyebrow" || (heading && font.caps) ? { textTransform: "uppercase" } : {}),
     ...(node.role === "body" || node.role === "subtitle" ? { maxWidth: "62ch", marginInline: node.align === "center" ? "auto" : node.align === "end" ? "0 0 0 auto" : undefined } : {}),
   };
   const editable =
@@ -275,7 +277,7 @@ function ButtonView({ node, ctx }: { node: ButtonNode; ctx: Ctx }) {
     <a
       {...mark(ctx, node.id)}
       {...linkAttrs(ctx, href, external)}
-      className="s-btn inline-flex items-center justify-center gap-2 font-semibold transition-[transform,opacity] hover:-translate-y-px hover:opacity-90"
+      className={cn("s-btn inline-flex items-center justify-center gap-2 font-semibold transition-[transform,opacity,background-color,color] hover:-translate-y-px", ctx.onImage && node.variant !== "solid" ? "s-btn-clear" : "hover:opacity-90")}
       style={{ ...style, padding: pad, borderRadius: BUTTON_RADIUS[ctx.theme.buttons], fontSize: node.size === "lg" ? 17 : node.size === "sm" ? 14 : 15, fontFamily: "var(--s-font-b)" }}
     >
       {node.action === "whatsapp" && <Icon name="whatsapp" size={node.size === "lg" ? 19 : 17} />}
@@ -356,6 +358,7 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M12 7.5V12l3 2" />
     </>
   ),
+  arrow: <path d="M7 17 17 7M9 7h8v8" />,
   instagram: (
     <>
       <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
@@ -502,7 +505,7 @@ function CoverHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: 
   );
 }
 
-/** Barra de vidro da abertura imersiva: horário, endereço e o botão de contato (dados que o dono confirma). */
+/** Barra da abertura imersiva: horário, endereço e o botão de contato (dados que o dono confirma), direto sobre a foto. */
 function InfoBar({ ctx }: { ctx: Ctx }) {
   const b = ctx.business;
   const wa = brPhone(b.whatsapp);
@@ -513,22 +516,20 @@ function InfoBar({ ctx }: { ctx: Ctx }) {
   ].filter((c) => c.value || ctx.edit);
   if (!cells.length) return null;
   const cta = wa ? { href: `https://wa.me/${wa}`, label: "Chamar no WhatsApp", external: true } : tel ? { href: `tel:+${tel}`, label: "Ligar agora", external: false } : null;
+  const line = "rgba(255,255,255,0.3)";
   return (
-    <div
-      className="mx-auto grid w-full max-w-[880px] gap-px overflow-hidden text-left text-white @2xl:flex @2xl:items-stretch"
-      style={{ background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.24)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderRadius: "calc(var(--s-radius) * 1.6 + 10px)" }}
-    >
-      {cells.map((c) => (
-        <div key={c.label} className="min-w-0 flex-1 px-6 py-4">
+    <div className="mx-auto grid w-full max-w-[920px] text-left text-white @2xl:flex @2xl:items-center" style={{ borderTop: `1px solid ${line}` }}>
+      {cells.map((c, i) => (
+        <div key={c.label} className={cn("min-w-0 flex-1 py-4 @2xl:px-7 @2xl:first:pl-0", i > 0 && "border-t @2xl:border-t-0 @2xl:border-l")} style={{ borderColor: line }}>
           <p className="text-[11px] font-semibold tracking-[0.18em] uppercase opacity-70">{c.label}</p>
           <p className="mt-1 truncate text-[15px] font-medium">{c.value || <em className="opacity-70">a confirmar com o dono</em>}</p>
         </div>
       ))}
       {cta && (
-        <div className="flex items-center p-2">
+        <div className="flex items-center pt-2 pb-1 @2xl:py-3 @2xl:pl-6">
           <a
             {...linkAttrs(ctx, cta.href, cta.external)}
-            className="inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap"
+            className="s-btn inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-[15px] font-semibold whitespace-nowrap transition-[transform,opacity] hover:-translate-y-px hover:opacity-90"
             style={{ background: "#ffffff", color: "#111111", borderRadius: BUTTON_RADIUS[ctx.theme.buttons] }}
           >
             {wa && <Icon name="whatsapp" size={17} />}
@@ -541,7 +542,7 @@ function InfoBar({ ctx }: { ctx: Ctx }) {
 }
 
 /**
- * Abertura imersiva: foto em tela cheia, título grande no centro e a barra de vidro com os
+ * Abertura imersiva: foto em tela cheia, título grande no centro e a barra com os
  * dados do negócio. Sem foto, um fundo escuro a partir da cor de destaque (texto sempre claro).
  */
 function ImmersiveHero({ section, ctx, p, first }: { section: Section; ctx: Ctx; p: Parts; first: boolean }) {
@@ -613,7 +614,7 @@ function Features({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts })
             const title = pick(g, "title");
             return (
               <Item key={g.id} group={g} ctx={ctx} className="grid grid-cols-[auto_1fr] gap-x-6 border-t py-7 first:border-t-0 first:pt-0" style={{ borderColor: `color-mix(in srgb, ${v("text")} 14%, transparent)` }}>
-                <span className="pt-1 text-[15px] font-semibold" style={{ color: v("primary"), fontFamily: "var(--s-font-h)" }}>
+                <span className="pt-1 text-[15px] font-semibold" style={{ color: v("primary"), fontFamily: "var(--s-font-n)" }}>
                   {num(i)}
                 </span>
                 <div className="flex flex-col gap-2">
@@ -642,7 +643,7 @@ function Features({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts })
             className={cn("flex flex-col gap-3", lines ? "border-t-2 pt-6" : "p-7 @3xl:p-8")}
             style={lines ? { borderColor: i === 0 ? v("primary") : `color-mix(in srgb, ${v("text")} 16%, transparent)` } : { background: v(cardBg(section)), borderRadius: IMAGE_RADIUS.md }}
           >
-            <span className={cn("font-semibold", lines ? "text-[42px] leading-none" : "grid size-11 place-items-center text-[15px]")} style={lines ? { color: `color-mix(in srgb, ${v("primary")} 55%, transparent)`, fontFamily: "var(--s-font-h)" } : { background: v("primary"), color: on("primary"), borderRadius: "999px", fontFamily: "var(--s-font-h)" }}>
+            <span className={cn("font-semibold", lines ? "text-[42px] leading-none" : "grid size-11 place-items-center text-[15px]")} style={lines ? { color: `color-mix(in srgb, ${v("primary")} 55%, transparent)`, fontFamily: "var(--s-font-n)" } : { background: v("primary"), color: on("primary"), borderRadius: "999px", fontFamily: "var(--s-font-n)" }}>
               {num(i)}
             </span>
             <Content nodes={g.children} ctx={ctx} className="mt-1 gap-2" />
@@ -864,7 +865,7 @@ function Cta({ section, ctx, p }: { section: Section; ctx: Ctx; p: Parts }) {
 function Footer({ section, ctx, p, nav }: { section: Section; ctx: Ctx; p: Parts; nav: NavLink[] }) {
   const b = ctx.business;
   const brand = (
-    <p className="text-[22px]" style={{ fontFamily: "var(--s-font-h)", fontWeight: FONTS[ctx.theme.fontHeading].bold, color: v("text"), letterSpacing: FONTS[ctx.theme.fontHeading].tracking }}>
+    <p className="text-[22px]" style={{ fontFamily: "var(--s-font-h)", fontWeight: FONTS[ctx.theme.fontHeading].bold, color: v("text"), letterSpacing: FONTS[ctx.theme.fontHeading].tracking, textTransform: FONTS[ctx.theme.fontHeading].caps ? "uppercase" : undefined }}>
       {b.name}
     </p>
   );
@@ -934,7 +935,12 @@ function navLinks(doc: SiteDoc, edit: boolean): NavLink[] {
   return out.slice(0, 4);
 }
 
-function SiteHeader({ ctx, nav, overlay, glass = false }: { ctx: Ctx; nav: NavLink[]; overlay: boolean; glass?: boolean }) {
+/**
+ * Cabeçalho: sobre a foto da abertura é 100% transparente (texto branco, botão contornado
+ * que se preenche no hover); nas outras aberturas é 100% sólido na cor do fundo. Nada de
+ * vidro meio transparente. Links com sublinhado que cresce no hover (CSS .s-nav).
+ */
+function SiteHeader({ ctx, nav, overlay }: { ctx: Ctx; nav: NavLink[]; overlay: boolean }) {
   const b = ctx.business;
   const wa = brPhone(b.whatsapp);
   const tel = brPhone(b.phone);
@@ -943,36 +949,34 @@ function SiteHeader({ ctx, nav, overlay, glass = false }: { ctx: Ctx; nav: NavLi
   return (
     <header
       {...(ctx.edit ? { "data-business": "" } : {})}
-      {...(overlay ? {} : { "data-head": "" })}
+      {...(overlay ? { "data-head-clear": "" } : { "data-head": "" })}
       className={cn("z-30 w-full", overlay ? "absolute inset-x-0 top-0" : "sticky top-0 border-b")}
-      style={overlay ? { color: "#ffffff" } : { background: `color-mix(in srgb, ${v("bg")} 90%, transparent)`, backdropFilter: "blur(12px)", borderColor: `color-mix(in srgb, ${v("text")} 10%, transparent)`, color: v("text") }}
+      style={overlay ? { color: "#ffffff" } : { background: v("bg"), borderColor: `color-mix(in srgb, ${v("text")} 10%, transparent)`, color: v("text") }}
     >
-      <div
-        className={cn(WRAP, "flex h-[68px] items-center gap-6", glass && "mt-4 h-[62px] max-w-[1120px]")}
-        style={
-          glass
-            ? { background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.22)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", borderRadius: "999px", width: "calc(100% - 32px)", paddingInline: "10px 8px" }
-            : undefined
-        }
-      >
-        <a {...linkAttrs(ctx, "#topo")} className="min-w-0 truncate text-[19px]" style={{ fontFamily: "var(--s-font-h)", fontWeight: font.bold, letterSpacing: font.tracking }}>
+      <div className={cn(WRAP, "flex items-center gap-6", overlay ? "h-[84px]" : "h-[68px]")}>
+        <a
+          {...linkAttrs(ctx, "#topo")}
+          className="min-w-0 truncate text-[19px]"
+          style={{ fontFamily: "var(--s-font-h)", fontWeight: font.bold, letterSpacing: font.tracking, textTransform: font.caps ? "uppercase" : undefined, ...(font.kind === "script" ? { fontSize: 23, lineHeight: 1.5 } : {}) }}
+        >
           {b.name}
         </a>
-        <nav aria-label="Seções" className="ml-auto hidden items-center gap-7 text-[15px] @3xl:flex">
+        <nav aria-label="Seções" className="ml-auto hidden items-center gap-8 text-[15px] font-medium @3xl:flex">
           {/* sem WhatsApp nem telefone, o botão já é "Contato": não repete o link ao lado */}
           {nav.filter((l) => l.label !== cta.label).map((l) => (
-            <a key={l.href} {...linkAttrs(ctx, l.href)} className="s-link opacity-85 hover:opacity-100">
+            <a key={l.href} {...linkAttrs(ctx, l.href)} className="s-nav">
               {l.label}
             </a>
           ))}
         </nav>
         <a
           {...linkAttrs(ctx, cta.href, cta.external)}
-          className="ml-auto inline-flex shrink-0 items-center gap-2 px-4 py-2 text-[14px] font-semibold @3xl:ml-0"
-          style={overlay ? { background: "#ffffff", color: "#111111", borderRadius: BUTTON_RADIUS[ctx.theme.buttons] } : { background: v("primary"), color: v("onPrimary"), borderRadius: BUTTON_RADIUS[ctx.theme.buttons] }}
+          className={cn("s-head-cta ml-auto inline-flex shrink-0 items-center gap-2 px-4 py-2 text-[14px] font-semibold @3xl:ml-0", overlay && "s-head-cta-clear")}
+          style={overlay ? { border: "1px solid rgba(255,255,255,0.75)", borderRadius: BUTTON_RADIUS[ctx.theme.buttons] } : { background: v("primary"), color: v("onPrimary"), borderRadius: BUTTON_RADIUS[ctx.theme.buttons] }}
         >
           {wa && <Icon name="whatsapp" size={16} />}
           {cta.label}
+          {overlay && !wa && <Icon name="arrow" size={15} />}
         </a>
       </div>
     </header>
@@ -1083,6 +1087,8 @@ export function SiteView({
     "--s-onPrimary": c.onPrimary,
     "--s-font-h": FONTS[doc.theme.fontHeading].stack,
     "--s-font-b": FONTS[doc.theme.fontBody].stack,
+    // números das listas: a letra desenhada à mão não serve para "01", "02"
+    "--s-font-n": FONTS[doc.theme.fontHeading].kind === "script" ? "var(--s-font-b)" : "var(--s-font-h)",
     "--s-radius": THEME_RADIUS[doc.theme.radius],
     background: c.bg,
     color: c.text,
@@ -1103,7 +1109,7 @@ export function SiteView({
       className={cn("site-view @container relative min-h-full antialiased", siteFontVariables, edit && "site-edit")}
       style={style}
     >
-      {doc.business.name && <SiteHeader ctx={ctx} nav={nav} overlay={overlay} glass={heroVariant === "immersive"} />}
+      {doc.business.name && <SiteHeader ctx={ctx} nav={nav} overlay={overlay} />}
       {doc.sections.map((s, i) => (
         <SectionView key={s.id} section={s} ctx={ctx} first={!preview && (s === visible[0] || i === 0)} contactAnchor={i === contactIndex} nav={nav} />
       ))}

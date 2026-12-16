@@ -4,6 +4,7 @@ import { fixColors } from "./color";
 import {
   BUTTON_STYLES,
   cleanText,
+  BODY_FONT_IDS,
   FONT_IDS,
   layoutIds,
   SECTION_TYPES,
@@ -42,6 +43,9 @@ export const PALETTES: Record<string, { label: string; colors: ThemeColors }> = 
   grafite: { label: "Grafite", colors: { bg: "#111214", surface: "#1b1d21", text: "#f2f1ee", muted: "#a5a8ae", primary: "#e7c068", accent: "#34373e", onPrimary: "#111214" } },
   noite: { label: "Noite", colors: { bg: "#0f0e13", surface: "#1b1922", text: "#f6f1e9", muted: "#a8a2b3", primary: "#cba86e", accent: "#2c2937", onPrimary: "#0f0e13" } },
   marinho: { label: "Marinho", colors: { bg: "#0d1626", surface: "#16223a", text: "#eef3fb", muted: "#9fb0c8", primary: "#5fb3ff", accent: "#22324f", onPrimary: "#0d1626" } },
+  brasa: { label: "Brasa", colors: { bg: "#121011", surface: "#1d1a18", text: "#f7efe6", muted: "#b3a79c", primary: "#ff6a2b", accent: "#3a2b23", onPrimary: "#121011" } },
+  carvao: { label: "Carvão", colors: { bg: "#0e0e0f", surface: "#1a1a1c", text: "#f1efe9", muted: "#a3a09a", primary: "#d22b3b", accent: "#2a2a2d", onPrimary: "#ffffff" } },
+  tomate: { label: "Tomate", colors: { bg: "#fbf6ef", surface: "#f3e6d4", text: "#2a1a12", muted: "#6f5848", primary: "#b8321b", accent: "#e9c27a", onPrimary: "#ffffff" } },
 };
 export const PALETTE_IDS = Object.keys(PALETTES);
 
@@ -508,7 +512,7 @@ export function parsePlan(raw: unknown, niche: string | null): SitePlan {
     palette,
     colors: custom ? (Object.fromEntries(keys.map((k) => [k, (rc[k] as string).toLowerCase()])) as ThemeColors) : PALETTES[palette].colors,
     fontHeading: oneOf(r.fontHeading, FONT_IDS, base.fontHeading),
-    fontBody: oneOf(r.fontBody, FONT_IDS, base.fontBody),
+    fontBody: oneOf(r.fontBody, BODY_FONT_IDS, base.fontBody),
     buttons: oneOf(r.buttons, BUTTON_STYLES, base.buttons),
     radius: oneOf(r.radius, THEME_RADII, base.radius),
     sections: sections.length >= 4 ? sections : base.sections,

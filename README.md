@@ -135,7 +135,7 @@ Busca ao vivo de estabelecimentos na API Places (Discover) da TomTom, só no ser
 Ao criar um site (em **Projetos** ou em "Começar a produzir" na prospecção), a IA monta o site sozinha em duas
 etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na página (`/editor/<id>`).
 
-- **Estilos prontos:** na aba Estilo do editor, 10 combinações (paleta, fontes, botões, cantos e layout de cada
+- **Estilos prontos:** na aba Estilo do editor, 18 combinações (paleta, fontes, botões, cantos e layout de cada
   seção) com prévia do próprio site; aplicar mantém textos e fotos e Ctrl+Z desfaz. "Baixar DESIGN.md" leva a
   direção visual em texto para outra ferramenta. Blocos favoritos ficam em "Adicionar seção".
 
@@ -170,8 +170,15 @@ etapas e depois cria as fotos. Em seguida, tudo é editado clicando direto na p�
   contraste AA (vale também quando a pessoa escolhe esse fundo no editor). Sem esses campos, o site sai como antes.
 - **Tela da geração:** etapas com progresso, conceito, estilo com o porquê, as cores da paleta e o número de seções
   aparecem ao vivo; dá para continuar editando enquanto as fotos são criadas.
-- **Visual:** 27 layouts de seção, cabeçalho com menu, botão flutuante de WhatsApp, 15 paletas e 13 fontes
-  hospedadas no próprio site (`src/assets/fonts/sites`, licença OFL; cada site baixa só as que usa).
+- **Visual:** 27 layouts de seção, botão flutuante de WhatsApp, 18 paletas e 31 fontes hospedadas no próprio site
+  (`src/assets/fonts/sites`, licenças OFL e Apache; cada site baixa só as que usa). Além das fontes de leitura, há
+  fontes de título marcantes (de impacto, retrô, monumentais) e desenhadas à mão (Lobster, Pacifico, Dancing Script…),
+  escolhidas pelo tipo de negócio (lanchonete com letreiro, pizzaria com letra de cantina, açaí com letra praiana) e
+  que só entram nos títulos: o texto corrido é sempre uma fonte de leitura, e nos títulos pequenos a letra desenhada dá
+  lugar à do texto.
+- **Cabeçalho:** sobre a foto da abertura fica 100% transparente (texto branco e botão contornado que se preenche de
+  branco no hover); nas outras aberturas, 100% sólido na cor do fundo. Os links ganham um sublinhado que cresce no
+  hover. Sem vidro meio transparente.
 - **Editor:** à esquerda, Seções (ordem, ocultar, adicionar com miniaturas) e Estilo (paleta, fontes, botões, cantos);
   à direita, o inspetor do que estiver selecionado (layout por miniaturas, texto, imagem, botão); no topo, Gerar com
   IA, Configurações (dados do negócio, equipe, versões) e Publicar. No celular, barra inferior com folha.

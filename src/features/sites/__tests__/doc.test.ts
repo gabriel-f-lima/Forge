@@ -1,5 +1,5 @@
 // node --experimental-strip-types src/features/sites/__tests__/doc.test.ts
-import { brPhone, cleanText, parseSiteDoc, safeUrl } from "../doc.ts";
+import { BODY_FONT_IDS, brPhone, cleanText, FONT_IDS, FONTS, parseSiteDoc, safeUrl } from "../doc.ts";
 
 let pass = 0;
 let fail = 0;
@@ -71,6 +71,13 @@ ok(brPhone("(19) 99999-0000") === "5519999990000" && brPhone("123") === null, "t
 ok(parseSiteDoc({ v: 1 })!.theme.motion === "none", "site antigo (sem o campo) fica sem animação");
 ok(parseSiteDoc({ v: 1, theme: { motion: "lively" } })!.theme.motion === "lively" && parseSiteDoc({ v: 1, theme: { motion: "soft" } })!.theme.motion === "soft", "níveis de animação válidos passam");
 ok(parseSiteDoc({ v: 1, theme: { motion: "url(javascript:alert(1))" } })!.theme.motion === "none", "nível de animação fora da lista volta para nenhuma");
+
+// fontes de título marcantes
+ok(parseSiteDoc({ v: 1, theme: { fontHeading: "anton", fontBody: "inter" } })!.theme.fontHeading === "anton", "fonte de impacto aceita nos títulos");
+ok(parseSiteDoc({ v: 1, theme: { fontHeading: "fraunces", fontBody: "pacifico" } })!.theme.fontBody === "inter", "fonte desenhada no texto corrido volta para a neutra");
+ok(BODY_FONT_IDS.every((id) => FONTS[id].kind === "serif" || FONTS[id].kind === "sans") && !BODY_FONT_IDS.includes("lobster") && BODY_FONT_IDS.includes("lora"), "textos só com fontes de leitura");
+ok(FONT_IDS.filter((id) => FONTS[id].kind === "script").every((id) => FONTS[id].tracking === "0em"), "fontes manuscritas sem espaçamento entre letras (letras ligadas)");
+ok(FONT_IDS.every((id) => /^var\(--(sf|font)-[a-z]+\)/.test(FONTS[id].stack)), "toda fonte aponta para um arquivo hospedado aqui");
 
 console.log(`\n${pass} passaram, ${fail} falharam`);
 if (fail) process.exit(1);

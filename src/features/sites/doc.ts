@@ -36,27 +36,70 @@ export const THEME_RADII = ["none", "sm", "md", "lg"] as const;
 
 const SERIF = 'Georgia, Cambria, "Times New Roman", serif';
 const SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const CONDENSED = 'Impact, "Arial Narrow", ui-sans-serif, sans-serif';
+const SCRIPT = '"Brush Script MT", "Segoe Script", cursive';
+
 /**
- * Fontes dos sites (arquivos em assets/fonts/sites). `bold`: peso usado nos títulos
- * em negrito; `tracking`: espaçamento dos títulos grandes.
+ * Tipo de fonte: serif e sans servem para títulos e textos; display (títulos de
+ * impacto, retrô, monumentais) e script (desenhadas à mão) só para títulos.
  */
-export const FONTS = {
-  fraunces: { label: "Acolhedora", stack: `var(--sf-fraunces), ${SERIF}`, bold: 600, tracking: "-0.02em" },
-  playfair: { label: "Elegante", stack: `var(--sf-playfair), ${SERIF}`, bold: 600, tracking: "-0.01em" },
-  cormorant: { label: "Sofisticada", stack: `var(--sf-cormorant), ${SERIF}`, bold: 600, tracking: "-0.01em" },
-  dmserif: { label: "Clássica", stack: `var(--sf-dmserif), ${SERIF}`, bold: 400, tracking: "-0.01em" },
-  lora: { label: "Literária", stack: `var(--sf-lora), ${SERIF}`, bold: 600, tracking: "-0.01em" },
-  bricolage: { label: "Criativa", stack: `var(--sf-bricolage), ${SANS}`, bold: 700, tracking: "-0.03em" },
-  spacegrotesk: { label: "Tecnológica", stack: `var(--sf-spacegrotesk), ${SANS}`, bold: 600, tracking: "-0.03em" },
-  outfit: { label: "Geométrica", stack: `var(--sf-outfit), ${SANS}`, bold: 600, tracking: "-0.02em" },
-  archivo: { label: "Marcante", stack: `var(--font-archivo), ${SANS}`, bold: 800, tracking: "-0.02em" },
-  inter: { label: "Neutra", stack: `var(--sf-inter), ${SANS}`, bold: 700, tracking: "-0.025em" },
-  dmsans: { label: "Moderna", stack: `var(--sf-dmsans), ${SANS}`, bold: 700, tracking: "-0.02em" },
-  manrope: { label: "Limpa", stack: `var(--sf-manrope), ${SANS}`, bold: 700, tracking: "-0.02em" },
-  nunito: { label: "Amigável", stack: `var(--sf-nunito), ${SANS}`, bold: 800, tracking: "-0.01em" },
-} as const;
-export type FontId = keyof typeof FONTS;
+export type FontKind = "serif" | "sans" | "display" | "script";
+export interface FontDef {
+  label: string;
+  stack: string;
+  /** Peso dos títulos em negrito (400 nas fontes de um peso só: nada de negrito falso). */
+  bold: number;
+  /** Espaçamento dos títulos grandes (0 nas manuscritas, que têm letras ligadas). */
+  tracking: string;
+  kind: FontKind;
+  /** Títulos em caixa-alta (fontes de letreiro). */
+  caps?: boolean;
+  /** Altura de linha extra nos títulos (manuscritas têm hastes longas; condensadas, menos). */
+  lead?: number;
+}
+
+/** Fontes dos sites (arquivos em assets/fonts/sites, carregados por fonts.ts). */
+const FONT_DEFS = {
+  fraunces: { label: "Acolhedora", stack: `var(--sf-fraunces), ${SERIF}`, bold: 600, tracking: "-0.02em", kind: "serif" },
+  playfair: { label: "Elegante", stack: `var(--sf-playfair), ${SERIF}`, bold: 600, tracking: "-0.01em", kind: "serif" },
+  cormorant: { label: "Sofisticada", stack: `var(--sf-cormorant), ${SERIF}`, bold: 600, tracking: "-0.01em", kind: "serif" },
+  dmserif: { label: "Clássica", stack: `var(--sf-dmserif), ${SERIF}`, bold: 400, tracking: "-0.01em", kind: "serif" },
+  lora: { label: "Literária", stack: `var(--sf-lora), ${SERIF}`, bold: 600, tracking: "-0.01em", kind: "serif" },
+  bricolage: { label: "Criativa", stack: `var(--sf-bricolage), ${SANS}`, bold: 700, tracking: "-0.03em", kind: "sans" },
+  spacegrotesk: { label: "Tecnológica", stack: `var(--sf-spacegrotesk), ${SANS}`, bold: 600, tracking: "-0.03em", kind: "sans" },
+  outfit: { label: "Geométrica", stack: `var(--sf-outfit), ${SANS}`, bold: 600, tracking: "-0.02em", kind: "sans" },
+  archivo: { label: "Marcante", stack: `var(--font-archivo), ${SANS}`, bold: 800, tracking: "-0.02em", kind: "sans" },
+  inter: { label: "Neutra", stack: `var(--sf-inter), ${SANS}`, bold: 700, tracking: "-0.025em", kind: "sans" },
+  dmsans: { label: "Moderna", stack: `var(--sf-dmsans), ${SANS}`, bold: 700, tracking: "-0.02em", kind: "sans" },
+  manrope: { label: "Limpa", stack: `var(--sf-manrope), ${SANS}`, bold: 700, tracking: "-0.02em", kind: "sans" },
+  nunito: { label: "Amigável", stack: `var(--sf-nunito), ${SANS}`, bold: 800, tracking: "-0.01em", kind: "sans" },
+  // títulos de impacto
+  anton: { label: "Impacto", stack: `var(--sf-anton), ${CONDENSED}`, bold: 400, tracking: "0.01em", kind: "display", caps: true, lead: -0.04 },
+  bebas: { label: "Letreiro", stack: `var(--sf-bebas), ${CONDENSED}`, bold: 400, tracking: "0.03em", kind: "display", caps: true, lead: -0.06 },
+  oswald: { label: "Condensada", stack: `var(--sf-oswald), ${CONDENSED}`, bold: 600, tracking: "-0.005em", kind: "display" },
+  alfaslab: { label: "Encorpada", stack: `var(--sf-alfaslab), ${SERIF}`, bold: 400, tracking: "-0.01em", kind: "display", lead: 0.02 },
+  abril: { label: "Revista", stack: `var(--sf-abril), ${SERIF}`, bold: 400, tracking: "-0.01em", kind: "display" },
+  righteous: { label: "Retrô", stack: `var(--sf-righteous), ${SANS}`, bold: 400, tracking: "0em", kind: "display", lead: 0.02 },
+  bungee: { label: "Placa", stack: `var(--sf-bungee), ${SANS}`, bold: 400, tracking: "0.02em", kind: "display", caps: true },
+  cinzel: { label: "Monumental", stack: `var(--sf-cinzel), ${SERIF}`, bold: 600, tracking: "0.06em", kind: "display", caps: true, lead: 0.04 },
+  italiana: { label: "Delicada", stack: `var(--sf-italiana), ${SERIF}`, bold: 400, tracking: "0.02em", kind: "display", lead: 0.04 },
+  syne: { label: "Ousada", stack: `var(--sf-syne), ${SANS}`, bold: 700, tracking: "-0.02em", kind: "display" },
+  unbounded: { label: "Larga", stack: `var(--sf-unbounded), ${SANS}`, bold: 700, tracking: "-0.03em", kind: "display", lead: 0.06 },
+  fredoka: { label: "Divertida", stack: `var(--sf-fredoka), ${SANS}`, bold: 600, tracking: "-0.01em", kind: "display", lead: 0.02 },
+  // desenhadas à mão
+  pacifico: { label: "Praiana", stack: `var(--sf-pacifico), ${SCRIPT}`, bold: 400, tracking: "0em", kind: "script", lead: 0.28 },
+  lobster: { label: "Vintage", stack: `var(--sf-lobster), ${SCRIPT}`, bold: 400, tracking: "0em", kind: "script", lead: 0.12 },
+  yellowtail: { label: "Pincelada", stack: `var(--sf-yellowtail), ${SCRIPT}`, bold: 400, tracking: "0em", kind: "script", lead: 0.14 },
+  caveat: { label: "Manuscrita", stack: `var(--sf-caveat), ${SCRIPT}`, bold: 700, tracking: "0em", kind: "script" },
+  dancing: { label: "Caligrafia", stack: `var(--sf-dancing), ${SCRIPT}`, bold: 700, tracking: "0em", kind: "script", lead: 0.12 },
+  marker: { label: "Marcador", stack: `var(--sf-marker), ${SCRIPT}`, bold: 400, tracking: "0em", kind: "script", lead: 0.1 },
+} satisfies Record<string, FontDef>;
+export type FontId = keyof typeof FONT_DEFS;
+export const FONTS: Record<FontId, FontDef> = FONT_DEFS;
 export const FONT_IDS = Object.keys(FONTS) as FontId[];
+/** Fontes boas para texto corrido (as de título e as desenhadas ficam só nos títulos). */
+export const BODY_FONT_IDS = FONT_IDS.filter((id) => FONTS[id].kind === "serif" || FONTS[id].kind === "sans");
+export const FONT_KIND_LABELS: Record<FontKind, string> = { serif: "Com serifa", sans: "Sem serifa", display: "De impacto", script: "Desenhadas à mão" };
 /** Nomes das versões anteriores do editor. */
 const LEGACY_FONTS: Record<string, FontId> = { sans: "inter", geist: "dmsans", serif: "fraunces", elegant: "playfair", rounded: "nunito" };
 
@@ -391,6 +434,11 @@ export function parseSiteDoc(input: unknown): SiteDoc | null {
     COLOR_TOKENS.map((k) => [k, typeof rawColors[k] === "string" && HEX.test(rawColors[k] as string) ? (rawColors[k] as string).toLowerCase() : DEFAULT_COLORS[k]]),
   ) as ThemeColors;
   const font = (v: unknown, fallback: FontId): FontId => (typeof v === "string" && LEGACY_FONTS[v]) || pick(v, FONT_IDS, fallback);
+  // fonte de título no texto corrido fica ilegível: volta para a neutra
+  const bodyFont = (v: unknown): FontId => {
+    const id = font(v, "inter");
+    return BODY_FONT_IDS.includes(id) ? id : "inter";
+  };
   const b = obj(d.business) ?? {};
   const email = cleanText(b.email, 254);
   const ids = new Set<string>();
@@ -400,7 +448,7 @@ export function parseSiteDoc(input: unknown): SiteDoc | null {
       palette: cleanText(t.palette, 24),
       colors,
       fontHeading: font(t.fontHeading, "fraunces"),
-      fontBody: font(t.fontBody, "inter"),
+      fontBody: bodyFont(t.fontBody),
       radius: pick(t.radius, THEME_RADII, "md"),
       buttons: pick(t.buttons, BUTTON_STYLES, "rounded"),
       motion: pick(t.motion, MOTIONS, "none"),

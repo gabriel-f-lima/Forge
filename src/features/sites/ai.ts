@@ -101,6 +101,24 @@ const FONT_GUIDE: Record<string, string> = {
   dmsans: "sem serifa moderna (ótima para texto)",
   manrope: "sem serifa limpa (ótima para texto)",
   nunito: "arredondada, amigável",
+  anton: "impacto condensada em caixa-alta, letreiro de lanchonete, academia, oficina, carros",
+  bebas: "letreiro condensado em caixa-alta, tatuagem, barbearia moderna, academia, esportes",
+  oswald: "condensada forte, garagem, futebol, construção",
+  alfaslab: "serifa grossa de faroeste, churrascaria, hamburgueria, cervejaria",
+  abril: "serifa gorda de revista, confeitaria chique, moda, café autoral",
+  righteous: "retrô anos 70, sorveteria, lanchonete, loja de discos",
+  bungee: "placa de rua em caixa-alta, food truck, streetwear, games",
+  cinzel: "letras romanas monumentais, joalheria, advocacia, vinhos, hotel de luxo",
+  italiana: "fina e delicada, spa, estética premium, noivas",
+  syne: "larga e ousada, estúdio criativo, fotografia, arquitetura",
+  unbounded: "larga e arredondada, eventos, tecnologia jovem, baladas",
+  fredoka: "arredondada divertida, pet shop, infantil, festas",
+  pacifico: "manuscrita praiana, açaí, sorvete, sucos, surf",
+  lobster: "manuscrita vintage, pizzaria, cantina, padaria tradicional",
+  yellowtail: "pincelada retrô, barbearia vintage, hamburgueria, cafeteria",
+  caveat: "escrita à mão leve, café, padaria artesanal, floricultura",
+  dancing: "caligrafia de convite, doceria, bolos, casamentos, flores",
+  marker: "marcador grosso, tatuagem, skate, streetwear",
 };
 
 const LAYOUT_GUIDE = `Layouts por tipo de seção: ${SECTION_TYPES.map((t) => `${t}: ${LAYOUTS[t].map((l) => `${l.id} (${l.label})`).join(", ")}`).join("; ")}.`;
@@ -127,7 +145,7 @@ const styleLine = (x: SiteStyle) =>
 /** Modo livre: a IA cria paleta, fontes e formas só para este site. */
 const DIRECTOR_FREE = `${DIRECTOR_BASE}
 - palette: a paleta-base da lista. colors: as 7 cores finais em hexadecimal #rrggbb; ajuste a base para o site ficar único. bg = fundo; surface = fundo alternativo próximo do bg; text = texto principal, com contraste alto sobre bg; muted = texto secundário; primary = destaque (botões); accent = detalhe suave; onPrimary = texto sobre primary.
-- fontHeading e fontBody: uma combinação da lista; títulos com personalidade e texto bem legível.
+- fontHeading e fontBody: uma combinação da lista; títulos com personalidade e texto bem legível. As fontes de impacto e as desenhadas à mão chamam muita atenção: escolha quando combinam com o tipo de negócio (veja a descrição de cada uma) e sempre com uma sem serifa neutra no texto.
 - buttons e radius: forma dos botões e dos cantos, coerentes com a marca.
 ${DIRECTOR_REST}
 
