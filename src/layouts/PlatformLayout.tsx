@@ -18,7 +18,7 @@ export function PlatformLayout({ children }: { children: React.ReactNode }) {
       <PlatformSidebar />
       <div className="transition-[padding] duration-200 ease-out motion-reduce:transition-none lg:pl-(--sb-w)">
         <PlatformTopbar />
-        <main id="conteudo" className="pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <main id="conteudo" className="overflow-x-clip pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0">
           {children}
         </main>
       </div>

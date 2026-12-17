@@ -138,7 +138,7 @@ export function PlatformTabBar() {
 
       <nav
         aria-label="Plataforma"
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 rounded-[22px] border border-white/10 bg-[#0d100e]/95 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 rounded-[22px] border border-white/10 bg-[#0d100e]/95 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.9)] lg:hidden"
       >
         <ul className="grid h-16 grid-cols-5 px-1">
           {mobileTabs.map((id) => {

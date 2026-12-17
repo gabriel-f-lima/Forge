@@ -416,7 +416,11 @@ export function createForgeScene(canvas: HTMLCanvasElement, opts: ForgeSceneOpti
     lastX = e.clientX;
   };
   const onUp = () => (dragging = false);
+  // rolando a página: o F fica parado no último quadro (a placa de vídeo cuida só da rolagem)
+  let scrollUntil = 0;
+  const onScroll = () => (scrollUntil = performance.now() + 180);
   if (!reduced) {
+    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("pointermove", onMove, { passive: true });
     canvas.addEventListener("pointerdown", onDown);
     addEventListener("pointerup", onUp);
@@ -521,6 +525,10 @@ export function createForgeScene(canvas: HTMLCanvasElement, opts: ForgeSceneOpti
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
     // marca parada flutuando e ninguém mexendo: ~30 quadros por segundo bastam e poupam a placa
+    if (now < scrollUntil && !dragging) {
+      lastNow = now;
+      return;
+    }
     const calm = !dragging && Math.abs(dragVel) < 1e-3 && elapsed > SETTLED && now - lastInput > 1200;
     if (calm && now - lastNow < 30) return;
     if (calm !== wasCalm) {
@@ -574,6 +582,7 @@ export function createForgeScene(canvas: HTMLCanvasElement, opts: ForgeSceneOpti
       running = false;
       cancelAnimationFrame(raf);
       removeEventListener("pointermove", onMove);
+      removeEventListener("scroll", onScroll);
       canvas.removeEventListener("pointerdown", onDown);
       removeEventListener("pointerup", onUp);
       removeEventListener("pointercancel", onUp);

@@ -18,7 +18,7 @@ export function Hero() {
 
       <div className="pointer-events-none relative z-10 mx-auto flex max-w-7xl px-(--gutter) lg:min-h-[max(40rem,min(100svh,60rem))] lg:items-center">
         <div className="pointer-events-auto -mt-14 max-w-xl pb-14 sm:-mt-20 lg:mt-0 lg:max-w-[40rem] lg:pt-28 lg:pb-24">
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-void/50 py-1.5 pr-4 pl-1.5 text-[0.8125rem] text-ink-200 backdrop-blur-md">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-void/70 py-1.5 pr-4 pl-1.5 text-[0.8125rem] text-ink-200">
             <span className="rounded-full bg-signal px-2.5 py-0.5 text-[0.6875rem] font-semibold text-void">Novo</span>
             <span>
               Prospecção, sites com IA e hospedagem<span className="hidden sm:inline"> num só lugar</span>

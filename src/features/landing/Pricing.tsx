@@ -29,7 +29,7 @@ function Plan({ plan, wide }: { plan: PlanDefinition; wide?: boolean }) {
         dark ? "bg-void text-ink-50 shadow-[0_40px_120px_-30px_rgb(45_255_133/0.45)] ring-1 ring-signal/40" : "bg-white text-void ring-1 ring-void/[0.08]",
       )}
     >
-      {dark && <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-32 size-96 rounded-full bg-signal/25 blur-[100px]" />}
+      {dark && <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-32 size-96 glow [--glow:rgb(45_255_133/0.25)]" />}
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <p className={cn("eyebrow", dark ? "text-signal" : "text-signal-deep")}>{plan.kicker}</p>
         {dark && scarcity.enabled && (

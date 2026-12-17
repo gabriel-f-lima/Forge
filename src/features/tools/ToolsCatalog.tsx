@@ -212,7 +212,7 @@ export function ToolsCatalog({ initial, guideTitles }: { initial: Filters; guide
         <div
           role="region"
           aria-label="Bandeja de comparação"
-          className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 grid gap-2 rounded-[22px] border border-signal/25 bg-[#0d100e]/95 px-4 py-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_20px_50px_-20px_rgb(0_0_0/0.9)] backdrop-blur-xl lg:bottom-4 lg:flex lg:items-center lg:gap-3 lg:px-4 lg:py-3"
+          className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 grid gap-2 rounded-[22px] border border-signal/25 bg-[#0d100e]/95 px-4 py-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_20px_50px_-20px_rgb(0_0_0/0.9)] lg:bottom-4 lg:flex lg:items-center lg:gap-3 lg:px-4 lg:py-3"
         >
           {/* celular: título e botão numa linha, nomes embaixo; computador: tudo numa linha */}
           <div className="flex items-center justify-between gap-3 lg:contents">

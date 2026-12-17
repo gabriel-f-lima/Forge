@@ -12,7 +12,10 @@ export function SiteLayout({ children }: { children: React.ReactNode }) {
         Pular para o conteúdo
       </a>
       <SiteHeader />
-      <main id="conteudo">{children}</main>
+      {/* overflow-x-clip: os brilhos (.glow) passam da borda sem criar rolagem para o lado */}
+      <main id="conteudo" className="overflow-x-clip">
+        {children}
+      </main>
       <SiteFooter />
     </>
   );

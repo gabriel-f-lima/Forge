@@ -45,7 +45,7 @@ export function Turn() {
           </article>
 
           <article className="relative flex flex-col overflow-hidden rounded-[28px] bg-signal p-8 text-void md:p-10">
-            <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-white/40 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-72 glow [--glow:rgb(255_255_255/0.4)]" />
             <p className="eyebrow relative text-signal-deep">Com a FORGE</p>
             <p className="font-headline relative mt-10 text-[clamp(2rem,3.6vw,3.25rem)]">Cliente na lista. Site na mão. Venda no primeiro encontro.</p>
             <ul className="relative mt-auto grid pt-12">

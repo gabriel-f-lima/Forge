@@ -11,7 +11,7 @@ export function FinalCta() {
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-[radial-gradient(circle,rgb(244_247_245/0.13)_1.2px,transparent_1.4px)] bg-[size:20px_20px] [mask-image:radial-gradient(60%_70%_at_50%_55%,#000,transparent)]"
         />
-        <div aria-hidden="true" className="absolute inset-x-[20%] bottom-0 -z-10 h-1/2 rounded-full bg-signal/30 blur-[120px]" />
+        <div aria-hidden="true" className="absolute inset-x-[20%] bottom-0 -z-10 h-1/2 glow [--glow:rgb(45_255_133/0.3)]" />
         <h2 id="cta-titulo" className="font-headline relative mx-auto max-w-5xl text-[clamp(2.6rem,7vw,6.25rem)] text-ink-50">
           Seu próximo cliente <span className="text-gradient-signal">ainda não tem site.</span>
         </h2>

@@ -86,7 +86,7 @@ export function VideoStage({ children }: { children?: ReactNode }) {
 
   return (
     <div className="group/stage relative" data-playing={playing || undefined}>
-      <div aria-hidden="true" className="absolute inset-x-[10%] top-[10%] -z-10 h-[80%] rounded-full bg-signal/20 blur-[120px]" />
+      <div aria-hidden="true" className="absolute inset-x-[10%] top-[10%] -z-10 h-[80%] glow [--glow:rgb(45_255_133/0.2)]" />
 
       <div className="relative mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-[22px] border border-white/10 bg-ink-950 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(255_255_255/0.03)] md:rounded-[30px]">
         {playing && video.file ? (
@@ -121,12 +121,12 @@ export function VideoStage({ children }: { children?: ReactNode }) {
             ) : (
               <span aria-hidden="true" className="absolute inset-0">
                 <span className="pixel-dots absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,#000_10%,transparent_75%)]" />
-                <span className="absolute inset-x-[20%] bottom-[-30%] h-[70%] rounded-full bg-signal/25 blur-[80px]" />
+                <span className="absolute inset-x-[20%] bottom-[-30%] h-[70%] glow [--glow:rgb(45_255_133/0.25)]" />
               </span>
             )}
             <PixelCorners />
 
-            <span className="absolute top-4 left-1/2 hidden -translate-x-1/2 items-center gap-2 sm:inline-flex rounded-full border border-white/10 bg-void/60 px-3 py-1 text-[0.6875rem] font-medium text-ink-200 backdrop-blur-md md:top-5">
+            <span className="absolute top-4 left-1/2 hidden -translate-x-1/2 items-center gap-2 sm:inline-flex rounded-full border border-white/10 bg-void/75 px-3 py-1 text-[0.6875rem] font-medium text-ink-200 md:top-5">
               <span aria-hidden="true" className={cn("size-1.5 rounded-full", ready ? "bg-signal" : "bg-ink-400")} />
               {ready ? `Apresentação${video.duration ? ` · ${video.duration}` : ""}` : "Vídeo em produção"}
             </span>

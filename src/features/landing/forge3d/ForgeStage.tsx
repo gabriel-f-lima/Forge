@@ -90,16 +90,18 @@ export function ForgeStage({ className, shift = 0.275, frame = 1280 }: { classNa
 
     let booted = false;
     let cancelIdle = () => {};
+    // liga o 3D quando chega perto, mas só desenha com pelo menos 15% do palco na tela: saindo da
+    // abertura para a apresentação, a placa de vídeo fica livre para a rolagem
     const io = new IntersectionObserver(
       ([entry]) => {
-        inView = entry.isIntersecting;
-        if (inView && !booted) {
+        inView = entry.isIntersecting && entry.intersectionRatio >= 0.15;
+        if (entry.isIntersecting && !booted) {
           booted = true;
           cancelIdle = whenIdle(() => void boot(), 1500);
         }
         sync();
       },
-      { rootMargin: "200px 0px" },
+      { threshold: [0, 0.15, 0.3] },
     );
     io.observe(el);
 
@@ -139,7 +141,7 @@ export function ForgeStage({ className, shift = 0.275, frame = 1280 }: { classNa
       >
         <div
           className={cn(
-            "absolute top-1/2 left-1/2 aspect-square h-[min(70%,38rem)] -translate-1/2 rounded-full bg-signal/15 blur-[90px] @min-[1024px]:top-[56%] @min-[1024px]:left-[calc(50%+var(--mark-x))]",
+            "absolute top-1/2 left-1/2 aspect-square h-[min(70%,38rem)] -translate-1/2 glow [--glow:rgb(45_255_133/0.15)] @min-[1024px]:top-[56%] @min-[1024px]:left-[calc(50%+var(--mark-x))]",
             mode === "still" && "motion-safe:animate-[forge-glow_4.8s_ease-in-out_infinite]",
           )}
         />

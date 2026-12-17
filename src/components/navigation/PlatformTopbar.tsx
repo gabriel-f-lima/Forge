@@ -18,7 +18,7 @@ export function PlatformTopbar() {
   const title = area?.title ?? (pathname.startsWith(routes.account) ? "Configurações" : pathname.startsWith(routes.admin) ? "Administração" : "Plataforma");
 
   return (
-    <div className="sticky top-0 z-30 flex h-(--header-h) items-center justify-between gap-4 border-b border-white/[0.05] bg-void/75 px-(--gutter) backdrop-blur-xl">
+    <div className="sticky top-0 z-30 flex h-(--header-h) items-center justify-between gap-4 border-b border-white/[0.05] bg-[#040504]/[0.94] px-(--gutter)">
       <div className="flex min-w-0 items-center gap-3">
         <Link href="/" aria-label="FORGE — início" className="group lg:hidden">
           <LogoMark />

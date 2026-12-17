@@ -41,7 +41,7 @@ export function ProspectShowcase() {
         </div>
 
         <MapReveal className="relative mt-12 md:mt-16">
-          <div aria-hidden="true" className="absolute inset-x-[8%] top-[12%] -z-10 h-[80%] rounded-full bg-signal/15 blur-[120px]" />
+          <div aria-hidden="true" className="absolute inset-x-[8%] top-[12%] -z-10 h-[80%] glow [--glow:rgb(45_255_133/0.15)]" />
           <figure className="shot-reveal relative mx-auto max-w-[26rem] overflow-hidden rounded-[22px] border border-white/10 bg-[#030303] shadow-[0_40px_120px_-30px_rgb(0_0_0/0.95)] md:max-w-none md:rounded-[30px]">
             <picture>
               <source media="(min-width: 768px)" srcSet="/landing/prospeccao/tela-1024.webp 1024w, /landing/prospeccao/tela.webp 1613w" sizes="(min-width: 1344px) 1280px, 94vw" width={1613} height={881} />

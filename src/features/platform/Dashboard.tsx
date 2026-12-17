@@ -185,7 +185,7 @@ export async function Dashboard() {
       {/* topo: saudação, placa com os números e ações rápidas (verde em camadas, com relevo) */}
       <section aria-labelledby="painel-ola" className="panel-forge grain rounded-[30px] p-4 sm:p-6 md:p-8">
         <div aria-hidden="true" className="pixel-dots pointer-events-none absolute inset-0 -z-10 opacity-50 [mask-image:radial-gradient(60%_90%_at_100%_0%,#000,transparent)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-20 -z-10 size-96 rounded-full bg-signal/25 blur-[110px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-20 -z-10 size-96 glow [--glow:rgb(45_255_133/0.25)]" />
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:gap-x-10">
           <div className="min-w-0 px-1 pt-1">
             <p className="eyebrow inline-flex items-center gap-3 text-signal-bright">
@@ -277,7 +277,7 @@ export async function Dashboard() {
       {/* Agente: só abre o Agente com a pergunta na caixa; a pessoa envia de lá */}
       {canAsk && (
         <section aria-labelledby="agente-rapido" className="card-3d tint-green relative overflow-hidden rounded-[28px] p-5 md:p-7">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-signal/12 blur-[90px]" />
+          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 glow [--glow:rgb(45_255_133/0.12)]" />
           <div className="relative flex flex-wrap items-center justify-between gap-3">
             <h2 id="agente-rapido" className="flex items-center gap-2.5 text-[0.9375rem] font-medium text-ink-50">
               <span className="tile-3d size-9 rounded-xl">

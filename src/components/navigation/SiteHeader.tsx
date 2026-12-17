@@ -60,8 +60,8 @@ export function SiteHeader() {
       <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
         <div
           className={cn(
-            "mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 rounded-2xl border pr-2 pl-4 backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-500 md:h-15 md:pl-5",
-            scrolled || open ? "border-white/10 bg-void/80 shadow-[0_20px_60px_-25px_rgb(0_0_0/0.9)]" : "border-white/[0.07] bg-void/35",
+            "mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 rounded-2xl border pr-2 pl-4 transition-[background-color,border-color,box-shadow] duration-500 md:h-15 md:pl-5",
+            scrolled || open ? "border-white/10 bg-[#060807]/[0.94] shadow-[0_20px_60px_-25px_rgb(0_0_0/0.9)]" : "border-white/[0.07] bg-void/45",
           )}
         >
           <Logo />

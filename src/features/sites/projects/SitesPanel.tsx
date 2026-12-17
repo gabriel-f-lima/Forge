@@ -45,7 +45,7 @@ export async function SitesPanel({ filter = "todos", draft = null }: { filter?: 
       aria-labelledby="novo-site"
       className="relative scroll-mt-24 overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(120deg,rgb(12_90_50/0.32),rgb(8_10_9/0.7)_45%)] p-5 md:p-7"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-signal/12 blur-[90px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 glow [--glow:rgb(45_255_133/0.12)]" />
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <h2 id="novo-site" className="flex items-center gap-3 text-[1.375rem] font-semibold tracking-tight text-ink-50">
           <span className="tile-3d size-10 rounded-xl">

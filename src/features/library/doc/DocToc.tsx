@@ -94,7 +94,7 @@ export function DocToc({ items, variant }: { items: TocItem[]; variant: "desktop
   }
 
   return (
-      <div className="sticky top-(--header-h) z-20 -mx-(--gutter) mb-6 border-b border-white/[0.06] bg-void/90 backdrop-blur-xl lg:hidden">
+      <div className="sticky top-(--header-h) z-20 -mx-(--gutter) mb-6 border-b border-white/[0.06] bg-void/[0.96] lg:hidden">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}

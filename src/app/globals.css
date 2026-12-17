@@ -2175,6 +2175,257 @@
   }
 }
 
+/* brilho de fundo: degradê radial que some na borda, no lugar de um círculo com filter: blur() grande
+   (o desfoque é refeito pela placa de vídeo a cada pedaço da tela que entra na rolagem e trava a página).
+   Cor e força em --glow; o scale espalha como o desfoque espalhava além da caixa. */
+.glow {
+  --glow: rgb(45 255 133 / 0.2);
+  background: radial-gradient(closest-side, var(--glow), color-mix(in srgb, var(--glow) 38%, transparent) 55%, transparent);
+  scale: 1.5;
+}
+
+/* ── "Tudo o que vem junto" (Features): cartões, mural de ferramentas e desenho da stack ──
+   Com uma peça ativa (mouse, foco ou toque) as outras apagam e desfocam um pouco, e a ativa sobe e acende.
+   Só opacity, filter, scale e translate: nada mexe no layout da página. */
+.feature-card {
+  transition: border-color 0.3s var(--ease-forge);
+}
+.feature-card:hover {
+  border-color: rgb(255 255 255 / 0.15);
+}
+.focus-item {
+  cursor: pointer;
+  transition:
+    opacity 0.3s var(--ease-forge),
+    filter 0.3s var(--ease-forge),
+    scale 0.35s var(--ease-forge),
+    translate 0.35s var(--ease-forge),
+    color 0.2s,
+    background 0.2s,
+    box-shadow 0.3s;
+}
+.focus-grid[data-active] .focus-item:not([data-on]) {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+.focus-item[data-on] {
+  position: relative;
+  z-index: 1;
+}
+.focus-item:focus-visible {
+  outline: 2px solid rgb(45 255 133 / 0.75);
+  outline-offset: 2px;
+}
+.tool-tile {
+  color: var(--color-ink-300);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.015));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.tool-tile[data-forge] {
+  color: var(--color-signal);
+  background: linear-gradient(180deg, rgb(45 255 133 / 0.16), rgb(45 255 133 / 0.04));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 0 0 1px rgb(45 255 133 / 0.25);
+}
+.tool-tile[data-on] {
+  color: var(--color-signal);
+  background: linear-gradient(180deg, rgb(45 255 133 / 0.24), rgb(45 255 133 / 0.07));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 1px rgb(45 255 133 / 0.6),
+    0 12px 26px -8px rgb(45 255 133 / 0.65);
+}
+.stack-node {
+  color: var(--color-ink-200);
+  background: rgb(255 255 255 / 0.03);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px rgb(255 255 255 / 0.07);
+}
+.stack-node--hub {
+  color: var(--color-ink-50);
+  background: linear-gradient(180deg, rgb(45 255 133 / 0.13), rgb(45 255 133 / 0.03));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 0 0 1px rgb(45 255 133 / 0.28);
+}
+.stack-node--hub > span:first-child,
+.stack-node[data-on] > span:first-child {
+  color: var(--color-signal);
+}
+.stack-node[data-on] {
+  color: var(--color-ink-50);
+  background: linear-gradient(180deg, rgb(45 255 133 / 0.24), rgb(45 255 133 / 0.07));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 0 0 1px rgb(45 255 133 / 0.6),
+    0 12px 26px -10px rgb(45 255 133 / 0.7);
+}
+/* o ponto que leva os dados de uma coluna à outra: um quadradinho, como os do F */
+.stack-link {
+  container-type: inline-size;
+}
+.stack-flow {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 1px;
+  background: var(--color-signal);
+  box-shadow: 0 0 8px rgb(45 255 133 / 0.9);
+  opacity: 0;
+}
+@keyframes stack-flow {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    translate: calc(100cqw - 5px) 0;
+    opacity: 0;
+  }
+}
+@keyframes name-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feature-card .feature-visual {
+    transition: translate 0.5s var(--ease-forge);
+  }
+  .feature-card:hover .feature-visual {
+    translate: 0 -3px;
+  }
+  .focus-grid[data-active] .focus-item:not([data-on]) {
+    filter: blur(1.2px) grayscale(1);
+    scale: 0.94;
+  }
+  .tool-tile[data-on] {
+    scale: 1.14;
+    translate: 0 -2px;
+  }
+  .stack-node[data-on] {
+    scale: 1.06;
+    translate: 0 -2px;
+  }
+  .stack-flow {
+    animation: stack-flow 2.4s var(--ease-forge) infinite;
+  }
+  .name-in {
+    animation: name-in 0.35s var(--ease-forge) both;
+  }
+}
+
+/* ── Como funciona (StepsTour): passos com a barra do tempo e as telas empilhadas ──
+   A barra enche em --tour-time e, ao terminar, passa para o próximo passo (onAnimationEnd).
+   Sem animação (movimento reduzido ou passo escolhido), o passo ativo mostra a barra cheia. */
+.tour-tab {
+  background: rgb(255 255 255 / 0.02);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.tour-tab:hover {
+  background: rgb(255 255 255 / 0.035);
+}
+.tour-tab[data-on] {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(45 255 133 / 0.1), transparent 60%),
+    linear-gradient(180deg, #141a16, #0b0e0c);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(45 255 133 / 0.22),
+    0 22px 48px -28px rgb(45 255 133 / 0.35);
+}
+.tour-more {
+  grid-template-rows: 0fr;
+  margin-top: -0.75rem;
+  transition:
+    grid-template-rows 0.45s var(--ease-forge),
+    margin 0.45s var(--ease-forge),
+    opacity 0.3s;
+  opacity: 0;
+}
+[data-on] > .tour-more {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+}
+.tour-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[data-on] .tour-fill {
+  transform: scaleX(1);
+}
+@keyframes tour-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.tour-panel {
+  transition:
+    opacity 0.45s var(--ease-forge),
+    translate 0.45s var(--ease-forge),
+    visibility 0s;
+}
+.tour-panel:not([data-on]) {
+  opacity: 0;
+  visibility: hidden;
+  /* some só depois de cruzar com a nova tela */
+  transition:
+    opacity 0.45s var(--ease-forge),
+    translate 0.45s var(--ease-forge),
+    visibility 0s 0.45s;
+}
+/* foto "sendo criada" no passo 2: um reflexo que passa (só translate, fica na placa de vídeo) */
+.build-scan {
+  overflow: hidden;
+}
+.build-scan::after {
+  content: "";
+  position: absolute;
+  inset: 0 -60%;
+  background: linear-gradient(100deg, transparent 38%, rgb(255 255 255 / 0.3) 50%, transparent 62%);
+  translate: -40% 0;
+}
+@keyframes build-scan {
+  to {
+    translate: 40% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-fill[data-run] {
+    animation: tour-fill var(--tour-time, 7s) linear both;
+  }
+  .tour-panel:not([data-on]) {
+    translate: 0 10px;
+  }
+  .build-scan::after {
+    animation: build-scan 2.6s var(--ease-forge) infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .build-scan::after {
+    display: none;
+  }
+}
+
 /* print da prospecção na página inicial: sobe e aparece quando chega na tela (MapReveal marca data-map) */
 .shot-reveal {
   transition:

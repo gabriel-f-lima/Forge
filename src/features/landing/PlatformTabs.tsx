@@ -43,7 +43,7 @@ export function PlatformTabs({ panels }: { panels: PlatformPanel[] }) {
       </div>
 
       <div className="relative min-w-0">
-        <div aria-hidden="true" className="absolute inset-x-[15%] -top-6 -z-10 h-2/3 rounded-full bg-signal/20 blur-[100px]" />
+        <div aria-hidden="true" className="absolute inset-x-[15%] -top-6 -z-10 h-2/3 glow [--glow:rgb(45_255_133/0.2)]" />
         {panels.map((p) => (
           <div key={p.id} role="tabpanel" id={`tela-${p.id}`} aria-labelledby={`aba-${p.id}`} hidden={p.id !== active}>
             {p.node}

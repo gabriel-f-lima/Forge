@@ -21,7 +21,7 @@ function Chip({ children, on = false }: { children: ReactNode; on?: boolean }) {
   return <span className={cn("rounded-full border px-2.5 py-1 text-[0.6875rem] whitespace-nowrap", on ? "border-signal/50 bg-signal/10 text-signal" : "border-white/10 bg-void/60 text-ink-200")}>{children}</span>;
 }
 
-// ── passo 1: a lista da prospecção ───────────────────────────────────────
+// ── os 4 passos (Como funciona): a mesma empresa do começo ao fim ─────────
 
 const CHANCE = {
   alta: { label: "Boa chance", dot: "bg-signal", chip: "bg-signal/15 text-signal" },
@@ -32,24 +32,31 @@ const CHANCE = {
 /** Empresas fictícias com a chance e o motivo, nas mesmas palavras de features/prospect/score.ts. */
 const FOUND: { name: string; niche: string; chance: keyof typeof CHANCE; why: string }[] = [
   { name: "Lume Pizzaria", niche: "Pizzaria", chance: "alta", why: "sem site · tem WhatsApp · a 350 m" },
+  { name: "Cantina Nonna", niche: "Restaurante", chance: "alta", why: "sem site · tem WhatsApp · a 900 m" },
   { name: "Casa Sálvia", niche: "Restaurante", chance: "media", why: "sem site · só telefone fixo · a 1,9 km" },
+  { name: "Sabor da Vila", niche: "Restaurante", chance: "media", why: "sem site · só telefone fixo · a 2,6 km" },
   { name: "Bistrô Alecrim", niche: "Restaurante", chance: "baixa", why: "já tem site · tem WhatsApp · a 1,4 km" },
 ];
 
-/** Passo 1: o resultado da busca em lista, com a chance de cada empresa e o porquê (o mapa fica na seção da Prospecção). */
+/** Paleta e fotos do site de exemplo da pizzaria (PALETTES.terra e public/landing/sites). */
+const TERRA = ["#a8532c", "#e2b48c", "#faf5ee", "#2e2018"];
+const PIZZA_PHOTO = "/landing/sites/pizzaria-hero.webp";
+const PIZZA_ADDRESS = "forgebuild.com.br/sites/lume-pizzaria";
+
+/** Passo 1: o resultado da busca, com a chance de cada empresa e o porquê, e o que fazer com a escolhida. */
 export function StepFind() {
   return (
-    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden rounded-2xl border border-white/8 bg-void/60 p-3.5 md:p-4">
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-3 p-3.5 md:p-5">
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        <Chip>Restaurantes</Chip>
+        <Chip on>Restaurantes</Chip>
         <Chip>Centro · 5 km</Chip>
         <span className="ml-auto text-[0.6875rem] text-ink-400">
           <span className="font-semibold text-ink-50">43</span> encontradas · <span className="font-semibold text-signal">35</span> sem site
         </span>
       </div>
-      <ul className="grid content-start gap-1.5">
+      <ul className="grid min-h-0 content-start gap-1.5 overflow-hidden">
         {FOUND.map((f, i) => (
-          <li key={f.name} className={cn("flex min-w-0 items-center gap-3 rounded-xl px-3 py-2 md:py-2.5", i === 0 ? "bg-white/[0.06] ring-1 ring-white/10" : "bg-white/[0.025]")}>
+          <li key={f.name} className={cn("flex min-w-0 items-center gap-3 rounded-xl px-3 py-2 md:py-2.5", i === 0 ? "bg-signal/[0.07] ring-1 ring-signal/35" : "bg-white/[0.025]")}>
             <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", CHANCE[f.chance].dot)} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[0.8125rem] font-medium text-ink-50">
@@ -57,92 +64,166 @@ export function StepFind() {
               </span>
               <span className="block truncate text-[0.6875rem] text-ink-400">{f.why}</span>
             </span>
-            <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold", CHANCE[f.chance].chip)}>{CHANCE[f.chance].label}</span>
+            <span className={cn("hidden shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold min-[420px]:inline", CHANCE[f.chance].chip)}>{CHANCE[f.chance].label}</span>
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/** Passo 2: a IA trabalhando (as etapas reais). */
-export function StepBuild() {
-  const steps = [
-    { t: "Planejando o visual", s: "paleta, fontes e seções", done: true },
-    { t: "Escrevendo os textos", s: "título, cardápio, contato", done: true },
-    { t: "Criando as fotos", s: "imagens com IA", done: false },
-  ];
-  return (
-    <div className="grid h-full content-center gap-2.5 rounded-2xl border border-white/8 bg-void/60 p-5">
-      {steps.map((s) => (
-        <div key={s.t} className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5", s.done ? "bg-white/[0.04]" : "bg-signal/10 ring-1 ring-signal/30")}>
-          <span className={cn("grid size-6 shrink-0 place-items-center rounded-full", s.done ? "bg-signal text-void" : "border-2 border-signal/30 border-t-signal motion-safe:animate-spin")}>
-            {s.done && <Tick className="size-3" />}
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[0.8125rem] font-medium text-ink-50">{s.t}</span>
-            <span className="block text-[0.6875rem] text-ink-400">{s.s}</span>
-          </span>
-        </div>
-      ))}
-      <div className="mt-1 flex items-center gap-2">
-        {["#a8532c", "#e2b48c", "#faf5ee", "#2e2018"].map((c) => (
-          <span key={c} className="size-4 rounded-full ring-1 ring-white/15" style={{ background: c }} />
-        ))}
-        <span className="ml-auto text-[0.6875rem] text-ink-400">cerca de 1 minuto</span>
+      <div className="flex min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-2 pl-3">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[0.75rem] font-semibold text-ink-50">Lume Pizzaria</span>
+          <span className="block truncate text-[0.625rem] text-ink-400">(11) 9 •••• ••12 · Rua das Flores, 120</span>
+        </span>
+        <MiniButton line className="hidden gap-1.5 sm:inline-flex">
+          <WaGlyph />
+          WhatsApp
+        </MiniButton>
+        <MiniButton>Criar o site</MiniButton>
       </div>
     </div>
   );
 }
 
-/** Passo 3: editar clicando na página (miniatura real do site + inspetor). */
-export function StepEdit({ preview }: { preview: ReactNode }) {
+/** Passo 2: a IA trabalhando (as etapas reais da geração) e o que ela já decidiu. */
+export function StepBuild() {
+  const steps = [
+    { t: "Planejando o visual", s: "paleta, fontes e seções", state: "done" },
+    { t: "Escrevendo os textos", s: "título, cardápio e contato", state: "done" },
+    { t: "Criando as fotos", s: "foto 3 de 5, com o nome e o nicho", state: "now" },
+    { t: "Montando o site", s: "tudo no lugar para editar", state: "next" },
+  ] as const;
   return (
-    <div className="relative h-full overflow-hidden rounded-2xl border border-white/8 bg-white">
-      <SelectedTitle>{preview}</SelectedTitle>
-      <div className="absolute right-3 bottom-3 grid w-44 gap-2 rounded-xl bg-void/95 p-3 ring-1 ring-white/10">
-        <p className="text-[0.6875rem] font-semibold text-ink-50">Texto · Título</p>
-        <div className="flex items-center gap-2 text-[0.625rem] text-ink-400">
-          Tamanho
-          <span className="h-1 flex-1 rounded-full bg-white/10">
-            <span className="block h-full w-2/3 rounded-full bg-signal" />
+    <div className="grid h-full grid-cols-1 gap-3 p-3.5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:p-5">
+      <div className="grid min-h-0 content-start gap-2">
+        <div className="grid gap-1.5 pb-1">
+          <p className="flex items-baseline justify-between gap-2 text-[0.75rem]">
+            <span className="truncate font-semibold text-ink-50">Criando o site da Lume Pizzaria</span>
+            <span className="shrink-0 font-mono text-[0.625rem] text-signal">68%</span>
+          </p>
+          <span className="bar-3d block h-1.5 overflow-hidden rounded-full">
+            <span className="block h-full w-[68%] rounded-full" />
           </span>
         </div>
+        {steps.map((s) => (
+          <div key={s.t} className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5", s.state === "now" ? "bg-signal/10 ring-1 ring-signal/30" : "bg-white/[0.035]", s.state === "next" && "opacity-55")}>
+            <span
+              className={cn(
+                "grid size-6 shrink-0 place-items-center rounded-full",
+                s.state === "done" ? "bg-signal text-void" : s.state === "now" ? "border-2 border-signal/30 border-t-signal motion-safe:animate-spin" : "border-2 border-white/15",
+              )}
+            >
+              {s.state === "done" && <Tick className="size-3" />}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-[0.8125rem] font-medium text-ink-50">{s.t}</span>
+              <span className="block truncate text-[0.6875rem] text-ink-400">{s.s}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="hidden min-h-0 content-start gap-2.5 rounded-xl border border-white/8 bg-white/[0.025] p-3 sm:grid">
+        <Label>Direção de arte</Label>
         <div className="flex gap-1.5">
-          {["#c24f66", "#43252a", "#f2b6c0", "#fff8f6"].map((c, i) => (
+          {TERRA.map((c) => (
+            <span key={c} className="h-7 flex-1 rounded-md ring-1 ring-white/15" style={{ background: c }} />
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-1.5 text-[0.625rem]">
+          <span className="rounded-md bg-white/[0.04] px-2 py-1.5 text-ink-300">
+            Títulos <span className="block text-[0.75rem] text-ink-50">Lobster</span>
+          </span>
+          <span className="rounded-md bg-white/[0.04] px-2 py-1.5 text-ink-300">
+            Textos <span className="block text-[0.75rem] text-ink-50">DM Sans</span>
+          </span>
+        </div>
+        <div className="relative aspect-[16/10] overflow-hidden rounded-lg ring-1 ring-white/10">
+          {/* eslint-disable-next-line @next/next/no-img-element -- foto fixa do site de exemplo */}
+          <img src={PIZZA_PHOTO} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+          <span aria-hidden="true" className="build-scan absolute inset-0" />
+          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[0.5625rem] font-medium text-white">foto da abertura</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Passo 3: editar clicando na página (miniatura real do site + o painel do item escolhido). */
+export function StepEdit({ preview }: { preview: ReactNode }) {
+  return (
+    <div className="relative h-full overflow-hidden bg-white">
+      <SelectedTitle>{preview}</SelectedTitle>
+      <span className="absolute top-3 left-3 hidden items-center gap-1.5 rounded-full bg-void/90 px-2.5 py-1 text-[0.625rem] text-ink-100 ring-1 ring-white/10 sm:inline-flex">
+        <Dot /> Clique em qualquer texto para escrever direto nele
+      </span>
+      <div className="absolute right-3 bottom-3 grid w-48 gap-2.5 rounded-xl bg-void/95 p-3 ring-1 ring-white/10 sm:w-56">
+        <p className="flex items-center justify-between text-[0.6875rem] font-semibold text-ink-50">
+          Texto · Título
+          <span className="flex items-center gap-1 text-[0.5625rem] font-normal text-signal">
+            <Dot /> Salvo
+          </span>
+        </p>
+        <div className="grid grid-cols-3 gap-1 rounded-full border border-white/10 p-0.5">
+          {["P", "M", "G"].map((sz, i) => (
+            <span key={sz} className={cn("rounded-full py-0.5 text-center text-[0.625rem]", i === 2 ? "bg-white/10 text-ink-50" : "text-ink-400")}>
+              {sz}
+            </span>
+          ))}
+        </div>
+        <div className="flex gap-1.5">
+          {TERRA.map((c, i) => (
             <span key={c} className={cn("size-4 rounded-full ring-1", i === 0 ? "ring-signal ring-offset-1 ring-offset-void" : "ring-white/15")} style={{ background: c }} />
           ))}
         </div>
+        <p className="hidden rounded-lg border border-warn/40 bg-warn/5 px-2 py-1.5 text-[0.5625rem] leading-relaxed text-ink-200 sm:block">Antes de publicar, confirme telefone e horário com o dono.</p>
       </div>
     </div>
   );
 }
 
-/** Passo 4: publicar e mandar a proposta. */
+/** Passo 4: publicar e mandar a proposta que o Agente escreveu. */
 export function StepPublish() {
   const options = [
-    { t: "Hospedagem FORGE", s: "no ar na hora, endereço próprio", on: true },
+    { t: "Hospedagem FORGE", s: PIZZA_ADDRESS, on: true },
     { t: "Vercel ou Cloudflare", s: "baixe o site em .zip", on: false },
   ];
   return (
-    <div className="grid h-full content-center gap-2.5 rounded-2xl border border-white/8 bg-void/60 p-5">
-      <p className="text-[0.75rem] font-semibold text-ink-50">Publicar o site</p>
-      {options.map((o) => (
-        <div key={o.t} className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 ring-1", o.on ? "bg-signal/10 ring-signal/40" : "bg-white/[0.03] ring-white/8")}>
-          <span className={cn("grid size-4 shrink-0 place-items-center rounded-full border-2", o.on ? "border-signal" : "border-ink-500")}>{o.on && <span className="size-1.5 rounded-full bg-signal" />}</span>
+    <div className="grid h-full grid-cols-1 gap-3 p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:p-5">
+      <div className="grid min-h-0 content-start gap-2">
+        <p className="text-[0.75rem] font-semibold text-ink-50">Publicar o site</p>
+        {options.map((o) => (
+          <div key={o.t} className={cn("flex min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 ring-1", o.on ? "bg-signal/10 ring-signal/40" : "bg-white/[0.03] ring-white/8")}>
+            <span className={cn("grid size-4 shrink-0 place-items-center rounded-full border-2", o.on ? "border-signal" : "border-ink-500")}>{o.on && <span className="size-1.5 rounded-full bg-signal" />}</span>
+            <span className="min-w-0">
+              <span className="block text-[0.8125rem] font-medium text-ink-50">{o.t}</span>
+              <span className={cn("block truncate text-[0.6875rem]", o.on ? "font-mono text-ink-200" : "text-ink-400")}>{o.s}</span>
+            </span>
+          </div>
+        ))}
+        <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-signal/25 bg-[linear-gradient(140deg,rgb(45_255_133/0.1),transparent_70%)] px-3 py-2.5">
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-signal text-void">
+            <Tick className="size-3" />
+          </span>
           <span className="min-w-0">
-            <span className="block text-[0.8125rem] font-medium text-ink-50">{o.t}</span>
-            <span className="block text-[0.6875rem] text-ink-400">{o.s}</span>
+            <span className="block text-[0.75rem] font-semibold text-ink-50">Site no ar</span>
+            <span className="block truncate text-[0.625rem] text-ink-400">HTTPS e cache inclusos · aparece na sua vitrine</span>
           </span>
         </div>
-      ))}
-      <div className="mt-1 flex items-start gap-2.5 rounded-xl bg-white/[0.04] p-3">
-        <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-ink-800">
-          <LogoMark size={11} />
-        </span>
-        <p className="text-[0.6875rem] leading-snug text-ink-200">
-          <span className="font-semibold text-ink-50">Agente FORGE:</span> proposta e mensagem do WhatsApp prontas para enviar.
+      </div>
+      <div className="grid min-h-0 content-start gap-2 rounded-xl border border-white/8 bg-[#0b100d] p-3">
+        <p className="flex items-center gap-2 text-[0.625rem] text-ink-400">
+          <span className="grid size-5 place-items-center rounded-md bg-ink-800">
+            <LogoMark size={10} />
+          </span>
+          Mensagem escrita pelo Agente
         </p>
+        <p className="rounded-2xl rounded-tl-md bg-[#123d26] px-3 py-2.5 text-[0.6875rem] leading-relaxed text-ink-50">
+          Oi! Fiz uma prévia do site da Lume Pizzaria, com o cardápio e o botão de pedir pelo WhatsApp:
+          <span className="mt-1 block truncate font-mono text-[0.625rem] text-[#9dffc6]">{PIZZA_ADDRESS}</span>
+        </p>
+        <p className="rounded-2xl rounded-tl-md bg-[#123d26] px-3 py-2.5 text-[0.6875rem] leading-relaxed text-ink-50">Criação por R$ 900 e hospedagem com ajustes por R$ 49/mês. Posso te mostrar em 5 minutos?</p>
+        <MiniButton className="mt-0.5 gap-1.5 justify-self-start">
+          <WaGlyph />
+          Enviar no WhatsApp
+        </MiniButton>
       </div>
     </div>
   );

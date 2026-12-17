@@ -7,6 +7,36 @@ import { NearContext } from "./LoadNear";
 const WIDTH = 1280;
 
 /**
+ * Fila de montagem: cada miniatura é um site inteiro (dezenas de milissegundos para montar e
+ * calcular). Quando várias chegam perto juntas (a faixa da galeria), montar todas de uma vez
+ * travava a rolagem; aqui entra uma por vez, nos intervalos livres do navegador.
+ */
+const queue: (() => void)[] = [];
+let pumping = false;
+const later = (fn: () => void) =>
+  typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 250 }) : window.setTimeout(fn, 40);
+function pump() {
+  const next = queue.shift();
+  if (!next) {
+    pumping = false;
+    return;
+  }
+  next();
+  later(pump);
+}
+function enqueueMount(fn: () => void) {
+  queue.push(fn);
+  if (!pumping) {
+    pumping = true;
+    later(pump);
+  }
+  return () => {
+    const i = queue.indexOf(fn);
+    if (i >= 0) queue.splice(i, 1);
+  };
+}
+
+/**
  * Site inteiro com 1280px, encolhido para a largura da moldura. Com `auto`, rola sozinho
  * do topo ao fim e volta (mais devagar com movimento reduzido). Só decorativo: sem foco nem clique.
  * O site só é montado quando a moldura chega perto da tela (ou o LoadNear em volta avisa): a
@@ -31,7 +61,11 @@ export function AutoScrollSite({
   const [m, setM] = useState({ scale: 0.5, height: 0, view: 0 });
   const groupNear = useContext(NearContext);
   const [selfNear, setSelfNear] = useState(false);
-  const show = groupNear ?? selfNear;
+  const near = groupNear ?? selfNear;
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (near && !show) return enqueueMount(() => setShow(true));
+  }, [near, show]);
 
   useEffect(() => {
     const v = viewport.current;
@@ -62,8 +96,11 @@ export function AutoScrollSite({
 
   const travel = Math.max(0, m.height * m.scale - m.view);
   return (
-    // content-visibility: fora da tela, o navegador nem monta o site (nem baixa as fontes dele)
-    <div ref={viewport} className={cn("overflow-hidden [content-visibility:auto]", fill ? "absolute inset-0" : "relative", className)} aria-hidden="true" inert>
+    // contain: strict isola a miniatura (tamanho vem da moldura): montar o site ou a fonte dele chegar
+    // recalcula só o que está aqui dentro, não a página. Sem content-visibility: ele refazia o site
+    // inteiro toda vez que a moldura voltava para a tela, bem no meio da rolagem (e a cada cartão da
+    // faixa que desliza). Quem segura o peso de abrir a página é a montagem só quando chega perto.
+    <div ref={viewport} className={cn("overflow-hidden [contain:strict]", fill ? "absolute inset-0" : "relative", className)} aria-hidden="true" inert>
       <div
         className={cn("absolute top-0 left-0 w-full", auto && travel > 0 && "site-scroll")}
         style={{ height: m.height * m.scale, "--scroll-to": `-${travel}px`, "--scroll-time": `${time}s` } as CSSProperties}
