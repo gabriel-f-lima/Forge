@@ -95,7 +95,12 @@ interface Saved {
   areas?: Area[];
   sort?: "chance" | "dist";
   onlyWhats?: boolean;
+  /** Empresas da última busca à vista no mapa (desligar deixa o mapa só com as áreas). */
+  pins?: boolean;
 }
+
+/** Lista vazia estável: com as empresas desligadas, o mapa não refaz nada a cada render. */
+const NO_LEADS: ProspectLead[] = [];
 
 function readSaved(key: string): Saved | null {
   try {
@@ -157,6 +162,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
   const [onlyPhone, setOnlyPhone] = useState(saved?.onlyPhone ?? false);
   const [noSite, setNoSite] = useState(saved?.noSite ?? false);
   const [onlyWhats, setOnlyWhats] = useState(saved?.onlyWhats ?? false);
+  const [pins, setPins] = useState(saved?.pins ?? true);
   const [sort, setSort] = useState<"chance" | "dist">(saved?.sort ?? "chance");
   const [selected, setSelected] = useState<string | null>(saved?.selected ?? null);
   // modo mapa: até 3 áreas; o próximo toque troca a última (ou cria uma nova em "adicionar área")
@@ -235,6 +241,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
       areas,
       sort,
       onlyWhats,
+      pins,
     };
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(s));
@@ -242,7 +249,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
     } catch {
       // sem armazenamento (modo privado, cheio): a busca só não sobrevive à saída da página
     }
-  }, [storageKey, searchedAt, categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areas, visible, sort, onlyWhats]);
+  }, [storageKey, searchedAt, categoryId, place, query, result, filter, onlyPhone, noSite, selected, picked, areas, visible, sort, onlyWhats, pins]);
 
   useEffect(() => {
     prospectSavedList().then(setSavedList, () => setSavedList([]));
@@ -261,6 +268,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
     setOnlyWhats(false);
     setNoSite(false);
     setSelected(null);
+    setPins(true);
     setSearchedAt(stamp());
     setResult({ ...res, categoryId: catId });
   };
@@ -723,24 +731,50 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
         ) : (
           <>
             <span className="font-medium text-ink-50">{plural(areas.length, "área", "áreas")}</span> · raio de {km(limits.radius)} cada
-            {result && (
-              <>
-                {" "}
-                · <span className="font-medium text-ink-50">{shown.length}</span> no mapa
-              </>
-            )}
+            {result &&
+              (pins ? (
+                <>
+                  {" "}
+                  · <span className="font-medium text-ink-50">{shown.length}</span> no mapa
+                </>
+              ) : (
+                " · empresas ocultas"
+              ))}
           </>
         )}
       </p>
-      {result && shown.length > 0 && (
-        <ul aria-label="Legenda do mapa" className="map-hud absolute bottom-3 left-3 flex items-center gap-3 rounded-full px-3 py-1.5 text-[0.6875rem] text-ink-300">
-          {(["alta", "media", "baixa"] as const).map((c) => (
-            <li key={c} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-full" style={{ background: PIN_COLOR[c], boxShadow: c === "alta" ? `0 0 8px ${PIN_COLOR.alta}` : undefined }} />
-              <span className="font-medium text-ink-100 tabular-nums">{chances[c]}</span> {CHANCE_SHORT[c]}
-            </li>
-          ))}
-        </ul>
+      {/* liga e desliga as empresas da última busca no mapa (a busca e a lista continuam) */}
+      {result && (
+        <div className="map-hud absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-full py-1 pr-3 pl-1 text-[0.6875rem] text-ink-300">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={pins}
+            onClick={() => setPins((v) => !v)}
+            className="group flex items-center gap-2 rounded-full py-0.5 pr-1 pl-0.5 text-[0.75rem] font-medium text-ink-100 hover:text-ink-50"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "relative h-5 w-9 rounded-full border transition-colors",
+                pins ? "border-signal/60 bg-signal/25" : "border-white/15 bg-white/[0.06] group-hover:border-white/25",
+              )}
+            >
+              <span className={cn("absolute top-[2px] size-3.5 rounded-full transition-[left,background-color] motion-reduce:transition-none", pins ? "left-[18px] bg-signal" : "left-[2px] bg-ink-300")} />
+            </span>
+            Empresas da última busca
+          </button>
+          {pins && shown.length > 0 && (
+            <ul aria-label="Legenda do mapa" className="flex items-center gap-3">
+              {(["alta", "media", "baixa"] as const).map((c) => (
+                <li key={c} className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className="size-2 rounded-full" style={{ background: PIN_COLOR[c], boxShadow: c === "alta" ? `0 0 8px ${PIN_COLOR.alta}` : undefined }} />
+                  <span className="font-medium text-ink-100 tabular-nums">{chances[c]}</span> {CHANCE_SHORT[c]}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </>
   );
@@ -856,11 +890,11 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
                 areas={areas.map((a) => ({ center: a.center, label: a.label === MAP_LABEL ? "" : a.label }))}
                 radius={limits.radius}
                 onMoveArea={moveArea}
-                leads={shown}
+                leads={pins ? shown : NO_LEADS}
                 fitTo={result?.leads ?? null}
                 focus={focus}
                 onPick={onPick}
-                selectedId={selected}
+                selectedId={pins ? selected : null}
                 onSelect={onSelect}
                 searching={pending}
                 scores={scores}
