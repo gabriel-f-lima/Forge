@@ -1702,6 +1702,20 @@
       0 1px 1px rgb(0 0 0 / 0.35),
       0 14px 32px -10px var(--glow-hover);
   }
+  /* botão dentro de uma área clicável maior (o play da apresentação): reage ao passar na área toda */
+  .btn-host:enabled:hover .btn-forge::after {
+    background-position:
+      -40% 0,
+      0 0,
+      0 0;
+  }
+  .btn-host:enabled:hover .btn-forge {
+    transform: translateY(-1px);
+    filter: brightness(1.05) saturate(1.05);
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.35),
+      0 14px 32px -10px var(--glow-hover);
+  }
   .btn-forge:active {
     transform: translateY(1px) scale(0.985);
     filter: brightness(0.97);
@@ -1806,7 +1820,8 @@
     transition: none !important;
   }
   .btn-forge:hover,
-  .btn-forge:active {
+  .btn-forge:active,
+  .btn-host:hover .btn-forge {
     transform: none;
   }
 }
@@ -2160,54 +2175,13 @@
   }
 }
 
-/* mapa da prospecção na página inicial (cidade em SVG): radar, pulsos e pinos que aparecem em onda */
-.city-sweep {
-  animation: city-sweep 6s linear infinite;
-}
-@keyframes city-sweep {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.city-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: city-ping 2.6s ease-out infinite;
-}
-@keyframes city-ping {
-  0% {
-    transform: scale(0.7);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-.city-pin {
-  transform-box: fill-box;
-  transform-origin: center;
+/* print da prospecção na página inicial: sobe e aparece quando chega na tela (MapReveal marca data-map) */
+.shot-reveal {
   transition:
-    opacity 0.45s ease,
-    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transition-delay: var(--d, 0ms);
+    opacity 0.7s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-[data-map="wait"] .city-pin {
+[data-map="wait"] .shot-reveal {
   opacity: 0;
-  transform: scale(0.2);
-}
-.city-card {
-  transition: opacity 0.6s ease 1.5s;
-}
-[data-map="wait"] .city-card {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .city-sweep {
-    animation: none;
-  }
-  .city-ping {
-    animation: none;
-    opacity: 0;
-  }
+  transform: translateY(28px) scale(0.985);
 }

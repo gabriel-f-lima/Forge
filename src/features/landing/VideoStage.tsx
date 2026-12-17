@@ -136,24 +136,20 @@ export function VideoStage({ children }: { children?: ReactNode }) {
               onClick={() => play(0)}
               disabled={!ready}
               aria-label={ready ? "Assistir à apresentação da FORGE" : "Vídeo de apresentação em produção"}
-              className="group/play absolute inset-0 grid place-items-center outline-none disabled:cursor-default"
+              className="btn-host group/play absolute inset-0 grid place-items-center outline-none disabled:cursor-default"
             >
-              <span className="grid justify-items-center gap-4 md:gap-5">
-                <span className="relative grid size-16 place-items-center md:size-24">
-                  {ready && <span aria-hidden="true" className="absolute inset-0 rounded-full bg-signal/40 motion-safe:animate-ping [animation-duration:2.4s]" />}
-                  <span
-                    className={cn(
-                      "relative grid size-full place-items-center rounded-full transition-transform duration-300",
-                      ready
-                        ? "bg-signal text-void shadow-[0_0_0_10px_rgb(45_255_133/0.12),0_20px_60px_-10px_rgb(45_255_133/0.6)] group-hover/play:scale-105 group-focus-visible/play:ring-4 group-focus-visible/play:ring-signal/50"
-                        : "border border-white/15 bg-white/[0.06] text-ink-300 backdrop-blur-md",
-                    )}
-                  >
-                    <PlayGlyph className="size-6 md:size-9" />
-                  </span>
+              <span className="grid justify-items-center gap-3 md:gap-4">
+                {/* botão no estilo da plataforma (placa verde com reflexo), parado: sem pulso em volta */}
+                <span
+                  className={cn(
+                    "size-12 [--cut:9px] md:size-16 md:[--cut:12px] group-focus-visible/play:outline-2 group-focus-visible/play:outline-offset-4 group-focus-visible/play:outline-signal",
+                    ready ? "btn-forge" : "btn-forge btn-line text-ink-300",
+                  )}
+                >
+                  <PlayGlyph className="size-5 translate-x-px md:size-7" />
                 </span>
                 <span className="grid justify-items-center gap-1 px-6 text-center">
-                  <span className="font-headline text-[1.0625rem] text-ink-50 md:text-2xl">{ready ? "Assistir à apresentação" : "A apresentação chega em breve"}</span>
+                  <span className="font-headline text-[1.0625rem] text-ink-50 md:text-xl">{ready ? "Assistir à apresentação" : "A apresentação chega em breve"}</span>
                   <span className="hidden text-[0.8125rem] text-ink-400 sm:block">
                     {ready ? "Do mapa ao site no ar, ao funil e à cobrança" : "Um passo a passo de como usar a FORGE do começo ao fim"}
                   </span>
