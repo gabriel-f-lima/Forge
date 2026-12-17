@@ -6,10 +6,15 @@ import type { ForgeScene } from "./scene";
 
 type Mode = "loading" | "live" | "still";
 
-/** WebGL 2 disponível e sem pedido de economia de dados. Senão, a imagem parada. */
+/**
+ * O 3D só roda onde vale a pena: WebGL 2, sem economia de dados, e fora de celular ou aparelho
+ * modesto (pouca memória ou poucos núcleos). Nos outros, fica a foto da marca, que é igual.
+ */
 function canRender3d() {
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (conn?.saveData) return false;
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  if (nav.connection?.saveData) return false;
+  if (matchMedia("(pointer: coarse) and (max-width: 767px)").matches) return false;
+  if ((nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency || 8) <= 4) return false;
   try {
     const gl = document.createElement("canvas").getContext("webgl2");
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
@@ -19,13 +24,24 @@ function canRender3d() {
   }
 }
 
+/** Espera o navegador ficar livre (sem disputar com o carregamento da página), com teto de tempo. */
+function whenIdle(fn: () => void, timeout: number) {
+  if ("requestIdleCallback" in window) {
+    const id = requestIdleCallback(fn, { timeout });
+    return () => cancelIdleCallback(id);
+  }
+  const id = setTimeout(fn, 250);
+  return () => clearTimeout(id);
+}
+
 /** A partir desta largura o palco é largo: a marca vai para a direita e o texto fica ao lado. */
 const WIDE_FROM = 1024;
 
 /**
- * Palco do F em 3D. O three.js só é baixado quando o palco chega perto da tela; a animação para
- * quando ele sai de vista ou a aba fica escondida. Sem WebGL (ou com economia de dados), mostra
- * a mesma marca como imagem.
+ * Palco do F em 3D. A foto da marca aparece na hora; o three.js só é baixado quando o palco chega
+ * perto da tela e o navegador fica livre, e então o 3D (já montado) entra por cima da foto. A
+ * animação para quando o palco sai de vista ou a aba fica escondida. No celular, em aparelho
+ * modesto, sem WebGL ou com economia de dados, fica só a foto.
  *
  * No palco largo, o centro da marca fica `shift` × min(largura, `frame`) à direita do meio, o que
  * acompanha a coluna de conteúdo centrada (max-w `frame`) em qualquer tela.
@@ -59,10 +75,13 @@ export function ForgeStage({ className, shift = 0.275, frame = 1280 }: { classNa
       try {
         const { createForgeScene } = await import("./scene");
         if (cancelled) return;
-        scene = createForgeScene(canvas, { reduced, wideFrom: WIDE_FROM, shiftX: (w) => shift * Math.min(w, frame) });
-        scene.resize();
+        const next = createForgeScene(canvas, { reduced, settled: true, wideFrom: WIDE_FROM, shiftX: (w) => shift * Math.min(w, frame) });
+        next.resize();
+        await next.prepare();
+        if (cancelled) return next.dispose();
+        scene = next;
         sync();
-        // dois quadros: o primeiro compila os materiais; só então o palco aparece
+        // dois quadros desenhados; só então o 3D cobre a foto
         requestAnimationFrame(() => requestAnimationFrame(() => !cancelled && setMode("live")));
       } catch {
         if (!cancelled) setMode("still");
@@ -70,12 +89,13 @@ export function ForgeStage({ className, shift = 0.275, frame = 1280 }: { classNa
     };
 
     let booted = false;
+    let cancelIdle = () => {};
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = entry.isIntersecting;
         if (inView && !booted) {
           booted = true;
-          void boot();
+          cancelIdle = whenIdle(() => void boot(), 1500);
         }
         sync();
       },
@@ -97,6 +117,7 @@ export function ForgeStage({ className, shift = 0.275, frame = 1280 }: { classNa
 
     return () => {
       cancelled = true;
+      cancelIdle();
       io.disconnect();
       ro.disconnect();
       canvas.removeEventListener("webglcontextlost", onLost);
@@ -108,28 +129,40 @@ export function ForgeStage({ className, shift = 0.275, frame = 1280 }: { classNa
 
   return (
     <div ref={wrap} aria-hidden="true" className={cn("relative overflow-hidden bg-void", className)}>
+      {/* a foto da marca: aparece na hora e some quando o 3D (igual a ela) assume */}
+      <div
+        className={cn(
+          "@container absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none",
+          mode === "live" && "opacity-0",
+        )}
+        style={{ ["--mark-x" as string]: `calc(min(100cqw, ${frame}px) * ${shift})` }}
+      >
+        <div
+          className={cn(
+            "absolute top-1/2 left-1/2 aspect-square h-[min(70%,38rem)] -translate-1/2 rounded-full bg-signal/15 blur-[90px] @min-[1024px]:top-[56%] @min-[1024px]:left-[calc(50%+var(--mark-x))]",
+            mode === "still" && "motion-safe:animate-[forge-glow_4.8s_ease-in-out_infinite]",
+          )}
+        />
+        {/* onde o 3D roda (a partir de 768px), a foto tem o tamanho e o lugar do F em 3D; a referência é o
+            centro do F, não o da foto (que inclui a sombra embaixo). No celular, só a foto, como antes. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- imagem fixa da marca, sem otimização de servidor */}
+        <img
+          src="/landing/forge-3d.webp"
+          alt=""
+          width={1188}
+          height={1259}
+          fetchPriority="high"
+          className="absolute top-1/2 left-1/2 h-[min(70%,36rem)] w-auto -translate-1/2 @min-[768px]:top-[42.5%] @min-[768px]:h-[88%] @min-[768px]:-translate-x-[43.1%] @min-[768px]:-translate-y-[40.3%] @min-[1024px]:top-1/2 @min-[1024px]:left-[calc(50%+var(--mark-x))] @min-[1024px]:h-[min(66%,40cqw)]"
+        />
+      </div>
       <canvas
         ref={canvasRef}
         className={cn(
-          "absolute inset-0 size-full touch-pan-y transition-opacity duration-[1200ms] ease-out",
-          mode === "live" ? "opacity-100" : "opacity-0",
+          "absolute inset-0 size-full touch-pan-y transition-opacity duration-700 ease-out motion-reduce:transition-none",
+          mode === "live" ? "opacity-100" : "pointer-events-none opacity-0",
           mode === "still" && "hidden",
         )}
       />
-      {mode === "still" && (
-        <div className="@container absolute inset-0" style={{ ["--mark-x" as string]: `calc(min(100cqw, ${frame}px) * ${shift})` }}>
-          <div className="absolute top-1/2 left-1/2 aspect-square h-[min(70%,38rem)] -translate-1/2 rounded-full bg-signal/15 blur-[90px] @min-[1024px]:top-[56%] @min-[1024px]:left-[calc(50%+var(--mark-x))]" />
-          {/* eslint-disable-next-line @next/next/no-img-element -- imagem fixa da marca, sem otimização de servidor */}
-          <img
-            src="/landing/forge-3d.webp"
-            alt=""
-            width={1188}
-            height={1259}
-            decoding="async"
-            className="absolute top-1/2 left-1/2 h-[min(70%,36rem)] w-auto -translate-1/2 @min-[1024px]:top-[56%] @min-[1024px]:left-[calc(50%+var(--mark-x))] @min-[1024px]:h-[min(54%,33cqw)]"
-          />
-        </div>
-      )}
     </div>
   );
 }

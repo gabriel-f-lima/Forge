@@ -54,7 +54,7 @@ export function SiteFooter() {
                 <ul className="grid gap-3">
                   {c.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="text-[0.9375rem] break-words text-ink-200 transition-colors hover:text-signal">
+                      <Link href={l.href} prefetch={l.href.startsWith("/#") ? false : undefined} className="text-[0.9375rem] break-words text-ink-200 transition-colors hover:text-signal">
                         {l.label}
                       </Link>
                     </li>

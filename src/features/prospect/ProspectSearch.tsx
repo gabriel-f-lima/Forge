@@ -12,14 +12,15 @@ import { ROW } from "@/components/ui/ListRow";
 import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 import { prospectLocate, prospectSearch, prospectSplit, type ProspectLead, type ProspectResponse, type ProspectUsage } from "./actions";
-import { prospectCategories, type ProspectLimits } from "./config";
+import { prospectCategories, prospectGroups, type ProspectLimits } from "./config";
 import { prospectSavedAdd, prospectSavedDelete, prospectSavedList, type SavedQuery } from "./saved-actions";
 import { digits, km, scoreLead, whatsapp, type LeadScore } from "./score";
-import { NichePicker } from "./NichePicker";
+import { PIN_COLOR } from "./chance-colors";
 import { clearSavedSearches, SAVED_MAX_AGE, savedKey } from "./saved-search";
 import { StartSiteButton } from "./StartSiteButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TONE_CHIP, type Tone } from "@/components/ui/Tone";
+import { Chevron, Select } from "@/components/ui/Select";
 
 // o mapa (Leaflet) só carrega para quem escolhe área no mapa
 const ProspectMap = dynamic(() => import("./ProspectMap"), {
@@ -47,17 +48,30 @@ const CHANCE_TONE: Record<LeadScore["chance"], Tone> = { alta: "ok", media: "wai
 /** Arredonda a localização do aparelho (~10 m): basta para o centro da busca. */
 const round4 = (n: number) => Math.round(n * 1e4) / 1e4;
 
-/** Título de cada passo do modo mapa (1 · onde, 2 · o quê). */
-function Step({ n, title, done, aside }: { n: number; title: string; done?: boolean; aside?: React.ReactNode }) {
+/** Nichos agrupados numa lista só (no lugar da grade de botões), com "Outro" para digitar. */
+const NICHE_GROUPS = [
+  ...prospectGroups.map((group) => ({
+    label: group,
+    options: prospectCategories.filter((c) => c.group === group).map((c) => ({ value: c.id, label: c.label })),
+  })),
+  { label: "Outro", options: [{ value: "livre", label: "Outro: digitar o nicho" }] },
+];
+/** No modo mapa, o "Ir" tem o próprio formulário: os campos da busca apontam para este. */
+const SEARCH_FORM = "prospect-busca";
+const CHANCE_SHORT: Record<LeadScore["chance"], string> = { alta: "boa", media: "média", baixa: "baixa" };
+
+/** Etapa numerada da caixa de busca (01 o quê, 02 onde, 03 áreas). */
+function PanelStep({ n, title, aside, children }: { n: number; title: string; aside?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <h3 className="flex items-center gap-3 text-[1.0625rem] font-semibold tracking-tight text-ink-50">
-        <span aria-hidden="true" data-done={done || undefined} className="step-3d size-7 rounded-full text-[0.8125rem]">
-          {done ? "✓" : n}
-        </span>
-        {title}
-      </h3>
-      {aside && <span className="text-[0.75rem] text-ink-400">{aside}</span>}
+    <div className="grid gap-3 border-t border-white/[0.06] px-4 py-4 first-of-type:border-t-0 md:px-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="flex items-center gap-2.5 text-[0.6875rem] font-semibold tracking-[0.14em] text-ink-200 uppercase">
+          <span className="font-mono text-signal">{String(n).padStart(2, "0")}</span>
+          {title}
+        </h3>
+        {aside && <span className="text-[0.75rem] text-ink-400 tabular-nums">{aside}</span>}
+      </div>
+      {children}
     </div>
   );
 }
@@ -181,6 +195,12 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
     );
     return sort === "chance" ? [...list].sort((a, b) => (scores.get(b.id)?.score ?? 0) - (scores.get(a.id)?.score ?? 0) || a.distance - b.distance) : list;
   }, [result, filter, onlyPhone, onlyWhats, noSite, sort, scores]);
+  // quantos pontos de cada chance estão no mapa (legenda)
+  const chances = useMemo(() => {
+    const n = { alta: 0, media: 0, baixa: 0 };
+    shown.forEach((l) => n[scores.get(l.id)?.chance ?? "alta"]++);
+    return n;
+  }, [shown, scores]);
 
   // ponto tocado no mapa: abre a empresa na lista (mesmo que esteja além da página)
   const shownRef = useRef(shown);
@@ -267,6 +287,10 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
     setAdding(false);
   }, []);
   const onPick = useCallback((center: LonLat) => placeArea({ center, label: MAP_LABEL }), [placeArea]);
+  // centro arrastado no mapa: a área vira "ponto no mapa" (o nome do lugar pode não valer mais)
+  const moveArea = useCallback((index: number, center: LonLat) => {
+    setAreas((list) => list.map((a, i) => (i === index ? { center, label: MAP_LABEL } : a)));
+  }, []);
 
   // localização do aparelho: só vira o centro da área (vai ao servidor apenas ao buscar, como um toque no mapa)
   const locateMe = () => {
@@ -369,24 +393,33 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
       apply(await prospectSplit({ center: result.center, categoryId: result.categoryId, area: result.area }), result.categoryId);
     });
 
-  const typePicker = (
-    <NichePicker
-      value={categoryId}
-      onChange={setCategoryId}
-      otherId="livre"
-      name="tipo"
-      className="md:col-span-full"
-      legendClassName={withMap ? "sr-only" : undefined}
-    />
+  const nicheField = (
+    <div className="grid gap-2">
+      <span id="nicho-rotulo" className={label}>
+        Nicho
+      </span>
+      <Select labelId="nicho-rotulo" value={categoryId} onChange={setCategoryId} groups={NICHE_GROUPS} name="tipo" className="h-12 rounded-xl" />
+    </div>
   );
   const freeField = free && (
-    <label className="grid gap-2 md:col-span-full">
+    <label className="grid gap-2">
       <span className={label}>O que você procura?</span>
-      <input name="query" value={query} onChange={(e) => setQuery(e.target.value)} required maxLength={60} placeholder="ex.: dentista, gráfica, autoescola" autoComplete="off" className={field} />
+      <input
+        name="query"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        required
+        maxLength={60}
+        placeholder="ex.: dentista, gráfica, autoescola"
+        autoComplete="off"
+        // no modo mapa o botão de buscar fica em outro formulário (o "Ir" tem o dele)
+        form={withMap ? SEARCH_FORM : undefined}
+        className={field}
+      />
     </label>
   );
   const hint = (
-    <p className="text-[0.8125rem] leading-relaxed text-ink-400 md:col-span-full">
+    <p className="text-[0.8125rem] leading-relaxed text-ink-400">
       Raio de {km(limits.radius)} a partir do {withMap ? "ponto escolhido" : "centro do local"} ·{" "}
       <span className={cn(cost > remaining ? "text-[#ff8f8f]" : "text-ink-100")}>
         esta busca usa {plural(cost, "requisição", "requisições")}
@@ -397,10 +430,69 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
     </p>
   );
   const usedPct = usage.quota ? Math.min(100, (usage.used / usage.quota) * 100) : 0;
+  const quota = (
+    <p className={cn("flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] py-1.5 pr-3 pl-2.5 text-[0.75rem] text-ink-300", usedPct >= 80 && "border-warn/40")}>
+      <span aria-hidden="true" className="relative h-1.5 w-10 overflow-hidden rounded-full bg-white/10">
+        <span className={cn("absolute inset-y-0 left-0 rounded-full", usedPct >= 80 ? "bg-warn" : "bg-signal")} style={{ width: `${usedPct}%` }} />
+      </span>
+      <span className="tabular-nums">
+        <span className="sr-only">Requisições do mês: </span>
+        <span className="font-medium text-ink-50">
+          {usage.used} / {usage.quota}
+        </span>{" "}
+        no mês
+      </span>
+    </p>
+  );
   const errorBox = (
     <p role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-[0.875rem] text-ink-50 empty:hidden">
       {error}
     </p>
+  );
+  // buscas salvas: dentro da caixa da busca, recolhidas
+  const savedBox = savedList && savedList.length > 0 && (
+    <details className="group border-t border-white/[0.06]">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-[0.875rem] font-medium text-ink-100 hover:text-ink-50 md:px-5">
+        <span>
+          Buscas salvas <span className="font-normal text-ink-400">· {savedList.length}</span>
+        </span>
+        <Chevron className="group-open:rotate-180" />
+      </summary>
+      <div className="px-4 pb-4 md:px-5">
+        <p className="text-[0.75rem] leading-relaxed text-ink-400">Guardamos só o pedido (nicho e área). Refazer busca de novo e usa requisições como uma busca nova.</p>
+        <ul className="mt-3 grid gap-2">
+          {savedList.map((q) => {
+            const need = withMap && q.areas.length ? q.areas.length : 1;
+            return (
+              <li key={q.id} className={cn(ROW, "grid gap-2")}>
+                <span className="min-w-0 truncate text-[0.875rem] text-ink-100">{q.label}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="secondary" disabled={pending || need > remaining} onClick={() => rerun(q)}>
+                    Refazer · {plural(need, "requisição", "requisições")}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => start(async () => setSavedList(await prospectSavedDelete(q.id)))}
+                    aria-label={`Apagar a busca salva ${q.label}`}
+                    className="h-9 rounded-full px-3 text-[0.8125rem] text-ink-300 hover:bg-white/[0.05] hover:text-ink-50"
+                  >
+                    Apagar
+                  </button>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </details>
+  );
+  const panelHead = (
+    <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-4 pb-1 md:px-5 md:pt-5">
+      <h2 id="buscar" className="text-[1.125rem] font-semibold tracking-tight text-ink-50">
+        Buscar empresas
+      </h2>
+      {quota}
+    </header>
   );
 
   const results = result && (
@@ -522,7 +614,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
         </div>
       </div>
 
-      <ul className={cn("grid grid-cols-1 gap-3", withMap ? "md:grid-cols-2 lg:grid-cols-1" : "md:grid-cols-2")}>
+      <ul className={cn("grid grid-cols-1 gap-3", withMap ? "md:grid-cols-2 xl:grid-cols-1" : "md:grid-cols-2")}>
         {shown.slice(0, visible).map((lead) => {
           const on = selected === lead.id;
           const wa = lead.phones.map(whatsapp).find(Boolean);
@@ -597,7 +689,7 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
           );
         })}
         {shown.length === 0 && (
-          <li className="card-3d rounded-[22px] p-5 md:col-span-2 lg:col-span-1">
+          <li className="card-3d rounded-[22px] p-5 md:col-span-2 xl:col-span-1">
             <EmptyState inline icon="prospeccao" title="Nenhuma empresa com esses filtros.">
               Tire um filtro ou procure por outro nome ou rua.
             </EmptyState>
@@ -619,134 +711,151 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
     </div>
   );
 
-  return (
-    <section aria-labelledby="buscar" className="mt-10 md:mt-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="buscar" className="font-display text-2xl text-ink-50 md:text-3xl">
-          Buscar empresas
-        </h2>
-        <div className={cn("card-3d flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 sm:w-72", usedPct >= 80 && "[--tint:255_201_77]")}>
-          <span aria-hidden="true" className="tile-3d size-9 shrink-0 rounded-xl">
-            <AreaIcon name="prospeccao" size={16} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="flex justify-between gap-4 text-[0.75rem] text-ink-400">
-              <span>Requisições do mês</span>
-              <span className="font-medium text-ink-100 tabular-nums">
-                {usage.used} / {usage.quota}
-              </span>
-            </p>
-            <div aria-hidden="true" className="bar-3d mt-2 h-2 overflow-hidden rounded-full">
-              <span className="block h-full rounded-full" style={{ width: `${usedPct}%` }} />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {savedList && savedList.length > 0 && (
-        <details className="card-3d group mt-6 rounded-[22px] p-4 md:p-5">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[0.9375rem] font-medium text-ink-50">
-            <span>
-              Buscas salvas <span className="font-normal text-ink-400">· {savedList.length}</span>
-            </span>
-            <span aria-hidden="true" className="text-ink-400 transition-transform group-open:rotate-180">
-              ⌄
-            </span>
-          </summary>
-          <p className="mt-2 text-[0.8125rem] text-ink-300">Guardamos só o pedido (nicho e área). Refazer busca de novo e usa requisições como uma busca nova.</p>
-          <ul className="mt-3 grid gap-2">
-            {savedList.map((q) => {
-              const need = withMap && q.areas.length ? q.areas.length : 1;
-              return (
-                <li key={q.id} className={cn(ROW, "flex flex-wrap items-center gap-x-4 gap-y-2")}>
-                  <span className="min-w-0 flex-1 truncate text-[0.875rem] text-ink-100">{q.label}</span>
-                  <span className="flex items-center gap-2">
-                    <Button size="sm" variant="secondary" disabled={pending || need > remaining} onClick={() => rerun(q)}>
-                      Refazer · {plural(need, "requisição", "requisições")}
-                    </Button>
-                    <button
-                      type="button"
-                      onClick={() => start(async () => setSavedList(await prospectSavedDelete(q.id)))}
-                      aria-label={`Apagar a busca salva ${q.label}`}
-                      className="h-9 rounded-full px-3 text-[0.8125rem] text-ink-300 hover:bg-white/[0.05] hover:text-ink-50"
-                    >
-                      Apagar
-                    </button>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </details>
+  const searchLabel = pending ? "Buscando…" : !picked ? "Toque no mapa" : areas.length > 1 ? `Buscar nas ${areas.length} áreas` : "Buscar nesta área";
+  const mapHud = (
+    <>
+      {/* território: o que o próximo toque faz e o tamanho real da busca */}
+      <p className="map-hud absolute top-3 left-3 max-w-[calc(100%-5.5rem)] rounded-2xl px-3.5 py-2 text-[0.75rem] leading-snug text-ink-200">
+        {adding ? (
+          <span className="text-signal">Toque no mapa para marcar a área {areas.length + 1}</span>
+        ) : areas.length === 0 ? (
+          "Toque no mapa para marcar a área da busca"
+        ) : (
+          <>
+            <span className="font-medium text-ink-50">{plural(areas.length, "área", "áreas")}</span> · raio de {km(limits.radius)} cada
+            {result && (
+              <>
+                {" "}
+                · <span className="font-medium text-ink-50">{shown.length}</span> no mapa
+              </>
+            )}
+          </>
+        )}
+      </p>
+      {result && shown.length > 0 && (
+        <ul aria-label="Legenda do mapa" className="map-hud absolute bottom-3 left-3 flex items-center gap-3 rounded-full px-3 py-1.5 text-[0.6875rem] text-ink-300">
+          {(["alta", "media", "baixa"] as const).map((c) => (
+            <li key={c} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-2 rounded-full" style={{ background: PIN_COLOR[c], boxShadow: c === "alta" ? `0 0 8px ${PIN_COLOR.alta}` : undefined }} />
+              <span className="font-medium text-ink-100 tabular-nums">{chances[c]}</span> {CHANCE_SHORT[c]}
+            </li>
+          ))}
+        </ul>
       )}
+    </>
+  );
 
+  return (
+    <section aria-labelledby="buscar" className="mt-8 md:mt-10 lg:mt-7">
       {withMap ? (
-        // celular: onde → mapa → o quê → resultados; computador: tudo à esquerda e o mapa fixo à direita
-        <div className="mt-6 grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-6">
-          <div className="card-3d min-w-0 rounded-[24px] p-4 md:p-5 lg:col-start-1 lg:row-start-1">
-            <Step n={1} title="Onde buscar" done={areas.length > 0} aside={`até ${MAX_AREAS} áreas · raio de ${km(limits.radius)}`} />
-            <form onSubmit={locate} className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-              <label className="sr-only" htmlFor="ir-para">
-                Ir para cidade ou bairro
-              </label>
-              <input id="ir-para" name="place" value={place} onChange={(e) => setPlace(e.target.value)} required maxLength={80} placeholder="Ir para: Piracicaba, SP" autoComplete="off" className={field} />
-              <Button type="submit" variant="secondary" disabled={pending} className="h-12">
-                Ir
-              </Button>
-            </form>
-            <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Áreas da busca">
-              {areas.length === 0 && <span className="mr-1 text-[0.8125rem] text-ink-300">Toque no mapa ou use “Ir” para escolher a primeira área.</span>}
-              {areas.map((a, i) => (
-                <span
-                  key={`${a.center.join(",")}-${i}`}
-                  className="inline-flex h-9 max-w-full items-center gap-2 rounded-full border border-signal/35 bg-signal/[0.07] pr-1 pl-3 text-[0.8125rem] text-ink-50"
+        // celular: busca → mapa → resultados; tablet: busca e mapa lado a lado, resultados embaixo;
+        // computador: busca e resultados à esquerda e o mapa fixo à direita
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-5 xl:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-6">
+          <div className="card-3d min-w-0 self-start overflow-hidden rounded-[24px] md:col-start-1 md:row-start-1">
+            {panelHead}
+            <PanelStep n={1} title="O que buscar">
+              {nicheField}
+              {freeField}
+            </PanelStep>
+            <PanelStep n={2} title="Onde buscar">
+              <form onSubmit={locate} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                <label className="sr-only" htmlFor="ir-para">
+                  Ir para cidade ou bairro
+                </label>
+                <input id="ir-para" name="place" value={place} onChange={(e) => setPlace(e.target.value)} required maxLength={80} placeholder="Ir para: Piracicaba, SP" autoComplete="off" className={field} />
+                <Button type="submit" variant="secondary" disabled={pending} className="h-12">
+                  Ir
+                </Button>
+              </form>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem] text-ink-400">
+                <button
+                  type="button"
+                  onClick={locateMe}
+                  disabled={locating}
+                  className="chip-3d inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-ink-200 disabled:opacity-60"
                 >
-                  <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-signal shadow-[0_0_8px_rgb(45_255_133/0.8)]" />
-                  <span className="truncate">
-                    {areas.length > 1 && <span className="text-signal">Área {i + 1} · </span>}
-                    {a.label}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setAreas((list) => list.filter((_, j) => j !== i))}
-                    aria-label={`Tirar a área ${i + 1}`}
-                    className="grid size-7 place-items-center rounded-full text-ink-300 hover:bg-white/[0.08] hover:text-ink-50"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
+                  <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <circle cx="8" cy="8" r="4.5" />
+                    <path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15" strokeLinecap="round" />
+                  </svg>
+                  {locating ? "Localizando…" : "Usar minha localização"}
+                </button>
+                ou toque no mapa
+              </p>
+            </PanelStep>
+            <PanelStep n={3} title="Áreas" aside={`${areas.length}/${MAX_AREAS} · raio de ${km(limits.radius)}`}>
+              <ul aria-label="Áreas da busca" className="grid gap-2">
+                {areas.length === 0 && <li className="text-[0.8125rem] leading-relaxed text-ink-300">Nenhuma área ainda. Toque no mapa, use “Ir” ou sua localização.</li>}
+                {areas.map((a, i) => {
+                  const last = i === areas.length - 1;
+                  return (
+                    <li
+                      key={`${a.center.join(",")}-${i}`}
+                      className={cn(
+                        "flex min-w-0 items-center gap-3 rounded-xl border py-2 pr-1.5 pl-2.5",
+                        last && !adding ? "border-signal/35 bg-signal/[0.06]" : "border-white/[0.07] bg-white/[0.02]",
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "grid size-7 shrink-0 place-items-center rounded-full border-2 border-signal font-mono text-[0.75rem] font-semibold",
+                          last ? "bg-signal text-void" : "text-signal",
+                        )}
+                      >
+                        {i + 1}
+                      </span>
+                      <span className="grid min-w-0 flex-1">
+                        <span className="truncate text-[0.875rem] text-ink-50">{a.label === MAP_LABEL ? "Ponto no mapa" : a.label}</span>
+                        <span className="text-[0.6875rem] text-ink-400">
+                          Área {i + 1} · raio de {km(limits.radius)}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setAreas((list) => list.filter((_, j) => j !== i))}
+                        aria-label={`Tirar a área ${i + 1}`}
+                        className="grid size-8 shrink-0 place-items-center rounded-full text-ink-300 hover:bg-white/[0.08] hover:text-ink-50"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                          <path d="m4 4 8 8M12 4l-8 8" />
+                        </svg>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
               {areas.length > 0 && areas.length < MAX_AREAS && (
                 <button
                   type="button"
                   onClick={() => setAdding((v) => !v)}
                   aria-pressed={adding}
-                  className={cn("chip-3d h-9 rounded-full px-3.5 text-[0.8125rem]", adding ? "text-signal" : "text-ink-200")}
+                  className={cn(
+                    "flex h-10 items-center justify-center rounded-xl border border-dashed text-[0.8125rem] transition-colors",
+                    adding ? "border-signal/60 bg-signal/[0.06] text-signal" : "border-white/15 text-ink-200 hover:border-white/30 hover:text-ink-50",
+                  )}
                 >
                   {adding ? "Toque no mapa para a nova área (cancelar)" : `+ Adicionar área (até ${MAX_AREAS})`}
                 </button>
               )}
-              <button
-                type="button"
-                onClick={locateMe}
-                disabled={locating}
-                className="chip-3d inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[0.8125rem] text-ink-200 disabled:opacity-60"
-              >
-                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <circle cx="8" cy="8" r="4.5" />
-                  <path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15" strokeLinecap="round" />
-                </svg>
-                {locating ? "Localizando…" : "Usar minha localização"}
-              </button>
-            </div>
+              {areas.length > 0 && !adding && <p className="text-[0.75rem] text-ink-400">Toque no mapa para mover a área {areas.length} ou arraste o número.</p>}
+            </PanelStep>
+            <form id={SEARCH_FORM} onSubmit={search} className="grid gap-3 border-t border-white/[0.06] bg-black/20 px-4 py-4 md:px-5">
+              {hint}
+              <Button type="submit" disabled={pending || cost > remaining || !picked} className="h-12 w-full">
+                {searchLabel}
+              </Button>
+            </form>
+            {savedBox}
           </div>
 
-          <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start">
-            <div className="card-glass overflow-hidden rounded-[28px]">
+          <div className="min-w-0 md:col-start-2 md:row-start-1 xl:sticky xl:top-[calc(var(--header-h)+1rem)] xl:row-span-2 xl:self-start">
+            <div className="card-glass overflow-hidden rounded-[24px]">
               <ProspectMap
                 mapKey={mapKey}
-                centers={areas.map((a) => a.center)}
+                areas={areas.map((a) => ({ center: a.center, label: a.label === MAP_LABEL ? "" : a.label }))}
                 radius={limits.radius}
+                onMoveArea={moveArea}
                 leads={shown}
                 fitTo={result?.leads ?? null}
                 focus={focus}
@@ -755,39 +864,35 @@ function Search({ limits, initialUsage, mapKey, cacheOn, userId, sitesIncluded }
                 onSelect={onSelect}
                 searching={pending}
                 scores={scores}
-              />
+              >
+                {mapHud}
+              </ProspectMap>
             </div>
           </div>
 
-          <form onSubmit={search} className="card-3d grid min-w-0 grid-cols-1 gap-4 rounded-[24px] p-4 md:p-5 lg:col-start-1 lg:row-start-2">
-            <Step n={2} title="O que buscar" />
-            {typePicker}
-            {freeField}
-            {hint}
-            <Button type="submit" disabled={pending || cost > remaining || !picked} className="h-12 w-full">
-              {pending ? "Buscando…" : !picked ? "Toque no mapa" : areas.length > 1 ? `Buscar nas ${areas.length} áreas` : "Buscar nesta área"}
-            </Button>
-          </form>
-
-          <div className="grid min-w-0 content-start gap-3 lg:col-start-1 lg:row-start-3">
+          <div className="grid min-w-0 content-start gap-3 md:col-span-2 md:row-start-2 xl:col-span-1 xl:col-start-1">
             {errorBox}
             {results}
           </div>
         </div>
       ) : (
         <>
-          <form onSubmit={search} className="card-3d mt-6 grid grid-cols-1 gap-4 rounded-[28px] p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-7">
-            <label className="grid gap-2 md:col-span-full">
-              <span className={label}>Cidade ou bairro</span>
-              <input name="place" value={place} onChange={(e) => setPlace(e.target.value)} required maxLength={80} placeholder="Piracicaba, SP" autoComplete="off" className={field} />
-            </label>
-            {typePicker}
-            {freeField}
-            {hint}
-            <Button type="submit" disabled={pending || remaining === 0} className="h-12 md:col-start-2 md:w-44">
-              {pending ? "Buscando…" : "Buscar"}
-            </Button>
-          </form>
+          <div className="card-3d overflow-hidden rounded-[24px]">
+            {panelHead}
+            <form onSubmit={search} className="grid grid-cols-1 gap-4 px-4 pt-3 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end md:px-5 md:pb-5">
+              {nicheField}
+              <label className="grid gap-2">
+                <span className={label}>Cidade ou bairro</span>
+                <input name="place" value={place} onChange={(e) => setPlace(e.target.value)} required maxLength={80} placeholder="Piracicaba, SP" autoComplete="off" className={field} />
+              </label>
+              <Button type="submit" disabled={pending || remaining === 0} className="h-12 md:w-40">
+                {pending ? "Buscando…" : "Buscar"}
+              </Button>
+              {free && <div className="md:col-span-full">{freeField}</div>}
+              <div className="md:col-span-full">{hint}</div>
+            </form>
+            {savedBox}
+          </div>
           <div className="mt-4 grid gap-3">
             {errorBox}
             {results}

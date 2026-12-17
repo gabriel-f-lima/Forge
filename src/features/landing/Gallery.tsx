@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { routes } from "@/config/site";
 import { SiteView } from "@/features/sites/SiteView";
 import { AutoScrollSite } from "./AutoScrollSite";
@@ -26,7 +25,8 @@ function SiteCard({ site, hidden }: { site: ShowcaseSite; hidden?: boolean }) {
         <span className="truncate font-medium text-ink-100 group-hover:text-ink-50">{site.name}</span>
         <span className="shrink-0 rounded-full border border-white/10 px-2.5 py-0.5 text-[0.6875rem] text-ink-400">{site.label}</span>
       </figcaption>
-      <Link
+      {/* <a> e não <Link>: o exemplo abre carregando do zero, sempre no topo (o vídeo da abertura começa do 1º quadro) */}
+      <a
         href={`/exemplos/${site.slug}`}
         tabIndex={hidden ? -1 : undefined}
         aria-label={`Ver o site de exemplo ${site.name} (${site.label}) inteiro`}

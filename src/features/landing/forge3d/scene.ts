@@ -19,9 +19,13 @@ export interface ForgeSceneOptions {
   wideFrom?: number;
   /** No palco largo: quanto (px) o centro da marca fica à direita do meio, para a largura dada. */
   shiftX?: (width: number) => number;
+  /** Começa com a marca já montada (a foto da marca estava na tela e o 3D só a substitui). */
+  settled?: boolean;
 }
 
 export interface ForgeScene {
+  /** Compila os materiais sem travar a página (quando o navegador permite). */
+  prepare(): Promise<void>;
   start(): void;
   stop(): void;
   resize(): void;
@@ -47,7 +51,9 @@ const PITCH = 0.2;
 const LOOK = new THREE.Vector3(0.05, -0.32, 0);
 const SCREEN_RIGHT = new THREE.Vector3(Math.cos(YAW), 0, -Math.sin(YAW));
 /** Pixels por quadro que o palco aceita desenhar (≈ 1440×900 com densidade 1,5). */
-const PIXEL_BUDGET = 3.2e6;
+const PIXEL_BUDGET = 2.2e6;
+/** Momento em que a montagem termina (blocos no lugar, câmera parada, anel do chão apagado). */
+const SETTLED = 3.6;
 
 function rng(seed: number) {
   return () => {
@@ -145,7 +151,8 @@ export function createForgeScene(canvas: HTMLCanvasElement, opts: ForgeSceneOpti
   const disposables: { dispose(): void }[] = [];
   const track = <T extends { dispose(): void }>(d: T) => (disposables.push(d), d);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
+  // "default": não acorda a placa de vídeo dedicada do notebook só para a abertura
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "default" });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.setClearColor(C.void, 1);
 
@@ -391,7 +398,9 @@ export function createForgeScene(canvas: HTMLCanvasElement, opts: ForgeSceneOpti
   let dragYaw = 0;
   let dragVel = 0;
   let lastX = 0;
+  let lastInput = -1e9;
   const onMove = (e: PointerEvent) => {
+    lastInput = performance.now();
     pointer.x = (e.clientX / innerWidth) * 2 - 1;
     pointer.y = (e.clientY / innerHeight) * 2 - 1;
     if (dragging) {
@@ -402,6 +411,7 @@ export function createForgeScene(canvas: HTMLCanvasElement, opts: ForgeSceneOpti
     }
   };
   const onDown = (e: PointerEvent) => {
+    lastInput = performance.now();
     dragging = true;
     lastX = e.clientX;
   };
@@ -500,20 +510,31 @@ export function createForgeScene(canvas: HTMLCanvasElement, opts: ForgeSceneOpti
   let slowSum = 0;
   let slowCount = 0;
   let lastNow = 0;
-  let lastT = 0;
-  let elapsed = 0; // tempo de animação acumulado (pausar não pula a montagem)
+  const startAt = opts.settled ? SETTLED : 0;
+  let elapsed = startAt; // tempo de animação acumulado (pausar não pula a montagem)
+  let lastT = startAt;
+  let wasCalm = false;
   function draw(t: number, dt: number) {
     pose(t, dt);
     composer.render();
   }
   function frame(now: number) {
+    raf = requestAnimationFrame(frame);
+    // marca parada flutuando e ninguém mexendo: ~30 quadros por segundo bastam e poupam a placa
+    const calm = !dragging && Math.abs(dragVel) < 1e-3 && elapsed > SETTLED && now - lastInput > 1200;
+    if (calm && now - lastNow < 30) return;
+    if (calm !== wasCalm) {
+      wasCalm = calm;
+      slowSum = 0;
+      slowCount = 0;
+    }
     const dt = Math.min((now - lastNow) / 1000, 0.05);
     lastNow = now;
     elapsed += dt;
     lastT = elapsed;
     draw(elapsed, dt);
-    // depois da montagem: se ficar abaixo de ~40 quadros por segundo, baixa a resolução (até duas vezes)
-    if (elapsed > 3.6 && quality > 0.65) {
+    // depois da montagem, com o ponteiro mexendo: abaixo de ~40 quadros por segundo, baixa a resolução (até duas vezes)
+    if (!calm && elapsed > startAt + 1 && elapsed > SETTLED && quality > 0.65) {
       slowSum += dt;
       if (++slowCount === 90) {
         if (slowSum / slowCount > 1 / 40) {
@@ -524,10 +545,16 @@ export function createForgeScene(canvas: HTMLCanvasElement, opts: ForgeSceneOpti
         slowCount = 0;
       }
     }
-    raf = requestAnimationFrame(frame);
   }
 
   return {
+    async prepare() {
+      try {
+        await renderer.compileAsync(scene, camera);
+      } catch {
+        /* sem compilação paralela: compila no primeiro quadro */
+      }
+    },
     start() {
       if (reduced) {
         draw(99, 1);

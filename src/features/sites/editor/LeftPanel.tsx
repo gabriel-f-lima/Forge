@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { routes } from "@/config/site";
+import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 import { contrast } from "../color";
 import { BODY_FONT_IDS, BUTTON_STYLES, COLOR_LABELS, COLOR_TOKENS, FONT_IDS, FONT_KIND_LABELS, FONTS, LAYOUTS, MOTION_PLANS, MOTIONS, SECTION_LABELS, THEME_RADII, walk, type ButtonStyle, type FontId, type FontKind, type Motion } from "../doc";
@@ -24,11 +25,11 @@ function SectionsTab() {
         {doc.sections.map((s, i) => {
           const active = current?.id === s.id;
           const name = SECTION_LABELS[s.type];
-          const action = "grid size-7 place-items-center text-ink-300 hover:bg-ink-700 hover:text-ink-50 disabled:opacity-20";
+          const action = "grid size-7 place-items-center text-ink-300 hover:bg-white/[0.08] hover:text-ink-50 disabled:opacity-20 rounded-lg";
           return (
-            <li key={s.id} className={cn("group relative min-w-0", active ? "bg-ink-800" : "hover:bg-ink-900")}>
+            <li key={s.id} className={cn("group relative min-w-0 rounded-xl", active ? "bg-white/[0.07] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]" : "hover:bg-white/[0.03]")}>
               <button type="button" onClick={() => select(s.id, true)} className="flex w-full min-w-0 items-center gap-3 px-2 py-2 text-left">
-                <LayoutThumb type={s.type} layout={s.variant} className={cn("h-7 w-11 shrink-0 border border-ink-700 bg-ink-950 p-0.5", active ? "text-signal" : "text-ink-400")} />
+                <LayoutThumb type={s.type} layout={s.variant} className={cn("h-7 w-11 shrink-0 rounded-md border border-white/10 bg-[#060807] p-0.5", active ? "text-signal" : "text-ink-400")} />
                 <span className="min-w-0 flex-1">
                   <span className={cn("block truncate text-[0.8125rem]", s.hidden ? "text-ink-400" : "text-ink-100")}>{name}</span>
                   <span className="block truncate text-[0.6875rem] text-ink-400">{s.hidden ? "Oculta no site" : (LAYOUTS[s.type].find((l) => l.id === s.variant)?.label ?? "")}</span>
@@ -36,8 +37,9 @@ function SectionsTab() {
               </button>
               <div
                 className={cn(
-                  "absolute inset-y-0 right-0 items-center gap-0.5 pr-1 pl-1",
-                  active ? "flex bg-ink-800" : "hidden bg-ink-900 group-focus-within:flex group-hover:flex max-lg:flex max-lg:bg-ink-950",
+                  // fundo opaco (o mesmo tom da linha): cobre o fim do nome por baixo dos botões
+                  "absolute inset-y-0 right-0 items-center gap-0.5 rounded-r-xl pr-1 pl-1",
+                  active ? "flex bg-[#171a18]" : "hidden bg-[#0d100e] group-focus-within:flex group-hover:flex max-lg:flex max-lg:bg-[#060807]",
                 )}
               >
                 <button type="button" aria-label={`Subir ${name}`} title="Subir" disabled={i === 0} onClick={() => update((d) => moveSection(d, s.id, -1))} className={action}>
@@ -119,7 +121,7 @@ function StyleTab() {
               key={style.id}
               type="button"
               onClick={() => openDialog("styles", { pickTarget: style.id })}
-              className="flex items-center gap-2.5 border border-ink-700 p-1.5 text-left transition-colors hover:border-signal"
+              className="flex items-center gap-2.5 border border-white/10 p-1.5 text-left transition-colors hover:border-signal rounded-xl"
             >
               <StyleSwatch style={style} className="h-8 w-14 shrink-0" />
               <span className="min-w-0 flex-1">
@@ -142,7 +144,7 @@ function StyleTab() {
               type="button"
               aria-pressed={t.palette === id}
               onClick={() => update((d) => (d.theme = { ...d.theme, palette: id, colors: { ...p.colors } }))}
-              className={cn("overflow-hidden border text-left transition-colors", t.palette === id ? "border-signal" : "border-ink-700 hover:border-ink-500")}
+              className={cn("overflow-hidden border text-left transition-colors rounded-xl", t.palette === id ? "border-signal" : "border-white/10 hover:border-white/25")}
             >
               <span className="flex h-8" style={{ background: p.colors.bg }}>
                 <span className="m-1.5 flex flex-1 items-end gap-1">
@@ -172,7 +174,7 @@ function StyleTab() {
                       d.theme.palette = "";
                     }, `color-${k}`)
                   }
-                  className="h-7 w-9 cursor-pointer border border-ink-700 bg-transparent"
+                  className="h-7 w-9 cursor-pointer border border-white/10 bg-transparent rounded-xl"
                 />
                 <span className="flex-1">{COLOR_LABELS[k]}</span>
                 <span className="font-mono text-[0.6875rem] text-ink-400">{t.colors[k]}</span>
@@ -199,7 +201,7 @@ function StyleTab() {
               role="radio"
               aria-checked={t.buttons === b}
               onClick={() => update((d) => (d.theme.buttons = b))}
-              className={cn("flex flex-col items-center gap-2 border px-2 py-3 text-[0.6875rem]", t.buttons === b ? "border-signal text-ink-50" : "border-ink-700 text-ink-300 hover:border-ink-500")}
+              className={cn("flex flex-col items-center gap-2 border px-2 py-3 text-[0.6875rem] rounded-xl", t.buttons === b ? "border-signal text-ink-50" : "border-white/10 text-ink-300 hover:border-white/25")}
             >
               <ButtonSample shape={b} primary={t.colors.primary} />
               {BUTTON_LABEL[b]}
@@ -260,7 +262,7 @@ function FontGrid({ value, onChange, heading = false }: { value: FontId; onChang
                   role="radio"
                   aria-checked={value === id}
                   onClick={() => onChange(id)}
-                  className={cn("flex items-baseline gap-2 border px-2.5 py-2 text-left", value === id ? "border-signal bg-signal-ghost/40" : "border-ink-700 hover:border-ink-500")}
+                  className={cn("flex items-baseline gap-2 border px-2.5 py-2 text-left rounded-xl", value === id ? "border-signal bg-signal-ghost/40" : "border-white/10 hover:border-white/25")}
                 >
                   <span className="text-[1.125rem] leading-none text-ink-50" style={{ fontFamily: FONTS[id].stack, fontWeight: heading ? FONTS[id].bold : 400 }}>
                     Aa
@@ -280,7 +282,8 @@ export function LeftPanel() {
   const [tab, setTab] = useState<"sections" | "style">("sections");
   return (
     <div>
-      <div role="tablist" aria-label="Painel" className="sticky top-0 z-10 grid grid-cols-2 border-b border-ink-800 bg-ink-950">
+      <div role="tablist" aria-label="Painel" className="sticky top-0 z-10 border-b border-white/[0.06] bg-[#060807] p-2.5">
+        <div className="well-3d grid grid-cols-2 rounded-full p-1">
         {(
           [
             ["sections", "layers", "Seções"],
@@ -293,12 +296,13 @@ export function LeftPanel() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={cn("flex items-center justify-center gap-2 border-b-2 py-3 text-[0.8125rem] transition-colors", tab === id ? "border-signal text-ink-50" : "border-transparent text-ink-400 hover:text-ink-100")}
+            className={cn("flex h-9 items-center justify-center gap-2 text-[0.8125rem]", segmentClass(tab === id))}
           >
             <Icon name={icon} size={15} />
             {label}
           </button>
         ))}
+        </div>
       </div>
       {tab === "sections" ? <SectionsTab /> : <StyleTab />}
     </div>

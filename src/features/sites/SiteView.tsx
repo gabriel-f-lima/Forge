@@ -574,6 +574,7 @@ function HeroBackground({ img, ctx }: { img: ImageNode | undefined; ctx: Ctx }) 
       alt={img.alt}
       play={!!ctx.play}
       zoom
+      lazy={!!ctx.preview}
       nodeProps={mark(ctx, img.id)}
     />
   );

@@ -4,6 +4,7 @@ import { maskEmail, maskInstagram, maskPhone } from "@/lib/utils/masks";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { routes } from "@/config/site";
+import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 import {
   cancelInviteAction,
@@ -73,7 +74,7 @@ export function AddSectionDialog() {
   return (
     <Dialog title="Adicionar seção" onClose={closeDialog} width="max-w-3xl">
       <div className="grid min-h-[22rem] md:grid-cols-[13rem_1fr]">
-        <div role="tablist" aria-label="Tipo de seção" className="flex gap-1 overflow-x-auto border-b border-ink-800 p-2 md:flex-col md:border-r md:border-b-0">
+        <div role="tablist" aria-label="Tipo de seção" className="flex gap-1 overflow-x-auto border-b border-white/[0.06] p-2 md:flex-col md:border-r md:border-b-0">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -81,7 +82,7 @@ export function AddSectionDialog() {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={cn("shrink-0 px-3 py-2 text-left text-[0.8125rem]", tab === t.id ? "bg-ink-800 text-ink-50" : "text-ink-300 hover:bg-ink-900 hover:text-ink-50", t.id === "fav" && "flex items-center gap-1.5")}
+              className={cn("shrink-0 rounded-xl px-3 py-2 text-left text-[0.8125rem]", tab === t.id ? "bg-white/[0.07] text-ink-50 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]" : "text-ink-300 hover:bg-white/[0.03] hover:text-ink-50", t.id === "fav" && "flex items-center gap-1.5")}
             >
               {t.id === "fav" && <span aria-hidden="true" className="text-warn">★</span>}
               {t.label}
@@ -93,7 +94,7 @@ export function AddSectionDialog() {
             {tab === "fav" ? "Seus blocos marcados com a estrela, de qualquer tipo de seção." : `${SECTION_HINT[tab]} Escolha um layout:`}
           </p>
           {tab === "fav" && !favorites.length ? (
-            <p className="mt-6 border border-dashed border-ink-700 p-5 text-center text-[0.8125rem] text-ink-300">
+            <p className="mt-6 border border-dashed border-white/10 p-5 text-center text-[0.8125rem] text-ink-300 rounded-xl">
               Nenhum favorito ainda. Abra um tipo de seção e toque na estrela do layout que você mais usa.
             </p>
           ) : (
@@ -101,7 +102,7 @@ export function AddSectionDialog() {
               {items.map((l) => {
                 const fav = favorites.includes(`${l.type}:${l.id}`);
                 return (
-                  <div key={`${l.type}:${l.id}`} className="group relative border border-ink-700 transition-colors hover:border-signal">
+                  <div key={`${l.type}:${l.id}`} className="group relative border border-white/10 transition-colors hover:border-signal rounded-xl">
                     <button type="button" onClick={() => add(l.type, l.id)} className="block w-full p-3 text-left">
                       <LayoutThumb type={l.type} layout={l.id} className="h-16 w-full text-ink-400 group-hover:text-signal" />
                       <span className="mt-2 block pr-6 text-[0.75rem] text-ink-100">{l.label}</span>
@@ -112,7 +113,7 @@ export function AddSectionDialog() {
                       aria-label={`${fav ? "Tirar dos favoritos" : "Favoritar"}: ${l.label}`}
                       title={fav ? "Tirar dos favoritos" : "Favoritar"}
                       onClick={() => toggleFavorite(favorites, `${l.type}:${l.id}`)}
-                      className={cn("absolute right-1.5 bottom-1.5 grid size-7 place-items-center text-[0.9375rem]", fav ? "text-warn" : "text-ink-500 hover:text-ink-100")}
+                      className={cn("absolute right-1.5 bottom-1.5 grid size-7 place-items-center text-[0.9375rem] rounded-lg", fav ? "text-warn" : "text-ink-500 hover:text-ink-100")}
                     >
                       {fav ? "★" : "☆"}
                     </button>
@@ -195,13 +196,13 @@ function BusinessTab() {
           ))}
         </div>
       </Field>
-      <Field label="Antes de publicar" className="border-t border-ink-800">
+      <Field label="Antes de publicar" className="border-t border-white/[0.06]">
         <ul className="mb-3 grid gap-1.5 text-[0.75rem] leading-relaxed text-ink-300">
           <li>• Confirme na conversa o telefone, o WhatsApp, o endereço e o horário.</li>
           <li>• Combine os preços e o que o dono quer destacar.</li>
           <li>• Peça a logo e fotos reais do lugar.</li>
         </ul>
-        <label className="flex cursor-pointer items-start gap-2.5 border border-ink-700 p-3 text-[0.8125rem] text-ink-100">
+        <label className="flex cursor-pointer items-start gap-2.5 border border-white/10 p-3 text-[0.8125rem] text-ink-100 rounded-xl">
           <input type="checkbox" checked={b.confirmed} onChange={(e) => update((d) => (d.business.confirmed = e.target.checked))} className="mt-0.5 size-4 accent-[#2dff85]" />
           Conversei com o responsável e confirmei estes dados.
         </label>
@@ -255,7 +256,7 @@ function TeamTab() {
           </form>
         )}
       </Field>
-      <Field label="Pessoas" className="border-t border-ink-800">
+      <Field label="Pessoas" className="border-t border-white/[0.06]">
         {!data ? (
           <p className="text-[0.75rem] text-ink-400">Carregando…</p>
         ) : (
@@ -338,11 +339,11 @@ function VersionsTab() {
           Salvar versão agora
         </Button>
       </Field>
-      <ul className="border-t border-ink-800 px-2 py-2">
+      <ul className="border-t border-white/[0.06] px-2 py-2">
         {versions === null && <li className="px-2 py-2 text-[0.75rem] text-ink-400">Carregando…</li>}
         {versions?.length === 0 && <li className="px-2 py-2 text-[0.75rem] text-ink-400">Nenhuma versão ainda.</li>}
         {versions?.map((v) => (
-          <li key={v.id} className="flex items-center justify-between gap-2 border-b border-ink-800 px-2 py-2.5 last:border-b-0">
+          <li key={v.id} className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-2 py-2.5 last:border-b-0">
             <span className="min-w-0">
               <span className="block text-[0.8125rem] text-ink-100">
                 Versão {v.number} {v.live ? <span className="text-signal">· no ar</span> : v.kind === "published" ? "· publicada" : ""}
@@ -380,7 +381,8 @@ export function SettingsDialog() {
   const [tab, setTab] = useState<SettingsTab>(settingsTab);
   return (
     <Dialog title="Configurações do site" onClose={closeDialog} width="max-w-2xl">
-      <div role="tablist" aria-label="Configurações" className="flex gap-1 border-b border-ink-800 px-3">
+      <div role="tablist" aria-label="Configurações" className="border-b border-white/[0.06] px-4 py-3">
+        <div className="well-3d inline-flex rounded-full p-1">
         {(
           [
             ["business", "Dados do negócio"],
@@ -394,11 +396,12 @@ export function SettingsDialog() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={cn("border-b-2 px-3 py-3 text-[0.8125rem] transition-colors", tab === id ? "border-signal text-ink-50" : "border-transparent text-ink-400 hover:text-ink-100")}
+            className={cn("h-8 px-3.5 text-[0.8125rem]", segmentClass(tab === id))}
           >
             {label}
           </button>
         ))}
+        </div>
       </div>
       {tab === "business" ? <BusinessTab /> : tab === "team" ? <TeamTab /> : <VersionsTab />}
     </Dialog>
@@ -460,7 +463,7 @@ function SelfHost({ host }: { host: "vercel" | "cloudflare" }) {
       ? [
           "Baixe o site e descompacte a pasta.",
           <>
-            Dentro da pasta, rode no terminal: <code className="bg-ink-900 px-1.5 py-0.5 font-mono text-[0.75rem]">npx vercel deploy --prod</code>
+            Dentro da pasta, rode no terminal: <code className="bg-white/[0.03] px-1.5 py-0.5 font-mono text-[0.75rem]">npx vercel deploy --prod</code>
           </>,
           "Domínio próprio e atualizações ficam no painel da Vercel.",
         ]
@@ -474,7 +477,7 @@ function SelfHost({ host }: { host: "vercel" | "cloudflare" }) {
       <ol className="mt-4 grid gap-2.5 text-[0.8125rem] text-ink-100">
         {steps.map((step, i) => (
           <li key={i} className="flex gap-3">
-            <span className="grid size-5 shrink-0 place-items-center rounded-full border border-ink-600 text-[0.6875rem] text-ink-300">{i + 1}</span>
+            <span className="grid size-5 shrink-0 place-items-center rounded-full border border-white/15 text-[0.6875rem] text-ink-300">{i + 1}</span>
             <span className="min-w-0 break-words">{step}</span>
           </li>
         ))}
@@ -584,18 +587,18 @@ export function PublishDialog() {
         ) : undefined
       }
     >
-      <fieldset className="grid gap-2 border-b border-ink-800 p-4 sm:grid-cols-3">
+      <fieldset className="grid gap-2 border-b border-white/[0.06] p-4 sm:grid-cols-3">
         <legend className="sr-only">Onde hospedar</legend>
         {OPTIONS.map((o) => (
           <label
             key={o.id}
             className={cn(
-              "relative cursor-pointer border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal",
-              host === o.id ? "border-signal bg-signal-ghost/30" : "border-ink-700 hover:border-ink-500",
+              "relative cursor-pointer border p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal rounded-xl",
+              host === o.id ? "border-signal bg-signal-ghost/30" : "border-white/10 hover:border-white/25",
             )}
           >
             <input type="radio" name="host" value={o.id} checked={host === o.id} onChange={() => setHost(o.id)} className="sr-only" />
-            {o.id === "forge" && <span className="absolute -top-2 right-2 bg-signal px-1.5 py-0.5 text-[0.625rem] font-semibold text-void">Recomendado</span>}
+            {o.id === "forge" && <span className="absolute -top-2 right-2 rounded-full bg-signal px-2 py-0.5 text-[0.625rem] font-semibold text-void">Recomendado</span>}
             <span className="block text-[0.875rem] font-semibold text-ink-50">{o.title}</span>
             <span className="mt-0.5 block text-[0.75rem] text-ink-400">{o.text}</span>
           </label>
@@ -620,7 +623,7 @@ export function PublishDialog() {
               ))}
             </ul>
             {hosting && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-ink-700 bg-ink-900 px-3 py-2.5 text-[0.8125rem]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[0.8125rem] rounded-xl">
                 <span className="text-ink-200">
                   Sites no ar: <strong className="text-ink-50">{hosting.publishedTotal}</strong> de <strong className="text-ink-50">{hosting.maxPublished}</strong>
                   <span className="text-ink-400">
@@ -644,7 +647,7 @@ export function PublishDialog() {
             )}
           </Field>
           {live && (
-            <Field label="No ar agora" className="border-t border-ink-800">
+            <Field label="No ar agora" className="border-t border-white/[0.06]">
               <a href={`/sites/${site.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 break-all text-[0.875rem] text-signal underline underline-offset-2">
                 forgebuild.com.br/sites/{site.slug}
                 <Icon name="external" size={14} />
@@ -652,7 +655,7 @@ export function PublishDialog() {
               <p className="mt-1 text-[0.6875rem] text-ink-400">Versão {site.publishedNumber}. O público só vê as mudanças depois de publicar de novo.</p>
             </Field>
           )}
-          <Field label="Antes de publicar" className="border-t border-ink-800">
+          <Field label="Antes de publicar" className="border-t border-white/[0.06]">
             <ul className="grid gap-2.5">
               {check(doc.business.confirmed, false, doc.business.confirmed ? "Dados confirmados com o responsável." : "Dados do negócio ainda não confirmados com o responsável.", doc.business.confirmed ? undefined : { label: "Confirmar", run: () => openDialog("settings", { tab: "business" }) })}
               {check(contact, true, contact ? "WhatsApp ou telefone informado." : "Sem WhatsApp ou telefone: os botões levam à seção de contato.")}
@@ -660,8 +663,8 @@ export function PublishDialog() {
               {check(!emptyImages, true, emptyImages ? `${emptyImages} espaço(s) de foto vazio(s) não aparecem.` : "Todas as fotos preenchidas.")}
             </ul>
           </Field>
-          <Field label="Endereço do site" className="border-t border-ink-800">
-            <div className="flex items-center border border-ink-700 bg-ink-950 focus-within:border-signal">
+          <Field label="Endereço do site" className="border-t border-white/[0.06]">
+            <div className="flex items-center border border-white/10 bg-[#060807] focus-within:border-signal rounded-xl">
               <span className="shrink-0 pl-3 text-[0.8125rem] text-ink-400">forgebuild.com.br/sites/</span>
               <input aria-label="Endereço" value={slug} maxLength={48} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[0.875rem] text-ink-50 outline-none" />
             </div>
@@ -753,7 +756,7 @@ export function LibraryDialog() {
               onClick={() => assign(img.path)}
               disabled={!target}
               aria-label="Usar esta imagem"
-              className={cn("block aspect-square w-full overflow-hidden border", target ? "border-ink-700 hover:border-signal" : "cursor-default border-ink-800")}
+              className={cn("block aspect-square w-full overflow-hidden border rounded-xl", target ? "border-white/10 hover:border-signal" : "cursor-default border-white/[0.06]")}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- miniatura da biblioteca */}
               <img src={imageBase + img.path} alt="" loading="lazy" className="size-full object-cover" />
@@ -763,7 +766,7 @@ export function LibraryDialog() {
               type="button"
               aria-label="Apagar imagem"
               onClick={() => void remove(img.id, img.path)}
-              className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-void/85 text-ink-200 opacity-0 transition-opacity hover:text-danger focus:opacity-100 group-hover:opacity-100"
+              className="absolute right-1.5 top-1.5 grid size-7 place-items-center bg-void/85 text-ink-200 opacity-0 transition-opacity hover:text-danger focus:opacity-100 group-hover:opacity-100 rounded-lg"
             >
               <Icon name="trash" size={14} />
             </button>

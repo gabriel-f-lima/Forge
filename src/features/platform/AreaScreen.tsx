@@ -18,6 +18,8 @@ interface AreaScreenProps {
   compact?: boolean;
   /** A própria ferramenta traz o título (h1); a tela só cuida do acesso. */
   bare?: boolean;
+  /** Ferramenta que aproveita a tela toda (mapa): sem largura travada e com menos margem em cima. */
+  wide?: boolean;
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -35,18 +37,19 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
  * Autorização no servidor: visitante vai para o login; plano insuficiente
  * nunca recebe o conteúdo da área (`children`).
  */
-export async function AreaScreen({ areaId, children, compact = false, bare = false }: AreaScreenProps) {
+export async function AreaScreen({ areaId, children, compact = false, bare = false, wide = false }: AreaScreenProps) {
   const area = getArea(areaId);
   const session = await getSession();
   const access = checkAreaAccess(area, session);
   if (!access.allowed && access.reason === "unauthenticated") redirect(signInPath(area.href));
   const group = navGroupOf(area.id) ?? "FORGE";
   const full = !(compact && access.allowed);
+  const roomy = wide && !full;
 
   return (
-    <div className="relative isolate px-(--gutter) py-8 md:py-12 lg:py-14">
+    <div className={cn("relative isolate px-(--gutter) py-8 md:py-12 lg:py-14", roomy && "lg:py-8 2xl:px-10")}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(60%_70%_at_30%_0%,rgb(12_90_50/0.32),transparent_75%)]" />
-      <div className="mx-auto max-w-6xl">
+      <div className={cn("mx-auto", roomy ? "max-w-[120rem]" : "max-w-6xl")}>
         {bare && access.allowed ? null : !full ? (
           <header className="flex items-end justify-between gap-6">
             <div className="min-w-0">

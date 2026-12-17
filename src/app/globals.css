@@ -6,6 +6,8 @@
 /* telas baixas (notebook com zoom de 125–150%): o login aperta os espaços para caber sem rolar */
 @custom-variant short (@media (max-height: 920px));
 @custom-variant shorter (@media (max-height: 740px));
+/* menu lateral recolhido (só ícones): <html data-sb="mini">, ligado antes de pintar */
+@custom-variant sb-mini (&:where([data-sb="mini"] *));
 
 /* ══════════════════════════════════════════════════════════════════
    FORGE — Design tokens
@@ -114,8 +116,13 @@
 
   --header-h: 4rem;
   --gutter: 1rem;
+  /* largura do menu lateral (computador); recolhido = só os ícones */
+  --sb-w: 16rem;
 
   color-scheme: dark;
+}
+:root[data-sb="mini"] {
+  --sb-w: 4.5rem;
 }
 
 @media (min-width: 40rem) {
@@ -511,16 +518,18 @@
 .prospect-map {
   height: 360px;
 }
+/* tablet: ao lado da caixa da busca */
 @media (min-width: 48rem) {
   .prospect-map {
-    height: 460px;
+    height: 540px;
   }
 }
-/* computador: o mapa fica ao lado da lista, na altura da tela */
-@media (min-width: 64rem) {
+/* computador: fixo à direita, na altura da tela, enquanto a lista rola à esquerda */
+@media (min-width: 80rem) {
   .prospect-map {
-    height: min(46rem, calc(100svh - var(--header-h) - 3rem));
-    min-height: 30rem;
+    height: calc(100svh - var(--header-h) - 2rem);
+    min-height: 32rem;
+    max-height: 72rem;
   }
 }
 .prospect-map.leaflet-container {
@@ -528,53 +537,206 @@
   font-family: var(--font-geist-sans), sans-serif;
   cursor: crosshair;
 }
-.prospect-map .leaflet-bar a {
-  background: var(--color-ink-900);
-  color: var(--color-ink-100);
-  border-color: var(--color-ink-700);
+/* zoom: botões redondos de vidro, iguais às outras peças flutuantes do mapa */
+.prospect-map .leaflet-control-zoom.leaflet-bar {
+  margin: 12px 12px 0 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 14px;
+  background: rgb(7 10 8 / 0.82);
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.9);
+  backdrop-filter: blur(10px);
 }
-.prospect-map .leaflet-bar a:hover {
-  background: var(--color-ink-800);
+.prospect-map .leaflet-control-zoom a {
+  width: 36px;
+  height: 36px;
+  line-height: 34px;
+  background: transparent;
+  color: var(--color-ink-100);
+  border-color: rgb(255 255 255 / 0.08);
+  font-weight: 400;
+}
+.prospect-map .leaflet-control-zoom a:hover {
+  background: rgb(255 255 255 / 0.07);
+  color: var(--color-signal);
 }
 .prospect-map.leaflet-container .leaflet-control-attribution {
+  margin: 0 12px 10px 0;
+  border-radius: 999px;
+  padding: 1px 8px;
   background: rgb(3 4 3 / 0.75);
   color: var(--color-ink-300);
   font-size: 10px;
 }
-/* mapa apagado (cinza e escuro): as ruas e os nomes ficam no fundo e os alfinetes saltam */
+/* mapa apagado (cinza e escuro): as ruas e os nomes ficam no fundo e os pontos saltam */
 .prospect-map .leaflet-tile-pane {
   filter: grayscale(0.9) brightness(0.62) contrast(1.25);
 }
-/* alfinetes das empresas (prospecção e demonstração) */
+/* peças flutuantes sobre o mapa (resumo da área, legenda, "buscando") */
+.map-hud {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(7 10 8 / 0.82);
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.95);
+  backdrop-filter: blur(10px);
+}
+
+/* pontos das empresas (prospecção e demonstração): bolinha na cor da chance, centrada no lugar */
 .map-pin {
+  display: grid;
+  place-items: center;
   background: none;
   border: 0;
 }
-/* sem sombra nem brilho em cada alfinete (com dezenas, pesava no mapa e na renderização):
-   o contorno escuro já separa; só o escolhido ganha destaque */
-.map-pin svg {
+.lead-dot {
+  position: relative;
   display: block;
-  overflow: visible;
-  transform-origin: 50% 100%;
+  width: var(--s, 12px);
+  height: var(--s, 12px);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1.5px #030403;
   transition: transform 0.15s ease;
 }
-.map-pin--baixa svg {
-  opacity: 0.75;
+/* halo da chance boa: gradiente (sem filtro nem sombra borrada, leve com dezenas de pontos) */
+.map-pin--alta .lead-dot::before,
+.map-pin--on .lead-dot::before {
+  content: "";
+  position: absolute;
+  inset: -90%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 38%, transparent), transparent 62%);
+  pointer-events: none;
 }
-.map-pin--on svg {
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.8));
+.map-pin--baixa .lead-dot {
+  opacity: 0.7;
 }
-.prospect-map .map-pin:hover svg {
-  transform: scale(1.12);
+.map-pin--on .lead-dot {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px rgb(3 4 3 / 0.7);
+}
+/* pulso em volta do escolhido */
+.map-pin--on .lead-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  animation: pin-ping 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes pin-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-pin--on .lead-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+.prospect-map .map-pin:hover .lead-dot {
+  transform: scale(1.3);
 }
 .prospect-map .leaflet-tooltip {
-  background: var(--color-ink-900);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 10px;
+  background: rgb(7 10 8 / 0.92);
   color: var(--color-ink-50);
-  border: 1px solid var(--color-ink-600);
-  box-shadow: none;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.9);
+  font-size: 12px;
+  padding: 4px 9px;
+}
+.prospect-map .leaflet-tooltip-top::before {
+  border-top-color: rgb(7 10 8 / 0.92);
+}
+.prospect-map .pin-name--on {
+  border-color: rgb(255 255 255 / 0.35);
+  font-weight: 500;
+}
+
+/* centro de cada área: anel numerado (arrastável) e o nome em pílula ao lado */
+.area-marker {
+  background: none;
+  border: 0;
+}
+.area-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  cursor: grab;
+}
+.leaflet-dragging .area-pin {
+  cursor: grabbing;
+}
+.area-pin b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 2px solid var(--color-signal);
+  border-radius: 50%;
+  background: #030403;
+  color: var(--color-signal);
+  font: 600 12px/1 var(--font-geist-mono), monospace;
+  box-shadow:
+    0 0 0 3px rgb(45 255 133 / 0.14),
+    0 6px 16px -6px rgb(0 0 0 / 0.9);
+}
+.area-pin[data-active] b {
+  background: var(--color-signal);
+  color: #030403;
+  box-shadow:
+    0 0 0 4px rgb(45 255 133 / 0.2),
+    0 0 18px rgb(45 255 133 / 0.45);
+}
+.area-pin span {
+  max-width: 11rem;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(7 10 8 / 0.85);
+  padding: 3px 9px;
+  color: var(--color-ink-100);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.area-pin span:empty {
+  display: none;
 }
 
 /* busca em andamento: o círculo da área pulsa */
+/* ícones da FORGE: a peça acesa é verde, salvo onde --ic-core diz outra cor (botão verde) */
+.ic-core {
+  fill: var(--ic-core, var(--color-signal));
+}
+.ic-core[stroke] {
+  stroke: var(--ic-core, var(--color-signal));
+}
+
+/* brilho atrás da foto da marca (aparelhos sem o 3D) */
+@keyframes forge-glow {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @keyframes prospect-pulse {
   50% {
     stroke-opacity: 0.25;
@@ -1200,6 +1362,7 @@
     display: grid;
     place-items: center;
     color: rgb(var(--tint, 45 255 133));
+    --ic-core: var(--color-ink-50); /* ícone na cor do bloco; a peça acesa em branco */
     background: linear-gradient(180deg, rgb(var(--tint, 45 255 133) / 0.3), rgb(var(--tint, 45 255 133) / 0.08));
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.28),
@@ -1455,6 +1618,7 @@
    ══════════════════════════════════════════════════════════════════ */
 @layer components {
   .btn-forge {
+    --ic-core: currentColor; /* no botão verde, a peça acesa do ícone segue o texto */
     --cut: 9px;
     /* esmeralda profundo com texto branco (contraste ≈ 5:1 em média onde fica o texto);
        o verde aceso da marca fica na borda de luz e no brilho em volta */
@@ -1573,6 +1737,7 @@
     --gloss: 0.08;
     --glow: rgb(0 0 0 / 0.6);
     --glow-hover: rgb(45 255 133 / 0.18);
+    --ic-core: var(--color-signal);
     color: var(--color-ink-50);
     text-shadow: none;
   }
@@ -1592,6 +1757,7 @@
     --gloss: 0.06;
     --glow: rgb(0 0 0 / 0.45);
     --glow-hover: rgb(0 0 0 / 0.55);
+    --ic-core: var(--color-signal);
     color: var(--color-ink-50);
     text-shadow: none;
   }
@@ -1973,19 +2139,18 @@
     transform: rotate(360deg);
   }
 }
-/* o alfinete "cai" quando o radar passa (o atraso vem do ângulo; o Leaflet posiciona o div, então anima o svg) */
-.demo-dot svg {
-  opacity: 0;
-  animation: demo-dot-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+/* o ponto "acende" quando o radar passa (o atraso vem do ângulo; o Leaflet posiciona o div, então anima o
+   ponto de dentro). "both": fica apagado até a vez dele e termina na opacidade da chance */
+.demo-dot .lead-dot {
+  animation: demo-dot-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   animation-delay: inherit;
 }
 @keyframes demo-dot-in {
   0% {
     opacity: 0;
-    transform: translateY(-6px) scale(0.6);
+    transform: scale(0.2);
   }
   100% {
-    opacity: 1;
     transform: none;
   }
 }

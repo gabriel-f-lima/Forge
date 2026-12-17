@@ -22,6 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const TOP = `try{history.scrollRestoration="manual"}catch(e){}scrollTo(0,0);addEventListener("pageshow",function(e){if(e.persisted)scrollTo(0,0)})`;
+
 export const viewport: Viewport = { themeColor: "#08090a", colorScheme: "dark", width: "device-width", initialScale: 1 };
 
 export default async function ExampleSite({ params }: Props) {
@@ -31,6 +33,8 @@ export default async function ExampleSite({ params }: Props) {
   const next = others[showcaseSites.indexOf(site) % others.length];
   return (
     <div className="min-h-svh bg-void">
+      {/* sempre do topo: sem voltar à posição da visita anterior (recarregar, voltar/avançar) */}
+      <script dangerouslySetInnerHTML={{ __html: TOP }} />
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/[0.08] bg-void px-4 py-2.5 text-[0.8125rem] md:px-6">
         <Link href="/#sites" className="flex items-center gap-2 text-ink-300 transition-colors hover:text-ink-50">
           <LogoMark size={18} />
@@ -40,9 +44,9 @@ export default async function ExampleSite({ params }: Props) {
           Exemplo feito na FORGE: <strong className="font-medium text-ink-50">{site.name}</strong>
           <span className="hidden text-ink-400 md:inline"> · {site.label} (negócio fictício)</span>
         </h1>
-        <Link href={`/exemplos/${next.slug}`} className="hidden text-ink-300 transition-colors hover:text-ink-50 sm:inline">
+        <a href={`/exemplos/${next.slug}`} className="hidden text-ink-300 transition-colors hover:text-ink-50 sm:inline">
           Próximo exemplo →
-        </Link>
+        </a>
         <Link href={routes.getStarted} className="rounded-full bg-signal px-3.5 py-1.5 font-medium text-void transition-opacity hover:opacity-90">
           Criar o meu
         </Link>

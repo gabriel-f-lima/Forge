@@ -32,7 +32,7 @@ function ScaledPreview({ children, width = 1180 }: { children: React.ReactNode; 
     return () => ro.disconnect();
   }, [width]);
   return (
-    <div ref={ref} data-style-preview className="max-h-[58vh] overflow-x-hidden overflow-y-auto border border-ink-700 bg-white">
+    <div ref={ref} data-style-preview className="max-h-[58vh] overflow-x-hidden overflow-y-auto border border-white/10 bg-white rounded-xl">
       <div style={{ width, zoom: scale }}>{children}</div>
     </div>
   );
@@ -83,18 +83,18 @@ export function StylesDialog() {
       }
     >
       <div className="grid min-h-0 md:grid-cols-[18rem_minmax(0,1fr)]">
-        <ul role="listbox" aria-label="Estilos" className="flex gap-2 overflow-x-auto border-b border-ink-800 p-3 md:max-h-[68vh] md:flex-col md:overflow-y-auto md:border-r md:border-b-0">
+        <ul role="listbox" aria-label="Estilos" className="flex gap-2 overflow-x-auto border-b border-white/[0.06] p-3 md:max-h-[68vh] md:flex-col md:overflow-y-auto md:border-r md:border-b-0">
           {list.map(({ style: s, recommended }) => (
             <li key={s.id} role="option" aria-selected={s.id === id} className="shrink-0 md:shrink">
               <button
                 type="button"
                 onClick={() => setId(s.id)}
-                className={cn("grid w-56 gap-2 border p-2.5 text-left transition-colors md:w-full", s.id === id ? "border-signal bg-signal-ghost/30" : "border-ink-700 hover:border-ink-500")}
+                className={cn("grid w-56 gap-2 border p-2.5 text-left transition-colors md:w-full rounded-xl", s.id === id ? "border-signal bg-signal-ghost/30" : "border-white/10 hover:border-white/25")}
               >
                 <StyleSwatch style={s} className="h-9" />
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate text-[0.8125rem] font-medium text-ink-50">{s.name}</span>
-                  {recommended && <span className="shrink-0 border border-signal/40 px-1.5 text-[0.625rem] text-signal">para o seu nicho</span>}
+                  {recommended && <span className="shrink-0 border border-signal/40 px-1.5 text-[0.625rem] text-signal rounded-xl">para o seu nicho</span>}
                 </span>
                 <span className="text-[0.6875rem] text-ink-300">
                   {FONTS[s.fontHeading].label} + {FONTS[s.fontBody].label.toLowerCase()}

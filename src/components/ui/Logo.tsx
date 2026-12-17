@@ -44,7 +44,8 @@ export function LogoMark({ className, size = 20 }: { className?: string; size?: 
 
 export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
-    <Link href={href} className={cn("group inline-flex items-center gap-2.5", className)} aria-label="FORGE — início">
+    // sem pré-carregar: na própria página inicial, baixaria a página inteira de novo
+    <Link href={href} prefetch={false} className={cn("group inline-flex items-center gap-2.5", className)} aria-label="FORGE — início">
       <LogoMark />
       <span className="font-display-wide text-[1.05rem] leading-none tracking-[0.06em] text-ink-50">FORGE</span>
     </Link>

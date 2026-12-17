@@ -207,9 +207,9 @@ export function HeroVideoField({ node }: { node: ImageNode }) {
           </button>
         </>
       ) : working ? (
-        <div role="status" className="border border-ink-700 bg-ink-900 px-3 py-2.5 text-[0.75rem] leading-relaxed text-ink-200">
+        <div role="status" className="border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[0.75rem] leading-relaxed text-ink-200 rounded-xl">
           {video.phase === "lightening" ? `Deixando o vídeo leve para o site… ${Math.round(video.progress * 100)}%` : PHASE_TEXT[video.phase]}
-          <span aria-hidden="true" className="mt-2 block h-1 overflow-hidden bg-ink-800">
+          <span aria-hidden="true" className="mt-2 block h-1 overflow-hidden bg-white/[0.07]">
             <span
               className="block h-full bg-signal transition-[width] duration-500"
               style={{ width: video.phase === "lightening" ? `${Math.max(8, video.progress * 100)}%` : video.phase === "compressing" ? "90%" : "45%" }}

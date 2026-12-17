@@ -2,7 +2,7 @@ import { PlatformSidebar } from "@/components/navigation/PlatformSidebar";
 import { PlatformTabBar } from "@/components/navigation/PlatformTabBar";
 import { PlatformTopbar } from "@/components/navigation/PlatformTopbar";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
-import { privateBootScript } from "@/features/platform/privacy-boot";
+import { menuBootScript, privateBootScript } from "@/features/platform/privacy-boot";
 
 /**
  * Shell da plataforma — o "sistema operacional" da FORGE.
@@ -13,10 +13,10 @@ import { privateBootScript } from "@/features/platform/privacy-boot";
 export function PlatformLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-svh bg-void">
-      {/* modo privado aplicado antes de pintar: os valores não "piscam" */}
-      <script dangerouslySetInnerHTML={{ __html: privateBootScript }} />
+      {/* modo privado e menu recolhido aplicados antes de pintar: nada "pisca" nem pula */}
+      <script dangerouslySetInnerHTML={{ __html: privateBootScript + menuBootScript }} />
       <PlatformSidebar />
-      <div className="lg:pl-64">
+      <div className="transition-[padding] duration-200 ease-out motion-reduce:transition-none lg:pl-(--sb-w)">
         <PlatformTopbar />
         <main id="conteudo" className="pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0">
           {children}

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 import { COLOR_LABELS, COLOR_TOKENS, type ColorToken, type ThemeColors } from "../doc";
 
-/** Peças de interface do editor (tema escuro da FORGE). */
+/** Peças de interface do editor: as mesmas da plataforma (cantos arredondados, botões com relevo). */
 
 export const inputClass =
-  "w-full border border-ink-700 bg-ink-950 px-3 py-2 text-[0.875rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 hover:border-ink-600 focus:border-signal";
+  "w-full rounded-xl border border-white/12 bg-void/60 px-3 py-2 text-[0.875rem] text-ink-50 outline-none transition-colors placeholder:text-ink-500 hover:border-white/25 focus:border-signal/70 focus:ring-[3px] focus:ring-signal/15";
 
 const PATHS = {
   back: <path d="M15 18l-6-6 6-6" />,
@@ -129,8 +130,8 @@ export function IconButton({
       disabled={disabled}
       aria-pressed={active}
       className={cn(
-        "grid size-9 place-items-center transition-colors disabled:cursor-not-allowed disabled:opacity-30",
-        active ? "bg-ink-700 text-ink-50" : tone === "danger" ? "text-ink-300 hover:bg-danger/15 hover:text-danger" : "text-ink-300 hover:bg-ink-800 hover:text-ink-50",
+        "grid size-9 place-items-center rounded-xl transition-colors disabled:cursor-not-allowed disabled:opacity-30",
+        active ? "bg-white/[0.1] text-ink-50 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" : tone === "danger" ? "text-ink-300 hover:bg-danger/15 hover:text-danger" : "text-ink-300 hover:bg-white/[0.06] hover:text-ink-50",
         className,
       )}
     >
@@ -164,12 +165,13 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "inline-flex items-center justify-center gap-2 border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-        size === "sm" ? "h-8 px-3 text-[0.75rem]" : "h-10 px-4 text-[0.8125rem]",
-        tone === "primary" && "border-signal bg-signal text-void hover:bg-signal-bright",
-        tone === "danger" && "border-ink-700 text-ink-200 hover:border-danger hover:text-danger",
-        tone === "default" && "border-ink-600 bg-ink-900 text-ink-100 hover:border-ink-400 hover:text-ink-50",
-        tone === "ghost" && "border-transparent text-ink-300 hover:bg-ink-800 hover:text-ink-50",
+        "inline-flex items-center justify-center gap-2 font-medium disabled:cursor-not-allowed disabled:opacity-40",
+        size === "sm" ? "h-8 px-3 text-[0.75rem] [--cut:6px]" : "h-10 px-4 text-[0.8125rem] [--cut:8px]",
+        // botões com relevo da plataforma (verde, vidro escuro e perigo)
+        tone === "primary" && "btn-forge",
+        tone === "default" && "btn-forge btn-line",
+        tone === "danger" && "btn-forge btn-danger",
+        tone === "ghost" && "rounded-full text-ink-300 transition-colors hover:bg-white/[0.06] hover:text-ink-50",
         className,
       )}
     >
@@ -191,7 +193,7 @@ export function Field({ label, hint, children, className }: { label?: string; hi
 }
 
 export function Divider() {
-  return <div className="mx-4 border-t border-ink-800" />;
+  return <div className="mx-4 border-t border-white/[0.06]" />;
 }
 
 export function Segmented<T extends string | number>({
@@ -208,7 +210,7 @@ export function Segmented<T extends string | number>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("flex border border-ink-700 bg-ink-950 p-0.5", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("well-3d flex rounded-full p-1", className)}>
       {options.map((o) => (
         <button
           key={String(o.value)}
@@ -218,8 +220,8 @@ export function Segmented<T extends string | number>({
           title={o.title}
           onClick={() => onChange(o.value)}
           className={cn(
-            "flex min-h-8 flex-1 items-center justify-center px-2 text-[0.75rem] transition-colors",
-            value === o.value ? "bg-ink-700 text-ink-50" : "text-ink-400 hover:text-ink-100",
+            "flex min-h-8 flex-1 items-center justify-center px-2 text-[0.75rem]",
+            segmentClass(value === o.value),
           )}
         >
           {o.label}
@@ -265,11 +267,11 @@ export function Note({ children, tone = "default" }: { children: ReactNode; tone
   return (
     <div
       className={cn(
-        "flex gap-2.5 border px-3 py-2.5 text-[0.75rem] leading-relaxed",
+        "flex gap-2.5 rounded-xl border px-3 py-2.5 text-[0.75rem] leading-relaxed",
         tone === "warn" && "border-warn/40 bg-warn/5 text-ink-100",
         tone === "error" && "border-danger/50 bg-danger/5 text-ink-100",
         tone === "ok" && "border-signal/40 bg-signal-ghost text-ink-100",
-        tone === "default" && "border-ink-700 bg-ink-900 text-ink-300",
+        tone === "default" && "border-white/[0.07] bg-white/[0.03] text-ink-300",
       )}
     >
       {tone !== "default" && <Icon name={tone === "ok" ? "check" : "alert"} size={15} className={cn("mt-px", tone === "ok" ? "text-signal" : tone === "warn" ? "text-warn" : "text-danger")} />}
@@ -306,15 +308,15 @@ export function Dialog({ title, onClose, children, width = "max-w-lg", footer }:
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-void/75 p-0 backdrop-blur-sm sm:items-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={cn("flex max-h-[92svh] w-full flex-col border border-ink-700 bg-ink-950 shadow-[0_30px_100px_-20px_rgb(0_0_0/0.9)]", width)}>
-        <div className="flex items-center justify-between gap-4 border-b border-ink-800 px-5 py-3.5">
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={cn("flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-[24px] border border-white/10 bg-[#080b09] shadow-[0_30px_100px_-20px_rgb(0_0_0/0.9)] sm:rounded-[24px]", width)}>
+        <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] px-5 py-3.5">
           <h2 className="text-[0.9375rem] font-semibold text-ink-50">{title}</h2>
-          <button type="button" data-close="" aria-label="Fechar" onClick={onClose} className="grid size-8 place-items-center text-ink-400 hover:bg-ink-800 hover:text-ink-50">
+          <button type="button" data-close="" aria-label="Fechar" onClick={onClose} className="grid size-8 place-items-center rounded-full text-ink-400 hover:bg-white/[0.06] hover:text-ink-50">
             <Icon name="close" />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-ink-800 px-5 py-3">{footer}</div>}
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/[0.06] px-5 py-3">{footer}</div>}
       </div>
     </div>
   );

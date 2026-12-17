@@ -150,7 +150,7 @@ function ImageInspector({ node }: { node: ImageNode }) {
   return (
     <>
       <Field>
-        <div className="relative grid aspect-[4/3] place-items-center overflow-hidden border border-ink-700 bg-ink-900">
+        <div className="relative grid aspect-[4/3] place-items-center overflow-hidden border border-white/10 bg-white/[0.03] rounded-xl">
           {node.src ? (
             // eslint-disable-next-line @next/next/no-img-element -- prévia da imagem do usuário
             <img src={imageBase + node.src} alt="" className="size-full object-cover" />
@@ -291,7 +291,7 @@ function GroupInspector({ node }: { node: GroupNode }) {
     <Field label="Partes deste item" hint="Clique numa parte para editar.">
       <div className="grid gap-1">
         {node.children.map((c) => (
-          <button key={c.id} type="button" onClick={() => select(c.id)} className="flex items-center gap-2 truncate border border-ink-700 px-3 py-2 text-left text-[0.75rem] text-ink-200 hover:border-ink-500">
+          <button key={c.id} type="button" onClick={() => select(c.id)} className="flex items-center gap-2 truncate border border-white/10 px-3 py-2 text-left text-[0.75rem] text-ink-200 hover:border-white/25 rounded-xl">
             <Icon name={c.kind === "image" ? "image" : "pencil"} size={13} className="text-ink-400" />
             <span className="truncate">{c.kind === "text" ? `${ROLE_LABEL[c.role]}: ${c.text || "(vazio)"}` : c.kind === "image" ? "Imagem" : `Botão: ${c.label}`}</span>
           </button>
@@ -320,7 +320,7 @@ function SectionInspector({ section }: { section: Section }) {
               role="radio"
               aria-checked={section.variant === l.id}
               onClick={() => set((s) => applyLayout(s, l.id))}
-              className={cn("border p-2 text-left transition-colors", section.variant === l.id ? "border-signal bg-signal-ghost/30" : "border-ink-700 hover:border-ink-500")}
+              className={cn("border p-2 text-left transition-colors rounded-xl", section.variant === l.id ? "border-signal bg-signal-ghost/30" : "border-white/10 hover:border-white/25")}
             >
               <LayoutThumb type={section.type} layout={l.id} className={cn("h-12 w-full", section.variant === l.id ? "text-signal" : "text-ink-400")} />
               <span className="mt-1.5 block text-[0.6875rem] text-ink-200">{l.label}</span>
@@ -460,7 +460,7 @@ export function Inspector() {
   const label = !node ? "Seção" : node.kind === "text" ? ROLE_LABEL[node.role] : node.kind === "image" ? "Imagem" : node.kind === "button" ? "Botão" : "Item";
   return (
     <div>
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-ink-800 bg-ink-950 px-4 py-3">
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/[0.06] bg-[#060807] px-4 py-3">
         <nav aria-label="Seleção" className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-[0.75rem]">
           <button type="button" className={cn("truncate", node ? "text-ink-400 hover:text-ink-50" : "font-medium text-ink-50")} onClick={() => select(owner.id)}>
             {SECTION_LABELS[owner.type]}
@@ -480,7 +480,7 @@ export function Inspector() {
             </>
           )}
         </nav>
-        <button type="button" aria-label="Fechar seleção" onClick={() => select(null)} className="grid size-7 place-items-center text-ink-400 hover:bg-ink-800 hover:text-ink-50">
+        <button type="button" aria-label="Fechar seleção" onClick={() => select(null)} className="grid size-7 place-items-center text-ink-400 hover:bg-white/[0.06] hover:text-ink-50 rounded-lg">
           <Icon name="close" size={15} />
         </button>
       </div>

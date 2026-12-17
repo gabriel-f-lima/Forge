@@ -53,9 +53,9 @@ export default function DemoMap({ mapKey, center, radius, points, label }: Props
     L.circleMarker(latLng, { radius: 5, color: "#030403", weight: 2, fillColor: SIGNAL, fillOpacity: 1, interactive: false }).addTo(m);
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // alfinetes: os de chance alta por cima, e os de baixo para cima no mapa (sem cortar a ponta)
+    // pontos: os de chance alta por cima
     const rank = { baixa: 0, media: 1, alta: 2 } as const;
-    const size = Math.max(11, pinSize(points.length) - 2);
+    const size = pinSize(points.length);
     const dots = [...points]
       .sort((a, b) => rank[a[2]] - rank[b[2]])
       .map(([lon, lat, chance], i) =>

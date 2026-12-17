@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { routes } from "@/config/site";
 import { useMediaQuery } from "@/lib/hooks/useMediaQuery";
+import { segmentClass } from "@/components/ui/Chip";
 import { cn } from "@/lib/utils/cn";
 import type { SiteImage } from "../actions";
 import { listImagesAction } from "../actions";
@@ -130,8 +131,8 @@ function SelectionBar({ canvas }: { canvas: React.RefObject<HTMLDivElement | nul
     if (typeof next === "string") select(next, true);
   };
   return (
-    <div className="pointer-events-auto absolute z-40 flex items-center border border-ink-600 bg-ink-950 shadow-[0_8px_30px_-6px_rgb(0_0_0/0.7)]" style={{ top: pos.top, left: pos.left }} onClick={(e) => e.stopPropagation()}>
-      <span className="max-w-44 truncate border-r border-ink-700 px-3 text-[0.75rem] font-medium text-signal">{label}</span>
+    <div className="pointer-events-auto absolute z-40 flex items-center overflow-hidden rounded-xl border border-white/12 bg-[#080b09]/95 shadow-[0_12px_34px_-8px_rgb(0_0_0/0.8)] backdrop-blur-md" style={{ top: pos.top, left: pos.left }} onClick={(e) => e.stopPropagation()}>
+      <span className="max-w-44 truncate border-r border-white/10 px-3 text-[0.75rem] font-medium text-signal">{label}</span>
       {found?.node.kind === "image" && <IconButton icon="image" label="Trocar imagem" onClick={() => openDialog("library", { pickTarget: id })} />}
       <IconButton icon="up" label="Subir" onClick={() => run((d) => (section ? moveSection(d, id, -1) : moveNode(d, id, -1)))} />
       <IconButton icon="down" label="Descer" onClick={() => run((d) => (section ? moveSection(d, id, 1) : moveNode(d, id, 1)))} />
@@ -467,9 +468,9 @@ export function SiteEditor(props: {
 
   return (
     <EditorContext.Provider value={api}>
-      <div className={cn("flex h-svh flex-col bg-ink-950 text-ink-100", siteFontVariables)}>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-ink-800 px-2 md:px-3">
-          <Link href={routes.projects} aria-label="Voltar para Projetos" title="Projetos" className="grid size-9 place-items-center text-ink-300 hover:bg-ink-800 hover:text-ink-50">
+      <div className={cn("flex h-svh flex-col bg-[#060807] text-ink-100", siteFontVariables)}>
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-white/[0.06] px-2 md:px-3">
+          <Link href={routes.projects} aria-label="Voltar para Projetos" title="Projetos" className="grid size-9 place-items-center text-ink-300 hover:bg-white/[0.06] hover:text-ink-50 rounded-xl">
             <Icon name="back" size={18} />
           </Link>
           <div className="min-w-0 flex-1 md:flex-none">
@@ -480,7 +481,7 @@ export function SiteEditor(props: {
             </p>
           </div>
 
-          <div role="radiogroup" aria-label="Tamanho da tela" className="mx-auto hidden items-center border border-ink-800 p-0.5 md:flex">
+          <div role="radiogroup" aria-label="Tamanho da tela" className="well-3d mx-auto hidden items-center rounded-full p-1 md:flex">
             {(Object.keys(DEVICES) as (keyof typeof DEVICES)[]).map((d) => (
               <button
                 key={d}
@@ -490,7 +491,7 @@ export function SiteEditor(props: {
                 aria-label={DEVICES[d].label}
                 title={DEVICES[d].label}
                 onClick={() => setDevice(d)}
-                className={cn("grid h-8 w-10 place-items-center transition-colors", device === d ? "bg-ink-700 text-ink-50" : "text-ink-400 hover:text-ink-100")}
+                className={cn("grid h-8 w-11 place-items-center", segmentClass(device === d))}
               >
                 <Icon name={DEVICES[d].icon} size={17} />
               </button>
@@ -500,7 +501,7 @@ export function SiteEditor(props: {
           <div className="flex items-center gap-0.5">
             <IconButton icon="undo" label="Desfazer (Ctrl+Z)" onClick={undo} disabled={!past.length} />
             <IconButton icon="redo" label="Refazer (Ctrl+Shift+Z)" onClick={redo} disabled={!future.length} />
-            <span className="mx-1 hidden h-6 w-px bg-ink-800 sm:block" />
+            <span className="mx-1 hidden h-6 w-px bg-white/[0.07] sm:block" />
             {/* o cn só junta classes: o que some no celular fica num invólucro próprio */}
             <span className="hidden sm:flex">
               <IconButton icon="eye" label={preview ? "Sair da visualização" : "Visualizar"} onClick={() => setPreview((p) => !p)} active={preview} />
@@ -514,7 +515,7 @@ export function SiteEditor(props: {
               </span>
             )}
             {live && (
-              <a href={`/sites/${site.slug}`} target="_blank" rel="noopener noreferrer" title="Ver site publicado" aria-label="Ver site publicado" className="hidden size-9 place-items-center text-ink-300 hover:bg-ink-800 hover:text-ink-50 sm:grid">
+              <a href={`/sites/${site.slug}`} target="_blank" rel="noopener noreferrer" title="Ver site publicado" aria-label="Ver site publicado" className="hidden size-9 place-items-center text-ink-300 hover:bg-white/[0.06] hover:text-ink-50 sm:grid rounded-xl">
                 <Icon name="external" size={17} />
               </a>
             )}
@@ -536,7 +537,7 @@ export function SiteEditor(props: {
 
         <div className="relative flex min-h-0 flex-1">
           {showPanels && desktop && (
-            <aside aria-label="Seções e estilo" className="w-[272px] shrink-0 overflow-x-hidden overflow-y-auto border-r border-ink-800 bg-ink-950">
+            <aside aria-label="Seções e estilo" className="w-[272px] shrink-0 overflow-x-hidden overflow-y-auto border-r border-white/[0.06] bg-[#060807]">
               <LeftPanel />
             </aside>
           )}
@@ -551,7 +552,7 @@ export function SiteEditor(props: {
           </main>
 
           {showPanels && desktop && (
-            <aside aria-label="Propriedades" className="w-[320px] shrink-0 overflow-x-hidden overflow-y-auto border-l border-ink-800 bg-ink-950">
+            <aside aria-label="Propriedades" className="w-[320px] shrink-0 overflow-x-hidden overflow-y-auto border-l border-white/[0.06] bg-[#060807]">
               <Inspector />
             </aside>
           )}
@@ -562,7 +563,7 @@ export function SiteEditor(props: {
         {/* celular: barra inferior e folha */}
         {!desktop && (
           <>
-            <nav aria-label="Painéis" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-ink-800 bg-ink-950 pb-[env(safe-area-inset-bottom)]">
+            <nav aria-label="Painéis" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/[0.06] bg-[#060807] pb-[env(safe-area-inset-bottom)]">
               {(
                 [
                   ["left", "layers", "Seções"],
@@ -583,8 +584,8 @@ export function SiteEditor(props: {
               ))}
             </nav>
             {sheet && (
-              <div className="fixed inset-x-0 bottom-[57px] z-40 max-h-[62svh] overflow-y-auto border-t border-ink-700 bg-ink-950 shadow-[0_-20px_60px_-10px_rgb(0_0_0/0.8)]">
-                <button type="button" onClick={() => setSheet(null)} className="sticky top-0 z-10 flex w-full justify-center bg-ink-950 py-2" aria-label="Fechar painel">
+              <div className="fixed inset-x-0 bottom-[57px] z-40 max-h-[62svh] overflow-y-auto border-t border-white/10 bg-[#060807] shadow-[0_-20px_60px_-10px_rgb(0_0_0/0.8)]">
+                <button type="button" onClick={() => setSheet(null)} className="sticky top-0 z-10 flex w-full justify-center bg-[#060807] py-2" aria-label="Fechar painel">
                   <span className="h-1 w-10 rounded-full bg-ink-600" />
                 </button>
                 {sheet === "left" ? <LeftPanel /> : <Inspector />}
@@ -604,7 +605,7 @@ export function SiteEditor(props: {
           <p
             role="status"
             className={cn(
-              "fixed bottom-20 left-1/2 z-[70] flex max-w-[90vw] -translate-x-1/2 items-center gap-2 border bg-ink-950 px-4 py-2.5 text-[0.8125rem] text-ink-50 shadow-xl lg:bottom-6",
+              "fixed bottom-20 left-1/2 z-[70] flex max-w-[90vw] -translate-x-1/2 items-center gap-2 border bg-[#060807] px-4 py-2.5 text-[0.8125rem] text-ink-50 shadow-xl lg:bottom-6 rounded-xl",
               toast.tone === "error" ? "border-danger/60" : "border-signal/50",
             )}
           >

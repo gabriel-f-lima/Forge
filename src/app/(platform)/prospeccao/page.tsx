@@ -6,7 +6,7 @@ export const metadata = areaMetadata("prospeccao");
 
 export default function Page() {
   return (
-    <AreaScreen areaId="prospeccao" compact>
+    <AreaScreen areaId="prospeccao" compact wide>
       <ProspectPanel />
     </AreaScreen>
   );

@@ -1,21 +1,26 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils/cn";
 
+/** `true` quando o bloco já chegou perto da tela; `null` fora de um LoadNear. */
+export const NearContext = createContext<boolean | null>(null);
+
 /**
- * Carrega de uma vez as imagens "lazy" de dentro quando o bloco chega perto da tela.
- * Serve para faixas que deslizam de lado: o navegador só baixaria cada foto quando o
- * cartão já estivesse entrando, e ela apareceria atrasada.
+ * Carrega de uma vez as imagens "lazy" de dentro quando o bloco chega perto da tela, e avisa as
+ * miniaturas de site (AutoScrollSite) para se montarem. Serve para faixas que deslizam de lado:
+ * cada cartão só entraria quando já estivesse na tela, e apareceria atrasado.
  */
 export function LoadNear({ children, className }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
+        setNear(true);
         el.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => (img.loading = "eager"));
         io.disconnect();
       },
@@ -26,7 +31,7 @@ export function LoadNear({ children, className }: { children: React.ReactNode; c
   }, []);
   return (
     <div ref={ref} className={cn(className)}>
-      {children}
+      <NearContext value={near}>{children}</NearContext>
     </div>
   );
 }

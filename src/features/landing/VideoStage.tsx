@@ -115,7 +115,7 @@ export function VideoStage({ children }: { children?: ReactNode }) {
             {video.poster ? (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element -- capa do vídeo, servida pelo próprio site */}
-                <img src={video.poster} alt="" className="absolute inset-0 size-full object-cover" />
+                <img src={video.poster} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
                 <span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(0_0_0/0.72)_0%,rgb(0_0_0/0.45)_45%,rgb(0_0_0/0.2)_80%)]" />
               </>
             ) : (

@@ -1,36 +1,46 @@
 import L from "leaflet";
+import { PIN_COLOR, type PinChance } from "./chance-colors";
 
-/** Cores da chance (as mesmas da lista e da demonstração). */
-export const PIN_COLOR = { alta: "#2dff85", media: "#ffc94d", baixa: "#7d8781" } as const;
-export type PinChance = keyof typeof PIN_COLOR;
+export { PIN_COLOR, type PinChance };
 
-/** Tamanho do alfinete pela quantidade no mapa: com muitos, eles encolhem para o mapa não ficar carregado. */
+/** Diâmetro do ponto pela quantidade no mapa: com muitos, eles encolhem para o mapa não ficar carregado. */
 export function pinSize(count: number) {
-  if (count > 80) return 13;
-  if (count > 40) return 15;
-  if (count > 20) return 18;
-  return 20;
+  if (count > 80) return 8;
+  if (count > 40) return 10;
+  if (count > 20) return 11;
+  return 12;
 }
 
+/** Ponto escolhido: maior, com anel branco e um pulso em volta. */
+export const PIN_ON = 16;
+
 /**
- * Alfinete do mapa: gota na cor da chance, com a ponta no lugar exato da empresa, contorno escuro
- * fino para separar dos vizinhos e um furinho escuro no meio. Sem número (a pontuação fica na lista).
+ * Ponto da empresa no mapa: bolinha na cor da chance, centrada no lugar exato, com contorno escuro
+ * para separar dos vizinhos. Chance boa ganha um halo suave (gradiente, sem filtro: leve mesmo com
+ * dezenas na tela). A área de toque é maior que o ponto (mín. 22 px), para acertar no celular.
  */
-export function pinIcon({ chance, size = 20, selected = false, className }: { chance: PinChance; size?: number; selected?: boolean; className?: string }) {
-  const color = PIN_COLOR[chance];
-  const w = Math.round(size);
-  const h = Math.round(size * 1.3);
-  const inner = `<circle cx="12" cy="12" r="3.4" fill="#030403" fill-opacity="0.85"/>`;
-  const html = `<svg viewBox="0 0 24 31" width="${w}" height="${h}" aria-hidden="true">
-<path d="M12 30.2C12 30.2 2.2 19.4 2.2 12A9.8 9.8 0 1 1 21.8 12C21.8 19.4 12 30.2 12 30.2Z" fill="${color}" stroke="${selected ? "#ffffff" : "#030403"}" stroke-width="${selected ? 1.8 : 1.6}"/>
-${inner}
-</svg>`;
+export function pinIcon({ chance, size = 12, selected = false, className }: { chance: PinChance; size?: number; selected?: boolean; className?: string }) {
+  const s = Math.round(selected ? Math.max(size, PIN_ON) : size);
+  const hit = Math.max(22, s + 10);
   return L.divIcon({
-    html,
+    html: `<span class="lead-dot" style="--c:${PIN_COLOR[chance]};--s:${s}px"></span>`,
     className: ["map-pin", `map-pin--${chance}`, selected && "map-pin--on", className].filter(Boolean).join(" "),
-    iconSize: [w, h],
-    // a ponta da gota fica exatamente na posição da empresa
-    iconAnchor: [w / 2, h - 1],
-    tooltipAnchor: [0, -h + 4],
+    iconSize: [hit, hit],
+    iconAnchor: [hit / 2, hit / 2],
+    tooltipAnchor: [0, -s / 2 - 2],
   });
+}
+
+/** Centro de uma área: anel numerado (o mesmo número da lista de áreas) e o nome ao lado. */
+export function areaIcon({ n, label, active }: { n: number; label: string; active: boolean }) {
+  const tag = document.createElement("span");
+  tag.className = "area-pin";
+  if (active) tag.dataset.active = "";
+  const ring = document.createElement("b");
+  ring.textContent = String(n);
+  const name = document.createElement("span");
+  // texto puro (nunca HTML): o nome pode vir da busca de endereço
+  name.textContent = label;
+  tag.append(ring, name);
+  return L.divIcon({ html: tag, className: "area-marker", iconSize: [28, 28], iconAnchor: [14, 14] });
 }

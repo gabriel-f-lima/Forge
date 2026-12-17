@@ -52,7 +52,8 @@ export function Button(props: ButtonAsLink | ButtonAsButton) {
   if (props.href !== undefined) {
     const { href, variant: _v, size: _s, arrow: _a, className: _c, children: _ch, ...rest } = props;
     return (
-      <Link href={href} className={classes} {...rest}>
+      // "#seção" só rola a página: sem pré-carregar a própria página de novo
+      <Link href={href} prefetch={href.startsWith("#") ? false : undefined} className={classes} {...rest}>
         {inner}
         <LinkPending />
       </Link>

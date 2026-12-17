@@ -51,6 +51,8 @@ export function SiteHeader() {
     };
   }, [open]);
 
+  // "/#seção" na própria página inicial só rola até a seção: nada de baixar a página de novo
+  const samePage = (href: string) => href.startsWith("/#") && pathname === "/";
   const isActive = (href: string) => !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
 
   return (
@@ -70,6 +72,7 @@ export function SiteHeader() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={samePage(item.href) ? false : undefined}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     className={cn(
                       "rounded-full px-3.5 py-2 text-[0.875rem] transition-colors",
@@ -130,7 +133,7 @@ export function SiteHeader() {
                 className={cn("transition-[opacity,transform] duration-500 ease-(--ease-forge)", open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}
                 style={{ transitionDelay: open ? `${80 + i * 45}ms` : "0ms" }}
               >
-                <Link href={item.href} onClick={() => setOpen(false)} className="font-headline flex items-center justify-between border-b border-white/8 py-4 text-[2rem] text-ink-50">
+                <Link href={item.href} prefetch={samePage(item.href) ? false : undefined} onClick={() => setOpen(false)} className="font-headline flex items-center justify-between border-b border-white/8 py-4 text-[2rem] text-ink-50">
                   {item.label}
                   <PixelArrow className="size-[15px] text-ink-400" />
                 </Link>
